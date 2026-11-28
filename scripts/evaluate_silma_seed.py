@@ -9,6 +9,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from typing import Any
 
 DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS = 0.45
 DEFAULT_DURATION_TOLERANCE_SECONDS = 0.30
@@ -17,7 +18,6 @@ MAXIMUM_SECONDS_PER_LETTER = 0.12
 MINIMUM_PEAK_AMPLITUDE_EXCLUSIVE = 0.01
 MAXIMUM_PEAK_AMPLITUDE_EXCLUSIVE = 0.95
 MINIMUM_RMS_AMPLITUDE_EXCLUSIVE = 0.01
-from typing import Any
 
 
 def parse_internal_silences(log: str, duration: float) -> list[dict[str, float]]:
