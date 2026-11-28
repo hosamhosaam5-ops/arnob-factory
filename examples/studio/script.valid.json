@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "sourceResearchBrief": "research-brief.valid.json",
+  "title": "حرف الباء — fixture",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-026",
+      "order": 26,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-027",
+      "order": 27,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-028",
+      "order": 28,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-029",
+      "order": 29,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-030",
+      "order": 30,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-031",
+      "order": 31,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-032",
+      "order": 32,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-033",
+      "order": 33,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-034",
+      "order": 34,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-035",
+      "order": 35,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-036",
+      "order": 36,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-037",
+      "order": 37,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-038",
+      "order": 38,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-039",
+      "order": 39,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-040",
+      "order": 40,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-041",
+      "order": 41,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-042",
+      "order": 42,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-043",
+      "order": 43,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-044",
+      "order": 44,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-045",
+      "order": 45,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-046",
+      "order": 46,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "إظهار شكل الحرف في البطاقة."
+      }
+    },
+    {
+      "segmentId": "seg-047",
+      "order": 47,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-048",
+      "order": 48,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-049",
+      "order": 49,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-050",
+      "order": 50,
+      "speakerId": "bondoq",
+      "rawText": "باء مثل باب.",
+      "diacritizedText": "بَاءٌ مِثْلُ بَابٍ.",
+      "emotion": "curious",
+      "durationSeconds": 6,
+      "pauseAfterSeconds": 0
+    }
+  ]
+}

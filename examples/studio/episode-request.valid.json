@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "series": "arabic-letters",
+  "topic": "حرف الباء",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "maxRuns": 1,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "ownerApproval": {
+    "approved": false
+  },
+  "requestedAt": "2026-11-29T09:00:00Z"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "engine": "SILMA",
+  "modelSha256": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c",
+  "vocosSha256": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a",
+  "nfeStep": 16,
+  "referencePcmSha256": {
+    "pistachio": "724b5f6020aef1f87d0942d15cb2f6aa78a70fbbfbf86d2800cd2b99972a49cb",
+    "hazelnut": "225479707276b3947c1e453da4074798b968183a2a969ceae0869ca69e14e9da"
+  },
+  "seedSearch": {
+    "maxSeeds": 8,
+    "maxInternalSilenceSeconds": 0.44,
+    "maxPeakAmplitude": 0.94,
+    "durationToleranceSeconds": 0.3
+  },
+  "segments": [
+    {
+      "chunkId": "chunk-01",
+      "speakerId": "pistachio",
+      "text": "هَذَا حَرْفُ الْبَاءِ.",
+      "seed": 4242,
+      "expectedDurationSeconds": 3.2
+    },
+    {
+      "chunkId": "chunk-02",
+      "speakerId": "hazelnut",
+      "text": "بَاءٌ مِثْلُ بَابٍ.",
+      "seed": 4243,
+      "expectedDurationSeconds": 3.5
+    }
+  ],
+  "qaPolicy": {
+    "maxSilenceSegmentSeconds": 0.5,
+    "maxAvDurationDifferenceSeconds": 0.15,
+    "silenceNoise": "-50dB",
+    "maxBlackSegmentSeconds": 0.25
+  }
+}

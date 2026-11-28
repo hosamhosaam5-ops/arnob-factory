@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "sourceResearchBrief": "research-brief.valid.json",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "هذا حرف الباء.",
+      "diacritizedText": "هَذَا حَرْفُ الْبَاءِ.",
+      "emotion": "happy",
+      "durationSeconds": 3.2,
+      "pauseAfterSeconds": 0.5
+    }
+  ]
+}

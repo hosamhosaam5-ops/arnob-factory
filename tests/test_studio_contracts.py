@@ -1,0 +1,165 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from studio.validate_contracts import CONTRACT_TYPES, SCHEMA_DIR, validate_document  # noqa: E402
+
+
+class StudioContractTests(unittest.TestCase):
+    def load_example(self, contract_type: str, validity: str) -> dict:
+        path = ROOT / "examples" / "studio" / f"{contract_type}.{validity}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_all_six_schema_documents_are_valid_draft_2020_12(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        for contract_type in CONTRACT_TYPES:
+            with self.subTest(contract_type=contract_type):
+                schema_path = SCHEMA_DIR / f"{contract_type}.schema.json"
+                schema = json.loads(schema_path.read_text(encoding="utf-8"))
+                Draft202012Validator.check_schema(schema)
+
+    def test_all_six_positive_examples_are_accepted(self) -> None:
+        for contract_type in CONTRACT_TYPES:
+            with self.subTest(contract_type=contract_type):
+                errors = validate_document(
+                    contract_type, self.load_example(contract_type, "valid")
+                )
+                self.assertEqual(errors, [])
+
+    def test_all_six_negative_examples_are_rejected_with_a_reason(self) -> None:
+        for contract_type in CONTRACT_TYPES:
+            with self.subTest(contract_type=contract_type):
+                errors = validate_document(
+                    contract_type, self.load_example(contract_type, "invalid")
+                )
+                self.assertTrue(errors)
+                self.assertTrue(all(":" in error for error in errors))
+
+    def test_approval_true_requires_identity_timestamp_and_evidence(self) -> None:
+        request = self.load_example("episode-request", "valid")
+        request["ownerApproval"] = {"approved": True}
+        errors = validate_document("episode-request", request)
+        self.assertTrue(any("approvedBy" in error for error in errors))
+        self.assertTrue(any("approvedAt" in error for error in errors))
+        self.assertTrue(any("evidenceRef" in error for error in errors))
+
+    def test_research_fact_must_reference_a_declared_source(self) -> None:
+        brief = self.load_example("research-brief", "valid")
+        brief["facts"][0]["sourceIds"] = ["missing-source"]
+        errors = validate_document("research-brief", brief)
+        self.assertTrue(any("unknown source id" in error for error in errors))
+
+    def test_research_vocabulary_must_reference_a_declared_source(self) -> None:
+        brief = self.load_example("research-brief", "valid")
+        brief["vocabulary"][0]["sourceIds"] = ["missing-source"]
+        errors = validate_document("research-brief", brief)
+        self.assertTrue(any("unknown source id" in error for error in errors))
+
+    def test_script_segment_order_must_be_unique_and_contiguous(self) -> None:
+        script = self.load_example("script", "valid")
+        script["segments"][1]["order"] = 1
+        errors = validate_document("script", script)
+        self.assertTrue(any("order values must be unique" in error for error in errors))
+
+    def test_script_segment_duration_total_must_match_the_target(self) -> None:
+        script = self.load_example("script", "valid")
+        script["segments"] = script["segments"][:2]
+        errors = validate_document("script", script)
+        self.assertTrue(any("duration total" in error for error in errors))
+
+    def test_shot_list_rejects_duplicate_segment_mapping(self) -> None:
+        shots = self.load_example("shot-list", "valid")
+        shots["shots"].append({**shots["shots"][0], "shotId": "shot-002"})
+        errors = validate_document("shot-list", shots)
+        self.assertTrue(any("one shot per segment" in error for error in errors))
+
+    def test_audio_plan_pins_weights_references_and_nfe16(self) -> None:
+        plan = self.load_example("audio-plan", "valid")
+        plan["nfeStep"] = 12
+        errors = validate_document("audio-plan", plan)
+        self.assertTrue(any("nfeStep" in error for error in errors))
+
+    def test_audio_plan_cannot_change_reference_pcm(self) -> None:
+        plan = self.load_example("audio-plan", "valid")
+        plan["referencePcmSha256"]["pistachio"] = "0" * 64
+        errors = validate_document("audio-plan", plan)
+        self.assertTrue(any("referencePcmSha256/pistachio" in error for error in errors))
+
+    def test_audio_plan_cannot_relax_qa_thresholds(self) -> None:
+        plan = self.load_example("audio-plan", "valid")
+        plan["qaPolicy"]["maxSilenceSegmentSeconds"] = 0.6
+        errors = validate_document("audio-plan", plan)
+        self.assertTrue(any("maxSilenceSegmentSeconds" in error for error in errors))
+
+    def test_publish_chapters_must_be_sorted_and_start_at_zero(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["chapters"] = [
+            {"startSeconds": 20, "title": "الثاني"},
+            {"startSeconds": 0, "title": "الأول"},
+        ]
+        errors = validate_document("publish-package", package)
+        self.assertTrue(any("first chapter must start at 0" in error for error in errors))
+        self.assertTrue(any("must be ascending" in error for error in errors))
+
+    def test_publish_package_cannot_enable_external_upload(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["externalUpload"] = True
+        errors = validate_document("publish-package", package)
+        self.assertTrue(any("externalUpload" in error for error in errors))
+
+    def test_short_comedy_series_requires_comedy_content_type(self) -> None:
+        request = self.load_example("episode-request", "valid")
+        request["series"] = "short-comedy"
+        request["contentType"] = "educational"
+        errors = validate_document("episode-request", request)
+        self.assertTrue(any("requires comedy" in error for error in errors))
+
+    def test_cli_emits_valid_marker_for_positive_example(self) -> None:
+        valid_file = ROOT / "examples" / "studio" / "episode-request.valid.json"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS / "studio" / "validate_contracts.py"),
+                "--type",
+                "episode-request",
+                "--file",
+                str(valid_file),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("VALID episode-request", result.stdout)
+
+    def test_cli_emits_clear_rejection_and_exit_code(self) -> None:
+        bad_file = ROOT / "examples" / "studio" / "episode-request.invalid.json"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS / "studio" / "validate_contracts.py"),
+                "--type",
+                "episode-request",
+                "--file",
+                str(bad_file),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("REJECTED", result.stderr)
+        self.assertIn("spendLimitUsd", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

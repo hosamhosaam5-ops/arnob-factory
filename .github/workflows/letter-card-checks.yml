@@ -128,6 +128,10 @@ jobs:
           "$RUNNER_TEMP/actionlint" "${workflows[@]}"
           echo "ACTIONLINT_ALL_WORKFLOWS=PASS count=${#workflows[@]} version=v${version}"
 
+      - name: Install studio contract validator
+        run: |
+          .venv/bin/python -m pip install --disable-pip-version-check --no-input -r scripts/requirements-studio.txt
+
       - name: Python syntax and unit tests
         run: |
           .venv/bin/python -m compileall -q scripts tests

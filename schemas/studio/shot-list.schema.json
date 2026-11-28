@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arnob:studio:shot-list:v1",
+  "title": "ARNOB shot list v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "format",
+    "width",
+    "height",
+    "shots"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "episodeId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "format": {
+      "enum": [
+        "16:9",
+        "9:16"
+      ]
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 3840
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 2160
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 160,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shotId",
+          "segmentId",
+          "durationSeconds",
+          "scale",
+          "camera",
+          "speakerExpression",
+          "action",
+          "background",
+          "caption",
+          "captionContrastRatio",
+          "safeArea"
+        ],
+        "properties": {
+          "shotId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+          },
+          "segmentId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 30
+          },
+          "scale": {
+            "enum": [
+              "wide",
+              "medium",
+              "close-up"
+            ]
+          },
+          "camera": {
+            "enum": [
+              "static",
+              "slow-push",
+              "pan-left",
+              "pan-right"
+            ]
+          },
+          "speakerExpression": {
+            "enum": [
+              "neutral",
+              "smile",
+              "curious",
+              "surprised",
+              "thinking",
+              "encouraging"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 360
+          },
+          "background": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 180
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "captionContrastRatio": {
+            "type": "number",
+            "minimum": 4.5,
+            "maximum": 21
+          },
+          "mouthSync": {
+            "enum": [
+              "rms-driven",
+              "closed-mouth"
+            ]
+          },
+          "safeArea": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ],
+            "properties": {
+              "top": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.2
+              },
+              "right": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.2
+              },
+              "bottom": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.2
+              },
+              "left": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.2
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "9:16"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "width": {
+            "const": 1080
+          },
+          "height": {
+            "const": 1920
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "16:9"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "width": {
+            "const": 1280
+          },
+          "height": {
+            "const": 720
+          }
+        }
+      }
+    }
+  ]
+}
