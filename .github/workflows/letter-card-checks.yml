@@ -110,6 +110,24 @@ jobs:
             .github/workflows/letter-card-pipeline.yml \
             .github/workflows/unified-episode-pipeline.yml \
             .github/workflows/unified-episode-validation.yml
+      - name: Install pinned actionlint and lint every GitHub Actions workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="1.7.12"
+          archive="actionlint_${version}_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error --retry 0 \
+            "https://github.com/rhysd/actionlint/releases/download/v${version}/${archive}" \
+            --output "$RUNNER_TEMP/$archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/$archive" \
+            | sha256sum --check --status
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -version
+          mapfile -d '' workflows < <(find .github/workflows -type f -name '*.yml' -print0 | sort -z)
+          test "${#workflows[@]}" -gt 0
+          "$RUNNER_TEMP/actionlint" "${workflows[@]}"
+          echo "ACTIONLINT_ALL_WORKFLOWS=PASS count=${#workflows[@]} version=v${version}"
+
       - name: Python syntax and unit tests
         run: |
           .venv/bin/python -m compileall -q scripts tests
