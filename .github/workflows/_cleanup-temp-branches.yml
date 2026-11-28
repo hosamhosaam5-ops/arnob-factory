@@ -1,0 +1,89 @@
+name: Temporary cleanup of owner-authorized auto-seed branches
+
+on:
+  push:
+    branches:
+      - feat/unified-episode-pipeline
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: temporary-branch-cleanup-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feat/unified-episode-pipeline' && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout the retained feature branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Delete only the two authorized temporary refs and verify run count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          count_pipeline_runs() {
+            local ids
+            ids="$(gh api --paginate "repos/${REPOSITORY}/actions/runs?per_page=100" \
+              --jq '.workflow_runs[]
+                | select(.path == ".github/workflows/letter-card-pipeline.yml")
+                | .id')"
+            printf '%s\n' "${ids}" | sed '/^$/d' | wc -l | tr -d '[:space:]'
+          }
+
+          before_ids="$(gh api --paginate "repos/${REPOSITORY}/actions/runs?per_page=100" \
+            --jq '.workflow_runs[]
+              | select(.path == ".github/workflows/letter-card-pipeline.yml")
+              | .id')"
+          before_count="$(printf '%s\n' "${before_ids}" | sed '/^$/d' | wc -l | tr -d '[:space:]')"
+          echo "LETTER_CARD_PIPELINE_IDS_BEFORE=${before_ids//$'\n'/,}"
+          echo "LETTER_CARD_PIPELINE_COUNT_BEFORE=${before_count}"
+          test "${before_count}" -eq 8
+
+          branches=(
+            "tmp/autoseed-chunk03-20261128"
+            "tmp/autoseed8-chunk03-20261129"
+          )
+
+          for branch in "${branches[@]}"; do
+            ref_path="repos/${REPOSITORY}/git/ref/heads/${branch}"
+            if gh api "${ref_path}" > "${RUNNER_TEMP}/ref.json"; then
+              branch_sha="$(jq -r '.object.sha' "${RUNNER_TEMP}/ref.json")"
+              echo "DELETE_TEMP_REF branch=${branch} sha=${branch_sha}"
+              gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${branch}"
+            else
+              echo "TEMP_REF_ABSENT_BEFORE_DELETE branch=${branch}"
+            fi
+
+            if gh api "${ref_path}" >/dev/null 2>&1; then
+              echo "TEMP_REF_DELETE_FAILED branch=${branch}" >&2
+              exit 1
+            else
+              echo "TEMP_REF_HTTP_404=PASS branch=${branch}"
+            fi
+          done
+
+          after_ids="$(gh api --paginate "repos/${REPOSITORY}/actions/runs?per_page=100" \
+            --jq '.workflow_runs[]
+              | select(.path == ".github/workflows/letter-card-pipeline.yml")
+              | .id')"
+          after_count="$(printf '%s\n' "${after_ids}" | sed '/^$/d' | wc -l | tr -d '[:space:]')"
+          echo "LETTER_CARD_PIPELINE_IDS_AFTER=${after_ids//$'\n'/,}"
+          echo "LETTER_CARD_PIPELINE_COUNT_AFTER=${after_count}"
+          test "${after_count}" -eq 8
+          test "${before_ids}" = "${after_ids}"
+          echo "TEMP_BRANCH_CLEANUP_AND_PRODUCTION_RUN_COUNT=PASS"
