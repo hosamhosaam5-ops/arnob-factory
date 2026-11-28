@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "allowed": [
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "CC0-1.0",
+      "CC-BY-4.0"
+    ],
+    "rule": "Only the listed licenses may be introduced for runtime code, assets, fonts, music, or media. Unverified or excluded licenses block the relevant stage.",
+    "auditDate": "2026-11-29"
+  },
+  "entries": [
+    {
+      "name": "ARNOB authored Python/JavaScript/SVG source",
+      "license": "owner-original",
+      "allowed": true,
+      "scope": "Project source and original Fistak/Bondoq designs",
+      "source": "Created in this repository; owner retains project rights",
+      "status": "recorded"
+    },
+    {
+      "name": "SILMA TTS source code",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "TTS code",
+      "source": "https://github.com/SILMA-AI/silma-tts",
+      "status": "verified from upstream license"
+    },
+    {
+      "name": "SILMA model weights",
+      "license": "Apache-2.0",
+      "allowed": true,
+      "scope": "model.pt",
+      "source": "https://huggingface.co/silma-ai/silma-tts",
+      "sha256": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c",
+      "status": "pinned; hash immutable"
+    },
+    {
+      "name": "Vocos model weights",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "pytorch_model.bin",
+      "source": "https://huggingface.co/charactr/vocos-mel-24khz",
+      "sha256": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a",
+      "status": "pinned; hash immutable"
+    },
+    {
+      "name": "Pillow",
+      "license": "MIT-CMU",
+      "allowed": true,
+      "scope": "Python imaging dependency",
+      "source": "https://github.com/python-pillow/Pillow/blob/main/LICENSE",
+      "status": "verified"
+    },
+    {
+      "name": "actionlint 1.7.12",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "CI workflow static analysis binary",
+      "source": "https://github.com/rhysd/actionlint/releases/tag/v1.7.12",
+      "sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+      "status": "pinned release binary; runtime installation not yet tested"
+    },
+    {
+      "name": "eSpeak NG",
+      "license": "GPL-3.0-or-later",
+      "allowed": false,
+      "scope": "Synthetic voice-reference generation script",
+      "source": "https://github.com/espeak-ng/espeak-ng",
+      "status": "excluded for new runs; do not invoke or regenerate PCM"
+    },
+    {
+      "name": "Noto Arabic font family",
+      "license": "OFL-1.1",
+      "allowed": false,
+      "scope": "Arabic font files installed via fonts-noto-core",
+      "source": "https://github.com/notofonts/arabic",
+      "status": "conflicts with the literal allowlist; do not introduce additional font files until policy conflict is resolved"
+    },
+    {
+      "name": "FFmpeg system binary",
+      "license": "LGPL-2.1-or-later; build configuration may enable GPL components",
+      "allowed": false,
+      "scope": "audio/video encode, decode, ffprobe, silence detection",
+      "source": "https://ffmpeg.org/legal.html",
+      "status": "current runner build/license flags are not pinned; stage 9 blocked"
+    },
+    {
+      "name": "librsvg / rsvg-convert",
+      "license": "LGPL-2.1-or-later",
+      "allowed": false,
+      "scope": "SVG rasterization",
+      "source": "https://github.com/GNOME/librsvg",
+      "status": "not on allowlist; stage 9 blocked"
+    },
+    {
+      "name": "CC0 / CC-BY music and sound effects",
+      "license": "not selected",
+      "allowed": null,
+      "scope": "music and SFX",
+      "source": "No asset has been selected or added",
+      "status": "no audio asset used; digital silence bed remains"
+    },
+    {
+      "name": "Arabic ASR candidate: faster-whisper",
+      "license": "MIT (project)",
+      "allowed": true,
+      "scope": "proposed advisory ASR package",
+      "source": "https://github.com/SYSTRAN/faster-whisper",
+      "status": "candidate only; installation and model/license dependencies not validated"
+    }
+  ],
+  "note": "The strict allowlist and the request to consider OFL fonts conflict. The stricter literal allowlist was retained; OFL remains blocked pending explicit policy resolution. FFmpeg/librsvg/eSpeak licenses are not silently waived."
+}
