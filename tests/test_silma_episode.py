@@ -70,8 +70,9 @@ class SilmaSeedTests(unittest.TestCase):
             silma.auto_seed_candidates(3, 0)
 
     def test_time_budget_and_all_existing_audio_thresholds_remain_unchanged(self):
-        self.assertEqual(silma.DEFAULT_TIME_BUDGET_SECONDS, 35 * 60)
-        self.assertEqual(silma.MAX_TIME_BUDGET_SECONDS, 35 * 60)
+        self.assertEqual(silma.DEFAULT_TIME_BUDGET_SECONDS, 2090)
+        self.assertLess(silma.DEFAULT_TIME_BUDGET_SECONDS, 35 * 60)
+        self.assertEqual(silma.MAX_TIME_BUDGET_SECONDS, 2090)
         self.assertEqual(silma.AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS, 0.45)
         self.assertEqual(silma.AUTO_SEED_MAX_PEAK_AMPLITUDE, 0.95)
         self.assertEqual(silma.AUTO_SEED_DURATION_TOLERANCE_SECONDS, 0.30)
