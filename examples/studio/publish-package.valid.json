@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "status": "ready-for-owner-review",
+  "video": {
+    "fileName": "b-letter-001.mp4",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "durationSeconds": 300,
+    "format": "16:9"
+  },
+  "metadata": {
+    "title": "حرف الباء — حزمة اختبار",
+    "description": "مثال بنيوي لحزمة تجهيز النشر؛ ليس محتوى منشوراً.",
+    "tags": [
+      "حرف الباء",
+      "تعليم الحروف"
+    ]
+  },
+  "chapters": [
+    {
+      "startSeconds": 0,
+      "title": "مقدمة"
+    },
+    {
+      "startSeconds": 90,
+      "title": "التعلّم"
+    },
+    {
+      "startSeconds": 240,
+      "title": "مراجعة"
+    }
+  ],
+  "subtitles": {
+    "fileName": "b-letter-001.srt",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "language": "ar"
+  },
+  "thumbnail": {
+    "fileName": "b-letter-001.png",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "licenses": [
+    {
+      "asset": "original-character-svg",
+      "license": "owner-original",
+      "sourceUrl": "https://example.org/fixture/assets"
+    }
+  ],
+  "audienceReview": "owner-review-required",
+  "aiDisclosureReview": "owner-review-required",
+  "ownerReviewStatus": "awaiting-owner",
+  "externalUpload": false
+}

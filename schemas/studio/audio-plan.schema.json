@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arnob:studio:audio-plan:v1",
+  "title": "ARNOB audio plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "engine",
+    "modelSha256",
+    "vocosSha256",
+    "nfeStep",
+    "referencePcmSha256",
+    "seedSearch",
+    "segments",
+    "qaPolicy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "episodeId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "engine": {
+      "const": "SILMA"
+    },
+    "modelSha256": {
+      "const": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
+    },
+    "vocosSha256": {
+      "const": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a"
+    },
+    "nfeStep": {
+      "const": 16
+    },
+    "referencePcmSha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pistachio",
+        "hazelnut"
+      ],
+      "properties": {
+        "pistachio": {
+          "const": "724b5f6020aef1f87d0942d15cb2f6aa78a70fbbfbf86d2800cd2b99972a49cb"
+        },
+        "hazelnut": {
+          "const": "225479707276b3947c1e453da4074798b968183a2a969ceae0869ca69e14e9da"
+        }
+      }
+    },
+    "seedSearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSeeds",
+        "maxInternalSilenceSeconds",
+        "maxPeakAmplitude",
+        "durationToleranceSeconds"
+      ],
+      "properties": {
+        "maxSeeds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "maxInternalSilenceSeconds": {
+          "type": "number",
+          "exclusiveMaximum": 0.45
+        },
+        "maxPeakAmplitude": {
+          "type": "number",
+          "exclusiveMaximum": 0.95
+        },
+        "durationToleranceSeconds": {
+          "const": 0.3
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 160,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chunkId",
+          "speakerId",
+          "text",
+          "seed"
+        ],
+        "properties": {
+          "chunkId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+          },
+          "speakerId": {
+            "enum": [
+              "pistachio",
+              "hazelnut"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "expectedDurationSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 30
+          }
+        }
+      }
+    },
+    "qaPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSilenceSegmentSeconds",
+        "maxAvDurationDifferenceSeconds",
+        "silenceNoise",
+        "maxBlackSegmentSeconds"
+      ],
+      "properties": {
+        "maxSilenceSegmentSeconds": {
+          "const": 0.5
+        },
+        "maxAvDurationDifferenceSeconds": {
+          "const": 0.15
+        },
+        "silenceNoise": {
+          "const": "-50dB"
+        },
+        "maxBlackSegmentSeconds": {
+          "const": 0.25
+        }
+      }
+    }
+  }
+}

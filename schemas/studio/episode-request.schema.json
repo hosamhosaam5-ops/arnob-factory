@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:arnob:studio:episode-request:v1",
+  "title": "ARNOB episode request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "series",
+    "topic",
+    "ageGroup",
+    "contentType",
+    "format",
+    "targetDurationSeconds",
+    "maxRuns",
+    "spendLimitUsd",
+    "deliveryMode",
+    "externalUpload",
+    "ownerApproval"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "episodeId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "series": {
+      "enum": [
+        "arabic-letters",
+        "english-letters",
+        "arabic-numbers",
+        "english-numbers",
+        "animals",
+        "countries",
+        "stories",
+        "short-comedy"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "ageGroup": {
+      "enum": [
+        "3-5",
+        "6-8",
+        "9-12"
+      ]
+    },
+    "contentType": {
+      "enum": [
+        "educational",
+        "comedy"
+      ]
+    },
+    "format": {
+      "enum": [
+        "16:9",
+        "9:16"
+      ]
+    },
+    "targetDurationSeconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 300
+    },
+    "maxRuns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9
+    },
+    "spendLimitUsd": {
+      "const": 0
+    },
+    "deliveryMode": {
+      "const": "local-only"
+    },
+    "externalUpload": {
+      "const": false
+    },
+    "ownerApproval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean"
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        }
+      }
+    },
+    "requestedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "16:9"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "const": 300
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "9:16"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "minimum": 60,
+            "maximum": 180
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerApproval": {
+            "properties": {
+              "approved": {
+                "const": true
+              }
+            },
+            "required": [
+              "approved"
+            ]
+          }
+        },
+        "required": [
+          "ownerApproval"
+        ]
+      },
+      "then": {
+        "properties": {
+          "ownerApproval": {
+            "required": [
+              "approvedBy",
+              "approvedAt",
+              "evidenceRef"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

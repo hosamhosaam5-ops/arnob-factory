@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "ageGroup": "3-5",
+  "educationalGoal": "تمييز صوت حرف الباء وربطه بكلمة يومية مناسبة للعمر.",
+  "sources": [
+    {
+      "id": "fixture-source",
+      "title": "Structural test fixture only",
+      "url": "https://example.org/fixture/arabic-letter",
+      "readDate": "2026-11-29",
+      "license": "fixture-only"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-001",
+      "claim": "صياغة حقيقة تعليمية نموذجية لاستخدام التحقق البنيوي فقط.",
+      "status": "confirmed",
+      "sourceIds": []
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "بَاب",
+      "ageGroup": "3-5",
+      "meaning": "كلمة نموذجية في عينة اختبار بنيوية.",
+      "sourceIds": [
+        "fixture-source"
+      ]
+    }
+  ],
+  "avoid": [],
+  "pronunciationNotes": []
+}

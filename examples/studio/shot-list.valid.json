@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "b-letter-001",
+  "format": "16:9",
+  "width": 1280,
+  "height": 720,
+  "shots": [
+    {
+      "shotId": "shot-001",
+      "segmentId": "seg-001",
+      "durationSeconds": 3.2,
+      "scale": "medium",
+      "camera": "static",
+      "speakerExpression": "smile",
+      "action": "فستق يشير إلى حرف الباء.",
+      "background": "حديقة دافئة أصلية.",
+      "caption": "ب",
+      "captionContrastRatio": 4.8,
+      "mouthSync": "rms-driven",
+      "safeArea": {
+        "top": 0.06,
+        "right": 0.06,
+        "bottom": 0.08,
+        "left": 0.06
+      }
+    }
+  ]
+}

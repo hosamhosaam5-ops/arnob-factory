@@ -112,6 +112,47 @@
       "source": "https://github.com/ggml-org/whisper.cpp",
       "pinnedRevision": "c1a24047871444999b79f5e8612828f45881ae12",
       "status": "candidate selected for an Actions installation test in a later stage; not installed or executed"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "JSON Schema Draft 2020-12 contract validation",
+      "source": "https://pypi.org/project/jsonschema/4.26.0/",
+      "status": "top-level dependency pinned in scripts/requirements-studio.txt"
+    },
+    {
+      "name": "attrs",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "jsonschema required runtime dependency",
+      "source": "https://pypi.org/project/attrs/",
+      "status": "transitive; version resolved by pip and must be locked in the supply-chain stage"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "jsonschema required runtime dependency",
+      "source": "https://pypi.org/project/jsonschema-specifications/",
+      "status": "transitive; version resolved by pip and must be locked in the supply-chain stage"
+    },
+    {
+      "name": "referencing",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "jsonschema required runtime dependency",
+      "source": "https://pypi.org/project/referencing/",
+      "status": "transitive; version resolved by pip and must be locked in the supply-chain stage"
+    },
+    {
+      "name": "rpds-py",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "jsonschema required runtime dependency",
+      "source": "https://pypi.org/project/rpds-py/",
+      "status": "transitive; version resolved by pip and must be locked in the supply-chain stage"
     }
   ],
   "note": "The strict allowlist and the explicit request to consider OFL Arabic fonts conflict. The literal allowlist was retained; OFL is not accepted. FFmpeg and librsvg remain outside the allowlist and block the current video rendering stack. eSpeak NG is only historical provenance/optional helper tooling; the approved Method A path reuses committed PCM and does not regenerate references."
