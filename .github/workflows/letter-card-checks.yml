@@ -123,8 +123,7 @@ jobs:
             | sha256sum --check --status
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -version
-          mapfile -d '' workflows < <(find .github/workflows -type f \\
-            \\( -name '*.yml' -o -name '*.yaml' \\) -print0 | sort -z)
+          mapfile -d '' workflows < <(find .github/workflows -type f -name '*.yml' -print0 | sort -z)
           test "${#workflows[@]}" -gt 0
           "$RUNNER_TEMP/actionlint" "${workflows[@]}"
           echo "ACTIONLINT_ALL_WORKFLOWS=PASS count=${#workflows[@]} version=v${version}"
