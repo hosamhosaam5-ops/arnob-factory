@@ -58,6 +58,40 @@ class SilmaSeedTests(unittest.TestCase):
         self.assertEqual(silma.resolve_seed(3, None), 4245)
         self.assertEqual(silma.resolve_seed(3, 50123), 50123)
 
+    def test_auto_seed_defaults_to_eight_candidates_from_4242_plus_index(self):
+        self.assertEqual(silma.DEFAULT_MAX_SEEDS, 8)
+        self.assertEqual(silma.AUTO_SEED_ATTEMPTS, 8)
+        self.assertEqual(
+            silma.auto_seed_candidates(3),
+            [4245, 4246, 4247, 4248, 4249, 4250, 4251, 4252],
+        )
+        self.assertEqual(silma.auto_seed_candidates(3, 6)[-1], 4250)
+        with self.assertRaises(ValueError):
+            silma.auto_seed_candidates(3, 0)
+
+    def test_time_budget_and_all_existing_audio_thresholds_remain_unchanged(self):
+        self.assertEqual(silma.DEFAULT_TIME_BUDGET_SECONDS, 2090)
+        self.assertLess(silma.DEFAULT_TIME_BUDGET_SECONDS, 35 * 60)
+        self.assertEqual(silma.MAX_TIME_BUDGET_SECONDS, 2090)
+        self.assertEqual(silma.AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS, 0.45)
+        self.assertEqual(silma.AUTO_SEED_MAX_PEAK_AMPLITUDE, 0.95)
+        self.assertEqual(silma.AUTO_SEED_DURATION_TOLERANCE_SECONDS, 0.30)
+        self.assertEqual(evaluator.DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS, 0.45)
+        self.assertEqual(evaluator.DEFAULT_DURATION_TOLERANCE_SECONDS, 0.30)
+        self.assertEqual(evaluator.MINIMUM_SECONDS_PER_LETTER, 0.04)
+        self.assertEqual(evaluator.MAXIMUM_SECONDS_PER_LETTER, 0.12)
+        self.assertEqual(evaluator.MINIMUM_PEAK_AMPLITUDE_EXCLUSIVE, 0.01)
+        self.assertEqual(evaluator.MAXIMUM_PEAK_AMPLITUDE_EXCLUSIVE, 0.95)
+        self.assertEqual(evaluator.MINIMUM_RMS_AMPLITUDE_EXCLUSIVE, 0.01)
+
+    def test_checkpoint_restoration_ignores_an_empty_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(silma.restore_rejected_seed_checkpoints(
+                root, root, {"chunkId": "chunk-03", "speakerId": "pistachio", "text": "أَرْنَب"},
+                [4245, 4246], {"pistachio": {"pcmSha256": "expected"}},
+            ), ([], None))
+
     def test_invalid_seed_is_rejected(self):
         for seed in (-1, 2**31):
             with self.assertRaises(ValueError):
@@ -116,6 +150,21 @@ class SilmaSeedTests(unittest.TestCase):
         intervals = evaluator.parse_internal_silences(log, 2.552)
         self.assertEqual(len(intervals), 1)
         self.assertAlmostEqual(intervals[0]["durationSeconds"], 0.422)
+
+    def test_arabic_character_duration_window_contains_measured_chunk_three(self):
+        text = "أَلِف... أَرْنَب! أَرْنَبٌ صَغِيرٌ يَقْفِزُ."
+        minimum, maximum, mean = evaluator.duration_window(text, None, 0.30)
+        self.assertIsNone(mean)
+        self.assertLessEqual(minimum, 2.420917)
+        self.assertGreaterEqual(maximum, 2.420917)
+
+    def test_successful_same_text_durations_use_plus_minus_point_three_seconds(self):
+        minimum, maximum, mean = evaluator.duration_window(
+            "أَرْنَبٌ", [2.4, 2.6], 0.30
+        )
+        self.assertAlmostEqual(mean, 2.5)
+        self.assertAlmostEqual(minimum, 2.2)
+        self.assertAlmostEqual(maximum, 2.8)
 
     def test_single_chunk_merge_updates_only_target_and_preserves_other_hashes(self):
         with tempfile.TemporaryDirectory() as temporary:
