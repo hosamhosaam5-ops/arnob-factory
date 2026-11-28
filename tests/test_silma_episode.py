@@ -58,15 +58,38 @@ class SilmaSeedTests(unittest.TestCase):
         self.assertEqual(silma.resolve_seed(3, None), 4245)
         self.assertEqual(silma.resolve_seed(3, 50123), 50123)
 
-    def test_auto_seed_sequence_is_exactly_five_candidates_from_4242_plus_index(self):
-        self.assertEqual(silma.auto_seed_candidates(3), [4245, 4246, 4247, 4248, 4249])
-        self.assertEqual(len(silma.auto_seed_candidates(3)), 5)
+    def test_auto_seed_defaults_to_eight_candidates_from_4242_plus_index(self):
+        self.assertEqual(silma.DEFAULT_MAX_SEEDS, 8)
+        self.assertEqual(silma.AUTO_SEED_ATTEMPTS, 8)
+        self.assertEqual(
+            silma.auto_seed_candidates(3),
+            [4245, 4246, 4247, 4248, 4249, 4250, 4251, 4252],
+        )
+        self.assertEqual(silma.auto_seed_candidates(3, 6)[-1], 4250)
+        with self.assertRaises(ValueError):
+            silma.auto_seed_candidates(3, 0)
 
-    def test_auto_seed_run_chunk_cap_preserves_forty_minute_budget(self):
-        self.assertEqual(silma.AUTO_SEED_ATTEMPTS, 5)
-        self.assertEqual(silma.AUTO_SEED_MAX_CHUNKS_PER_RUN, 16)
-        self.assertEqual(silma.AUTO_SEED_ATTEMPTS * silma.AUTO_SEED_MAX_CHUNKS_PER_RUN * 23, 1840)
-        self.assertLess(1840, 40 * 60)
+    def test_time_budget_and_all_existing_audio_thresholds_remain_unchanged(self):
+        self.assertEqual(silma.DEFAULT_TIME_BUDGET_SECONDS, 35 * 60)
+        self.assertEqual(silma.MAX_TIME_BUDGET_SECONDS, 35 * 60)
+        self.assertEqual(silma.AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS, 0.45)
+        self.assertEqual(silma.AUTO_SEED_MAX_PEAK_AMPLITUDE, 0.95)
+        self.assertEqual(silma.AUTO_SEED_DURATION_TOLERANCE_SECONDS, 0.30)
+        self.assertEqual(evaluator.DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS, 0.45)
+        self.assertEqual(evaluator.DEFAULT_DURATION_TOLERANCE_SECONDS, 0.30)
+        self.assertEqual(evaluator.MINIMUM_SECONDS_PER_LETTER, 0.04)
+        self.assertEqual(evaluator.MAXIMUM_SECONDS_PER_LETTER, 0.12)
+        self.assertEqual(evaluator.MINIMUM_PEAK_AMPLITUDE_EXCLUSIVE, 0.01)
+        self.assertEqual(evaluator.MAXIMUM_PEAK_AMPLITUDE_EXCLUSIVE, 0.95)
+        self.assertEqual(evaluator.MINIMUM_RMS_AMPLITUDE_EXCLUSIVE, 0.01)
+
+    def test_checkpoint_restoration_ignores_an_empty_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertEqual(silma.restore_rejected_seed_checkpoints(
+                root, root, {"chunkId": "chunk-03", "speakerId": "pistachio", "text": "أَرْنَب"},
+                [4245, 4246], {"pistachio": {"pcmSha256": "expected"}},
+            ), ([], None))
 
     def test_invalid_seed_is_rejected(self):
         for seed in (-1, 2**31):

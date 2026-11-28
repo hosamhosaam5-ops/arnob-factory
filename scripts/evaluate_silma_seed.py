@@ -9,6 +9,14 @@ import json
 import re
 import subprocess
 from pathlib import Path
+
+DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS = 0.45
+DEFAULT_DURATION_TOLERANCE_SECONDS = 0.30
+MINIMUM_SECONDS_PER_LETTER = 0.04
+MAXIMUM_SECONDS_PER_LETTER = 0.12
+MINIMUM_PEAK_AMPLITUDE_EXCLUSIVE = 0.01
+MAXIMUM_PEAK_AMPLITUDE_EXCLUSIVE = 0.95
+MINIMUM_RMS_AMPLITUDE_EXCLUSIVE = 0.01
 from typing import Any
 
 
@@ -53,7 +61,7 @@ def duration_window(
     # Arabic TTS duration estimate: 0.04–0.12 seconds per written letter.
     # Broad bounds accommodate pauses and speaking-rate variation while rejecting
     # clearly truncated or abnormally elongated candidates.
-    return max(0.8, letter_count * 0.04), max(1.0, letter_count * 0.12), None
+    return max(0.8, letter_count * MINIMUM_SECONDS_PER_LETTER), max(1.0, letter_count * MAXIMUM_SECONDS_PER_LETTER), None
 
 
 def analyze_candidate(
@@ -62,8 +70,8 @@ def analyze_candidate(
     manifest_path: Path,
     chunk_id: str,
     expected_duration: float | None = 2.54,
-    duration_tolerance: float = 0.30,
-    maximum_internal_silence: float = 0.45,
+    duration_tolerance: float = DEFAULT_DURATION_TOLERANCE_SECONDS,
+    maximum_internal_silence: float = DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS,
     source_text: str = "",
     successful_durations: list[float] | None = None,
 ) -> dict[str, Any]:
@@ -125,8 +133,8 @@ def analyze_candidate(
 
     passes_duration = minimum_duration <= duration <= maximum_duration
     passes_silence = longest < maximum_internal_silence
-    passes_peak = 0.01 < peak < 0.95
-    passes_rms = rms > 0.01
+    passes_peak = MINIMUM_PEAK_AMPLITUDE_EXCLUSIVE < peak < MAXIMUM_PEAK_AMPLITUDE_EXCLUSIVE
+    passes_rms = rms > MINIMUM_RMS_AMPLITUDE_EXCLUSIVE
     passes_signal = passes_peak and passes_rms
     passed = passes_duration and passes_silence and passes_signal
     return {
@@ -162,8 +170,8 @@ def main() -> int:
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--chunk-id", required=True)
     parser.add_argument("--expected-duration", type=float)
-    parser.add_argument("--duration-tolerance", type=float, default=0.30)
-    parser.add_argument("--maximum-internal-silence", type=float, default=0.45)
+    parser.add_argument("--duration-tolerance", type=float, default=DEFAULT_DURATION_TOLERANCE_SECONDS)
+    parser.add_argument("--maximum-internal-silence", type=float, default=DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS)
     parser.add_argument("--source-text", default="")
     parser.add_argument("--successful-duration", type=float, action="append", default=[])
     args = parser.parse_args()

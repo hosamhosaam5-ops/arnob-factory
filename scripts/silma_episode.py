@@ -45,8 +45,14 @@ PERSONAS = {
 CHUNKS: list[dict[str, str]] = []
 EPISODE_ID = "letter-alif"
 SCRIPT_MANIFEST_SHA256 = ""
-AUTO_SEED_ATTEMPTS = 5
+DEFAULT_MAX_SEEDS = 8
+AUTO_SEED_ATTEMPTS = DEFAULT_MAX_SEEDS
 AUTO_SEED_MAX_CHUNKS_PER_RUN = 16
+DEFAULT_TIME_BUDGET_SECONDS = 35 * 60
+MAX_TIME_BUDGET_SECONDS = 35 * 60
+AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS = 0.45
+AUTO_SEED_MAX_PEAK_AMPLITUDE = 0.95
+AUTO_SEED_DURATION_TOLERANCE_SECONDS = 0.30
 
 
 def select_chunks(
@@ -128,10 +134,12 @@ def authorize_run_event(
 
 
 
-def auto_seed_candidates(index: int) -> list[int]:
-    """Return the five explicitly approved candidate seeds for a one-based chunk index."""
+def auto_seed_candidates(index: int, max_seeds: int = DEFAULT_MAX_SEEDS) -> list[int]:
+    """Return a bounded ascending seed sequence for a one-based chunk index."""
+    if not 1 <= max_seeds <= 32:
+        raise ValueError("max_seeds must be between 1 and 32")
     base = resolve_seed(index, None)
-    return [base + offset for offset in range(AUTO_SEED_ATTEMPTS)]
+    return [base + offset for offset in range(max_seeds)]
 
 
 def pcm_sha256(path: Path) -> tuple[str, int, int, int, int]:
@@ -412,6 +420,154 @@ def load_audio_via_soundfile(
     return torch.from_numpy(data), int(sample_rate)
 
 
+def restore_rejected_seed_checkpoints(
+    resume_dir: Path | None,
+    root: Path,
+    chunk: dict[str, str],
+    candidate_seeds: list[int],
+    reference_details: dict[str, dict[str, Any]],
+) -> tuple[list[dict[str, Any]], str | None]:
+    """Restore and re-evaluate only verified, previously rejected candidates."""
+    if resume_dir is None or not resume_dir.is_dir():
+        return [], None
+
+    matches: list[tuple[Path, dict[str, Any]]] = []
+    for manifest_path in resume_dir.rglob("manifest.json"):
+        try:
+            payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            payload.get("episodeId") == EPISODE_ID
+            and payload.get("episodeScriptSha256") == SCRIPT_MANIFEST_SHA256
+            and payload.get("selectedChunkId") == chunk["chunkId"]
+            and payload.get("autoSeed") is True
+            and isinstance(payload.get("autoSeedTrials", {}).get(chunk["chunkId"]), list)
+        ):
+            matches.append((manifest_path, payload))
+
+    if not matches:
+        return [], None
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected one resumable checkpoint manifest; found {len(matches)}")
+
+    checkpoint_path, checkpoint = matches[0]
+    previous_weights = checkpoint.get("weights", {})
+    if (
+        previous_weights.get("silma", {}).get("sha256") != EXPECTED_MODEL_SHA256
+        or previous_weights.get("vocos", {}).get("sha256") != EXPECTED_VOCODER_SHA256
+        or previous_weights.get("silma", {}).get("verifiedBeforeInference") is not True
+        or previous_weights.get("vocos", {}).get("verifiedBeforeInference") is not True
+    ):
+        raise RuntimeError("Resume checkpoint rejected: model-weight identity is missing or mismatched")
+
+    speaker = chunk["speakerId"]
+    expected_pcm = reference_details[speaker]["pcmSha256"]
+    previous_pcm = checkpoint.get("references", {}).get(speaker, {}).get("pcmSha256")
+    if previous_pcm != expected_pcm:
+        raise RuntimeError("Resume checkpoint rejected: approved PCM reference fingerprint changed")
+
+    previous_trials = checkpoint["autoSeedTrials"][chunk["chunkId"]]
+    if len(previous_trials) > len(candidate_seeds):
+        raise RuntimeError("Resume checkpoint contains more attempts than the current --max-seeds limit")
+    expected_prefix = candidate_seeds[:len(previous_trials)]
+    actual_seeds = [item.get("seed") for item in previous_trials]
+    if actual_seeds != expected_prefix:
+        raise RuntimeError(
+            f"Resume checkpoint seed sequence mismatch: expected {expected_prefix}, found {actual_seeds}"
+        )
+    if any(item.get("pass") is True for item in previous_trials):
+        raise RuntimeError("Resume checkpoint contains a passing seed; selected output must be reviewed, not regenerated")
+
+    source_root = checkpoint_path.parent
+    restored: list[dict[str, Any]] = []
+    for attempt_number, prior in enumerate(previous_trials, start=1):
+        seed = int(prior["seed"])
+        relative_wav = Path(str(prior.get("candidateWav", "")))
+        relative_mp3 = Path(str(prior.get("candidateMp3", "")))
+        for relative in (relative_wav, relative_mp3):
+            if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                raise RuntimeError("Resume checkpoint rejected: unsafe candidate media path")
+        source_wav, source_mp3 = source_root / relative_wav, source_root / relative_mp3
+        source_candidate_manifest = (
+            source_root / "auto-seed-trials" / chunk["chunkId"] / f"seed-{seed}.manifest.json"
+        )
+        if not source_wav.is_file() or not source_mp3.is_file() or not source_candidate_manifest.is_file():
+            raise RuntimeError(f"Resume checkpoint is incomplete for seed {seed}")
+
+        candidate_manifest = json.loads(source_candidate_manifest.read_text(encoding="utf-8"))
+        candidates = [
+            item for item in candidate_manifest.get("completedChunks", [])
+            if item.get("chunkId") == chunk["chunkId"]
+        ]
+        if len(candidates) != 1:
+            raise RuntimeError(f"Resume checkpoint candidate manifest is invalid for seed {seed}")
+        candidate_item = candidates[0]
+        if (
+            candidate_item.get("speakerId") != speaker
+            or candidate_item.get("text") != chunk["text"]
+            or candidate_item.get("settings", {}).get("seed") != seed
+        ):
+            raise RuntimeError(f"Resume checkpoint script/voice/seed mismatch for seed {seed}")
+
+        target_wav, target_mp3 = root / relative_wav, root / relative_mp3
+        target_manifest = root / "auto-seed-trials" / chunk["chunkId"] / f"seed-{seed}.manifest.json"
+        target_wav.parent.mkdir(parents=True, exist_ok=True)
+        target_mp3.parent.mkdir(parents=True, exist_ok=True)
+        target_manifest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_wav, target_wav)
+        shutil.copy2(source_mp3, target_mp3)
+        shutil.copy2(source_candidate_manifest, target_manifest)
+
+        evaluated = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).with_name("evaluate_silma_seed.py")),
+                "--mp3", str(target_mp3),
+                "--wav", str(target_wav),
+                "--manifest", str(target_manifest),
+                "--chunk-id", chunk["chunkId"],
+                "--maximum-internal-silence", str(AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS),
+                "--duration-tolerance", str(AUTO_SEED_DURATION_TOLERANCE_SECONDS),
+                "--source-text", chunk["text"],
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if evaluated.returncode not in (0, 1):
+            raise RuntimeError(f"Checkpoint candidate evaluation failed for seed {seed}: {evaluated.stderr[-2000:]}")
+        evaluation = json.loads(evaluated.stdout)
+        if evaluation.get("pass") is True or prior.get("pass") is True:
+            raise RuntimeError(
+                f"Resume checkpoint candidate seed {seed} passes now; stop for explicit artifact review"
+            )
+
+        trial = {
+            "attempt": attempt_number,
+            "seed": seed,
+            "durationSeconds": evaluation.get("durationSeconds"),
+            "longestInternalSilenceSeconds": evaluation.get("longestInternalSilenceSeconds"),
+            "peakAmplitude": evaluation.get("peakAmplitude"),
+            "rmsAmplitude": evaluation.get("rmsAmplitude"),
+            "passesDuration": evaluation.get("passesDuration"),
+            "passesInternalSilence": evaluation.get("passesInternalSilence"),
+            "passesPeakAmplitude": evaluation.get("passesPeakAmplitude"),
+            "passesRms": evaluation.get("passesRms"),
+            "pass": False,
+            "durationPolicy": evaluation.get("durationPolicy"),
+            "candidateWav": relative_wav.as_posix(),
+            "candidateMp3": relative_mp3.as_posix(),
+            "resumedCheckpoint": True,
+        }
+        restored.append(trial)
+        print("AUTO_SEED_RESUMED_TRIAL " + json.dumps(
+            {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=False
+        ), flush=True)
+
+    return restored, sha256_file(checkpoint_path)
+
+
 def run_real(
     root: Path,
     references_dir: Path,
@@ -419,6 +575,9 @@ def run_real(
     selected_chunk_id: str | None = None,
     seed_override: int | None = None,
     auto_seed: bool = False,
+    max_seeds: int = DEFAULT_MAX_SEEDS,
+    time_budget_seconds: int = DEFAULT_TIME_BUDGET_SECONDS,
+    resume_dir: Path | None = None,
 ) -> int:
     active_chunks = select_chunks(CHUNKS, selected_chunk_id)
     if len(active_chunks) > AUTO_SEED_MAX_CHUNKS_PER_RUN:
@@ -441,7 +600,7 @@ def run_real(
             "attempt": int(os.environ.get("GITHUB_RUN_ATTEMPT", "0")),
             "runId": os.environ.get("GITHUB_RUN_ID", ""),
             "automaticRetry": False,
-            "timeoutMinutes": 60,
+            "timeoutMinutes": 35,
         },
         "scriptedWords": sum(len(item["text"].split()) for item in active_chunks),
         "episodeScriptSha256": SCRIPT_MANIFEST_SHA256,
@@ -451,13 +610,17 @@ def run_real(
         "selectedChunkId": selected_chunk_id,
         "seedOverride": seed_override,
         "autoSeed": auto_seed,
+        "maxSeeds": max_seeds,
+        "timeBudgetSeconds": time_budget_seconds,
         "autoSeedPolicy": {
-            "attemptsPerChunk": AUTO_SEED_ATTEMPTS,
+            "attemptsPerChunk": max_seeds,
+            "maxSeeds": max_seeds,
             "maximumChunksPerRun": AUTO_SEED_MAX_CHUNKS_PER_RUN,
-            "maximumEstimatedInferenceCalls": AUTO_SEED_ATTEMPTS * AUTO_SEED_MAX_CHUNKS_PER_RUN,
-            "maximumSilenceSecondsExclusive": 0.45,
-            "maximumPeakAmplitudeExclusive": 0.95,
-            "durationToleranceSeconds": 0.30,
+            "maximumEstimatedInferenceCalls": max_seeds * AUTO_SEED_MAX_CHUNKS_PER_RUN,
+            "maximumSilenceSecondsExclusive": AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS,
+            "maximumPeakAmplitudeExclusive": AUTO_SEED_MAX_PEAK_AMPLITUDE,
+            "durationToleranceSeconds": AUTO_SEED_DURATION_TOLERANCE_SECONDS,
+            "timeBudgetSeconds": time_budget_seconds,
         },
         "completedChunks": [],
         "weights": {},
@@ -639,12 +802,40 @@ def run_real(
             trial_records: list[dict[str, Any]] = []
             successful_durations: list[float] = []
             if auto_seed:
-                candidate_seeds = auto_seed_candidates(index)
+                candidate_seeds = auto_seed_candidates(index, max_seeds)
+                restored, resume_manifest_sha = restore_rejected_seed_checkpoints(
+                    resume_dir, root, chunk, candidate_seeds, reference_details
+                )
+                trial_records.extend(restored)
+                if restored:
+                    manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
+                    manifest["resumeSourceManifestSha256"] = resume_manifest_sha
+                    save_progress(root, manifest)
             else:
                 candidate_seeds = [resolve_seed(index, seed_override)]
+                restored = []
+            resumed_by_seed = {item["seed"]: item for item in restored}
 
             chosen: dict[str, Any] | None = None
             for attempt_number, inference_seed in enumerate(candidate_seeds, start=1):
+                if time.perf_counter() - started >= time_budget_seconds:
+                    manifest["status"] = "paused-time-budget"
+                    manifest["pausedAt"] = datetime.now(timezone.utc).isoformat()
+                    manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
+                    save_progress(root, manifest)
+                    print(
+                        "AUTO_SEED_PAUSED " + json.dumps({
+                            "chunkId": chunk["chunkId"],
+                            "completedSeeds": [item["seed"] for item in trial_records],
+                            "nextSeed": inference_seed,
+                            "timeBudgetSeconds": time_budget_seconds,
+                            "jobElapsedSeconds": round(time.perf_counter() - started, 3),
+                        }, ensure_ascii=False),
+                        flush=True,
+                    )
+                    return 0
+                if inference_seed in resumed_by_seed:
+                    continue
                 trial_dir = root / "auto-seed-trials" / chunk["chunkId"]
                 trial_dir.mkdir(parents=True, exist_ok=True)
                 candidate_wav = trial_dir / f"seed-{inference_seed}.wav"
@@ -699,8 +890,8 @@ def run_real(
                     "--wav", str(candidate_wav),
                     "--manifest", str(candidate_manifest_path),
                     "--chunk-id", chunk["chunkId"],
-                    "--maximum-internal-silence", "0.45",
-                    "--duration-tolerance", "0.30",
+                    "--maximum-internal-silence", str(AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS),
+                    "--duration-tolerance", str(AUTO_SEED_DURATION_TOLERANCE_SECONDS),
                     "--source-text", chunk["text"],
                 ]
                 for successful_duration in successful_durations:
@@ -739,6 +930,14 @@ def run_real(
                     "candidateMp3": str(candidate_mp3.relative_to(root)),
                 }
                 trial_records.append(trial)
+                manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
+                manifest["lastCompletedSeedCheckpoint"] = {
+                    "chunkId": chunk["chunkId"],
+                    "seed": inference_seed,
+                    "candidateWavSha256": wav_meta["sha256"],
+                    "candidateMp3Sha256": mp3_meta["sha256"],
+                }
+                save_progress(root, manifest)
                 print(
                     "AUTO_SEED_TRIAL " + json.dumps(
                         {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=False
@@ -957,8 +1156,11 @@ def main() -> int:
     parser.add_argument(
         "--auto-seed",
         action="store_true",
-        help="Try exactly five deterministic seeds per chunk and keep the first candidate passing every strict gate.",
+        help="Try bounded ascending deterministic seeds and keep the first candidate passing every strict gate.",
     )
+    parser.add_argument("--max-seeds", type=int, default=DEFAULT_MAX_SEEDS)
+    parser.add_argument("--time-budget-seconds", type=int, default=DEFAULT_TIME_BUDGET_SECONDS)
+    parser.add_argument("--resume-from", help="Directory containing a previous checkpoint artifact.")
     args = parser.parse_args()
 
     global CHUNKS, EPISODE_ID, SCRIPT_MANIFEST_SHA256
@@ -983,6 +1185,12 @@ def main() -> int:
         if not isinstance(source_text, str) or not source_text.strip():
             raise RuntimeError(f"Missing Arabic source text in chunk {index + 1}")
         ids.add(chunk_id)
+    if not 1 <= args.max_seeds <= 32:
+        raise RuntimeError("--max-seeds must be between 1 and 32")
+    if not 1 <= args.time_budget_seconds <= MAX_TIME_BUDGET_SECONDS:
+        raise RuntimeError("--time-budget-seconds must be between 1 and 2100")
+    if args.resume_from is not None and (not args.auto_seed or args.only_chunk_id is None):
+        raise RuntimeError("--resume-from requires --auto-seed and --only-chunk-id")
     if args.seed is not None and args.only_chunk_id is None:
         raise RuntimeError("--seed requires --only-chunk-id")
     if args.seed is not None and args.auto_seed:
@@ -1017,6 +1225,9 @@ def main() -> int:
         args.only_chunk_id,
         args.seed,
         args.auto_seed,
+        args.max_seeds,
+        args.time_budget_seconds,
+        Path(args.resume_from).resolve() if args.resume_from else None,
     )
 
 
