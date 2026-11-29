@@ -39,16 +39,17 @@ jobs:
           ruff_status=$?
           set -e
           python3 - <<'PY'
-          import re
           from pathlib import Path
 
           lines = Path("ruff-scan.log").read_text(encoding="utf-8", errors="replace").splitlines()
-          pattern = re.compile(r"^(.+\\.py):(\\d+):(\\d+):\\s+(\\S+)")
-          diagnostics = [pattern.match(line) for line in lines]
-          matched = [match for match in diagnostics if match]
+          matched = []
+          for diagnostic in lines:
+              parts = diagnostic.split(":", 3)
+              if len(parts) == 4 and parts[0].endswith(".py"):
+                  rule = parts[3].strip().split()[0]
+                  matched.append((parts[0], parts[1], parts[2], rule))
           print(f"RUFF_DIAGNOSTICS count={len(matched)}")
-          for match in matched:
-              file_name, line, column, rule = match.groups()
+          for file_name, line, column, rule in matched:
               print(f"RUFF_DIAGNOSTIC file={file_name} line={line} column={column} rule={rule}")
           PY
           compile_status=0
