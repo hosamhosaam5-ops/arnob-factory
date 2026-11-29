@@ -126,6 +126,24 @@ class WriterValidationTests(unittest.TestCase):
         self.assertTrue(bad_err.getvalue().isascii(), "W_TEST_CLI_STDERR_ASCII")
 
 
+    def test_rejects_segment_over_six_seconds(self) -> None:
+        data = load_script("studio/scripts/letter-b.json")
+        data["segments"][0]["durationSeconds"] = 6.01
+        self.assertIn("W012", validate_script(data), "W_TEST_HARD_DURATION")
+
+    def test_rejects_focus_word_without_interaction_cue(self) -> None:
+        data = load_script("studio/scripts/letter-b.json")
+        data["segments"][5].pop("interaction", None)
+        self.assertIn("W015", validate_script(data), "W_TEST_FOCUS_CUE")
+
+    def test_rejects_blocked_lexicon_term(self) -> None:
+        data = load_script("studio/scripts/letter-b.json")
+        data["segments"][0]["rawText"] = "قتل"
+        data["segments"][0]["diacritizedText"] = "قَتْل"
+        errors = validate_script(data)
+        self.assertTrue(errors, "W_TEST_BLOCKED")
+
+
 class DurationEstimatorTests(unittest.TestCase):
     def test_ols_is_reproducible_from_eight_alif_samples(self) -> None:
         calibration = json.loads(
