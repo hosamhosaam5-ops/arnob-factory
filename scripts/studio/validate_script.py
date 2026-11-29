@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-import sys
 sys.path.insert(0, str(ROOT / "scripts"))
 from studio.validate_contracts import validate_document  # noqa: E402
 from studio.validate_research_brief import validate_brief  # noqa: E402
