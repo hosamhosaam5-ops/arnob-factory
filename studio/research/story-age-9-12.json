@@ -33,7 +33,8 @@
       "meaningStatus": "source-sense",
       "sourceIds": [
         "wd-lexeme-l1551422"
-      ]
+      ],
+      "meaning": "home / house in Palestinian Arabic (apc)"
     }
   ],
   "normalizationPolicy": "For first-letter comparison only, strip U+064B–U+065F and U+0670, remove tatweel U+0640, map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي, and ى to ي. Display text is never rewritten.",
@@ -43,5 +44,12 @@
     "brands",
     "politics",
     "sectarian_religion"
+  ],
+  "avoid": [
+    "Do not label this regional lexeme as Modern Standard Arabic.",
+    "No real-world claims are made by the fictional story template."
+  ],
+  "pronunciationNotes": [
+    "Retain the recorded Palestinian Arabic (apc) variety label."
   ]
 }
