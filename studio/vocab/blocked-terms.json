@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ],
+  "blockedTerms": [
+    "عنف",
+    "سلاح",
+    "قتل",
+    "دم",
+    "رعب",
+    "كابوس",
+    "حرب",
+    "تخويف"
+  ],
+  "scope": "Exact token matching only; semantic human review remains required."
+}
