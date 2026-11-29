@@ -59,90 +59,6 @@
       "segmentId": "seg-005",
       "order": 5,
       "speakerId": "fistak",
-      "rawText": "فكرة جميلة يا فستق",
-      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-006",
-      "order": 6,
-      "speakerId": "bondoq",
-      "rawText": "تفاح جميل",
-      "diacritizedText": "تُفَّاح جَمِيلٍ",
-      "emotion": "encouraging",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0,
-      "interaction": {
-        "kind": "sfx",
-        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
-      }
-    },
-    {
-      "segmentId": "seg-007",
-      "order": 7,
-      "speakerId": "fistak",
-      "rawText": "تربته ناعمة وغنية",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-008",
-      "order": 8,
-      "speakerId": "bondoq",
-      "rawText": "تصله اشعة الشمس",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-009",
-      "order": 9,
-      "speakerId": "fistak",
-      "rawText": "وتكون تربته ناعمة",
-      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-010",
-      "order": 10,
-      "speakerId": "bondoq",
-      "rawText": "بجيب الماء وانت احفر حفرة",
-      "diacritizedText": "بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-011",
-      "order": 11,
-      "speakerId": "fistak",
-      "rawText": "ضع البذرة في وسطها برفق",
-      "diacritizedText": "ضَعِ الْبَذْرَةَ فِي وَسَطِهَا بِرِفْقٍ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-012",
-      "order": 12,
-      "speakerId": "bondoq",
-      "rawText": "سقيتها قليلا من الماء",
-      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-013",
-      "order": 13,
-      "speakerId": "fistak",
       "rawText": "هل تفاح جميل؟",
       "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
       "emotion": "curious",
@@ -154,11 +70,99 @@
       }
     },
     {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "تفاح جميل",
+      "diacritizedText": "تُفَّاح جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "هل تفاح جميل؟",
+      "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "بيت فستق جميل",
+      "diacritizedText": "بَيت فُسْتُقُ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
       "segmentId": "seg-014",
       "order": 14,
       "speakerId": "bondoq",
-      "rawText": "فالنبات يحتاج وقت وصبر",
-      "diacritizedText": "فَالنَّبَاتُ يَحْتَاجُ وَقْتٍ وَصَبْرٍ",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -167,8 +171,8 @@
       "segmentId": "seg-015",
       "order": 15,
       "speakerId": "fistak",
-      "rawText": "كل شيء جميل يكبر بالعناية",
-      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ يَكْبُرُ بِالْعِنَايَةِ",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -225,90 +229,6 @@
       "segmentId": "seg-020",
       "order": 20,
       "speakerId": "bondoq",
-      "rawText": "فكرة جميلة يا فستق",
-      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-021",
-      "order": 21,
-      "speakerId": "fistak",
-      "rawText": "تفاح جميل",
-      "diacritizedText": "تُفَّاح جَمِيلٍ",
-      "emotion": "encouraging",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0,
-      "interaction": {
-        "kind": "sfx",
-        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
-      }
-    },
-    {
-      "segmentId": "seg-022",
-      "order": 22,
-      "speakerId": "bondoq",
-      "rawText": "تربته ناعمة وغنية",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-023",
-      "order": 23,
-      "speakerId": "fistak",
-      "rawText": "تصله اشعة الشمس",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-024",
-      "order": 24,
-      "speakerId": "bondoq",
-      "rawText": "وتكون تربته ناعمة",
-      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-025",
-      "order": 25,
-      "speakerId": "fistak",
-      "rawText": "بجيب الماء وانت احفر حفرة",
-      "diacritizedText": "بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-026",
-      "order": 26,
-      "speakerId": "bondoq",
-      "rawText": "ضع البذرة في وسطها برفق",
-      "diacritizedText": "ضَعِ الْبَذْرَةَ فِي وَسَطِهَا بِرِفْقٍ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-027",
-      "order": 27,
-      "speakerId": "fistak",
-      "rawText": "سقيتها قليلا من الماء",
-      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-028",
-      "order": 28,
-      "speakerId": "bondoq",
       "rawText": "هل تفاح جميل؟",
       "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
       "emotion": "curious",
@@ -320,11 +240,99 @@
       }
     },
     {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "تفاح جميل",
+      "diacritizedText": "تُفَّاح جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "هل تفاح جميل؟",
+      "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "fistak",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-026",
+      "order": 26,
+      "speakerId": "bondoq",
+      "rawText": "بيت فستق جميل",
+      "diacritizedText": "بَيت فُسْتُقُ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-027",
+      "order": 27,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-028",
+      "order": 28,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
       "segmentId": "seg-029",
       "order": 29,
       "speakerId": "fistak",
-      "rawText": "فالنبات يحتاج وقت وصبر",
-      "diacritizedText": "فَالنَّبَاتُ يَحْتَاجُ وَقْتٍ وَصَبْرٍ",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
       "emotion": "happy",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -333,8 +341,8 @@
       "segmentId": "seg-030",
       "order": 30,
       "speakerId": "bondoq",
-      "rawText": "كل شيء جميل يكبر بالعناية",
-      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ يَكْبُرُ بِالْعِنَايَةِ",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -391,90 +399,6 @@
       "segmentId": "seg-035",
       "order": 35,
       "speakerId": "fistak",
-      "rawText": "فكرة جميلة يا فستق",
-      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-036",
-      "order": 36,
-      "speakerId": "bondoq",
-      "rawText": "تفاح جميل",
-      "diacritizedText": "تُفَّاح جَمِيلٍ",
-      "emotion": "encouraging",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0,
-      "interaction": {
-        "kind": "sfx",
-        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
-      }
-    },
-    {
-      "segmentId": "seg-037",
-      "order": 37,
-      "speakerId": "fistak",
-      "rawText": "تربته ناعمة وغنية",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-038",
-      "order": 38,
-      "speakerId": "bondoq",
-      "rawText": "تصله اشعة الشمس",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-039",
-      "order": 39,
-      "speakerId": "fistak",
-      "rawText": "وتكون تربته ناعمة",
-      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-040",
-      "order": 40,
-      "speakerId": "bondoq",
-      "rawText": "بجيب الماء وانت احفر حفرة",
-      "diacritizedText": "بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-041",
-      "order": 41,
-      "speakerId": "fistak",
-      "rawText": "ضع البذرة في وسطها برفق",
-      "diacritizedText": "ضَعِ الْبَذْرَةَ فِي وَسَطِهَا بِرِفْقٍ",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-042",
-      "order": 42,
-      "speakerId": "bondoq",
-      "rawText": "سقيتها قليلا من الماء",
-      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-043",
-      "order": 43,
-      "speakerId": "fistak",
       "rawText": "هل تفاح جميل؟",
       "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
       "emotion": "curious",
@@ -486,11 +410,99 @@
       }
     },
     {
+      "segmentId": "seg-036",
+      "order": 36,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-037",
+      "order": 37,
+      "speakerId": "fistak",
+      "rawText": "تفاح جميل",
+      "diacritizedText": "تُفَّاح جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-038",
+      "order": 38,
+      "speakerId": "bondoq",
+      "rawText": "هل تفاح جميل؟",
+      "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-039",
+      "order": 39,
+      "speakerId": "fistak",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-040",
+      "order": 40,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-041",
+      "order": 41,
+      "speakerId": "fistak",
+      "rawText": "بيت فستق جميل",
+      "diacritizedText": "بَيت فُسْتُقُ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-042",
+      "order": 42,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-043",
+      "order": 43,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
       "segmentId": "seg-044",
       "order": 44,
       "speakerId": "bondoq",
-      "rawText": "فالنبات يحتاج وقت وصبر",
-      "diacritizedText": "فَالنَّبَاتُ يَحْتَاجُ وَقْتٍ وَصَبْرٍ",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -499,8 +511,8 @@
       "segmentId": "seg-045",
       "order": 45,
       "speakerId": "fistak",
-      "rawText": "كل شيء جميل يكبر بالعناية",
-      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ يَكْبُرُ بِالْعِنَايَةِ",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
       "emotion": "happy",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -557,90 +569,6 @@
       "segmentId": "seg-050",
       "order": 50,
       "speakerId": "bondoq",
-      "rawText": "فكرة جميلة يا فستق",
-      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-051",
-      "order": 51,
-      "speakerId": "fistak",
-      "rawText": "تفاح جميل",
-      "diacritizedText": "تُفَّاح جَمِيلٍ",
-      "emotion": "encouraging",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0,
-      "interaction": {
-        "kind": "sfx",
-        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
-      }
-    },
-    {
-      "segmentId": "seg-052",
-      "order": 52,
-      "speakerId": "bondoq",
-      "rawText": "تربته ناعمة وغنية",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-053",
-      "order": 53,
-      "speakerId": "fistak",
-      "rawText": "تصله اشعة الشمس",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-054",
-      "order": 54,
-      "speakerId": "bondoq",
-      "rawText": "وتكون تربته ناعمة",
-      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-055",
-      "order": 55,
-      "speakerId": "fistak",
-      "rawText": "بجيب الماء وانت احفر حفرة",
-      "diacritizedText": "بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-056",
-      "order": 56,
-      "speakerId": "bondoq",
-      "rawText": "ضع البذرة في وسطها برفق",
-      "diacritizedText": "ضَعِ الْبَذْرَةَ فِي وَسَطِهَا بِرِفْقٍ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-057",
-      "order": 57,
-      "speakerId": "fistak",
-      "rawText": "سقيتها قليلا من الماء",
-      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-058",
-      "order": 58,
-      "speakerId": "bondoq",
       "rawText": "هل تفاح جميل؟",
       "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
       "emotion": "curious",
@@ -652,11 +580,99 @@
       }
     },
     {
+      "segmentId": "seg-051",
+      "order": 51,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-052",
+      "order": 52,
+      "speakerId": "bondoq",
+      "rawText": "تفاح جميل",
+      "diacritizedText": "تُفَّاح جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-053",
+      "order": 53,
+      "speakerId": "fistak",
+      "rawText": "هل تفاح جميل؟",
+      "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-054",
+      "order": 54,
+      "speakerId": "bondoq",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-055",
+      "order": 55,
+      "speakerId": "fistak",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-056",
+      "order": 56,
+      "speakerId": "bondoq",
+      "rawText": "بيت فستق جميل",
+      "diacritizedText": "بَيت فُسْتُقُ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-057",
+      "order": 57,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-058",
+      "order": 58,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
       "segmentId": "seg-059",
       "order": 59,
       "speakerId": "fistak",
-      "rawText": "فالنبات يحتاج وقت وصبر",
-      "diacritizedText": "فَالنَّبَاتُ يَحْتَاجُ وَقْتٍ وَصَبْرٍ",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -665,8 +681,8 @@
       "segmentId": "seg-060",
       "order": 60,
       "speakerId": "bondoq",
-      "rawText": "كل شيء جميل يكبر بالعناية",
-      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ يَكْبُرُ بِالْعِنَايَةِ",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -723,90 +739,6 @@
       "segmentId": "seg-065",
       "order": 65,
       "speakerId": "fistak",
-      "rawText": "فكرة جميلة يا فستق",
-      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-066",
-      "order": 66,
-      "speakerId": "bondoq",
-      "rawText": "تفاح جميل",
-      "diacritizedText": "تُفَّاح جَمِيلٍ",
-      "emotion": "encouraging",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0,
-      "interaction": {
-        "kind": "sfx",
-        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
-      }
-    },
-    {
-      "segmentId": "seg-067",
-      "order": 67,
-      "speakerId": "fistak",
-      "rawText": "تربته ناعمة وغنية",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-068",
-      "order": 68,
-      "speakerId": "bondoq",
-      "rawText": "تصله اشعة الشمس",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-069",
-      "order": 69,
-      "speakerId": "fistak",
-      "rawText": "وتكون تربته ناعمة",
-      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
-      "emotion": "happy",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-070",
-      "order": 70,
-      "speakerId": "bondoq",
-      "rawText": "بجيب الماء وانت احفر حفرة",
-      "diacritizedText": "بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-071",
-      "order": 71,
-      "speakerId": "fistak",
-      "rawText": "ضع البذرة في وسطها برفق",
-      "diacritizedText": "ضَعِ الْبَذْرَةَ فِي وَسَطِهَا بِرِفْقٍ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-072",
-      "order": 72,
-      "speakerId": "bondoq",
-      "rawText": "سقيتها قليلا من الماء",
-      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ",
-      "emotion": "calm",
-      "durationSeconds": 4,
-      "pauseAfterSeconds": 0
-    },
-    {
-      "segmentId": "seg-073",
-      "order": 73,
-      "speakerId": "fistak",
       "rawText": "هل تفاح جميل؟",
       "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
       "emotion": "curious",
@@ -818,11 +750,99 @@
       }
     },
     {
+      "segmentId": "seg-066",
+      "order": 66,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-067",
+      "order": 67,
+      "speakerId": "fistak",
+      "rawText": "تفاح جميل",
+      "diacritizedText": "تُفَّاح جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-068",
+      "order": 68,
+      "speakerId": "bondoq",
+      "rawText": "هل تفاح جميل؟",
+      "diacritizedText": "هَلْ تُفَّاح جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-069",
+      "order": 69,
+      "speakerId": "fistak",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-070",
+      "order": 70,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-071",
+      "order": 71,
+      "speakerId": "fistak",
+      "rawText": "بيت فستق جميل",
+      "diacritizedText": "بَيت فُسْتُقُ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-072",
+      "order": 72,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-073",
+      "order": 73,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
       "segmentId": "seg-074",
       "order": 74,
       "speakerId": "bondoq",
-      "rawText": "فالنبات يحتاج وقت وصبر",
-      "diacritizedText": "فَالنَّبَاتُ يَحْتَاجُ وَقْتٍ وَصَبْرٍ",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
@@ -831,8 +851,8 @@
       "segmentId": "seg-075",
       "order": 75,
       "speakerId": "fistak",
-      "rawText": "كل شيء جميل يكبر بالعناية",
-      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ يَكْبُرُ بِالْعِنَايَةِ",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
       "pauseAfterSeconds": 0
