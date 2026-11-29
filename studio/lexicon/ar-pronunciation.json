@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": 1,
+  "sourcePolicy": "Pilot entries copy existing diacritized forms from the immutable approved episode-pilot-1 manifest; new letter examples cite their Wikidata Lexeme forms. No independent human phonetics review is claimed.",
+  "entries": [
+    {
+      "word": "صباح",
+      "diacritizedForm": "صَبَاحُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01",
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "الخير",
+      "diacritizedForm": "الْخَيْرِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "يا",
+      "diacritizedForm": "يَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01",
+        "chunk-02",
+        "chunk-05",
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "بندق",
+      "diacritizedForm": "بُنْدُقُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "وجدت",
+      "diacritizedForm": "وَجَدْتُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "بذرة",
+      "diacritizedForm": "بَذْرَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "صغيرة",
+      "diacritizedForm": "صَغِيرَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01",
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "قرب",
+      "diacritizedForm": "قُرْبَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "الشجرة",
+      "diacritizedForm": "الشَّجَرَةِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "الكبيرة",
+      "diacritizedForm": "الْكَبِيرَةِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "هل",
+      "diacritizedForm": "هَلْ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01",
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "نزرعها",
+      "diacritizedForm": "نَزْرَعُهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "معا",
+      "diacritizedForm": "مَعًا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01"
+      ]
+    },
+    {
+      "word": "اليوم",
+      "diacritizedForm": "الْيَوْمَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-01",
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "فكرة",
+      "diacritizedForm": "فِكْرَةٌ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "جميلة",
+      "diacritizedForm": "جَمِيلَةٌ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "فستق",
+      "diacritizedForm": "فُسْتُقُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02",
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "لنبحث",
+      "diacritizedForm": "لِنَبْحَثْ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "عن",
+      "diacritizedForm": "عَنْ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "مكان",
+      "diacritizedForm": "مَكَانٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "تصله",
+      "diacritizedForm": "تَصِلُهُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "اشعة",
+      "diacritizedForm": "أَشِعَّةُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "الشمس",
+      "diacritizedForm": "الشَّمْسِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "وتكون",
+      "diacritizedForm": "وَتَكُونُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "تربته",
+      "diacritizedForm": "تُرْبَتُهُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "ناعمة",
+      "diacritizedForm": "نَاعِمَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "وغنية",
+      "diacritizedForm": "وَغَنِيَّةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-02"
+      ]
+    },
+    {
+      "word": "انا",
+      "diacritizedForm": "أَنَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "بجيب",
+      "diacritizedForm": "بِجِيبُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "الماء",
+      "diacritizedForm": "الْمَاءَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03",
+        "chunk-05",
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "وانت",
+      "diacritizedForm": "وَأَنْتَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "احفر",
+      "diacritizedForm": "احْفِرْ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "حفرة",
+      "diacritizedForm": "حُفْرَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "بهذه",
+      "diacritizedForm": "بِهَذِهِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "الملعقة",
+      "diacritizedForm": "الْمِلْعَقَةِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "لا",
+      "diacritizedForm": "لَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "نحتاج",
+      "diacritizedForm": "نَحْتَاجُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "الي",
+      "diacritizedForm": "إِلَى",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03",
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "ادوات",
+      "diacritizedForm": "أَدَوَاتٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "كثيرة",
+      "diacritizedForm": "كَثِيرَةٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-03"
+      ]
+    },
+    {
+      "word": "جهزت",
+      "diacritizedForm": "جَهَّزْتُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "الحفرة",
+      "diacritizedForm": "الْحُفْرَةَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "ضع",
+      "diacritizedForm": "ضَعِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "البذرة",
+      "diacritizedForm": "الْبَذْرَةَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04",
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "في",
+      "diacritizedForm": "فِي",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04",
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "وسطها",
+      "diacritizedForm": "وَسَطِهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "برفق",
+      "diacritizedForm": "بِرِفْقٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "ثم",
+      "diacritizedForm": "ثُمَّ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "غطها",
+      "diacritizedForm": "غَطِّهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "بطبقة",
+      "diacritizedForm": "بِطَبَقَةٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "خفيفة",
+      "diacritizedForm": "خَفِيفَةٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "من",
+      "diacritizedForm": "مِنَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04",
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "التراب",
+      "diacritizedForm": "التُّرَابِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-04"
+      ]
+    },
+    {
+      "word": "سقيتها",
+      "diacritizedForm": "سَقَيْتُهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "قليلا",
+      "diacritizedForm": "قَلِيلًا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "تري",
+      "diacritizedForm": "تُرَى",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "ستصبح",
+      "diacritizedForm": "سَتُصْبِحُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "شجرة",
+      "diacritizedForm": "شَجَرَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "كبيرة",
+      "diacritizedForm": "كَبِيرَةً",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "يوم",
+      "diacritizedForm": "يَوْمٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05",
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "واحد",
+      "diacritizedForm": "وَاحِدٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-05"
+      ]
+    },
+    {
+      "word": "ليس",
+      "diacritizedForm": "لَيْسَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "فالنبات",
+      "diacritizedForm": "فَالنَّبَاتُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "يحتاج",
+      "diacritizedForm": "يَحْتَاجُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "وقت",
+      "diacritizedForm": "وَقْتٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "وصبر",
+      "diacritizedForm": "وَصَبْرٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "سنعود",
+      "diacritizedForm": "سَنَعُودُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "كل",
+      "diacritizedForm": "كُلَّ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06",
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "لنرعاها",
+      "diacritizedForm": "لِنَرْعَاهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-06"
+      ]
+    },
+    {
+      "word": "بكرة",
+      "diacritizedForm": "بُكْرَةَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "نجي",
+      "diacritizedForm": "نَجِي",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "ونشوف",
+      "diacritizedForm": "وَنَشُوفُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "اذا",
+      "diacritizedForm": "إِذَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "طلعت",
+      "diacritizedForm": "طَلَعَتْ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "ورقة",
+      "diacritizedForm": "وَرَقَةٌ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "جديدة",
+      "diacritizedForm": "جَدِيدَةٌ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "وساحضر",
+      "diacritizedForm": "وَسَأُحْضِرُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-07"
+      ]
+    },
+    {
+      "word": "وانا",
+      "diacritizedForm": "وَأَنَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "ساحمي",
+      "diacritizedForm": "سَأَحْمِي",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "وابعد",
+      "diacritizedForm": "وَأُبْعِدُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "عنها",
+      "diacritizedForm": "عَنْهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "الاشياء",
+      "diacritizedForm": "الْأَشْيَاءَ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "التي",
+      "diacritizedForm": "الَّتِي",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "توذيها",
+      "diacritizedForm": "تُؤْذِيهَا",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "فكل",
+      "diacritizedForm": "فَكُلُّ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "شيء",
+      "diacritizedForm": "شَيْءٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "جميل",
+      "diacritizedForm": "جَمِيلٍ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "يكبر",
+      "diacritizedForm": "يَكْبُرُ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "بالعناية",
+      "diacritizedForm": "بِالْعِنَايَةِ",
+      "sourceIds": [
+        "pilot-manifest"
+      ],
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceSegmentIds": [
+        "chunk-08"
+      ]
+    },
+    {
+      "word": "بيت",
+      "diacritizedForm": "بَيت",
+      "sourceIds": [
+        "wd-lexeme-l1551422"
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+      "license": "CC0-1.0",
+      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+    },
+    {
+      "word": "تفاح",
+      "diacritizedForm": "تُفَّاح",
+      "sourceIds": [
+        "wd-lexeme-l2290"
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2290",
+      "license": "CC0-1.0",
+      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+    },
+    {
+      "word": "ثلج",
+      "diacritizedForm": "ثَلْج",
+      "sourceIds": [
+        "wd-lexeme-l2293"
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
+      "license": "CC0-1.0",
+      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+    }
+  ]
+}

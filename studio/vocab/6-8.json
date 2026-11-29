@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "ageGroup": "6-8",
+  "editorialNote": "Editorial age placement; source entries are structured Wikidata lexemes.",
+  "entries": [
+    {
+      "word": "كِتَاب",
+      "classification": "noun",
+      "meaning": "book",
+      "meaningStatus": "lexeme form/category confirmed; translation not independently reviewed",
+      "sourceId": "wd-lexeme-l2233",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2233",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "وَاحِد",
+      "classification": "noun / cardinal numeral",
+      "meaning": "one",
+      "meaningStatus": "lexeme category confirmed; translation not independently reviewed",
+      "sourceId": "wd-lexeme-l7891",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7891",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "أَنَا",
+      "classification": "personal pronoun",
+      "meaning": "I",
+      "meaningStatus": "lexeme category confirmed; translation not independently reviewed",
+      "sourceId": "wd-lexeme-l7883",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7883",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "فِي",
+      "classification": "preposition",
+      "meaning": "in",
+      "meaningStatus": "lexeme category confirmed; translation not independently reviewed",
+      "sourceId": "wd-lexeme-l2452",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2452",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    }
+  ]
+}

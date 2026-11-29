@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ageGroup": "3-5",
+  "editorialNote": "Starter set intentionally small. Age band is editorial. بيت is tagged Palestinian Arabic (apc), not Modern Standard Arabic.",
+  "entries": [
+    {
+      "word": "بَيت",
+      "classification": "noun",
+      "meaning": "home / house",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l1551422",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29",
+      "languageVariant": "Palestinian Arabic (apc)"
+    },
+    {
+      "word": "تُفَّاح",
+      "classification": "collective noun",
+      "meaning": "apple",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l2290",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2290",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29",
+      "languageVariant": "Arabic"
+    },
+    {
+      "word": "ثَلْج",
+      "classification": "noun",
+      "meaning": "snow",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l2293",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29",
+      "languageVariant": "Arabic"
+    }
+  ]
+}

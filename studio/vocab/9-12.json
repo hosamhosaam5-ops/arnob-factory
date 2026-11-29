@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "ageGroup": "9-12",
+  "editorialNote": "Items marked meaning unverified are for vocabulary research only and are excluded from scripts until reviewed.",
+  "entries": [
+    {
+      "word": "ذَهَبَ",
+      "classification": "verb",
+      "meaning": "went (past-tense usage shown in source example)",
+      "meaningStatus": "source-example",
+      "sourceId": "wd-lexeme-l7882",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7882",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "لَكِنَّ",
+      "classification": "conjunction",
+      "meaning": "not used in scripts in this phase",
+      "meaningStatus": "unverified",
+      "sourceId": "wd-lexeme-l7886",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7886",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "تَعْلِيمَات",
+      "classification": "noun",
+      "meaning": "not used in scripts in this phase",
+      "meaningStatus": "unverified",
+      "sourceId": "wd-lexeme-l1481812",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1481812",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    },
+    {
+      "word": "ثَنَّى",
+      "classification": "verb",
+      "meaning": "not used in scripts in this phase",
+      "meaningStatus": "unverified",
+      "sourceId": "wd-lexeme-l1486487",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1486487",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29"
+    }
+  ]
+}

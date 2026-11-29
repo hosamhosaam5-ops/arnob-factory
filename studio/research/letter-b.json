@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-01",
+  "ageGroup": "3-5",
+  "letter": "ب",
+  "educationalGoal": "Introduce the target grapheme and identify it at the beginning of one source-backed example word.",
+  "sources": [
+    {
+      "id": "arabic-reshaper-mapping",
+      "title": "python-arabic-reshaper letters.py contextual glyph map",
+      "url": "https://github.com/mpcabd/python-arabic-reshaper/blob/934ef0898e5bafc59365bf2f299460ddde1f1883/arabic_reshaper/letters.py",
+      "readDate": "2026-11-29",
+      "license": "MIT",
+      "publisher": "mpcabd/python-arabic-reshaper",
+      "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
+    },
+    {
+      "id": "wd-lexeme-l1551422",
+      "title": "Wikidata Lexeme wd-lexeme-l1551422",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+      "readDate": "2026-11-29",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-b-forms",
+      "claim": "Four contextual glyph forms are recorded for the target letter using the cited implementation mapping.",
+      "status": "confirmed",
+      "sourceIds": [
+        "arabic-reshaper-mapping"
+      ],
+      "verificationNote": "Implementation reference only; it does not establish a full linguistic rule."
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "بَيت",
+      "ageGroup": "3-5",
+      "meaning": "home / house",
+      "sourceIds": [
+        "wd-lexeme-l1551422"
+      ],
+      "pronunciationNote": "Keep the source lemma and language label; do not infer additional forms."
+    }
+  ],
+  "avoid": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ],
+  "pronunciationNotes": [
+    "Pronounce the target consonant clearly at word onset; this is an editorial cue, not a measured phonetic claim."
+  ],
+  "uncertainClaims": [],
+  "letterForms": {
+    "isolated": "ﺏ",
+    "initial": "ﺑ",
+    "medial": "ﺒ",
+    "final": "ﺐ",
+    "codePoints": [
+      "FE8F",
+      "FE91",
+      "FE92",
+      "FE90"
+    ]
+  },
+  "normalizationPolicy": "For initial-letter comparison only: remove harakat U+064B–U+065F and U+0670; remove tatweel U+0640; map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي and ى to ي. Comparison does not rewrite display text.",
+  "blockedCategories": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ]
+}
