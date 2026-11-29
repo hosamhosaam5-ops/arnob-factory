@@ -1,0 +1,119 @@
+name: Studio Arabic ASR smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/studio-asr-smoke.yml"
+      - "assets/audio/manifest.json"
+      - "assets/audio/chunks/01-pistachio.wav"
+      - "LICENSES.json"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/studio-asr-smoke.yml"
+      - "assets/audio/manifest.json"
+      - "assets/audio/chunks/01-pistachio.wav"
+      - "LICENSES.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-arabic-asr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  whisper-cpp-arabic-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the approved source WAV read-only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Verify the exact committed 24 kHz PCM16 mono sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import wave
+          from pathlib import Path
+
+          manifest = json.loads(Path("assets/audio/manifest.json").read_text(encoding="utf-8"))
+          assert manifest["episodeId"] == "episode-pilot-1"
+          item = next(row for row in manifest["completedChunks"] if row["chunkId"] == "chunk-01")
+          audio = Path("assets/audio/chunks/01-pistachio.wav")
+          assert item["wav"]["path"] == "chunks/01-pistachio.wav"
+          assert hashlib.sha256(audio.read_bytes()).hexdigest() == item["wav"]["sha256"]
+          with wave.open(str(audio), "rb") as stream:
+              assert stream.getnchannels() == 1
+              assert stream.getsampwidth() == 2
+              assert stream.getframerate() == 24000
+              assert stream.getnframes() > 0
+          print("ASR_SOURCE_PCM_GATE=PASS sample_rate=24000 channels=1 width=16bit")
+          PY
+
+      - name: Fetch the pinned MIT whisper.cpp source
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/whisper.cpp"
+          git init "$repo"
+          git -C "$repo" remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C "$repo" fetch --depth 1 origin c1a24047871444999b79f5e8612828f45881ae12
+          git -C "$repo" checkout --detach FETCH_HEAD
+          test "$(git -C "$repo" rev-parse HEAD)" = "c1a24047871444999b79f5e8612828f45881ae12"
+          grep -q "MIT License" "$repo/LICENSE"
+          echo "WHISPER_CPP_SOURCE_PIN=PASS"
+
+      - name: Build whisper-cli on the standard CPU runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/whisper.cpp/build" --config Release --parallel 2
+          test -x "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli"
+          echo "WHISPER_CPP_BUILD=PASS"
+
+      - name: Download and verify the pinned multilingual Tiny model
+        shell: bash
+        run: |
+          set -euo pipefail
+          model="$RUNNER_TEMP/ggml-tiny.bin"
+          curl --fail --location --silent --show-error --retry 0 \
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin" \
+            --output "$model"
+          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  $model" | sha256sum --check
+          echo "WHISPER_TINY_MODEL_SHA256=PASS"
+
+      - name: Run Arabic ASR against the committed WAV using whisper.cpp native decoding
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli" \
+            --model "$RUNNER_TEMP/ggml-tiny.bin" \
+            --file assets/audio/chunks/01-pistachio.wav \
+            --language ar \
+            --threads 2 \
+            --no-gpu \
+            --no-prints \
+            --no-timestamps \
+            --output-txt \
+            --output-file "$RUNNER_TEMP/arnob-arabic-asr" \
+            --no-fallback \
+            --suppress-nst
+          ASR_OUTPUT="$RUNNER_TEMP/arnob-arabic-asr.txt" python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          transcript = Path(os.environ["ASR_OUTPUT"])
+          text = transcript.read_text(encoding="utf-8").strip()
+          assert text, "whisper.cpp produced an empty Arabic transcript"
+          assert re.search(r"[\u0600-\u06ff]", text), "transcript contains no Arabic letters"
+          print(f"ARABIC_ASR_INFERENCE=PASS transcript_chars={len(text)}")
+          PY
