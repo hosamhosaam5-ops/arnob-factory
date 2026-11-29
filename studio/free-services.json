@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "allowedRunnerLabels": [
+    "ubuntu-latest"
+  ],
+  "allowedActions": [
+    "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+    "actions/setup-python@v6",
+    "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+  ],
+  "allowedLocalActions": [
+    "./.github/workflows/character-unit-checks.yml"
+  ],
+  "blockedTokens": [
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "REPLICATE_API_TOKEN",
+    "FAL_KEY",
+    "RUNPOD_API_KEY",
+    "RAPIDAPI_KEY",
+    "YOUTUBE_API_KEY",
+    "TELEGRAM_BOT_TOKEN",
+    "CLOUDFLARE_API_TOKEN",
+    "AWS_ACCESS_KEY_ID",
+    "GOOGLE_APPLICATION_CREDENTIALS"
+  ],
+  "policy": "Fail closed on unknown external actions/runners. Standard GitHub-hosted runner usage for private repositories consumes plan allowance; no paid service is authorized."
+}
