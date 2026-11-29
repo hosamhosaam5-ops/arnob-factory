@@ -133,7 +133,7 @@ class WriterValidationTests(unittest.TestCase):
 
     def test_rejects_focus_word_without_interaction_cue(self) -> None:
         data = load_script("studio/scripts/letter-b.json")
-        data["segments"][5].pop("interaction", None)
+        data["segments"][2].pop("interaction", None)
         self.assertIn("W015", validate_script(data), "W_TEST_FOCUS_CUE")
 
     def test_rejects_blocked_lexicon_term(self) -> None:
