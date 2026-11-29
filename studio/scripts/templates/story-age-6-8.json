@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "story-age-6-8-template",
+  "ageGroup": "6-8",
+  "format": "9:16",
+  "targetDurationSeconds": 60,
+  "sourceResearchBrief": "studio/research/story-age-6-8.json",
+  "title": "قصة زيارة بيت فستق — نموذج 6 إلى 8",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "في بيت فستق",
+      "diacritizedText": "فِي بَيت فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "لنبحث عن مكان",
+      "diacritizedText": "لِنَبْحَثْ عَنْ مَكَانٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "هل بيت فستق جميل؟",
+      "diacritizedText": "هَلْ بَيت فُسْتُقُ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "هل نحتاج ادوات كثيرة؟",
+      "diacritizedText": "هَلْ نَحْتَاجُ أَدَوَاتٍ كَثِيرَةٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "لا نحتاج ادوات كثيرة",
+      "diacritizedText": "لَا نَحْتَاجُ أَدَوَاتٍ كَثِيرَةٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "مكان قرب الشجرة",
+      "diacritizedText": "مَكَانٍ قُرْبَ الشَّجَرَةِ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت",
+      "diacritizedText": "بَيت بَيت",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    }
+  ]
+}
