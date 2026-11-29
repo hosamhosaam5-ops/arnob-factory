@@ -13,7 +13,7 @@ from studio.validate_contracts import validate_document  # noqa: E402
 from studio.validate_research_brief import validate_brief  # noqa: E402
 
 MARKS = {chr(value) for value in range(0x064B, 0x0660)} | {chr(0x0670)}
-WORD_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3]+")
+WORD_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
 ALIF_SECONDS_PER_WORD = 0.504843296460177
 MAX_WORDS = {"3-5": 5, "6-8": 8, "9-12": 12}
 
