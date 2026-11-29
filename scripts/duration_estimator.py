@@ -25,7 +25,7 @@ def load_samples(root: Path, cohort: str) -> list[dict]:
         scenes = episode.get("scenes", [])
         if len(scenes) != 8 or len(durations) != 8:
             raise ValueError("invalid ALIF cohort")
-        return [{"segment_id": f"alif-{i:02d}", "words": len(WORD.findall(scene["narrationText"])), "actual_seconds": durations[i-1]} for i, scene in enumerate(scenes, 1)]
+        return [{"segment_id": f"alif-{i:02d}", "words": len(WORD.findall(re.sub(r"[\u064B-\u065F\u0670\u0640]", "", scene["narrationText"]))), "actual_seconds": durations[i-1]} for i, scene in enumerate(scenes, 1)]
     manifest = json.loads((root / "assets/audio/manifest.json").read_text(encoding="utf-8"))
     chunks = manifest.get("completedChunks", [])
     if manifest.get("episodeId") != "episode-pilot-1" or len(chunks) != 8:
