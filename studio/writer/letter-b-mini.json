@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-mini-20261130",
+  "title": "Letter B — Mini 24",
+  "ageGroup": "3-5",
+  "format": "9:16",
+  "targetDurationSeconds": 61.65158,
+  "sourceResearchBrief": "studio/research/letter-b.json",
+  "targetLetter": "ب",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق اليوم",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ الْيَوْمَ.",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ.",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "نسمع حرف بيت يا بندق",
+      "diacritizedText": "نَسْمَعُ حَرْفَ بَيت يَا بُنْدُقُ.",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "هل وجدت بيت قرب الشجرة",
+      "diacritizedText": "هَلْ وَجَدْتُ بَيت قُرْبَ الشَّجَرَةِ؟",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "وجدت بيت قرب الشجرة اليوم",
+      "diacritizedText": "وَجَدْتُ بَيت قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "بيت جميل قرب الشجرة اليوم",
+      "diacritizedText": "بَيت جَمِيلٍ قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "هل قرب الشجرة مكان جميل",
+      "diacritizedText": "هَلْ قُرْبَ الشَّجَرَةِ مَكَانٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ.",
+      "emotion": "thinking",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "لنبحث عن بيت قرب الشجرة",
+      "diacritizedText": "لِنَبْحَثْ عَنْ بَيت قُرْبَ الشَّجَرَةِ.",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "لا لنبحث بيت في الحفرة",
+      "diacritizedText": "لَا لِنَبْحَثْ بَيت فِي الْحُفْرَةَ.",
+      "emotion": "thinking",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة اليوم",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
+      "emotion": "curious",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "هل تصله اشعة الشمس اليوم",
+      "diacritizedText": "هَلْ تَصِلُهُ أَشِعَّةُ الشَّمْسِ الْيَوْمَ؟",
+      "emotion": "thinking",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-02",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "وتكون تربته ناعمة وغنية اليوم",
+      "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً الْيَوْمَ.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "انا وجدت بذرة قرب الشجرة",
+      "diacritizedText": "أَنَا وَجَدْتُ بَذْرَةً قُرْبَ الشَّجَرَةِ.",
+      "emotion": "calm",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "نزرعها في الحفرة يا بندق",
+      "diacritizedText": "نَزْرَعُهَا فِي الْحُفْرَةَ يَا بُنْدُقُ.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "احفر حفرة خفيفة يا بندق",
+      "diacritizedText": "احْفِرْ حُفْرَةً خَفِيفَةٍ يَا بُنْدُقُ.",
+      "emotion": "calm",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "ضع الملعقة قرب الحفرة اليوم",
+      "diacritizedText": "ضَعِ الْمِلْعَقَةِ قُرْبَ الْحُفْرَةَ الْيَوْمَ.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "بجيب ادوات يا فستق اليوم",
+      "diacritizedText": "بِجِيبُ أَدَوَاتٍ يَا فُسْتُقُ الْيَوْمَ.",
+      "emotion": "calm",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce"
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "هل سقيتها قليلا يا بندق",
+      "diacritizedText": "هَلْ سَقَيْتُهَا قَلِيلًا يَا بُنْدُقُ؟",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-04",
+      "learningStage": "compose",
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "سقيتها قليلا ثم غطها",
+      "diacritizedText": "سَقَيْتُهَا قَلِيلًا ثُمَّ غَطِّهَا.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.01937,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose"
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا بندق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا بُنْدُقُ الْيَوْمَ.",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose"
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.01937,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose"
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف ورقة جديدة",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ وَرَقَةٌ جَدِيدَةٌ.",
+      "emotion": "happy",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose"
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "احسنتم يا بندق فكرة جميلة",
+      "diacritizedText": "أَحْسَنْتُمْ يَا بُنْدُقُ فِكْرَةٌ جَمِيلَةٌ.",
+      "emotion": "encouraging",
+      "durationSeconds": 2.52422,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose"
+    }
+  ]
+}

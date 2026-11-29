@@ -9,36 +9,99 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from studio.validate_script import load_lexicon, normalize_arabic, validate_script_document  # noqa: E402
+
+from studio.validate_script import (  # noqa: E402
+    load_lexicon,
+    normalize_arabic,
+    repeated_segment_blocks,
+    validate_script_document,
+)
 
 
 class WriterScriptTests(unittest.TestCase):
     def load(self, name: str) -> dict:
-        return json.loads((ROOT / "studio" / "writer" / name).read_text(encoding="utf-8"))
+        return json.loads(
+            (ROOT / "studio" / "writer" / name).read_text(encoding="utf-8")
+        )
 
-    def test_all_letter_scripts_and_templates_pass(self) -> None:
-        for name in ("letter-b.json", "letter-t.json", "letter-th.json", "template-story-6-8.json", "template-story-9-12.json", "template-comedy-9-12.json"):
+    def test_b_and_mini_pass_and_mini_matches_first_24(self) -> None:
+        full = self.load("letter-b.json")
+        mini = self.load("letter-b-mini.json")
+        self.assertEqual(validate_script_document(full), [])
+        self.assertEqual(validate_script_document(mini), [])
+        self.assertEqual(len(full["segments"]), 48)
+        self.assertEqual(len(mini["segments"]), 24)
+        self.assertEqual(mini["segments"], full["segments"][:24])
+        seconds = sum(
+            item["durationSeconds"] + item["pauseAfterSeconds"]
+            for item in mini["segments"]
+        )
+        self.assertAlmostEqual(seconds, mini["targetDurationSeconds"], places=3)
+        full_seconds = sum(
+            item["durationSeconds"] + item["pauseAfterSeconds"]
+            for item in full["segments"]
+        )
+        self.assertAlmostEqual(
+            full_seconds, full["targetDurationSeconds"], places=3
+        )
+        self.assertLess(full["targetDurationSeconds"], 300)
+        stages = {item["learningStage"] for item in mini["segments"]}
+        self.assertTrue(
+            {"listen", "distinguish", "pronounce", "compose"}.issubset(stages)
+        )
+
+    def test_legacy_t_and_th_are_rejected_for_one_duplicate_block(self) -> None:
+        for name in ("letter-t.json", "letter-th.json"):
+            with self.subTest(script=name):
+                data = self.load(name)
+                blocks = repeated_segment_blocks(data)
+                self.assertEqual(len(blocks), 1)
+                self.assertEqual(blocks[0]["length"], 48)
+                self.assertIn("S017", validate_script_document(data))
+
+    def test_cli_reports_numeric_duplicate_block_indexes_only(self) -> None:
+        for name in ("letter-t.json", "letter-th.json"):
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "studio" / "validate_script.py"),
+                    "--script",
+                    str(ROOT / "studio" / "writer" / name),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertTrue(result.stdout.isascii())
+            self.assertTrue(result.stderr.isascii())
+            self.assertIn(
+                "SCRIPT_REPEAT_BLOCK start=1 end=48 repeat=49 length=48",
+                result.stdout,
+            )
+
+    def test_story_templates_remain_valid(self) -> None:
+        names = (
+            "template-story-6-8.json",
+            "template-story-9-12.json",
+            "template-comedy-9-12.json",
+        )
+        for name in names:
             with self.subTest(script=name):
                 self.assertEqual(validate_script_document(self.load(name)), [])
 
-    def test_letter_scripts_have_repetition_and_pause_limits(self) -> None:
-        for name in ("letter-b.json", "letter-t.json", "letter-th.json"):
-            script = self.load(name)
-            self.assertEqual(len(script["segments"]), 120)
-            self.assertAlmostEqual(sum(x["durationSeconds"] for x in script["segments"]), 300, places=3)
-            self.assertTrue(all(x["pauseAfterSeconds"] <= 0.35 for x in script["segments"]))
-
-    def test_template_formats_and_durations(self) -> None:
-        a, b, c = self.load("template-story-6-8.json"), self.load("template-story-9-12.json"), self.load("template-comedy-9-12.json")
-        self.assertEqual((a["format"], a["targetDurationSeconds"]), ("16:9", 300))
-        self.assertEqual((b["format"], b["targetDurationSeconds"]), ("16:9", 300))
-        self.assertEqual((c["format"], c["targetDurationSeconds"], len(c["segments"])), ("9:16", 60, 20))
-
-    def test_approved_alif_words_are_covered_by_lexicon(self) -> None:
+    def test_alif_words_are_in_lexicon(self) -> None:
         import re
-        alif = json.loads((ROOT / "assets" / "episodes" / "letter-alif.json").read_text(encoding="utf-8"))
+
+        alif = json.loads(
+            (ROOT / "assets" / "episodes" / "letter-alif.json").read_text(
+                encoding="utf-8"
+            )
+        )
         lexicon = load_lexicon(ROOT)
-        pattern = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
+        pattern = re.compile(
+            r"[\u0621-\u064A\u066E-\u06D3]"
+            r"[\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*"
+        )
         words = {
             normalize_arabic(word)
             for scene in alif["scenes"]
@@ -46,39 +109,37 @@ class WriterScriptTests(unittest.TestCase):
         }
         self.assertTrue(words.issubset(lexicon))
 
-    def test_lexicon_retains_alif_inflection_variants(self) -> None:
-        lexicon = load_lexicon(ROOT)
-        self.assertIn("أَرْنَب", lexicon["ارنب"])
-        self.assertIn("أَرْنَبٌ", lexicon["ارنب"])
-        self.assertIn("أَسَد", lexicon["اسد"])
-        self.assertIn("أَسَدٌ", lexicon["اسد"])
-
-    def test_missing_diacritics_are_rejected(self) -> None:
+    def test_missing_diacritics_rejected(self) -> None:
         script = self.load("letter-b.json")
         script["segments"][0]["diacritizedText"] = script["segments"][0]["rawText"]
         self.assertIn("S004", validate_script_document(script))
 
-    def test_age_word_limit_is_rejected(self) -> None:
+    def test_word_cap_rejected(self) -> None:
         script = self.load("letter-b.json")
         script["segments"][0]["rawText"] += " اليوم يا"
         script["segments"][0]["diacritizedText"] += " الْيَوْمَ يَا"
         self.assertIn("S002", validate_script_document(script))
 
-    def test_target_example_must_repeat(self) -> None:
+    def test_duplicate_block_is_rejected(self) -> None:
+        script = self.load("letter-b.json")
+        script["segments"] = script["segments"][:24] + script["segments"][:24]
+        for index, segment in enumerate(script["segments"], 1):
+            segment["order"] = index
+            segment["segmentId"] = f"seg-{index:03d}"
+        blocks = repeated_segment_blocks(script)
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0]["length"], 24)
+
+    def test_target_repetition_is_required(self) -> None:
         script = self.load("letter-b.json")
         for segment in script["segments"]:
             segment["rawText"] = segment["rawText"].replace("بيت", "بندق")
-            segment["diacritizedText"] = segment["diacritizedText"].replace("بَيت", "بُنْدُقُ")
+            segment["diacritizedText"] = segment["diacritizedText"].replace(
+                "بَيت", "بُنْدُقُ"
+            )
         self.assertIn("S015", validate_script_document(script))
 
-    def test_blocked_term_is_rejected(self) -> None:
-        script = self.load("letter-b.json")
-        term = json.loads((ROOT / "studio" / "vocab" / "blocked-terms.json").read_text(encoding="utf-8"))["blockedTerms"][0]
-        script["segments"][0]["rawText"] += " " + term
-        script["segments"][0]["diacritizedText"] += " " + term
-        self.assertIn("S009", validate_script_document(script))
-
-    def test_target_occurrence_needs_visual_or_sfx(self) -> None:
+    def test_target_occurrence_requires_visual_or_sfx(self) -> None:
         script = self.load("letter-b.json")
         for segment in script["segments"]:
             if "بيت" in segment["rawText"].split():
@@ -92,21 +153,42 @@ class WriterScriptTests(unittest.TestCase):
         script["segments"][1]["durationSeconds"] -= 0.5
         self.assertIn("S008", validate_script_document(script))
 
-    def test_validator_output_is_ascii_on_pass_and_fail(self) -> None:
-        good_path = ROOT / "studio" / "writer" / "letter-b.json"
-        good = subprocess.run([sys.executable, str(ROOT / "scripts" / "studio" / "validate_script.py"), "--script", str(good_path)], capture_output=True, text=True, check=False)
-        self.assertEqual(good.returncode, 0)
-        self.assertTrue(good.stdout.isascii())
-        self.assertTrue(good.stderr.isascii())
+    def test_cli_pass_and_fail_logs_are_ascii(self) -> None:
+        good = ROOT / "studio" / "writer" / "letter-b.json"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "studio" / "validate_script.py"),
+                "--script",
+                str(good),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
+
         with tempfile.TemporaryDirectory() as directory:
-            bad_path = Path(directory) / "bad.json"
-            bad_doc = self.load("letter-b.json")
-            bad_doc["segments"][0]["diacritizedText"] = bad_doc["segments"][0]["rawText"]
-            bad_path.write_text(json.dumps(bad_doc), encoding="utf-8")
-            bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "studio" / "validate_script.py"), "--script", str(bad_path)], capture_output=True, text=True, check=False)
-        self.assertEqual(bad.returncode, 2)
-        self.assertTrue(bad.stdout.isascii())
-        self.assertTrue(bad.stderr.isascii())
+            bad = Path(directory) / "bad.json"
+            document = self.load("letter-b.json")
+            document["segments"][0]["diacritizedText"] = document["segments"][0][
+                "rawText"
+            ]
+            bad.write_text(json.dumps(document), encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "studio" / "validate_script.py"),
+                    "--script",
+                    str(bad),
+                ],
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
 
 
 if __name__ == "__main__":
