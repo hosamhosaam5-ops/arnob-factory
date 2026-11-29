@@ -41,7 +41,8 @@
       "meaningStatus": "source-sense",
       "sourceIds": [
         "wd-lexeme-l7883"
-      ]
+      ],
+      "meaning": "personal pronoun referring to a first-person singular subject"
     }
   ],
   "normalizationPolicy": "For first-letter comparison only, strip U+064B–U+065F and U+0670, remove tatweel U+0640, map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي, and ى to ي. Display text is never rewritten.",
@@ -51,5 +52,11 @@
     "brands",
     "politics",
     "sectarian_religion"
+  ],
+  "avoid": [
+    "Do not infer additional meanings or grammatical forms beyond the cited Lexeme."
+  ],
+  "pronunciationNotes": [
+    "Use the source-stated first-person singular form and retain the hamza."
   ]
 }
