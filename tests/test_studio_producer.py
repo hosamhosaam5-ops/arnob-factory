@@ -44,19 +44,31 @@ class ProducerTests(unittest.TestCase):
         actual = [len(sequence[item]["items"]) for item in series]
         self.assertEqual(actual, expected)
 
-    def test_transition_graph_and_approval_gate(self) -> None:
+    def test_transition_requires_matching_owner_record(self) -> None:
         self.assertEqual(validate_transition("مخططة", "بحث"), [])
         self.assertTrue(validate_transition("مخططة", "إنتاج"))
         self.assertTrue(validate_transition("QA", "جاهزة للنشر"))
-        self.assertEqual(validate_transition("QA", "جاهزة للنشر", True), [])
+        approval = {
+            "approved_by_owner": True,
+            "approvalId": "owner-approved-001",
+            "approvedAt": "2026-11-29T20:00:00Z",
+        }
+        self.assertEqual(validate_transition("QA", "جاهزة للنشر", approval), [])
 
-    def test_owner_approval_records_never_preapproved(self) -> None:
+    def test_approval_records_enforce_owner_signature_fields(self) -> None:
         approvals = json.loads((ROOT / "studio" / "approvals.json").read_text())
         self.assertEqual(validate_approvals(approvals), [])
+        valid = {
+            "episodeId": "episode-001",
+            "approved_by_owner": True,
+            "approvalId": "owner-approved-001",
+            "approvedAt": "2026-11-29T20:00:00Z",
+        }
+        self.assertEqual(validate_approvals({"records": [valid]}), [])
+        invalid = dict(valid, approvalId=None)
+        self.assertTrue(validate_approvals({"records": [invalid]}))
 
-    def test_scripts_and_workflows_do_not_write_owner_approval_or_ready_state(
-        self,
-    ) -> None:
+    def test_scripts_and_workflows_do_not_write_owner_approval_or_ready_state(self):
         paths = list((ROOT / "scripts").rglob("*.py"))
         paths.extend((ROOT / ".github" / "workflows").glob("*.yml"))
         self.assertEqual(violations(paths), [])
@@ -91,6 +103,7 @@ class ProducerTests(unittest.TestCase):
             queue, [{"id": 46130035251, "conclusion": "success"}]
         )
         self.assertIn("46130035251", status)
+        self.assertIn("Episode count: 76", status)
 
     def test_service_guard_cli_output_has_no_arabic(self) -> None:
         result = subprocess.run(
@@ -122,6 +135,8 @@ class ProducerTests(unittest.TestCase):
             [
                 sys.executable,
                 str(ROOT / "scripts" / "launch_gate.py"),
+                "--episode-id",
+                "episode-001",
                 "--brief",
                 "missing-brief.json",
                 "--script",
