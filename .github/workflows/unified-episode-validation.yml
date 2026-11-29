@@ -31,7 +31,31 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y ffmpeg
           python3 -m pip install --disable-pip-version-check --no-input "ruff==0.14.10" Pillow -r scripts/requirements-studio.txt
-          ruff check .
+          set +e
+          ruff check --output-format=json . > "$RUNNER_TEMP/ruff-report.json"
+          ruff_status=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "ruff-report.json"
+          diagnostics = json.loads(path.read_text(encoding="utf-8"))
+          print(f"RUFF_DIAGNOSTICS count={len(diagnostics)}")
+          for item in diagnostics:
+              location = item.get("location", {})
+              print(
+                  "RUFF_DIAGNOSTIC "
+                  f"file={item.get('filename', 'unknown')} "
+                  f"row={location.get('row', 0)} "
+                  f"column={location.get('column', 0)} "
+                  f"rule={item.get('code', 'unknown')}"
+              )
+          PY
+          if [ "$ruff_status" -ne 0 ]; then
+            exit 1
+          fi
           python3 -m compileall -q scripts tests
           python3 -m unittest discover -s tests -v
           node --check scripts/letter_card_qa.mjs
