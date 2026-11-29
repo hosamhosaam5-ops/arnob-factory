@@ -15,8 +15,8 @@
       "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
     },
     {
-      "id": "wd-lexeme-L2293",
-      "title": "Wikidata Lexeme wd-lexeme-L2293",
+      "id": "wd-lexeme-l2293",
+      "title": "Wikidata Lexeme wd-lexeme-l2293",
       "url": "https://www.wikidata.org/wiki/Lexeme:L2293",
       "readDate": "2026-11-29",
       "license": "CC0-1.0",
@@ -40,7 +40,7 @@
       "ageGroup": "3-5",
       "meaning": "snow",
       "sourceIds": [
-        "wd-lexeme-L2293"
+        "wd-lexeme-l2293"
       ],
       "pronunciationNote": "Keep the source lemma and language label; do not infer additional forms."
     }
