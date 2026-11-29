@@ -74,6 +74,15 @@
           "publisher": {
             "type": "string",
             "maxLength": 120
+          },
+          "commit": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 64
+          },
+          "languageNote": {
+            "type": "string",
+            "maxLength": 300
           }
         }
       }
