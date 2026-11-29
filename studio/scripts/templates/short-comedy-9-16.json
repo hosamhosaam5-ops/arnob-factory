@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "short-comedy-9-16-template",
+  "ageGroup": "9-12",
+  "format": "9:16",
+  "targetDurationSeconds": 60,
+  "sourceResearchBrief": "studio/research/story-age-9-12.json",
+  "title": "موقف كوميدي: من فستق ومن بندق؟",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "هل انا فستق؟",
+      "diacritizedText": "هَلْ أَنَا فُسْتُقُ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "لا يا فستق",
+      "diacritizedText": "لَا يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "هل انا بندق؟",
+      "diacritizedText": "هَلْ أَنَا بُنْدُقُ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "لا يا فستق",
+      "diacritizedText": "لَا يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "بيت بيت بيت",
+      "diacritizedText": "بَيت بَيت بَيت",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "هل بيت فستق جميل؟",
+      "diacritizedText": "هَلْ بَيت فُسْتُقُ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "انا فستق اليوم",
+      "diacritizedText": "أَنَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    }
+  ]
+}
