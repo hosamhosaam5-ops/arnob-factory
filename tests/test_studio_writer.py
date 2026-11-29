@@ -41,8 +41,8 @@ class WriterScriptTests(unittest.TestCase):
 
     def test_age_word_limit_is_rejected(self) -> None:
         script = self.load("letter-b.json")
-        script["segments"][0]["rawText"] += " اليوم"
-        script["segments"][0]["diacritizedText"] += " الْيَوْمَ"
+        script["segments"][0]["rawText"] += " اليوم يا"
+        script["segments"][0]["diacritizedText"] += " الْيَوْمَ يَا"
         self.assertIn("S002", validate_script_document(script))
 
     def test_target_example_must_repeat(self) -> None:
