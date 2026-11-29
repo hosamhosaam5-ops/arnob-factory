@@ -8,9 +8,9 @@ Structured Lexeme data from Wikidata is CC0. The read date, source URL, lexical 
 - This mapping is a software implementation reference, not a comprehensive linguistic authority.
 
 ## Vocabulary scope
-- Age 3–5: 3 entries; the source identifies بيت as Palestinian Arabic (apc), not MSA.
-- Age 6–8: 4 entries; editorial age placement.
-- Age 9–12: 4 entries; entries with meaningStatus=unverified are catalogued only and must not appear in scripts until checked.
+- Age 3–5: 4 entries; the source identifies بيت as Palestinian Arabic (apc), not MSA.
+- Age 6–8: 5 entries; editorial age placement.
+- Age 9–12: 5 entries; entries with meaningStatus=unverified are catalogued only and must not appear in scripts until checked.
 - Only the three age 3–5 example words appear in the current briefs.
 
 ## Initial-letter normalization
@@ -22,3 +22,9 @@ The automated blocked-term list checks exact lexical hits. It cannot fully infer
 
 ## Manifest identifier integrity
 The lexicon field `sourceBlobSha` stores the Git blob identifier returned by the GitHub Contents API for `assets/audio/manifest.json` (40 hexadecimal characters). It is a Git blob SHA-1 identifier, not a SHA-256 checksum of the file bytes; no SHA-256 claim is made for that source field.
+
+
+## Writer-linked sources
+- Alif example: Wikidata Lexeme L7883 records the Arabic personal pronoun and first-person singular sense (CC0 structured data), read 2026-11-29: https://www.wikidata.org/wiki/Lexeme:L7883.
+- The age 6–8 and 9–12 story briefs reuse the verified بيت Lexeme as a vocabulary prompt. It is explicitly tagged Palestinian Arabic (apc); it must not be described as MSA.
+- The Alif regression brief and the two story briefs are sources for script examples, not a claim that every sentence in an original fictional story is a sourced real-world fact.
