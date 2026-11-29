@@ -6,7 +6,7 @@
 | Producer | إدارة الطابور والحالة وحدود التشغيل | episode-request + queue | episode ID، queue item، run cap، approval reference | لا تداخل، لا إنفاق، لا رفع خارجي، لا تشغيل دون تصريح |
 | Researcher | التحقق من الحقائق والمفردات | الموضوع والعمر والهدف | research-brief مع URL/date/license لكل مصدر | كل حقيقة بلا مصدر داعم تستبعد أو توسّم uncertain |
 | Writer | كتابة نص مناسب للطفل ومشكول | research-brief + series lexicon | raw/diacritized script، المتحدث، الانفعال، التوقيت | ادعاء بلا مصدر، تشكيل غير محسوم، مقطع >6s |
-| Director | تحويل كل مقطع إلى قصة مرئية | validated script | shot-list، storyboard، تعابير وانتقالات وsafe areas | لا لقطة بلا segment؛ لا أصل غير مرخص |
+| Director | تحويل كل مقطع إلى لقطة ومشهد وتوقيت | validated script + optional post-edge-trim WAVs | deterministic shot-list، timing CSV، storyboard PNGs، 16:9/9:16 | لا لقطة بلا segment؛ لا تعديل للصوت أو حذف للصمت الداخلي؛ لا تجاوز safe-area/contrast |
 | Audio Engineer | التخطيط والتحقق الصوتي | script + persona map + PCM/model references | audio-plan، seeds، WAV/MP3، RTF، silence/peak/ASR/LUFS diagnostics | لا تغيير hashes/NFE16؛ لا normalization لإخفاء peak؛ لا قص للصمت الداخلي |
 | Render Engineer | إخراج فيديو أفقي/عمودي وبودكاست مرئي | storyboard + approved audio | MP4 16:9/9:16، SRT، report | لا رندر عند ترخيص/QA فاشل؛ لا overwrite |
 | QA Engineer | فحوص غير قابلة للتجاوز | كل المدخلات والمخرجات | report لكل check مع القيمة والحد | أي failed gate يمنع readiness |

@@ -20,3 +20,10 @@
 - Every token maps to a marked lexicon entry, including all distinct words in the approved Alif episode; expected pause <=0.35 s. Segments target 2–4 s and retain the existing hard maximum of 6 s.
 - Interactive prompts have a visible cue or licensed SFX. Silence is not an interaction cue.
 - Target-letter examples repeat at least twice and receive a visual cue at each occurrence.
+
+
+## Repetition guard and mini cut
+
+The validator rejects duplicated contiguous blocks of four or more segments. It canonicalizes the target word so repeated learning vocabulary cannot disguise a copied block. Local target-word repetition and Bible catchphrases remain permitted.
+
+The rewritten B script progresses through listening, distinguishing, pronunciation and composition. Its first 24 segments are stored separately in letter-b-mini.json as a self-contained vertical mini cut. T and TH remain unchanged in this PR and are expected to fail the new duplicate-block validation until they are rewritten.

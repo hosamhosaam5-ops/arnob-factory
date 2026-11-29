@@ -32,6 +32,40 @@ def load_lexicon(root: Path) -> dict[str, str]:
     return {normalize_arabic(row["word"]): {row["diacritizedForm"], *row.get("diacritizedAlternatives", [])} for row in data["entries"]}
 
 
+
+def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int = 4, root: Path = ROOT) -> list[dict[str, int]]:
+    """Find maximal repeated contiguous blocks; never emit or log segment text."""
+    target = ""
+    if script.get("targetLetter"):
+        brief_path = root / script.get("sourceResearchBrief", "")
+        if brief_path.is_file():
+            brief = json.loads(brief_path.read_text(encoding="utf-8"))
+            if brief.get("vocabulary"):
+                target = normalize_arabic(brief["vocabulary"][0].get("word", ""))
+    signatures = []
+    for segment in script.get("segments", []):
+        words = [normalize_arabic(word) for word in tokens(segment.get("rawText", ""))]
+        if target:
+            words = ["<TARGET>" if word == target else word for word in words]
+        signatures.append((segment.get("speakerId", ""), tuple(words)))
+    candidates = []
+    for length in range(len(signatures) // 2, minimum_block_segments - 1, -1):
+        for first in range(0, len(signatures) - 2 * length + 1):
+            for repeat in range(first + length, len(signatures) - length + 1):
+                if signatures[first:first + length] == signatures[repeat:repeat + length]:
+                    candidates.append((length, first, repeat))
+        if candidates:
+            break
+    blocks, used = [], []
+    for length, first, repeat in sorted(candidates, key=lambda item: (-item[0], item[1], item[2])):
+        intervals = [(first, first + length), (repeat, repeat + length)]
+        if any(a < d and c < b for a, b in intervals for c, d in used):
+            continue
+        blocks.append({"startIndex": first + 1, "endIndex": first + length,
+                       "repeatStartIndex": repeat + 1, "length": length})
+        used.extend(intervals)
+    return blocks
+
 def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     if validate_document("script", script):
@@ -92,6 +126,11 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
                     errors.append("S014")
     if target and all_words.count(target) < 2:
         errors.append("S015")
+    if repeated_segment_blocks(script, root=root):
+        errors.append("S017")
+    stages = [segment.get("learningStage") for segment in script.get("segments", []) if "learningStage" in segment]
+    if stages and any(stage not in {"listen", "distinguish", "pronounce", "compose"} for stage in stages):
+        errors.append("S018")
     return sorted(set(errors))
 
 
@@ -104,6 +143,8 @@ def main() -> int:
         errors = validate_script_document(script)
     except (OSError, ValueError, KeyError, TypeError):
         errors, script = ["S900"], {}
+    for block in repeated_segment_blocks(script):
+        print(f"SCRIPT_REPEAT_BLOCK start={block['startIndex']} end={block['endIndex']} repeat={block['repeatStartIndex']} length={block['length']}")
     if errors:
         print(f"SCRIPT_FAIL id={script.get('episodeId', 'unknown')} reasons={len(errors)} codes={','.join(errors)}")
         return 2
