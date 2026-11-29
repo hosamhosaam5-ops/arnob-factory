@@ -44,15 +44,15 @@
       "readDate": "2026-11-29"
     },
     {
-      "word": "أُذْن",
+      "word": "بَيت",
       "classification": "noun",
-      "meaning": "ear",
+      "meaning": "home / house",
       "meaningStatus": "source-sense",
-      "sourceId": "wd-lexeme-l1499408",
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1499408",
+      "sourceId": "wd-lexeme-l1551422",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
       "license": "CC0-1.0",
       "readDate": "2026-11-29",
-      "languageVariant": "Modern Standard Arabic"
+      "languageVariant": "Palestinian Arabic (apc)"
     }
   ]
 }
