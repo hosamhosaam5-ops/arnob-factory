@@ -291,7 +291,7 @@ export async function inspectVideoQuality(options) {
       "silence",
       audioStream ? maxSilenceSegmentSeconds : null,
       limits.maxSilenceSegmentSeconds,
-      Boolean(audioStream) && maxSilenceSegmentSeconds <= limits.maxSilenceSegmentSeconds,
+      Boolean(audioStream) && maxSilenceSegmentSeconds < limits.maxSilenceSegmentSeconds,
       "seconds",
       { segments: silenceSegments, detector: "silencedetect" }
     ),
