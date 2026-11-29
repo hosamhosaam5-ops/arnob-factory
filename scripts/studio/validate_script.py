@@ -126,7 +126,7 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
                     errors.append("S014")
     if target and all_words.count(target) < 2:
         errors.append("S015")
-    if repeated_segment_blocks(script, root=root):
+    if target_letter and repeated_segment_blocks(script, root=root):
         errors.append("S017")
     stages = [segment.get("learningStage") for segment in script.get("segments", []) if "learningStage" in segment]
     if stages and any(stage not in {"listen", "distinguish", "pronounce", "compose"} for stage in stages):

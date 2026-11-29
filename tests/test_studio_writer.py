@@ -36,7 +36,15 @@ class WriterScriptTests(unittest.TestCase):
             item["durationSeconds"] + item["pauseAfterSeconds"]
             for item in mini["segments"]
         )
-        self.assertAlmostEqual(seconds, 60, delta=4)
+        self.assertAlmostEqual(seconds, mini["targetDurationSeconds"], places=3)
+        full_seconds = sum(
+            item["durationSeconds"] + item["pauseAfterSeconds"]
+            for item in full["segments"]
+        )
+        self.assertAlmostEqual(
+            full_seconds, full["targetDurationSeconds"], places=3
+        )
+        self.assertLess(full["targetDurationSeconds"], 300)
         stages = {item["learningStage"] for item in mini["segments"]}
         self.assertTrue(
             {"listen", "distinguish", "pronounce", "compose"}.issubset(stages)
@@ -50,6 +58,26 @@ class WriterScriptTests(unittest.TestCase):
                 self.assertEqual(len(blocks), 1)
                 self.assertEqual(blocks[0]["length"], 48)
                 self.assertIn("S017", validate_script_document(data))
+
+    def test_cli_reports_numeric_duplicate_block_indexes_only(self) -> None:
+        for name in ("letter-t.json", "letter-th.json"):
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "studio" / "validate_script.py"),
+                    "--script",
+                    str(ROOT / "studio" / "writer" / name),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertTrue(result.stdout.isascii())
+            self.assertTrue(result.stderr.isascii())
+            self.assertIn(
+                "SCRIPT_REPEAT_BLOCK start=1 end=48 repeat=49 length=48",
+                result.stdout,
+            )
 
     def test_story_templates_remain_valid(self) -> None:
         names = (

@@ -10,8 +10,7 @@
     "format",
     "width",
     "height",
-    "shots",
-    "scenes"
+    "shots"
   ],
   "properties": {
     "schemaVersion": {
