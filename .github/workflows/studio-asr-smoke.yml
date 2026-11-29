@@ -170,7 +170,7 @@ jobs:
           curl --fail --location --silent --show-error --retry 0 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" \\
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" \
             --output "$RUNNER_TEMP/asr-job-logs.zip"
           mkdir -p "$RUNNER_TEMP/asr-job-logs"
           unzip -q "$RUNNER_TEMP/asr-job-logs.zip" -d "$RUNNER_TEMP/asr-job-logs"
