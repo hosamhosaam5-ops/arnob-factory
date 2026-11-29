@@ -20,13 +20,22 @@ TRANSITIONS = {
 
 
 def validate_transition(
-    current: str, proposed: str, owner_approved: bool = False
+    current: str, proposed: str, approval_record: dict[str, Any] | None = None
 ) -> list[str]:
     errors: list[str] = []
     if proposed not in TRANSITIONS.get(current, set()):
         errors.append("P001")
-    if proposed in {"جاهزة للنشر", "نُشرت يدوياً من المالك"} and not owner_approved:
-        errors.append("P002")
+    if proposed in {"جاهزة للنشر", "نُشرت يدوياً من المالك"}:
+        valid_owner_record = (
+            isinstance(approval_record, dict)
+            and approval_record.get("approved_by_owner") is True
+            and isinstance(approval_record.get("approvalId"), str)
+            and bool(approval_record["approvalId"].strip())
+            and isinstance(approval_record.get("approvedAt"), str)
+            and bool(approval_record["approvedAt"].strip())
+        )
+        if not valid_owner_record:
+            errors.append("P002")
     return errors
 
 
@@ -67,7 +76,21 @@ def validate_queue(queue: dict[str, Any]) -> list[str]:
 def validate_approvals(approvals: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     for index, record in enumerate(approvals.get("records", [])):
-        if record.get("approved_by_owner") is not False:
+        approved = record.get("approved_by_owner")
+        approval_id = record.get("approvalId")
+        approved_at = record.get("approvedAt")
+        if approved is False:
+            if approval_id is not None or approved_at is not None:
+                errors.append(f"P{20 + index:03d}")
+        elif approved is True:
+            if not (
+                isinstance(approval_id, str)
+                and approval_id.strip()
+                and isinstance(approved_at, str)
+                and approved_at.strip()
+            ):
+                errors.append(f"P{20 + index:03d}")
+        else:
             errors.append(f"P{20 + index:03d}")
     return errors
 
