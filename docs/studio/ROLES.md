@@ -1,33 +1,25 @@
-# ARNOB STUDIO — role contracts
+# ARNOB STUDIO — تعريف الأدوار
 
-Each role is a deterministic, auditable stage. Stage 1 introduces the formal JSON Schema and validator for each contract; this document records its responsibilities and gates.
+| الدور | المسؤولية | المدخلات | المخرجات | شروط الرفض |
+|---|---|---|---|---|
+| Owner | السلطة الإبداعية والقرار النهائي | request، brief، script، storyboard، QA | موافقة صريحة مسجلة خارج الأتمتة | لا bot أو PR يوقع بالنيابة |
+| Producer | إدارة الطابور والحالة وحدود التشغيل | episode-request + queue | episode ID، queue item، run cap، approval reference | لا تداخل، لا إنفاق، لا رفع خارجي، لا تشغيل دون تصريح |
+| Researcher | التحقق من الحقائق والمفردات | الموضوع والعمر والهدف | research-brief مع URL/date/license لكل مصدر | كل حقيقة بلا مصدر داعم تستبعد أو توسّم uncertain |
+| Writer | كتابة نص مناسب للطفل ومشكول | research-brief + series lexicon | raw/diacritized script، المتحدث، الانفعال، التوقيت | ادعاء بلا مصدر، تشكيل غير محسوم، مقطع >6s |
+| Director | تحويل كل مقطع إلى قصة مرئية | validated script | shot-list، storyboard، تعابير وانتقالات وsafe areas | لا لقطة بلا segment؛ لا أصل غير مرخص |
+| Audio Engineer | التخطيط والتحقق الصوتي | script + persona map + PCM/model references | audio-plan، seeds، WAV/MP3، RTF، silence/peak/ASR/LUFS diagnostics | لا تغيير hashes/NFE16؛ لا normalization لإخفاء peak؛ لا قص للصمت الداخلي |
+| Render Engineer | إخراج فيديو أفقي/عمودي وبودكاست مرئي | storyboard + approved audio | MP4 16:9/9:16، SRT، report | لا رندر عند ترخيص/QA فاشل؛ لا overwrite |
+| QA Engineer | فحوص غير قابلة للتجاوز | كل المدخلات والمخرجات | report لكل check مع القيمة والحد | أي failed gate يمنع readiness |
+| DevOps | workflows allowlisted واختبارات الثبات | PR/approved pins | CI، logs، Action evidence | لا schedule، لا paid services، no secrets |
+| Monitoring | جمع الزمن والمقاييس | Actions runs + seed/render reports | STATUS/METRICS وRTF/pass-rate/minutes | UNKNOWN يظل UNKNOWN؛ estimate ليس measured |
+| Archivist | حفظ أدلة الإنتاج | manifests، hashes، failed/passing QA | local manifest and repository artifacts | لا upload خارجي ولا حذف زمني |
+| Publish-readiness packager | تجهيز metadata لا نشره | QA pass media + licenses | title/description/tags/chapters/thumb/SRT/audience/disclosure package | لا YouTube/Telegram API؛ owner review required |
 
-| Role | Inputs | Outputs | Must reject / block |
-|---|---|---|---|
-| **Owner / Creative authority** | episode request, research brief, script, preview, QA and publish checklist | explicit approvals in the owner's own record | any implicit approval, automatic signature, spend, external message or public post |
-| **Producer** | validated episode request + series order | queue item, episode ID, execution budget, phase status | out-of-order episode, duplicate active work, missing approval, unknown budget |
-| **Researcher** | topic, age group, episode genre | research brief: educational goal, vocabulary, facts, source links, dates, license, pronunciation notes | fact without source; unsupported claim; banned word; uncertain statement proposed as fact |
-| **Writer / Author** | sourced research brief + series bible | fully diacritized segments, raw text, speaker, mood tags, duration estimate | clip >6s, target >2–4s without reason, missing tashkeel/voice, too many words, silent interactive prompt |
-| **Director** | validated script | shot-list, timings, expressions, lip-sync/RMS plan, storyboard preview | narration line without visual, unsafe captions, insufficient contrast, unsupported art asset |
-| **Audio Engineer** | script + voice persona map + approved PCM/model references | audio plan, chunk manifest, seed report, ASR advisory report, LUFS measurement | changed hashes/weights, seed silence >=0.45s, peak >=0.95, source corruption, auto-enforced WER before owner decision |
-| **Render Engineer** | storyboard, shot list, approved audio chunks | 16:9 or 9:16 MP4, subtitles, render metrics | black frame >0.25s, missing stream, duration mismatch, output overwrite, inner-silence trim |
-| **DevOps / CI Engineer** | approved request file, repository policy | dry-run workflow, pinned tools, run metadata and artifacts policy | branch outside allowlist, author outside allowlist, missing run cap, repeat attempt, paid resource, secret, license violation |
-| **QA / Test Engineer** | schemas, fixtures, WAVs, MP4, thresholds | validator results, immutable-threshold guard, QA reports | failed test, threshold drift, missing evidence, modified source reference |
-| **Monitoring Engineer** | workflow/job/run data + per-segment metrics | `STATUS.md`, `METRICS.md`, cost/compute report | UNKNOWN converted to zero; missing measurement labelled as measured |
-| **Publish-readiness packager** | passing media, script, source/asset licenses, metadata | SRT, title, description, tags, chapters, thumbnail, audience/disclosure checklist | any upload, publishing action, missing owner review, unclear source license |
+## بروتوكول التعاون
 
-## Character bible baseline
-
-- **فستق (Fistak):** original cat character. Voice profile Method A: eSpeak Arabic reference `ar+f3`, speed 160, pitch 68; use only the already-approved immutable PCM reference and do not generate a replacement reference in this phase.
-- **بندق (Bondoq):** original mouse character. Voice profile Method A: `ar+m3`, speed 140, pitch 43; likewise keep the existing immutable PCM reference.
-- A character's visual design is based only on the original SVG/code geometry already present in factory; do not trace or imitate third-party characters or studio styles.
-- Dialogue is lightly Saudi where suitable; narration remains child-friendly Arabic with full tashkeel. Segment speaker must be explicit.
-
-## Collaboration protocol
-
-1. Researcher hands over facts with URLs and the reading date; Writer cannot upgrade an uncertain fact to confirmed.
-2. Writer hands over a validated script and its expected duration; Director must map every segment to a shot.
-3. Audio Engineer reports each chunk and its silence/peak/duration measurements; Renderer preserves internal audio content.
-4. QA reports every failed value with its actual number and threshold; no manual override.
-5. Producer changes queue status to `ready-for-owner-review` only after machine gates pass. `approvals.json` is never populated by an automated workflow.
-6. The final owner decision is outside CI and is never inferred from merged PRs.
+1. Researcher يسلّم مصادر وURL وتاريخ قراءة؛ Writer لا يحوّل uncertain إلى confirmed.
+2. Writer يسلّم نصاً خاماً ومشكولاً وspeakerId/segment timing؛ Director يربط كل segment بلقطة.
+3. Audio Engineer يثبت PCM/model hashes ويصدر قياسات البذور؛ Renderer يحافظ على الصمت الداخلي.
+4. QA يطبع القيمة المقاسة والحد لكل فشل؛ لا override.
+5. Producer لا يضع ready-for-owner-review إلا بعد نجاح الآليّات؛ موافقة المالك تبقى pending حتى يقرر.
+6. Packager يجهز metadata وsubtitles/chapters، ولا يملك صلاحية API نشر أو إرسال.
