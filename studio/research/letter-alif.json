@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-alif-regression",
+  "ageGroup": "3-5",
+  "letter": "ا",
+  "educationalGoal": "Use a sourced first-person singular pronoun as the age-appropriate Alef example.",
+  "sources": [
+    {
+      "id": "arabic-reshaper-mapping",
+      "title": "Pinned contextual glyph mapping",
+      "url": "https://github.com/mpcabd/python-arabic-reshaper/blob/934ef0898e5bafc59365bf2f299460ddde1f1883/arabic_reshaper/letters.py",
+      "readDate": "2026-11-29",
+      "license": "MIT",
+      "publisher": "mpcabd/python-arabic-reshaper",
+      "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
+    },
+    {
+      "id": "wd-lexeme-l7883",
+      "title": "Wikidata Arabic Lexeme L7883",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L7883",
+      "readDate": "2026-11-29",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-alif-context",
+      "claim": "The pinned contextual glyph mapping records the isolated and final presentation forms for Alef.",
+      "status": "confirmed",
+      "sourceIds": [
+        "arabic-reshaper-mapping"
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "أَنَا",
+      "ageGroup": "3-5",
+      "classification": "personal pronoun",
+      "meaningStatus": "source-sense",
+      "sourceIds": [
+        "wd-lexeme-l7883"
+      ]
+    }
+  ],
+  "normalizationPolicy": "For first-letter comparison only, strip U+064B–U+065F and U+0670, remove tatweel U+0640, map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي, and ى to ي. Display text is never rewritten.",
+  "blockedCategories": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ]
+}
