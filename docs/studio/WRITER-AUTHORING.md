@@ -17,6 +17,6 @@
 ## Writing limits
 - ALIF post-trim is the duration-estimator default; pilot source measurements remain separate.
 - Maximum words per segment: five (3–5), eight (6–8), twelve (9–12).
-- Every token maps to a marked lexicon entry; expected pause <=0.35 s. Segments target 2–4 s and retain the existing hard maximum of 6 s.
+- Every token maps to a marked lexicon entry, including all distinct words in the approved Alif episode; expected pause <=0.35 s. Segments target 2–4 s and retain the existing hard maximum of 6 s.
 - Interactive prompts have a visible cue or licensed SFX. Silence is not an interaction cue.
 - Target-letter examples repeat at least twice and receive a visual cue at each occurrence.
