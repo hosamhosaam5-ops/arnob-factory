@@ -17,7 +17,7 @@ def compare(root: Path = ROOT) -> dict[str, Any]:
     identical = sum(a.get("narrationText") == b.get("diacritizedText") for a, b in zip(old, new))
     calibration = fit(load_samples(root, "alif-v1-post-trim"))
     measured = sum(x["actual_seconds"] for x in calibration["rows"])
-    estimated = sum(x["words"] for x in new) * calibration["seconds_per_word"]
+    estimated = sum(x["wordCount"] for x in new) * calibration["seconds_per_word"]
     return {"old_segments": len(old), "new_segments": len(new), "identical_segments": identical, "different_segments": max(len(old), len(new))-identical, "measured_seconds": measured, "estimated_seconds": estimated, "absolute_total_difference_seconds": abs(estimated-measured), "sample_count": calibration["sample_count"]}
 
 
