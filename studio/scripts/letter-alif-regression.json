@@ -25,7 +25,11 @@
       "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-003",
@@ -35,7 +39,11 @@
       "diacritizedText": "أَنَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-004",
@@ -45,7 +53,11 @@
       "diacritizedText": "أَنَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-005",
@@ -79,7 +91,11 @@
       "diacritizedText": "أَنَا بُنْدُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-008",
@@ -99,7 +115,11 @@
       "diacritizedText": "أَنَا فُسْتُقُ الْيَوْمَ",
       "emotion": "happy",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-010",
@@ -109,7 +129,11 @@
       "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-011",
@@ -153,7 +177,11 @@
       "diacritizedText": "أَنَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 4,
-      "pauseAfterSeconds": 0
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
     },
     {
       "segmentId": "seg-015",
@@ -167,6 +195,6 @@
     }
   ],
   "teachingWords": [
-    "أنا"
+    "انا"
   ]
 }
