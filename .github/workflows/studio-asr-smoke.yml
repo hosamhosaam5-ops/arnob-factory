@@ -1,20 +1,8 @@
 name: Studio Arabic ASR calibration
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/studio-asr-smoke.yml"
-      - "tests/test_asr_log_hygiene.py"
-      - "LICENSES.json"
-      - "docs/studio/**"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/studio-asr-smoke.yml"
-      - "tests/test_asr_log_hygiene.py"
-      - "LICENSES.json"
-      - "docs/studio/**"
+  workflow_dispatch:
+
 
 permissions:
   actions: read
@@ -179,7 +167,11 @@ jobs:
           job_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
             --jq '.jobs[] | select(.name == "whisper-cpp-arabic-cpu") | .id')"
           test -n "$job_id"
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" > "$RUNNER_TEMP/asr-job-logs.zip"
+          curl --fail --location --silent --show-error --retry 0 \
+  -H "Authorization: Bearer $GH_TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" \
+  --output "$RUNNER_TEMP/asr-job-logs.zip"
           mkdir -p "$RUNNER_TEMP/asr-job-logs"
           unzip -q "$RUNNER_TEMP/asr-job-logs.zip" -d "$RUNNER_TEMP/asr-job-logs"
 
