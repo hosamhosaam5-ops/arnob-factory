@@ -1,21 +1,21 @@
 # ARNOB STUDIO — STATUS
 
-Generated from `studio/queue.json` and `studio/runs-snapshot.json`.
+Generated from `studio/queue.json` and the frozen API snapshot `studio/runs-snapshot.json`.
 
-- Queue episodes: 0
-- Production workflow ID: 432215617
-- Production run count: 8 (runs #1–#8)
-- Release: https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1
+- Queue episodes: **76**
+- Production workflow ID: `432215617`
+- Production runs: **8 only** (run #1–#7 failed; run #8 succeeded)
+- Completed Alif release: [alif-episode-v1](https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1)
 
 | Episode | Series | Current state | Latest run | Conclusion | Release |
 |---|---|---|---:|---|---|
 | letter-alif | arabic-letters | نُفِّذت | 46130035251 | success | alif-episode-v1 |
-| Remaining queued items | ordered sequence | مخططة | — | UNKNOWN | — |
+| Other 75 queue entries | ordered series | مخططة | — | UNKNOWN | — |
 
-Assets for `letter-alif`:
+Alif assets:
 - `assets/episodes/letter-alif.json`
 - `assets/audio/manifest.json`
-- 8 WAV source chunks under `assets/audio/chunks/`
-- Release MP4 and QA reports linked from `alif-episode-v1`
+- Eight immutable WAV source chunks under `assets/audio/chunks/`
+- MP4 and QA reports from the release above.
 
-No new production run, SILMA inference, render or external publish was started for this part.
+No production workflow, SILMA inference, rendering or external publication was run for part 2.
