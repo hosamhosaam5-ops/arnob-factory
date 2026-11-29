@@ -44,13 +44,18 @@ class StudioContractTests(unittest.TestCase):
                 self.assertTrue(errors)
                 self.assertTrue(all(":" in error for error in errors))
 
-    def test_approval_true_requires_identity_timestamp_and_evidence(self) -> None:
+    def test_episode_request_requires_explicit_approved_by_owner(self) -> None:
         request = self.load_example("episode-request", "valid")
-        request["ownerApproval"] = {"approved": True}
+        del request["approved_by_owner"]
         errors = validate_document("episode-request", request)
-        self.assertTrue(any("approvedBy" in error for error in errors))
-        self.assertTrue(any("approvedAt" in error for error in errors))
-        self.assertTrue(any("evidenceRef" in error for error in errors))
+        self.assertTrue(any("approved_by_owner" in error for error in errors))
+
+    def test_episode_request_owner_approval_is_explicit_and_not_synthesized(self) -> None:
+        request = self.load_example("episode-request", "valid")
+        self.assertIs(request["approved_by_owner"], False)
+        self.assertEqual(validate_document("episode-request", request), [])
+        request["approved_by_owner"] = True
+        self.assertEqual(validate_document("episode-request", request), [])
 
     def test_research_fact_must_reference_a_declared_source(self) -> None:
         brief = self.load_example("research-brief", "valid")

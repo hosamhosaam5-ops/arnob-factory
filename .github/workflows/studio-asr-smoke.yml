@@ -1,0 +1,198 @@
+name: Studio Arabic ASR calibration
+
+on:
+  workflow_dispatch:
+
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: studio-arabic-asr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  whisper-cpp-arabic-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source and protected QA code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned MIT whisper.cpp source
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/whisper.cpp"
+          git init "$repo"
+          git -C "$repo" remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C "$repo" fetch --depth 1 origin c1a24047871444999b79f5e8612828f45881ae12
+          git -C "$repo" checkout --detach FETCH_HEAD
+          test "$(git -C "$repo" rev-parse HEAD)" = "c1a24047871444999b79f5e8612828f45881ae12"
+          grep -q "MIT License" "$repo/LICENSE"
+          echo "WHISPER_CPP_SOURCE_PIN=PASS"
+
+      - name: Build whisper-cli on the standard CPU runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/whisper.cpp/build" --config Release --parallel 2
+          test -x "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli"
+          echo "WHISPER_CPP_BUILD=PASS"
+
+      - name: Download and verify multilingual Tiny and Base models
+        shell: bash
+        run: |
+          set -euo pipefail
+          tiny="$RUNNER_TEMP/ggml-tiny.bin"
+          base="$RUNNER_TEMP/ggml-base.bin"
+          curl --fail --location --silent --show-error --retry 0 \
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin" \
+            --output "$tiny"
+          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  $tiny" | sha256sum --check
+          curl --fail --location --silent --show-error --retry 0 \
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-base.bin" \
+            --output "$base"
+          echo "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe  $base" | sha256sum --check
+          echo "WHISPER_MODELS_SHA256=PASS"
+
+      - name: Download immutable Release Run 8 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/alif-run8"
+          gh run download 46130035251 --repo "$GITHUB_REPOSITORY" \
+            --name letter-card-alif-007-46130035251 \
+            --dir "$RUNNER_TEMP/alif-run8"
+          test -s "$RUNNER_TEMP/alif-run8/artifacts/silma-letter-card/manifest.json"
+          echo "RUN8_REFERENCE_ARTIFACT=PASS"
+
+      - name: Run Tiny and Base WER for all eight segments without echoing transcripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RUN8_ROOT="$RUNNER_TEMP/alif-run8/artifacts/silma-letter-card"
+          export WHISPER_CLI="$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli"
+          export TINY_MODEL="$RUNNER_TEMP/ggml-tiny.bin"
+          export BASE_MODEL="$RUNNER_TEMP/ggml-base.bin"
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          import unicodedata
+          import wave
+          from pathlib import Path
+
+          root = Path(os.environ["RUN8_ROOT"])
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          chunks = manifest.get("completedChunks")
+          assert manifest.get("status") == "complete" and len(chunks) == 8
+          cli = os.environ["WHISPER_CLI"]
+
+          def normalize(value: str) -> list[str]:
+              value = unicodedata.normalize("NFC", value)
+              value = re.sub(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]", "", value)
+              value = value.replace("\u0640", "")
+              value = "".join(" " if unicodedata.category(ch).startswith("P") else ch for ch in value)
+              return " ".join(value.split()).split()
+
+          def edit_distance(ref: list[str], hyp: list[str]) -> int:
+              previous = list(range(len(hyp) + 1))
+              for i, token in enumerate(ref, 1):
+                  current = [i]
+                  for j, word in enumerate(hyp, 1):
+                      current.append(min(current[-1] + 1, previous[j] + 1, previous[j - 1] + (token != word)))
+                  previous = current
+              return previous[-1]
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "asr-private-output"
+          out.mkdir(parents=True, exist_ok=True)
+          for model_name, model_path in (("tiny", os.environ["TINY_MODEL"]), ("base", os.environ["BASE_MODEL"])):
+              for index, chunk in enumerate(chunks, 1):
+                  audio = root / chunk["wav"]["path"]
+                  assert audio.is_file() and audio.stat().st_size > 0
+                  with wave.open(str(audio), "rb") as handle:
+                      duration = handle.getnframes() / handle.getframerate()
+                  transcript_path = out / f"{model_name}-{index:02d}.txt"
+                  stdout_path = out / f"{model_name}-{index:02d}.stdout"
+                  stderr_path = out / f"{model_name}-{index:02d}.stderr"
+                  start = time.monotonic()
+                  with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
+                      subprocess.run([
+                          cli, "--model", model_path, "--file", str(audio),
+                          "--language", "ar", "--threads", "2", "--no-gpu",
+                          "--no-prints", "--no-timestamps", "--output-txt",
+                          "--output-file", str(transcript_path.with_suffix("")),
+                          "--no-fallback", "--suppress-nst"
+                      ], stdout=stdout, stderr=stderr, check=True, timeout=240)
+                  elapsed = time.monotonic() - start
+                  generated = transcript_path.read_text(encoding="utf-8").strip()
+                  assert generated
+                  reference = normalize(chunk["text"])
+                  hypothesis = normalize(generated)
+                  edits = edit_distance(reference, hypothesis)
+                  wer = edits / max(1, len(reference))
+                  # Emit metrics only. Never print, log, or interpolate transcript text.
+                  print(
+                      f"MODEL={model_name} SEGMENT={index:02d} "
+                      f"WER={wer:.6f} EDITS={edits} REF_WORDS={len(reference)} "
+                      f"HYP_WORDS={len(hypothesis)} CHARS={len(generated)} "
+                      f"DURATION_S={duration:.6f} INFERENCE_S={elapsed:.3f}"
+                  )
+          print("ASR_METRICS_ONLY=PASS")
+          PY
+
+  verify-asr-log:
+    needs: whisper-cpp-arabic-cpu
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Download completed ASR job logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          job_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name == "whisper-cpp-arabic-cpu") | .id')"
+          test -n "$job_id"
+          curl --fail --location --silent --show-error --retry 0 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" \
+            --output "$RUNNER_TEMP/asr-job-logs.zip"
+          mkdir -p "$RUNNER_TEMP/asr-job-logs"
+          unzip -q "$RUNNER_TEMP/asr-job-logs.zip" -d "$RUNNER_TEMP/asr-job-logs"
+
+      - name: Fail if any Arabic character appears in the completed ASR job log
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/asr-job-logs" <<'PY'
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          count = 0
+          for path in root.rglob("*"):
+              if not path.is_file():
+                  continue
+              raw = path.read_bytes()
+              text = raw.decode("utf-8", errors="ignore")
+              count += sum(1 for char in text if "\u0600" <= char <= "\u06ff")
+          print(f"ASR_LOG_ARABIC_CHAR_COUNT={count}")
+          if count:
+              raise SystemExit("ASR_LOG_PRIVACY_GATE=FAIL")
+          print("ASR_LOG_PRIVACY_GATE=PASS")
+          PY

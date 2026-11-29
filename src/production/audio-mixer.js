@@ -396,7 +396,7 @@ export async function mixAudioForVideo(options) {
       value: maxSilenceSegmentSeconds,
       limit: DEFAULT_LIMITS.maxSilenceSegmentSeconds,
       unit: "seconds",
-      status: maxSilenceSegmentSeconds <= DEFAULT_LIMITS.maxSilenceSegmentSeconds
+      status: maxSilenceSegmentSeconds < DEFAULT_LIMITS.maxSilenceSegmentSeconds
         ? "pass"
         : "fail",
       details: { segments: silenceSegments, noiseThreshold: DEFAULT_LIMITS.silenceNoise }
