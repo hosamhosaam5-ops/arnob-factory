@@ -122,3 +122,8 @@
 - لم تُجر عملية توليد TTS جديدة أو تشغيل لخط إنتاج الحلقة.
 - لم تدمج الموسيقى والمؤثرات في الحلقة؛ مرحلة الدمج مؤجلة إلى الجزء 3.
 - بقاء FFmpeg package build flags غير مثبتة pin في كل runners فجوة supply-chain/observability، وليس سبب رفض ترخيص بعد سياسة المالك الجديدة.
+
+
+## إثبات ترخيص أوزان ASR
+
+تُظهر صفحة المستودع النموذجي ggerganov/whisper.cpp على Hugging Face تصريح الترخيص mit وتضم الملفين ggml-tiny.bin وggml-base.bin ضمن الـsnapshot المثبت fb5ed9369c26eaf08392504d8446da431e0fffb9. حُفظ SHA-256 المنفصل لكل ملف في LICENSES.json، وتم التحقق من البصمتين في Actions قبل inference. الأوزان لم تُخزن داخل المستودع؛ نُزلت إلى مساحة runner المؤقتة فقط.
