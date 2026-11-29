@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "policy": "approved_by_owner is owner-entered only; automation is prohibited from setting it.",
+  "records": [
+    {
+      "episodeId": "letter-alif",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-02",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-03",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-04",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-05",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-06",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-07",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-08",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-09",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-10",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-11",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-12",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-13",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-14",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-15",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-16",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-17",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-18",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-19",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-20",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-21",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-22",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-23",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-24",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-25",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-26",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-27",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-letters-28",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-01",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-02",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-03",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-04",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-05",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-06",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-07",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-08",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-09",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-10",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-11",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-12",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-13",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-14",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-15",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-16",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-17",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-18",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-19",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-20",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-21",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-22",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-23",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-24",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-25",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-letters-26",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-01",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-02",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-03",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-04",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-05",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-06",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-07",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-08",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-09",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "arabic-numbers-10",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-01",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-02",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-03",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-04",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-05",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-06",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-07",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-08",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-09",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "english-numbers-10",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "animals-catalog",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    },
+    {
+      "episodeId": "countries-catalog",
+      "approved_by_owner": false,
+      "approvalId": null,
+      "approvedAt": null
+    }
+  ]
+}
