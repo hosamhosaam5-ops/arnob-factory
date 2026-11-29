@@ -1,0 +1,50 @@
+[
+  {
+    "id": 45918378870,
+    "run_number": 1,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 45967976431,
+    "run_number": 2,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 45977036193,
+    "run_number": 3,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 46064494956,
+    "run_number": 4,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 46065548795,
+    "run_number": 5,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 46068424765,
+    "run_number": 6,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 46128797561,
+    "run_number": 7,
+    "conclusion": "failure",
+    "workflow_id": 432215617
+  },
+  {
+    "id": 46130035251,
+    "run_number": 8,
+    "conclusion": "success",
+    "workflow_id": 432215617
+  }
+]
