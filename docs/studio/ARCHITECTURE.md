@@ -51,3 +51,8 @@ flowchart TD
 ## Audio integrity rule
 
 Voice-only silence is measured before any music/SFX mix. A mixed track cannot overrule a failed voice-only silence result. The reference mixer has no limiter on the output and no voice normalization. Source PCM/model hashes remain immutable.
+
+
+## Render execution
+
+The render-shard utility reuses the existing SVG/Arabic-overlay renderer. Frame tasks are keyed by input/text digest and renderer fingerprint; serial, parallel, checkpoint-resume and cache-replay outputs are compared by SHA-256. The five-minute/7200-frame estimate is a linear extrapolation from the fixed 535-frame ALIF reference, not a complete measured production render.

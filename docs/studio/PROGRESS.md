@@ -251,3 +251,12 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Reference-mix job 46314019551 uploaded Artifact 15330763997. Voice-only: -20.2 LUFS-I, peak 0.99038696 (FAIL <0.95), longest internal silence 0.444875 s (PASS <0.5). Requested gain +4.2 dB would predict peak 1.60621957, so applied gain was 0 dB.
 - Mixed CC0 sidechain track: -20.3 LUFS-I, peak 0.71008301, duration delta 0.000 s. Mixed peak alone passes, but source voice peak does not; overall source-and-mix peak readiness remains FAIL. No limiter, voice compression or trimming used.
 - Seed cache helper verifies content-addressed successful WAV/MP3 files but is not yet integrated into the SILMA generator; this remains open for Part 3.7/DevOps integration.
+
+
+---
+
+# الجزء 3 — مهندس الرندر (2026-11-30)
+
+- أُعيدت قراءة main وPROGRESS بعد دمج PR #20؛ رأس main عند بدء هذه المجموعة: `2579c4cb890c0a3431b3063b2b5249fc568afd7b`.
+- مرجع الأداء الثابت: Run #8، 535 إطاراً عند 24fps، raster wall=96.579s، total renderer wall=102.184s. المتوسط المقاس 0.1805206s/frame؛ تقدير 7200 إطار بالتسلسل ≈21.66 دقيقة (استقراء فقط).
+- PR الرندر تقيس serial مقابل 3 عمليات parallel وتطابق كل إطار مع frame-hashes الأصلي، وتختبر cache replay والاستئناف. لا SILMA ولا تشغيل إنتاجي.

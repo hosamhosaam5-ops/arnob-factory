@@ -8,7 +8,7 @@
 | Writer | كتابة نص مناسب للطفل ومشكول | research-brief + series lexicon | raw/diacritized script، المتحدث، الانفعال، التوقيت | ادعاء بلا مصدر، تشكيل غير محسوم، مقطع >6s |
 | Director | تحويل كل مقطع إلى لقطة ومشهد وتوقيت | validated script + optional post-edge-trim WAVs | deterministic shot-list، timing CSV، storyboard PNGs، 16:9/9:16 | لا لقطة بلا segment؛ لا تعديل للصوت أو حذف للصمت الداخلي؛ لا تجاوز safe-area/contrast |
 | Audio Engineer | فحص الصوت الخام ومزج مرجعي بلا إخفاء للعيوب | script + fixed PCM/weights + CC0 assets | voice-only gate، LUFS/peak، gain decision، sidechain mix، seed cache | فحص الصمت قبل الموسيقى؛ لا limiter ولا قص داخلي ولا تغيير fingerprints أو عتبات |
-| Render Engineer | إخراج فيديو أفقي/عمودي وبودكاست مرئي | storyboard + approved audio | MP4 16:9/9:16، SRT، report | لا رندر عند ترخيص/QA فاشل؛ لا overwrite |
+| Render Engineer | رندر حتمي ومقسّم وقابل للاستئناف | storyboard + approved audio + fixed renderer | 16:9/9:16 frame shards، hashes، checkpoints، cache metrics | لا تغيير PCM أو الأصول؛ لا حذف للصمت الداخلي؛ لا تجاوز black/flash/safe-area gates |
 | QA Engineer | فحوص غير قابلة للتجاوز | كل المدخلات والمخرجات | report لكل check مع القيمة والحد | أي failed gate يمنع readiness |
 | DevOps | workflows allowlisted واختبارات الثبات | PR/approved pins | CI، logs، Action evidence | لا schedule، لا paid services، no secrets |
 | Monitoring | جمع الزمن والمقاييس | Actions runs + seed/render reports | STATUS/METRICS وRTF/pass-rate/minutes | UNKNOWN يظل UNKNOWN؛ estimate ليس measured |
@@ -43,3 +43,11 @@
 3. Use -16 LUFS-I only as an internal ARNOB reference; YouTube's official upload settings do not specify a LUFS target.
 4. Apply gain only when the predicted sample peak remains strictly below 0.95. Otherwise preserve 0 dB gain and report a warning.
 5. Cache only successful WAV/MP3 candidates using hashes of text, PCM reference, seed and both immutable weights.
+
+
+## Render integrity protocol
+
+1. Hash every rendered frame and compare serial/parallel output byte-for-byte.
+2. Preserve immutable source PCM and renderer inputs in the frame task key.
+3. Verify checkpoints and frame cache entries before reuse; regenerate anything whose task key or image SHA differs.
+4. Record measured per-frame time, cache hits, worker count, peak memory and free disk; estimates for 7200 frames remain extrapolations, not measured full renders.
