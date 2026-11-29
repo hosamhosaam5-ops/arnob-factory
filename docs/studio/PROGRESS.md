@@ -232,3 +232,22 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - PR المجموعة الأولى تضيف كاشف كتل مكررة، إعادة نص ب ونسخة mini، وأدوات Director للقطات والتوقيت والـstoryboard.
 - نصا ت وث لم يعاد تأليفهما؛ المدقق الجديد يرفض كتل التكرار فيهما إلى أن يعاد تحريرهما.
 - لم يحدث توليد SILMA أو رندر فيديو أو dispatch إنتاجي في مجموعة الكاتب/المخرج. لا تغيير لبصمات PCM أو الأوزان أو حدود QA أو الخدمات/الأسرار/النشر.
+
+
+---
+
+# الجزء 3 — المهندس الصوتي (تحديث 2026-11-30)
+
+- PR #19 (كاتب/مخرج) دُمج Squash: `6f1b6be8fafc675268fd59e277bc92a023b72ca1`; CI: 103 اختبارات، Ruff=0، py_compile=0، Actionlint=7، و0 محرف عربي في سجلات الوظائف.
+- قبل مجموعة الصوت أُعيدت قراءة main وPROGRESS. رأس main عند بدء المجموعة: `6f1b6be8fafc675268fd59e277bc92a023b72ca1`.
+- بيانات seed المثبتة محصورة بالمقطع chunk-03: المرشح 4250 هو الوحيد الناجح بين 5 محاولات 4246–4250، و7 بذور أخرى في Run #8 غير مسجلة في manifest. لا يتم تخمين بذورها.
+- أضيفت دراسة ربط النص بالصمت بوصفها وصفية فقط؛ لا سببية ولا تغيير لأي حد.
+- تجربة المكس تستخدم artifact Run #8 الثابت وموسيقى CC0 الموجودة في المستودع. صوت المتحدث يُفحص وحده قبل المكس؛ ملف المكس الناتج artifact تشخيصي مؤقت، لا إنتاج ولا نشر.
+
+
+### Audio reference measurement — 2026-11-30
+
+- PR #20 head `d90c7cd0bd6e41bea9fd442f903de4890b0dbfca` passed 109 tests, Ruff 0 diagnostics, py_compile=0 and Actionlint on 8 workflows; job stdout/stderr contained 0 Arabic codepoints.
+- Reference-mix job 46314019551 uploaded Artifact 15330763997. Voice-only: -20.2 LUFS-I, peak 0.99038696 (FAIL <0.95), longest internal silence 0.444875 s (PASS <0.5). Requested gain +4.2 dB would predict peak 1.60621957, so applied gain was 0 dB.
+- Mixed CC0 sidechain track: -20.3 LUFS-I, peak 0.71008301, duration delta 0.000 s. Mixed peak alone passes, but source voice peak does not; overall source-and-mix peak readiness remains FAIL. No limiter, voice compression or trimming used.
+- Seed cache helper verifies content-addressed successful WAV/MP3 files but is not yet integrated into the SILMA generator; this remains open for Part 3.7/DevOps integration.
