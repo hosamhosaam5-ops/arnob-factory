@@ -9,7 +9,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-06"
@@ -22,7 +22,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -34,7 +34,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-02",
@@ -49,7 +49,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -61,7 +61,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -73,7 +73,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -85,7 +85,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-03"
@@ -98,7 +98,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -110,7 +110,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -122,7 +122,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -134,7 +134,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-05"
@@ -147,7 +147,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -159,7 +159,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
       ]
@@ -171,7 +171,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-06"
@@ -184,7 +184,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -196,7 +196,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -208,7 +208,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02",
         "chunk-06"
@@ -221,7 +221,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -233,7 +233,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -245,7 +245,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -257,7 +257,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -269,7 +269,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -281,7 +281,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -293,7 +293,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -305,7 +305,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -317,7 +317,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -329,7 +329,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
       ]
@@ -341,7 +341,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -353,7 +353,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -365,7 +365,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03",
         "chunk-05",
@@ -379,7 +379,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -391,7 +391,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -403,7 +403,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -415,7 +415,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -427,7 +427,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -439,7 +439,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -451,7 +451,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -463,7 +463,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03",
         "chunk-06"
@@ -476,7 +476,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -488,7 +488,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
       ]
@@ -500,7 +500,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -512,7 +512,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -524,7 +524,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -536,7 +536,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04",
         "chunk-08"
@@ -549,7 +549,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04",
         "chunk-05"
@@ -562,7 +562,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -574,7 +574,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -586,7 +586,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -598,7 +598,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -610,7 +610,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -622,7 +622,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -634,7 +634,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04",
         "chunk-05"
@@ -647,7 +647,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
       ]
@@ -659,7 +659,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -671,7 +671,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -683,7 +683,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -695,7 +695,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -707,7 +707,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -719,7 +719,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -731,7 +731,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05",
         "chunk-07"
@@ -744,7 +744,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
       ]
@@ -756,7 +756,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -768,7 +768,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -780,7 +780,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -792,7 +792,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -804,7 +804,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -816,7 +816,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -828,7 +828,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06",
         "chunk-07"
@@ -841,7 +841,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06"
       ]
@@ -853,7 +853,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -865,7 +865,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -877,7 +877,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -889,7 +889,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -901,7 +901,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -913,7 +913,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -925,7 +925,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -937,7 +937,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-07"
       ]
@@ -949,7 +949,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -961,7 +961,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -973,7 +973,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -985,7 +985,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -997,7 +997,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1009,7 +1009,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1021,7 +1021,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1033,7 +1033,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1045,7 +1045,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1057,7 +1057,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1069,7 +1069,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
@@ -1081,7 +1081,7 @@
         "pilot-manifest"
       ],
       "sourcePath": "assets/audio/manifest.json",
-      "sourceSha256": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
       ]
