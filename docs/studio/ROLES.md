@@ -23,3 +23,14 @@
 4. QA يطبع القيمة المقاسة والحد لكل فشل؛ لا override.
 5. Producer لا يضع ready-for-owner-review إلا بعد نجاح الآليّات؛ موافقة المالك تبقى pending حتى يقرر.
 6. Packager يجهز metadata وsubtitles/chapters، ولا يملك صلاحية API نشر أو إرسال.
+
+
+## Researcher / Writer protocol for every new episode
+
+1. Re-read live `main`, `docs/studio/PROGRESS.md`, queue, run history and approvals before drafting.
+2. Researcher reads each source and records stable URL, read date, license, ID and the claim it supports. Unverified material is marked uncertain/excluded and must not enter the script.
+3. Validate the brief with `scripts/studio/validate_research_brief.py`; schema and semantic checks reject missing/unknown sources, off-list vocabulary, wrong initials after normalization and blocked categories.
+4. Writer manually authors raw and fully marked text from the validated brief and Series Bible. No free LLM API/key is configured; this is a deliberate authored task rather than an assumed unattended model call.
+5. Validate with `scripts/studio/validate_script.py` and estimate timing. Checks include age word caps, lexicon coverage and diacritics, target repetition, segment timing, expected pause ceiling and visual/SFX cues. CLI output uses ASCII identifiers and values only.
+6. Human proofreading remains necessary for natural dialect, vocalization and child appropriateness. Structural PASS is not linguistic certification.
+7. Submit the validated request and script for the owner's separate decision. No workflow or PR may set `approved_by_owner`; this phase does not trigger generation.

@@ -69,8 +69,13 @@ class ProducerTests(unittest.TestCase):
         self.assertTrue(validate_approvals({"records": [invalid]}))
 
     def test_scripts_and_workflows_do_not_write_owner_approval_or_ready_state(self):
-        paths = list((ROOT / "scripts").rglob("*.py"))
-        paths.extend((ROOT / ".github" / "workflows").glob("*.yml"))
+        suffixes = {".py", ".js", ".mjs", ".sh", ".yml", ".yaml"}
+        paths = [
+            path
+            for root in (ROOT / "scripts", ROOT / ".github" / "workflows")
+            for path in root.rglob("*")
+            if path.is_file() and path.suffix.lower() in suffixes
+        ]
         self.assertEqual(violations(paths), [])
 
     def test_service_guard_accepts_current_workflows(self) -> None:

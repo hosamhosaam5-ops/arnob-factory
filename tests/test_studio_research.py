@@ -27,6 +27,12 @@ class ResearchBriefTests(unittest.TestCase):
         brief["facts"][0]["sourceIds"] = []
         self.assertIn("R004", validate_brief(brief))
 
+    def test_uncertain_fact_without_source_is_rejected(self) -> None:
+        brief = self.load("b")
+        brief["facts"][0]["status"] = "uncertain"
+        brief["facts"][0]["sourceIds"] = []
+        self.assertIn("R004", validate_brief(brief))
+
     def test_vocabulary_outside_age_list_is_rejected(self) -> None:
         brief = self.load("b")
         brief["vocabulary"][0]["word"] = "سَمَك"
