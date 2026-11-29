@@ -1,0 +1,829 @@
+{
+  "schemaVersion": 1,
+  "sequence": [
+    {
+      "series": "arabic-letters",
+      "label": "Arabic letters",
+      "count": 28,
+      "items": [
+        "ا",
+        "ب",
+        "ت",
+        "ث",
+        "ج",
+        "ح",
+        "خ",
+        "د",
+        "ذ",
+        "ر",
+        "ز",
+        "س",
+        "ش",
+        "ص",
+        "ض",
+        "ط",
+        "ظ",
+        "ع",
+        "غ",
+        "ف",
+        "ق",
+        "ك",
+        "ل",
+        "م",
+        "ن",
+        "ه",
+        "و",
+        "ي"
+      ]
+    },
+    {
+      "series": "english-letters",
+      "label": "English letters",
+      "count": 26,
+      "items": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I",
+        "J",
+        "K",
+        "L",
+        "M",
+        "N",
+        "O",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U",
+        "V",
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ]
+    },
+    {
+      "series": "arabic-numbers",
+      "label": "Arabic-Indic digits",
+      "count": 10,
+      "items": [
+        "٠",
+        "١",
+        "٢",
+        "٣",
+        "٤",
+        "٥",
+        "٦",
+        "٧",
+        "٨",
+        "٩"
+      ]
+    },
+    {
+      "series": "english-numbers",
+      "label": "Latin digits",
+      "count": 10,
+      "items": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ]
+    },
+    {
+      "series": "animals",
+      "label": "Animals",
+      "count": null,
+      "items": []
+    },
+    {
+      "series": "countries",
+      "label": "Countries",
+      "count": null,
+      "items": []
+    }
+  ],
+  "allowedStates": [
+    "مخططة",
+    "بحث",
+    "كتابة",
+    "إخراج",
+    "إنتاج",
+    "QA",
+    "جاهزة للنشر",
+    "نُشرت يدوياً من المالك",
+    "نُفِّذت"
+  ],
+  "episodes": [
+    {
+      "episodeId": "letter-alif",
+      "series": "arabic-letters",
+      "topic": "ا",
+      "order": 1,
+      "status": "نُفِّذت",
+      "releaseUrl": "https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1",
+      "runIds": [
+        45918378870,
+        45967976431,
+        45977036193,
+        46064494956,
+        46065548795,
+        46068424765,
+        46128797561,
+        46130035251
+      ],
+      "assetPaths": [
+        "assets/episodes/letter-alif.json",
+        "assets/audio/manifest.json"
+      ]
+    },
+    {
+      "episodeId": "arabic-letters-02",
+      "series": "arabic-letters",
+      "topic": "ب",
+      "order": 2,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-03",
+      "series": "arabic-letters",
+      "topic": "ت",
+      "order": 3,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-04",
+      "series": "arabic-letters",
+      "topic": "ث",
+      "order": 4,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-05",
+      "series": "arabic-letters",
+      "topic": "ج",
+      "order": 5,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-06",
+      "series": "arabic-letters",
+      "topic": "ح",
+      "order": 6,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-07",
+      "series": "arabic-letters",
+      "topic": "خ",
+      "order": 7,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-08",
+      "series": "arabic-letters",
+      "topic": "د",
+      "order": 8,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-09",
+      "series": "arabic-letters",
+      "topic": "ذ",
+      "order": 9,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-10",
+      "series": "arabic-letters",
+      "topic": "ر",
+      "order": 10,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-11",
+      "series": "arabic-letters",
+      "topic": "ز",
+      "order": 11,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-12",
+      "series": "arabic-letters",
+      "topic": "س",
+      "order": 12,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-13",
+      "series": "arabic-letters",
+      "topic": "ش",
+      "order": 13,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-14",
+      "series": "arabic-letters",
+      "topic": "ص",
+      "order": 14,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-15",
+      "series": "arabic-letters",
+      "topic": "ض",
+      "order": 15,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-16",
+      "series": "arabic-letters",
+      "topic": "ط",
+      "order": 16,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-17",
+      "series": "arabic-letters",
+      "topic": "ظ",
+      "order": 17,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-18",
+      "series": "arabic-letters",
+      "topic": "ع",
+      "order": 18,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-19",
+      "series": "arabic-letters",
+      "topic": "غ",
+      "order": 19,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-20",
+      "series": "arabic-letters",
+      "topic": "ف",
+      "order": 20,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-21",
+      "series": "arabic-letters",
+      "topic": "ق",
+      "order": 21,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-22",
+      "series": "arabic-letters",
+      "topic": "ك",
+      "order": 22,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-23",
+      "series": "arabic-letters",
+      "topic": "ل",
+      "order": 23,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-24",
+      "series": "arabic-letters",
+      "topic": "م",
+      "order": 24,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-25",
+      "series": "arabic-letters",
+      "topic": "ن",
+      "order": 25,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-26",
+      "series": "arabic-letters",
+      "topic": "ه",
+      "order": 26,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-27",
+      "series": "arabic-letters",
+      "topic": "و",
+      "order": 27,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-letters-28",
+      "series": "arabic-letters",
+      "topic": "ي",
+      "order": 28,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-01",
+      "series": "english-letters",
+      "topic": "A",
+      "order": 1,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-02",
+      "series": "english-letters",
+      "topic": "B",
+      "order": 2,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-03",
+      "series": "english-letters",
+      "topic": "C",
+      "order": 3,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-04",
+      "series": "english-letters",
+      "topic": "D",
+      "order": 4,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-05",
+      "series": "english-letters",
+      "topic": "E",
+      "order": 5,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-06",
+      "series": "english-letters",
+      "topic": "F",
+      "order": 6,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-07",
+      "series": "english-letters",
+      "topic": "G",
+      "order": 7,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-08",
+      "series": "english-letters",
+      "topic": "H",
+      "order": 8,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-09",
+      "series": "english-letters",
+      "topic": "I",
+      "order": 9,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-10",
+      "series": "english-letters",
+      "topic": "J",
+      "order": 10,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-11",
+      "series": "english-letters",
+      "topic": "K",
+      "order": 11,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-12",
+      "series": "english-letters",
+      "topic": "L",
+      "order": 12,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-13",
+      "series": "english-letters",
+      "topic": "M",
+      "order": 13,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-14",
+      "series": "english-letters",
+      "topic": "N",
+      "order": 14,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-15",
+      "series": "english-letters",
+      "topic": "O",
+      "order": 15,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-16",
+      "series": "english-letters",
+      "topic": "P",
+      "order": 16,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-17",
+      "series": "english-letters",
+      "topic": "Q",
+      "order": 17,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-18",
+      "series": "english-letters",
+      "topic": "R",
+      "order": 18,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-19",
+      "series": "english-letters",
+      "topic": "S",
+      "order": 19,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-20",
+      "series": "english-letters",
+      "topic": "T",
+      "order": 20,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-21",
+      "series": "english-letters",
+      "topic": "U",
+      "order": 21,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-22",
+      "series": "english-letters",
+      "topic": "V",
+      "order": 22,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-23",
+      "series": "english-letters",
+      "topic": "W",
+      "order": 23,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-24",
+      "series": "english-letters",
+      "topic": "X",
+      "order": 24,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-25",
+      "series": "english-letters",
+      "topic": "Y",
+      "order": 25,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-letters-26",
+      "series": "english-letters",
+      "topic": "Z",
+      "order": 26,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-01",
+      "series": "arabic-numbers",
+      "topic": "٠",
+      "order": 1,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-02",
+      "series": "arabic-numbers",
+      "topic": "١",
+      "order": 2,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-03",
+      "series": "arabic-numbers",
+      "topic": "٢",
+      "order": 3,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-04",
+      "series": "arabic-numbers",
+      "topic": "٣",
+      "order": 4,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-05",
+      "series": "arabic-numbers",
+      "topic": "٤",
+      "order": 5,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-06",
+      "series": "arabic-numbers",
+      "topic": "٥",
+      "order": 6,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-07",
+      "series": "arabic-numbers",
+      "topic": "٦",
+      "order": 7,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-08",
+      "series": "arabic-numbers",
+      "topic": "٧",
+      "order": 8,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-09",
+      "series": "arabic-numbers",
+      "topic": "٨",
+      "order": 9,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "arabic-numbers-10",
+      "series": "arabic-numbers",
+      "topic": "٩",
+      "order": 10,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-01",
+      "series": "english-numbers",
+      "topic": "0",
+      "order": 1,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-02",
+      "series": "english-numbers",
+      "topic": "1",
+      "order": 2,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-03",
+      "series": "english-numbers",
+      "topic": "2",
+      "order": 3,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-04",
+      "series": "english-numbers",
+      "topic": "3",
+      "order": 4,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-05",
+      "series": "english-numbers",
+      "topic": "4",
+      "order": 5,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-06",
+      "series": "english-numbers",
+      "topic": "5",
+      "order": 6,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-07",
+      "series": "english-numbers",
+      "topic": "6",
+      "order": 7,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-08",
+      "series": "english-numbers",
+      "topic": "7",
+      "order": 8,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-09",
+      "series": "english-numbers",
+      "topic": "8",
+      "order": 9,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "english-numbers-10",
+      "series": "english-numbers",
+      "topic": "9",
+      "order": 10,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "animals-catalog",
+      "series": "animals",
+      "topic": "قائمة الحيوانات",
+      "order": 1,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    },
+    {
+      "episodeId": "countries-catalog",
+      "series": "countries",
+      "topic": "قائمة الدول",
+      "order": 1,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": []
+    }
+  ]
+}
