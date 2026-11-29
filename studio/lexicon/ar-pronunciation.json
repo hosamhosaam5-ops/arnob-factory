@@ -338,13 +338,21 @@
       "word": "انا",
       "diacritizedForm": "أَنَا",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "wd-lexeme-l7883"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
-      ]
+      ],
+      "additionalSource": {
+        "url": "https://www.wikidata.org/wiki/Lexeme:L7883",
+        "license": "CC0-1.0",
+        "readDate": "2026-11-29",
+        "lexicalCategory": "personal pronoun",
+        "sense": "first-person singular"
+      }
     },
     {
       "word": "بجيب",
@@ -1115,40 +1123,6 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
       "license": "CC0-1.0",
       "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
-    },
-    {
-      "word": "أذن",
-      "diacritizedForm": "أُذْنٌ",
-      "sourceIds": [
-        "wd-lexeme-l1499408"
-      ],
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1499408",
-      "license": "CC0-1.0",
-      "diacritizationBasis": "Wikidata Lexeme L1499408 nominative singular indefinite form F8, read 2026-11-29."
-    },
-    {
-      "word": "نسمع",
-      "diacritizedForm": "نَسْمَعُ",
-      "sourceIds": [
-        "alif-approved-script"
-      ],
-      "sourcePath": "assets/episodes/letter-alif.json",
-      "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
-      "sourceSceneIndices": [
-        5
-      ]
-    },
-    {
-      "word": "بالأذن",
-      "diacritizedForm": "بِالْأُذُنِ",
-      "sourceIds": [
-        "alif-approved-script"
-      ],
-      "sourcePath": "assets/episodes/letter-alif.json",
-      "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
-      "sourceSceneIndices": [
-        5
-      ]
     }
   ]
 }
