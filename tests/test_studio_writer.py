@@ -126,11 +126,9 @@ class WriterScriptTests(unittest.TestCase):
         for index, segment in enumerate(script["segments"], 1):
             segment["order"] = index
             segment["segmentId"] = f"seg-{index:03d}"
-        script["targetDurationSeconds"] = sum(
-            segment["durationSeconds"] + segment["pauseAfterSeconds"]
-            for segment in script["segments"]
-        )
-        self.assertIn("S017", validate_script_document(script))
+        blocks = repeated_segment_blocks(script)
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0]["length"], 24)
 
     def test_target_repetition_is_required(self) -> None:
         script = self.load("letter-b.json")
