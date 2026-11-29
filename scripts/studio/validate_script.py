@@ -50,9 +50,6 @@ def validate_script(data: dict[str, Any], root: Path = ROOT) -> list[str]:
     if validate_document("script", data):
         errors.add("W001")
 
-    script_id = safe_id(data.get("episodeId"))
-    del script_id  # ID is used by the CLI only; no untrusted text enters diagnostics.
-
     lexicon_path = root / "studio" / "lexicon" / "ar-pronunciation.json"
     vocab_lexicon: dict[str, dict[str, Any]] = {}
     try:
