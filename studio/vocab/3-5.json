@@ -35,6 +35,17 @@
       "license": "CC0-1.0",
       "readDate": "2026-11-29",
       "languageVariant": "Arabic"
+    },
+    {
+      "word": "أُذْن",
+      "classification": "noun",
+      "meaning": "ear",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l1499408",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1499408",
+      "license": "CC0-1.0",
+      "readDate": "2026-11-29",
+      "languageVariant": "Modern Standard Arabic"
     }
   ]
 }
