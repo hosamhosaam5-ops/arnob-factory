@@ -15,8 +15,8 @@
       "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
     },
     {
-      "id": "wd-lexeme-L1551422",
-      "title": "Wikidata Lexeme wd-lexeme-L1551422",
+      "id": "wd-lexeme-l1551422",
+      "title": "Wikidata Lexeme wd-lexeme-l1551422",
       "url": "https://www.wikidata.org/wiki/Lexeme:L1551422",
       "readDate": "2026-11-29",
       "license": "CC0-1.0",
@@ -40,7 +40,7 @@
       "ageGroup": "3-5",
       "meaning": "home / house",
       "sourceIds": [
-        "wd-lexeme-L1551422"
+        "wd-lexeme-l1551422"
       ],
       "pronunciationNote": "Keep the source lemma and language label; do not infer additional forms."
     }
