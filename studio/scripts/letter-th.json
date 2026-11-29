@@ -1,0 +1,884 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-th-01",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "sourceResearchBrief": "studio/research/letter-th.json",
+  "title": "درس الثاء: ثلج",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "ثلج",
+      "diacritizedText": "ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "ثلج جميل",
+      "diacritizedText": "ثَلْج جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "ثلج شيء جميل",
+      "diacritizedText": "ثَلْج شَيْءٍ جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "هل ثلج جميل؟",
+      "diacritizedText": "هَلْ ثَلْج جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "هل ثلج شيء جميل؟",
+      "diacritizedText": "هَلْ ثَلْج شَيْءٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "الماء",
+      "diacritizedText": "الْمَاءَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "شجرة كبيرة",
+      "diacritizedText": "شَجَرَةً كَبِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "ورقة جديدة",
+      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "ثلج ثلج ثلج",
+      "diacritizedText": "ثَلْج ثَلْج ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "ثلج",
+      "diacritizedText": "ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "ثلج جميل",
+      "diacritizedText": "ثَلْج جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "ثلج شيء جميل",
+      "diacritizedText": "ثَلْج شَيْءٍ جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "هل ثلج جميل؟",
+      "diacritizedText": "هَلْ ثَلْج جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "هل ثلج شيء جميل؟",
+      "diacritizedText": "هَلْ ثَلْج شَيْءٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-026",
+      "order": 26,
+      "speakerId": "bondoq",
+      "rawText": "الماء",
+      "diacritizedText": "الْمَاءَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-027",
+      "order": 27,
+      "speakerId": "fistak",
+      "rawText": "شجرة كبيرة",
+      "diacritizedText": "شَجَرَةً كَبِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-028",
+      "order": 28,
+      "speakerId": "bondoq",
+      "rawText": "ورقة جديدة",
+      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-029",
+      "order": 29,
+      "speakerId": "fistak",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-030",
+      "order": 30,
+      "speakerId": "bondoq",
+      "rawText": "ثلج ثلج ثلج",
+      "diacritizedText": "ثَلْج ثَلْج ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-031",
+      "order": 31,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-032",
+      "order": 32,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-033",
+      "order": 33,
+      "speakerId": "fistak",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-034",
+      "order": 34,
+      "speakerId": "bondoq",
+      "rawText": "ثلج",
+      "diacritizedText": "ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-035",
+      "order": 35,
+      "speakerId": "fistak",
+      "rawText": "ثلج جميل",
+      "diacritizedText": "ثَلْج جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-036",
+      "order": 36,
+      "speakerId": "bondoq",
+      "rawText": "ثلج شيء جميل",
+      "diacritizedText": "ثَلْج شَيْءٍ جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-037",
+      "order": 37,
+      "speakerId": "fistak",
+      "rawText": "هل ثلج جميل؟",
+      "diacritizedText": "هَلْ ثَلْج جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-038",
+      "order": 38,
+      "speakerId": "bondoq",
+      "rawText": "هل ثلج شيء جميل؟",
+      "diacritizedText": "هَلْ ثَلْج شَيْءٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-039",
+      "order": 39,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-040",
+      "order": 40,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-041",
+      "order": 41,
+      "speakerId": "fistak",
+      "rawText": "الماء",
+      "diacritizedText": "الْمَاءَ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-042",
+      "order": 42,
+      "speakerId": "bondoq",
+      "rawText": "شجرة كبيرة",
+      "diacritizedText": "شَجَرَةً كَبِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-043",
+      "order": 43,
+      "speakerId": "fistak",
+      "rawText": "ورقة جديدة",
+      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-044",
+      "order": 44,
+      "speakerId": "bondoq",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-045",
+      "order": 45,
+      "speakerId": "fistak",
+      "rawText": "ثلج ثلج ثلج",
+      "diacritizedText": "ثَلْج ثَلْج ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-046",
+      "order": 46,
+      "speakerId": "bondoq",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-047",
+      "order": 47,
+      "speakerId": "fistak",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-048",
+      "order": 48,
+      "speakerId": "bondoq",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-049",
+      "order": 49,
+      "speakerId": "fistak",
+      "rawText": "ثلج",
+      "diacritizedText": "ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-050",
+      "order": 50,
+      "speakerId": "bondoq",
+      "rawText": "ثلج جميل",
+      "diacritizedText": "ثَلْج جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-051",
+      "order": 51,
+      "speakerId": "fistak",
+      "rawText": "ثلج شيء جميل",
+      "diacritizedText": "ثَلْج شَيْءٍ جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-052",
+      "order": 52,
+      "speakerId": "bondoq",
+      "rawText": "هل ثلج جميل؟",
+      "diacritizedText": "هَلْ ثَلْج جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-053",
+      "order": 53,
+      "speakerId": "fistak",
+      "rawText": "هل ثلج شيء جميل؟",
+      "diacritizedText": "هَلْ ثَلْج شَيْءٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-054",
+      "order": 54,
+      "speakerId": "bondoq",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-055",
+      "order": 55,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-056",
+      "order": 56,
+      "speakerId": "bondoq",
+      "rawText": "الماء",
+      "diacritizedText": "الْمَاءَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-057",
+      "order": 57,
+      "speakerId": "fistak",
+      "rawText": "شجرة كبيرة",
+      "diacritizedText": "شَجَرَةً كَبِيرَةً",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-058",
+      "order": 58,
+      "speakerId": "bondoq",
+      "rawText": "ورقة جديدة",
+      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-059",
+      "order": 59,
+      "speakerId": "fistak",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-060",
+      "order": 60,
+      "speakerId": "bondoq",
+      "rawText": "ثلج ثلج ثلج",
+      "diacritizedText": "ثَلْج ثَلْج ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-061",
+      "order": 61,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-062",
+      "order": 62,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-063",
+      "order": 63,
+      "speakerId": "fistak",
+      "rawText": "وجدت فكرة جميلة",
+      "diacritizedText": "وَجَدْتُ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-064",
+      "order": 64,
+      "speakerId": "bondoq",
+      "rawText": "ثلج",
+      "diacritizedText": "ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-065",
+      "order": 65,
+      "speakerId": "fistak",
+      "rawText": "ثلج جميل",
+      "diacritizedText": "ثَلْج جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-066",
+      "order": 66,
+      "speakerId": "bondoq",
+      "rawText": "ثلج شيء جميل",
+      "diacritizedText": "ثَلْج شَيْءٍ جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-067",
+      "order": 67,
+      "speakerId": "fistak",
+      "rawText": "هل ثلج جميل؟",
+      "diacritizedText": "هَلْ ثَلْج جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-068",
+      "order": 68,
+      "speakerId": "bondoq",
+      "rawText": "هل ثلج شيء جميل؟",
+      "diacritizedText": "هَلْ ثَلْج شَيْءٍ جَمِيلٍ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-069",
+      "order": 69,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-070",
+      "order": 70,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-071",
+      "order": 71,
+      "speakerId": "fistak",
+      "rawText": "الماء",
+      "diacritizedText": "الْمَاءَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-072",
+      "order": 72,
+      "speakerId": "bondoq",
+      "rawText": "شجرة كبيرة",
+      "diacritizedText": "شَجَرَةً كَبِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-073",
+      "order": 73,
+      "speakerId": "fistak",
+      "rawText": "ورقة جديدة",
+      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-074",
+      "order": 74,
+      "speakerId": "bondoq",
+      "rawText": "كل شيء جميل",
+      "diacritizedText": "كُلَّ شَيْءٍ جَمِيلٍ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-075",
+      "order": 75,
+      "speakerId": "fistak",
+      "rawText": "ثلج ثلج ثلج",
+      "diacritizedText": "ثَلْج ثَلْج ثَلْج",
+      "emotion": "encouraging",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    }
+  ],
+  "teachingWords": [
+    "ثلج"
+  ]
+}
