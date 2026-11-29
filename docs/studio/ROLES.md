@@ -23,3 +23,15 @@
 4. QA يطبع القيمة المقاسة والحد لكل فشل؛ لا override.
 5. Producer لا يضع ready-for-owner-review إلا بعد نجاح الآليّات؛ موافقة المالك تبقى pending حتى يقرر.
 6. Packager يجهز metadata وsubtitles/chapters، ولا يملك صلاحية API نشر أو إرسال.
+
+
+## Researcher and Writer — per-episode authoring path
+
+1. Read the current queue item, relevant vocabulary band, reviewed pronunciation lexicon, source policy and existing progress record before authoring.
+2. The Researcher task is performed manually by the assistant: inspect primary/open sources, record URL, read date and accepted license, write the research brief, distinguish confirmed from uncertain claims, and exclude uncertain claims and blocked categories from episode text.
+3. The Writer task is also manually authored by the assistant. There is no free authoring model configured without an API key; do not introduce a service or request a secret to fill that gap. Build the script from the reviewed brief and lexicon, use the character bible and age-band structure, add a visible or licensed-sound interaction cue, and record explicit segment timings.
+4. Run the research-brief validator, script validator, JSON contract checks and tests. Validators print only ASCII IDs, numeric measurements and reason codes; test output is checked for U+0600–U+06FF leakage.
+5. Recheck factual sources, word forms, age suitability, blocked terms, timing, pauses and asset license references. Any unresolved word or claim is removed rather than guessed.
+6. Prepare the episode request/shot-list input only after these validations pass. A successful validator is not authorization to produce or publish. `approved_by_owner` remains unset until a real owner decision; no script or workflow may synthesize owner approval.
+
+This flow is authoring-by-assistant followed by deterministic validation and then an owner-facing episode request. It uses no external free-model service and does not activate any schedule or publishing integration.
