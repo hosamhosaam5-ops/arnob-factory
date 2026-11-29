@@ -1,21 +1,163 @@
 # ARNOB STUDIO — STATUS
 
-Generated from `studio/queue.json` and the frozen API snapshot `studio/runs-snapshot.json`.
+Episode count: 76
 
-- Queue episodes: **76**
-- Production workflow ID: `432215617`
-- Production runs: **8 only** (run #1–#7 failed; run #8 succeeded)
-- Completed Alif release: [alif-episode-v1](https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1)
-
-| Episode | Series | Current state | Latest run | Conclusion | Release |
+| Episode | Series | State | Latest run | Conclusion | Release |
 |---|---|---|---:|---|---|
-| letter-alif | arabic-letters | نُفِّذت | 46130035251 | success | alif-episode-v1 |
-| Other 75 queue entries | ordered series | مخططة | — | UNKNOWN | — |
+| letter-alif | arabic-letters | نُفِّذت | 46130035251 | success | https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1 |
+| arabic-letters-02 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-03 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-04 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-05 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-06 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-07 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-08 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-09 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-10 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-11 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-12 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-13 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-14 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-15 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-16 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-17 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-18 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-19 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-20 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-21 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-22 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-23 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-24 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-25 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-26 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-27 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-28 | arabic-letters | مخططة | — | UNKNOWN | — |
+| english-letters-01 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-02 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-03 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-04 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-05 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-06 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-07 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-08 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-09 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-10 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-11 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-12 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-13 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-14 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-15 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-16 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-17 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-18 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-19 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-20 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-21 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-22 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-23 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-24 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-25 | english-letters | مخططة | — | UNKNOWN | — |
+| english-letters-26 | english-letters | مخططة | — | UNKNOWN | — |
+| arabic-numbers-01 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-02 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-03 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-04 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-05 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-06 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-07 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-08 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-09 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| arabic-numbers-10 | arabic-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-01 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-02 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-03 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-04 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-05 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-06 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-07 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-08 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-09 | english-numbers | مخططة | — | UNKNOWN | — |
+| english-numbers-10 | english-numbers | مخططة | — | UNKNOWN | — |
+| animals-catalog | animals | مخططة | — | UNKNOWN | — |
+| countries-catalog | countries | مخططة | — | UNKNOWN | — |
 
-Alif assets:
-- `assets/episodes/letter-alif.json`
-- `assets/audio/manifest.json`
-- Eight immutable WAV source chunks under `assets/audio/chunks/`
-- MP4 and QA reports from the release above.
+## Assets
 
-No production workflow, SILMA inference, rendering or external publication was run for part 2.
+| Episode | Asset paths |
+|---|---|
+| letter-alif | assets/episodes/letter-alif.json, assets/audio/manifest.json |
+| arabic-letters-02 | — |
+| arabic-letters-03 | — |
+| arabic-letters-04 | — |
+| arabic-letters-05 | — |
+| arabic-letters-06 | — |
+| arabic-letters-07 | — |
+| arabic-letters-08 | — |
+| arabic-letters-09 | — |
+| arabic-letters-10 | — |
+| arabic-letters-11 | — |
+| arabic-letters-12 | — |
+| arabic-letters-13 | — |
+| arabic-letters-14 | — |
+| arabic-letters-15 | — |
+| arabic-letters-16 | — |
+| arabic-letters-17 | — |
+| arabic-letters-18 | — |
+| arabic-letters-19 | — |
+| arabic-letters-20 | — |
+| arabic-letters-21 | — |
+| arabic-letters-22 | — |
+| arabic-letters-23 | — |
+| arabic-letters-24 | — |
+| arabic-letters-25 | — |
+| arabic-letters-26 | — |
+| arabic-letters-27 | — |
+| arabic-letters-28 | — |
+| english-letters-01 | — |
+| english-letters-02 | — |
+| english-letters-03 | — |
+| english-letters-04 | — |
+| english-letters-05 | — |
+| english-letters-06 | — |
+| english-letters-07 | — |
+| english-letters-08 | — |
+| english-letters-09 | — |
+| english-letters-10 | — |
+| english-letters-11 | — |
+| english-letters-12 | — |
+| english-letters-13 | — |
+| english-letters-14 | — |
+| english-letters-15 | — |
+| english-letters-16 | — |
+| english-letters-17 | — |
+| english-letters-18 | — |
+| english-letters-19 | — |
+| english-letters-20 | — |
+| english-letters-21 | — |
+| english-letters-22 | — |
+| english-letters-23 | — |
+| english-letters-24 | — |
+| english-letters-25 | — |
+| english-letters-26 | — |
+| arabic-numbers-01 | — |
+| arabic-numbers-02 | — |
+| arabic-numbers-03 | — |
+| arabic-numbers-04 | — |
+| arabic-numbers-05 | — |
+| arabic-numbers-06 | — |
+| arabic-numbers-07 | — |
+| arabic-numbers-08 | — |
+| arabic-numbers-09 | — |
+| arabic-numbers-10 | — |
+| english-numbers-01 | — |
+| english-numbers-02 | — |
+| english-numbers-03 | — |
+| english-numbers-04 | — |
+| english-numbers-05 | — |
+| english-numbers-06 | — |
+| english-numbers-07 | — |
+| english-numbers-08 | — |
+| english-numbers-09 | — |
+| english-numbers-10 | — |
+| animals-catalog | — |
+| countries-catalog | — |
