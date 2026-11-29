@@ -29,7 +29,7 @@ def tokens(value: str) -> list[str]:
 
 def load_lexicon(root: Path) -> dict[str, str]:
     data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
-    return {normalize_arabic(row["word"]): row["diacritizedForm"] for row in data["entries"]}
+    return {normalize_arabic(row["word"]): {row["diacritizedForm"], *row.get("diacritizedAlternatives", [])} for row in data["entries"]}
 
 
 def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[str]:
@@ -73,7 +73,7 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
         for word, normalized in zip(voiced, voiced_norm):
             if not any(mark in word for mark in MARKS):
                 errors.append("S004")
-            if normalized in lexicon and lexicon[normalized] != word:
+            if normalized in lexicon and word not in lexicon[normalized]:
                 errors.append("S016")
         if segment.get("pauseAfterSeconds", 0) > 0.35:
             errors.append("S006")

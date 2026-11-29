@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from studio.validate_script import validate_script_document  # noqa: E402
+from studio.validate_script import load_lexicon, normalize_arabic, validate_script_document  # noqa: E402
 
 
 class WriterScriptTests(unittest.TestCase):
@@ -33,6 +33,25 @@ class WriterScriptTests(unittest.TestCase):
         self.assertEqual((a["format"], a["targetDurationSeconds"]), ("16:9", 300))
         self.assertEqual((b["format"], b["targetDurationSeconds"]), ("16:9", 300))
         self.assertEqual((c["format"], c["targetDurationSeconds"], len(c["segments"])), ("9:16", 60, 20))
+
+    def test_approved_alif_words_are_covered_by_lexicon(self) -> None:
+        import re
+        alif = json.loads((ROOT / "assets" / "episodes" / "letter-alif.json").read_text(encoding="utf-8"))
+        lexicon = load_lexicon(ROOT)
+        pattern = re.compile(r"[\\u0621-\\u064A\\u066E-\\u06D3][\\u0621-\\u064A\\u066E-\\u06D3\\u064B-\\u065F\\u0670]*")
+        words = {
+            normalize_arabic(word)
+            for scene in alif["scenes"]
+            for word in pattern.findall(scene["narrationText"])
+        }
+        self.assertTrue(words.issubset(lexicon))
+
+    def test_lexicon_retains_alif_inflection_variants(self) -> None:
+        lexicon = load_lexicon(ROOT)
+        self.assertIn("أَرْنَب", lexicon["ارنب"])
+        self.assertIn("أَرْنَبٌ", lexicon["ارنب"])
+        self.assertIn("أَسَد", lexicon["اسد"])
+        self.assertIn("أَسَدٌ", lexicon["اسد"])
 
     def test_missing_diacritics_are_rejected(self) -> None:
         script = self.load("letter-b.json")
