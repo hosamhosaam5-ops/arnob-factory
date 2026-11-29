@@ -37,35 +37,25 @@ jobs:
           set +e
           .venv-syntax/bin/ruff check --no-cache --output-format=concise . > ruff-scan.log 2>&1
           ruff_status=$?
-          cat ruff-scan.log
           set -e
           python3 - <<'PY'
-          import re
           from pathlib import Path
 
-          log_lines = Path("ruff-scan.log").read_text(encoding="utf-8", errors="replace").splitlines()
-          pattern = re.compile(r"^(.+\.py):(\d+):(\d+):\s+(\S+)\s*(.*)$")
-          for diagnostic in log_lines:
-              match = pattern.match(diagnostic)
-              if match is None:
-                  continue
-              file_name, line_text, col_text, code, message = match.groups()
-              source_path = Path(file_name)
-              try:
-                  source_lines = source_path.read_text(encoding="utf-8").splitlines()
-              except (OSError, UnicodeError):
-                  continue
-              line_number = int(line_text)
-              print(f"RUFF_CONTEXT {file_name}:{line_number}:{col_text} {code} {message}")
-              for number in range(max(1, line_number - 3), min(len(source_lines), line_number + 3) + 1):
-                  value = source_lines[number - 1]
-                  prefix = value[: len(value) - len(value.lstrip(" \t"))]
-                  print(f"  {number:04d} indent_spaces={prefix.count(' ')} indent_tabs={prefix.count(chr(9))} | {value}")
+          lines = Path("ruff-scan.log").read_text(encoding="utf-8", errors="replace").splitlines()
+          matched = []
+          for diagnostic in lines:
+              parts = diagnostic.split(":", 3)
+              if len(parts) == 4 and parts[0].endswith(".py"):
+                  rule = parts[3].strip().split()[0]
+                  matched.append((parts[0], parts[1], parts[2], rule))
+          print(f"RUFF_DIAGNOSTICS count={len(matched)}")
+          for file_name, line, column, rule in matched:
+              print(f"RUFF_DIAGNOSTIC file={file_name} line={line} column={column} rule={rule}")
           PY
           compile_status=0
           while IFS= read -r -d '' file; do
             echo "PY_COMPILE file=$file"
-            if python3 -m py_compile "$file" 2>&1; then
+            if python3 -m py_compile "$file" > "$RUNNER_TEMP/py_compile.log" 2>&1; then
               echo "PY_COMPILE_RESULT=PASS file=$file"
             else
               echo "PY_COMPILE_RESULT=FAIL file=$file"

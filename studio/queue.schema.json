@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sequence",
+    "allowedStates",
+    "episodes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sequence": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "series",
+          "label",
+          "count",
+          "items"
+        ],
+        "properties": {
+          "series": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "allowedStates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "episodeId",
+          "series",
+          "topic",
+          "order",
+          "status",
+          "runIds",
+          "assetPaths"
+        ],
+        "properties": {
+          "episodeId": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "releaseUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "runIds": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "assetPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

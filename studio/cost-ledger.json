@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "currency": "USD",
+  "budgetLimit": 0,
+  "recordedSpend": 0,
+  "entries": [],
+  "note": "Recorded cash spend is zero. GitHub-hosted private-repository compute and artifact storage remain plan-limited; do not treat them as unlimited/free."
+}
