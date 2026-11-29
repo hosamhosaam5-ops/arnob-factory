@@ -17,8 +17,9 @@ from studio.validate_research_brief import validate_brief, normalize_arabic  # n
 TOKEN_RE = re.compile(r"[\u0621-\u06D3]+")
 MARKS = {chr(value) for value in range(0x064B, 0x0660)} | {chr(0x0670)}
 MAX_WORDS_PER_SEGMENT = 8
-MIN_TARGET_SECONDS = 2.0
-MAX_TARGET_SECONDS = 4.0
+TARGET_MIN_SECONDS = 2.0
+TARGET_MAX_SECONDS = 4.0
+MAX_HARD_SECONDS = 6.0
 MAX_PAUSE_SECONDS = 0.35
 SAFE_ID_RE = re.compile(r"[a-zA-Z0-9._-]{1,100}\Z")
 ALLOWED_LICENSES = {
@@ -86,6 +87,13 @@ def validate_script(data: dict[str, Any], root: Path = ROOT) -> list[str]:
         except (OSError, ValueError, TypeError):
             errors.add("W004")
 
+    blocked_terms: set[str] = set()
+    try:
+        blocked_document = read_json(root / "studio" / "vocab" / "blocked-terms.json")
+        blocked_terms = {normalize_arabic(str(item)) for item in blocked_document.get("blockedTerms", [])}
+    except (OSError, ValueError, TypeError):
+        errors.add("W022")
+
     brief_vocabulary = {
         normalize_arabic(str(item.get("word", "")))
         for item in brief.get("vocabulary", [])
@@ -109,6 +117,8 @@ def validate_script(data: dict[str, Any], root: Path = ROOT) -> list[str]:
         for index, raw_token in enumerate(raw_tokens):
             normalized = normalize_arabic(raw_token)
             raw_all_tokens.append(normalized)
+            if normalized in blocked_terms:
+                errors.add("W023")
             entry = vocab_lexicon.get(normalized)
             if entry is None:
                 errors.add("W009")
@@ -122,7 +132,7 @@ def validate_script(data: dict[str, Any], root: Path = ROOT) -> list[str]:
             if spoken != expected:
                 errors.add("W011")
         duration = segment.get("durationSeconds")
-        if isinstance(duration, (int, float)) and not MIN_TARGET_SECONDS <= duration <= MAX_TARGET_SECONDS:
+        if isinstance(duration, (int, float)) and not 0 < duration <= MAX_HARD_SECONDS:
             errors.add("W012")
         pause = segment.get("pauseAfterSeconds")
         if isinstance(pause, (int, float)) and pause > MAX_PAUSE_SECONDS:
@@ -134,7 +144,8 @@ def validate_script(data: dict[str, Any], root: Path = ROOT) -> list[str]:
 
         interaction = segment.get("interaction")
         is_prompt = "؟" in raw_text or "?" in raw_text
-        if is_prompt and not interaction:
+        has_focus_word = any(normalize_arabic(str(word)) in {normalize_arabic(token) for token in raw_tokens} for word in data.get("teachingWords", []))
+        if (is_prompt or has_focus_word) and not interaction:
             errors.add("W015")
         if interaction:
             kind = interaction.get("kind")
@@ -192,7 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     word_count = sum(len(tokenize(str(item.get("rawText", "")))) for item in data.get("segments", []))
     print(
         f"SCRIPT_PASS script_id={script_id} segments={segment_count} "
-        f"words={word_count} teaching_words={len(data.get('teachingWords', []))}"
+        f"words={word_count} teaching_words={len(data.get('teachingWords', []))} "
+        f"target_band_segments={sum(TARGET_MIN_SECONDS <= item.get('durationSeconds', 0) <= TARGET_MAX_SECONDS for item in data.get('segments', []))}"
     )
     return 0
 
