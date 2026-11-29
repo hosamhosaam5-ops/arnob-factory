@@ -57,7 +57,9 @@ The existing Whisper.cpp Base measurement on ALIF V1 recorded 27 word edits acro
 - YouTube Help's recommended upload encoding settings were read on 2026-11-30: AAC-LC/Opus/Eclipsa Audio, 48 kHz and upload audio bitrates. The page does not specify a LUFS target; it is incorrect to claim an official YouTube LUFS recommendation.
 - Internal ARNOB dialogue target for measurement: **-16 LUFS-I**, stereo. This is an internal house target only, not a YouTube specification.
 - Apply one gain value only when predicted post-gain sample peak remains strictly below 0.95. Otherwise preserve original 0 dB gain and emit a warning. No limiter, voice compressor, clipping repair or silence cutting.
-- Reference-mix metrics are produced in the PR CI artifact; raw peak/silence/A-V results determine whether the fixed ALIF reference is suitable.
+- Reference mix artifact: run 46314019551, artifact 15330763997. Source voice was -20.2 LUFS-I, sample peak 0.99038696, true peak +0.1 dBFS and longest internal -50 dBFS run 0.444875 s. The requested gain was +4.2 dB, predicted peak 1.60621957; applied gain was 0 dB with a peak warning.
+- The sidechain mix measured -20.3 LUFS-I, sample peak 0.71008301, true peak -3.0 dBFS and A/V delta 0.000000 s. The mixed track alone is below 0.95, but the unmodified source voice is above 0.95; therefore overall peak readiness is FAIL. This must not be described as a source-voice pass. No limiter or voice normalization was used.
+- Voice-only max silence 0.444875 s passes <0.5 s. It is checked before mixing; the separate 0.6 s synthetic-gap test confirms that music does not override the raw-voice gate.
 
 ## CC0 mix source
 - assets/audio/music/calm-theme-pebonius.ogg (pebonius), CC0-1.0; source page https://opengameart.org/content/calm-music-0; SHA-256 is checked in LICENSES.json.

@@ -243,3 +243,11 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - بيانات seed المثبتة محصورة بالمقطع chunk-03: المرشح 4250 هو الوحيد الناجح بين 5 محاولات 4246–4250، و7 بذور أخرى في Run #8 غير مسجلة في manifest. لا يتم تخمين بذورها.
 - أضيفت دراسة ربط النص بالصمت بوصفها وصفية فقط؛ لا سببية ولا تغيير لأي حد.
 - تجربة المكس تستخدم artifact Run #8 الثابت وموسيقى CC0 الموجودة في المستودع. صوت المتحدث يُفحص وحده قبل المكس؛ ملف المكس الناتج artifact تشخيصي مؤقت، لا إنتاج ولا نشر.
+
+
+### Audio reference measurement — 2026-11-30
+
+- PR #20 head `d90c7cd0bd6e41bea9fd442f903de4890b0dbfca` passed 109 tests, Ruff 0 diagnostics, py_compile=0 and Actionlint on 8 workflows; job stdout/stderr contained 0 Arabic codepoints.
+- Reference-mix job 46314019551 uploaded Artifact 15330763997. Voice-only: -20.2 LUFS-I, peak 0.99038696 (FAIL <0.95), longest internal silence 0.444875 s (PASS <0.5). Requested gain +4.2 dB would predict peak 1.60621957, so applied gain was 0 dB.
+- Mixed CC0 sidechain track: -20.3 LUFS-I, peak 0.71008301, duration delta 0.000 s. Mixed peak alone passes, but source voice peak does not; overall source-and-mix peak readiness remains FAIL. No limiter, voice compression or trimming used.
+- Seed cache helper verifies content-addressed successful WAV/MP3 files but is not yet integrated into the SILMA generator; this remains open for Part 3.7/DevOps integration.

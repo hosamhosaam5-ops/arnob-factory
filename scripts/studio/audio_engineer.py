@@ -168,7 +168,12 @@ def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS
         "avDurationDifferenceSeconds": round(delta, 6), "avDurationLimitSeconds": .15,
         "avDurationPass": delta <= .15,
         "peakLimitAmplitudeExclusive": PEAK_LIMIT,
+        "voicePeakPass": before["peakAmplitude"] < PEAK_LIMIT,
         "mixedPeakPass": after["peakAmplitude"] < PEAK_LIMIT,
+        "overallPeakPass": (
+            before["peakAmplitude"] < PEAK_LIMIT
+            and after["peakAmplitude"] < PEAK_LIMIT
+        ),
         "voiceOnlySilencePass": before["voiceOnlySilencePass"],
         "mixedAudioSilenceIsNotUsedForVoiceGate": True,
         "output": {"fileName": mixed.name, "sha256": sha(mixed), "sizeBytes": mixed.stat().st_size},
@@ -196,7 +201,9 @@ def main():
             "applied_gain_db": data["gainDecision"]["appliedGainDb"],
             "voice_peak_before": data["voiceOnlyBeforeMix"]["peakAmplitude"],
             "mix_peak": data["mixedAudio"]["peakAmplitude"], "peak_limit": PEAK_LIMIT,
+            "voice_peak_pass": data["voicePeakPass"],
             "mix_peak_pass": data["mixedPeakPass"],
+            "overall_peak_pass": data["overallPeakPass"],
             "voice_longest_silence": data["voiceOnlyBeforeMix"]["longestInternalSilenceSeconds"],
             "silence_limit": SILENCE_LIMIT, "voice_silence_pass": data["voiceOnlySilencePass"],
             "av_delta": data["avDurationDifferenceSeconds"], "av_limit": .15,
