@@ -18,3 +18,7 @@ For initial-letter comparison only: remove harakat U+064B–U+065F and U+0670; r
 
 ## Editorial exclusions
 The automated blocked-term list checks exact lexical hits. It cannot fully infer brand names, political references or sectarian context; a human researcher must still review those semantic classes. Any uncertain fact is excluded from episode text.
+
+
+## Manifest identifier integrity
+The lexicon field `sourceBlobSha` stores the Git blob identifier returned by the GitHub Contents API for `assets/audio/manifest.json` (40 hexadecimal characters). It is a Git blob SHA-1 identifier, not a SHA-256 checksum of the file bytes; no SHA-256 claim is made for that source field.
