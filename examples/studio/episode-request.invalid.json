@@ -11,7 +11,5 @@
   "spendLimitUsd": 1,
   "deliveryMode": "local-only",
   "externalUpload": false,
-  "ownerApproval": {
-    "approved": false
-  }
+  "approved_by_owner": false
 }
