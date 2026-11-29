@@ -7,7 +7,7 @@
 | Researcher | التحقق من الحقائق والمفردات | الموضوع والعمر والهدف | research-brief مع URL/date/license لكل مصدر | كل حقيقة بلا مصدر داعم تستبعد أو توسّم uncertain |
 | Writer | كتابة نص مناسب للطفل ومشكول | research-brief + series lexicon | raw/diacritized script، المتحدث، الانفعال، التوقيت | ادعاء بلا مصدر، تشكيل غير محسوم، مقطع >6s |
 | Director | تحويل كل مقطع إلى لقطة ومشهد وتوقيت | validated script + optional post-edge-trim WAVs | deterministic shot-list، timing CSV، storyboard PNGs، 16:9/9:16 | لا لقطة بلا segment؛ لا تعديل للصوت أو حذف للصمت الداخلي؛ لا تجاوز safe-area/contrast |
-| Audio Engineer | التخطيط والتحقق الصوتي | script + persona map + PCM/model references | audio-plan، seeds، WAV/MP3، RTF، silence/peak/ASR/LUFS diagnostics | لا تغيير hashes/NFE16؛ لا normalization لإخفاء peak؛ لا قص للصمت الداخلي |
+| Audio Engineer | فحص الصوت الخام ومزج مرجعي بلا إخفاء للعيوب | script + fixed PCM/weights + CC0 assets | voice-only gate، LUFS/peak، gain decision، sidechain mix، seed cache | فحص الصمت قبل الموسيقى؛ لا limiter ولا قص داخلي ولا تغيير fingerprints أو عتبات |
 | Render Engineer | إخراج فيديو أفقي/عمودي وبودكاست مرئي | storyboard + approved audio | MP4 16:9/9:16، SRT، report | لا رندر عند ترخيص/QA فاشل؛ لا overwrite |
 | QA Engineer | فحوص غير قابلة للتجاوز | كل المدخلات والمخرجات | report لكل check مع القيمة والحد | أي failed gate يمنع readiness |
 | DevOps | workflows allowlisted واختبارات الثبات | PR/approved pins | CI، logs، Action evidence | لا schedule، لا paid services، no secrets |
@@ -34,3 +34,12 @@
 5. Validate with `scripts/studio/validate_script.py` and estimate timing. Checks include age word caps, lexicon coverage and diacritics, target repetition, segment timing, expected pause ceiling and visual/SFX cues. CLI output uses ASCII identifiers and values only.
 6. Human proofreading remains necessary for natural dialect, vocalization and child appropriateness. Structural PASS is not linguistic certification.
 7. Submit the validated request and script for the owner's separate decision. No workflow or PR may set `approved_by_owner`; this phase does not trigger generation.
+
+
+## Audio measurement protocol
+
+1. Run silence detection on the standalone voice track before music or SFX.
+2. Record integrated LUFS, sample peak, true peak, longest internal silence and A/V delta with source hashes.
+3. Use -16 LUFS-I only as an internal ARNOB reference; YouTube's official upload settings do not specify a LUFS target.
+4. Apply gain only when the predicted sample peak remains strictly below 0.95. Otherwise preserve 0 dB gain and report a warning.
+5. Cache only successful WAV/MP3 candidates using hashes of text, PCM reference, seed and both immutable weights.

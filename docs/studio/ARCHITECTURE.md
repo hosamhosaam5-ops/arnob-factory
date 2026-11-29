@@ -46,3 +46,8 @@ flowchart TD
 - لا GPU مدفوع، ولا مفاتيح أو خدمات مدفوعة، ولا Cloudflare/Telegram/YouTube.
 - schedule 12:00 Riyadh غير مفعّل.
 - QA thresholds وPCM/SILMA/Vocos hashes ثابتة؛ لا قص للصمت الداخلي ولا رفع gain لإخفاء clipping.
+
+
+## Audio integrity rule
+
+Voice-only silence is measured before any music/SFX mix. A mixed track cannot overrule a failed voice-only silence result. The reference mixer has no limiter on the output and no voice normalization. Source PCM/model hashes remain immutable.

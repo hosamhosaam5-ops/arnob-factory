@@ -1,0 +1,64 @@
+# Audio Engineer — measurements and calibration
+
+**Scope:** existing artifacts only; no SILMA inference, no model/PCM reference edits, no internal-silence trimming, no normalization or publishing.
+
+## Provenance
+- ALIF V1 source: Run #8 artifact ID 15257366397, SHA-pinned WAVs and manifest.
+- Pilot source: assets/audio/manifest.json, episode-pilot-1, 8 WAVs.
+- Seed evidence: artifacts 15252239333 and 15253057317; chunk-03 candidate results 4246–4250.
+- Initial calibration candidate 4245 is a baseline comparison, not a pass.
+
+## Seed selection
+
+| Evidence | Segment | Attempts with measured result | Accepted seed | Rejection: silence | Rejection: peak |
+|---|---|---:|---:|---:|---:|
+| Auto-seed candidate set | chunk-03 | 5 (4246–4250) | 4250 | 3/5 (60%) | 1/5 (20%) |
+| ALIF production Run #8 | chunk-03 | selected result only | 4250 | — | — |
+| ALIF production Run #8 | chunks 01,02,04–08 | no seed field in manifest | UNKNOWN | UNKNOWN | UNKNOWN |
+
+For five trials, 1/5 (20%) passed all measured seed checks. Seed 4249 passed silence (0.253833 s) but failed peak at 0.99996948. Seeds 4246, 4247 and 4248 failed the strict 0.45 s silence limit (0.461875, 0.520708 and 0.535833 s). Seed 4250 passed with 0.394083 s internal silence and 0.88256836 peak. Seed 4245 was the initial calibration candidate; the calibration comparison measured 0.542750 s internal silence, so it did not pass the later strict silence bound.
+
+These rates describe one text/voice/segment only, not a global success estimate.
+
+## Internal silence study
+
+All ALIF rows use source WAVs from the fixed Run #8 artifact; FFmpeg silencedetect was measured at -50 dB with 0.02 s minimum. The renderer's existing edge-only trim preserves internal silence.
+
+| Clip | Text words | Punctuation marks | Tashkeel | First textual token | Longest internal low-level run (s) |
+|---|---:|---:|---|---:|---:|
+| ALIF 01 | 5 | 2 | yes | 1 | 0.103042 |
+| ALIF 02 | 6 | 2 | yes | 1 | 0.304250 |
+| ALIF 03 | 5 | 5 | yes | 1 | 0.394042 |
+| ALIF 04 | 5 | 5 | yes | 1 | 0.444875 |
+| ALIF 05 | 4 | 5 | yes | 1 | 0.432708 |
+| ALIF 06 | 5 | 5 | yes | 1 | 0.049333 |
+| ALIF 07 | 7 | 6 | yes | 1 | 0.408250 |
+| ALIF 08 | 5 | 2 | yes | 1 | 0.368292 |
+
+| Pilot clip | Text words | Punctuation marks | Tashkeel | First textual token | Longest internal low-level run (s) |
+|---|---:|---:|---|---:|---:|
+| Pilot 01 | 14 | 3 | yes | 1 | 0.769208 |
+| Pilot 02 | 14 | 3 | yes | 1 | 0.405708 |
+| Pilot 03 | 14 | 3 | yes | 1 | 0.769208 |
+| Pilot 04 | 13 | 3 | yes | 1 | 0.563042 |
+| Pilot 05 | 13 | 3 | yes | 1 | 0.834083 |
+| Pilot 06 | 13 | 3 | yes | 1 | 0.873333 |
+| Pilot 07 | 11 | 2 | yes | 1 | 0.281125 |
+| Pilot 08 | 13 | 3 | yes | 1 | 0.769208 |
+
+The seed rows use the same ALIF 03 utterance, so they are repeated observations of one text rather than independent text samples. Pilot and ALIF each contain only eight segments. Every transcript is diacritized and begins with its first token at position 1; no forced alignment exists, so actual first-word onset time is UNKNOWN.
+
+No causal relationship is established between word count, punctuation, tashkeel or token position and measured silence. The pilot shows several long low-level runs despite similar text features; this is a cue to review segmentation/prosody, not proof of linguistic cause. Advisory rule: keep one clause or short exchange per TTS segment. This is editorial advice only; no threshold change.
+
+## ASR advisory
+The existing Whisper.cpp Base measurement on ALIF V1 recorded 27 word edits across 42 reference words: micro WER = 64.29%. It remains advisory and is not a blocking gate.
+
+## Loudness and gain
+- YouTube Help's recommended upload encoding settings were read on 2026-11-30: AAC-LC/Opus/Eclipsa Audio, 48 kHz and upload audio bitrates. The page does not specify a LUFS target; it is incorrect to claim an official YouTube LUFS recommendation.
+- Internal ARNOB dialogue target for measurement: **-16 LUFS-I**, stereo. This is an internal house target only, not a YouTube specification.
+- Apply one gain value only when predicted post-gain sample peak remains strictly below 0.95. Otherwise preserve original 0 dB gain and emit a warning. No limiter, voice compressor, clipping repair or silence cutting.
+- Reference-mix metrics are produced in the PR CI artifact; raw peak/silence/A-V results determine whether the fixed ALIF reference is suitable.
+
+## CC0 mix source
+- assets/audio/music/calm-theme-pebonius.ogg (pebonius), CC0-1.0; source page https://opengameart.org/content/calm-music-0; SHA-256 is checked in LICENSES.json.
+- FFmpeg sidechaincompress acts on the music bed only. Voice-only silence is always checked before this mix.
