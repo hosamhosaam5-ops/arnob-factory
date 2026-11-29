@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "briefPath": "studio/research/letter-alif-regression.md",
+  "sourcePath": "assets/episodes/letter-alif.json",
+  "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
+  "rebuildMethod": "Deterministic schema materialization of the approved eight-scene text; not an independent creative rewrite.",
+  "segments": [
+    {
+      "segmentId": "alif-001",
+      "speakerId": "fistak",
+      "rawText": "أهلا يا أصدقائي! أنا فستق.",
+      "diacritizedText": "أَهْلًا يا أَصْدِقائِي! أَنا فُسْتُق.",
+      "wordCount": 5
+    },
+    {
+      "segmentId": "alif-002",
+      "speakerId": "bondoq",
+      "rawText": "وأنا بندق. اليوم نتعلم حرف الألف.",
+      "diacritizedText": "وَأَنا بُنْدُق. اليَوْمَ نَتَعَلَّمُ حَرْفَ الأَلِف.",
+      "wordCount": 6
+    },
+    {
+      "segmentId": "alif-003",
+      "speakerId": "fistak",
+      "rawText": "ألف... أرنب! أرنب صغير يقفز.",
+      "diacritizedText": "أَلِف... أَرْنَب! أَرْنَبٌ صَغِيرٌ يَقْفِزُ.",
+      "wordCount": 5
+    },
+    {
+      "segmentId": "alif-004",
+      "speakerId": "bondoq",
+      "rawText": "ألف... أسد! أسد قوي يزمجر.",
+      "diacritizedText": "أَلِف... أَسَد! أَسَدٌ قَوِيٌّ يُزَمْجِرُ.",
+      "wordCount": 5
+    },
+    {
+      "segmentId": "alif-005",
+      "speakerId": "fistak",
+      "rawText": "ألف... أذن! نسمع بالأذن.",
+      "diacritizedText": "أَلِف... أُذُن! نَسْمَعُ بِالأُذُنِ.",
+      "wordCount": 4
+    },
+    {
+      "segmentId": "alif-006",
+      "speakerId": "bondoq",
+      "rawText": "ألف... إبرة! نخيط بها الثوب.",
+      "diacritizedText": "أَلِف... إِبْرَة! نَخِيطُ بِها الثَّوْب.",
+      "wordCount": 5
+    },
+    {
+      "segmentId": "alif-007",
+      "speakerId": "fistak",
+      "rawText": "رددوا معنا: ألف! أرنب، أسد، أذن، إبرة.",
+      "diacritizedText": "رَدِّدُوا مَعَنا: أَلِف! أَرْنَب، أَسَد، أُذُن، إِبْرَة.",
+      "wordCount": 7
+    },
+    {
+      "segmentId": "alif-008",
+      "speakerId": "bondoq",
+      "rawText": "أحسنتم! إلى اللقاء يا أصدقائي.",
+      "diacritizedText": "أَحْسَنْتُمْ! إِلَى اللِّقاءِ يا أَصْدِقائِي.",
+      "wordCount": 5
+    }
+  ]
+}

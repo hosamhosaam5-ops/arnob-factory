@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from studio.validate_contracts import validate_document  # noqa: E402
+from studio.validate_research_brief import validate_brief  # noqa: E402
+from studio.validate_script import validate_script_document  # noqa: E402
 
 
 def main() -> int:
@@ -34,6 +36,11 @@ def main() -> int:
         document = json.loads(path.read_text(encoding="utf-8"))
         if validate_document(contract_type, document):
             errors.append(f"{code}-INVALID")
+            continue
+        if contract_type == "research-brief" and validate_brief(document):
+            errors.append(f"{code}-SEMANTIC")
+        if contract_type == "script" and validate_script_document(document):
+            errors.append(f"{code}-SEMANTIC")
 
     if not args.licenses.is_file():
         errors.append("L401")

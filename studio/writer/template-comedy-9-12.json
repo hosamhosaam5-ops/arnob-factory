@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "comedy-template-9-12",
+  "title": "قالب شورت كوميدي عمودي للفئة 9–12",
+  "ageGroup": "9-12",
+  "format": "9:16",
+  "targetDurationSeconds": 60,
+  "sourceResearchBrief": "editorial-template-no-external-facts",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "انا بجيب الماء وانت احفر حفرة",
+      "diacritizedText": "أَنَا بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
+      "emotion": "happy",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "بهذه الملعقة لا نحتاج ادوات كثيرة",
+      "diacritizedText": "بِهَذِهِ الْمِلْعَقَةِ لَا نَحْتَاجُ أَدَوَاتٍ كَثِيرَةٍ",
+      "emotion": "curious",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "جهزت الحفرة ضع البذرة في وسطها",
+      "diacritizedText": "جَهَّزْتُ الْحُفْرَةَ ضَعِ الْبَذْرَةَ فِي وَسَطِهَا",
+      "emotion": "encouraging",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "ثم غطها بطبقة خفيفة من التراب",
+      "diacritizedText": "ثُمَّ غَطِّهَا بِطَبَقَةٍ خَفِيفَةٍ مِنَ التُّرَابِ",
+      "emotion": "calm",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "سقيتها قليلا من الماء يا فستق",
+      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "يا فستق فكرة جميلة اليوم معا",
+      "diacritizedText": "يَا فُسْتُقُ فِكْرَةٌ جَمِيلَةٌ الْيَوْمَ مَعًا",
+      "emotion": "curious",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "وجدت بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "وَجَدْتُ بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "لنبحث عن مكان تصله اشعة الشمس",
+      "diacritizedText": "لِنَبْحَثْ عَنْ مَكَانٍ تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
+      "emotion": "calm",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم معا",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ مَعًا",
+      "emotion": "happy",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "جهزت الحفرة ضع البذرة في وسطها",
+      "diacritizedText": "جَهَّزْتُ الْحُفْرَةَ ضَعِ الْبَذْرَةَ فِي وَسَطِهَا",
+      "emotion": "curious",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "ثم غطها بطبقة خفيفة من التراب",
+      "diacritizedText": "ثُمَّ غَطِّهَا بِطَبَقَةٍ خَفِيفَةٍ مِنَ التُّرَابِ",
+      "emotion": "encouraging",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "سقيتها قليلا من الماء يا فستق",
+      "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا طلعت ورقة",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا طَلَعَتْ وَرَقَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "جديدة يا فستق معا بندق اليوم",
+      "diacritizedText": "جَدِيدَةٌ يَا فُسْتُقُ مَعًا بُنْدُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "وانا ساحمي البذرة وابعد عنها الاشياء",
+      "diacritizedText": "وَأَنَا سَأَحْمِي الْبَذْرَةَ وَأُبْعِدُ عَنْهَا الْأَشْيَاءَ",
+      "emotion": "encouraging",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "التي توذيها فكل شيء جميل اليوم",
+      "diacritizedText": "الَّتِي تُؤْذِيهَا فَكُلُّ شَيْءٍ جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "وقت وصبر يا فستق يا بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ يَا بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة اليوم",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "تصله اشعة الشمس وتكون تربته ناعمة",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
+      "emotion": "encouraging",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة معا يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ مَعًا يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 3,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "oversized-spoon-visual-gag"
+      }
+    }
+  ]
+}

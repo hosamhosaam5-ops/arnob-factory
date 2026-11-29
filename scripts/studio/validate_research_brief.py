@@ -45,7 +45,7 @@ def validate_brief(brief: dict[str, Any], root: Path = ROOT) -> list[str]:
             errors.append("R003")
     for fact in brief.get("facts", []):
         ids = fact.get("sourceIds", [])
-        if fact.get("status") == "confirmed" and not ids:
+        if not ids:
             errors.append("R004")
         if any(source_id not in source_ids for source_id in ids):
             errors.append("R005")

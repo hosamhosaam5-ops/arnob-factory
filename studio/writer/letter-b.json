@@ -1,0 +1,1352 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-writer",
+  "title": "نص حرف ب — فئة 3–5",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "sourceResearchBrief": "studio/research/letter-b.json",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "بندق فستق اليوم فكرة جميلة",
+      "diacritizedText": "بُنْدُقُ فُسْتُقُ الْيَوْمَ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "بيت جميل يا فستق بندق",
+      "diacritizedText": "بَيت جَمِيلٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "بذرة صغيرة يا فستق بندق",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت يا فستق اليوم",
+      "diacritizedText": "بَيت بَيت يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "هل تري بيت جميل اليوم",
+      "diacritizedText": "هَلْ تُرَى بَيت جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "هل تري بذرة صغيرة اليوم",
+      "diacritizedText": "هَلْ تُرَى بَذْرَةً صَغِيرَةً الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "فستق بندق معا اليوم يا",
+      "diacritizedText": "فُسْتُقُ بُنْدُقُ مَعًا الْيَوْمَ يَا",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق بيت جميل",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ بَيت جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "فستق يا بندق بذرة صغيرة",
+      "diacritizedText": "فُسْتُقُ يَا بُنْدُقُ بَذْرَةً صَغِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "هل نزرعها اليوم معا فستق",
+      "diacritizedText": "هَلْ نَزْرَعُهَا الْيَوْمَ مَعًا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "تصله اشعة الشمس وتكون تربته",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "ناعمة وغنية يا فستق اليوم",
+      "diacritizedText": "نَاعِمَةً وَغَنِيَّةً يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "تري شجرة كبيرة يا فستق",
+      "diacritizedText": "تُرَى شَجَرَةً كَبِيرَةً يَا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "طلعت ورقة جديدة يا بندق",
+      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ يَا بُنْدُقُ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "وقت وصبر يا فستق بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "بالعناية يكبر يا فستق بندق",
+      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "فكل شيء جميل يا بندق",
+      "diacritizedText": "فَكُلُّ شَيْءٍ جَمِيلٍ يَا بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا",
+      "emotion": "encouraging",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا",
+      "emotion": "calm",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-026",
+      "order": 26,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-027",
+      "order": 27,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-028",
+      "order": 28,
+      "speakerId": "bondoq",
+      "rawText": "بندق فستق اليوم فكرة جميلة",
+      "diacritizedText": "بُنْدُقُ فُسْتُقُ الْيَوْمَ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-029",
+      "order": 29,
+      "speakerId": "fistak",
+      "rawText": "بيت جميل يا فستق بندق",
+      "diacritizedText": "بَيت جَمِيلٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-030",
+      "order": 30,
+      "speakerId": "bondoq",
+      "rawText": "بذرة صغيرة يا فستق بندق",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-031",
+      "order": 31,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت يا فستق اليوم",
+      "diacritizedText": "بَيت بَيت يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-032",
+      "order": 32,
+      "speakerId": "bondoq",
+      "rawText": "هل تري بيت جميل اليوم",
+      "diacritizedText": "هَلْ تُرَى بَيت جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-033",
+      "order": 33,
+      "speakerId": "fistak",
+      "rawText": "هل تري بذرة صغيرة اليوم",
+      "diacritizedText": "هَلْ تُرَى بَذْرَةً صَغِيرَةً الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-034",
+      "order": 34,
+      "speakerId": "bondoq",
+      "rawText": "فستق بندق معا اليوم يا",
+      "diacritizedText": "فُسْتُقُ بُنْدُقُ مَعًا الْيَوْمَ يَا",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-035",
+      "order": 35,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق بيت جميل",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ بَيت جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-036",
+      "order": 36,
+      "speakerId": "bondoq",
+      "rawText": "فستق يا بندق بذرة صغيرة",
+      "diacritizedText": "فُسْتُقُ يَا بُنْدُقُ بَذْرَةً صَغِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-037",
+      "order": 37,
+      "speakerId": "fistak",
+      "rawText": "بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-038",
+      "order": 38,
+      "speakerId": "bondoq",
+      "rawText": "هل نزرعها اليوم معا فستق",
+      "diacritizedText": "هَلْ نَزْرَعُهَا الْيَوْمَ مَعًا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-039",
+      "order": 39,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-040",
+      "order": 40,
+      "speakerId": "bondoq",
+      "rawText": "تصله اشعة الشمس وتكون تربته",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-041",
+      "order": 41,
+      "speakerId": "fistak",
+      "rawText": "ناعمة وغنية يا فستق اليوم",
+      "diacritizedText": "نَاعِمَةً وَغَنِيَّةً يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-042",
+      "order": 42,
+      "speakerId": "bondoq",
+      "rawText": "تري شجرة كبيرة يا فستق",
+      "diacritizedText": "تُرَى شَجَرَةً كَبِيرَةً يَا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-043",
+      "order": 43,
+      "speakerId": "fistak",
+      "rawText": "طلعت ورقة جديدة يا بندق",
+      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ يَا بُنْدُقُ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-044",
+      "order": 44,
+      "speakerId": "bondoq",
+      "rawText": "وقت وصبر يا فستق بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-045",
+      "order": 45,
+      "speakerId": "fistak",
+      "rawText": "بالعناية يكبر يا فستق بندق",
+      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-046",
+      "order": 46,
+      "speakerId": "bondoq",
+      "rawText": "فكل شيء جميل يا بندق",
+      "diacritizedText": "فَكُلُّ شَيْءٍ جَمِيلٍ يَا بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-047",
+      "order": 47,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا",
+      "emotion": "encouraging",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-048",
+      "order": 48,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا",
+      "emotion": "calm",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-049",
+      "order": 49,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-050",
+      "order": 50,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-051",
+      "order": 51,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-052",
+      "order": 52,
+      "speakerId": "bondoq",
+      "rawText": "بندق فستق اليوم فكرة جميلة",
+      "diacritizedText": "بُنْدُقُ فُسْتُقُ الْيَوْمَ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-053",
+      "order": 53,
+      "speakerId": "fistak",
+      "rawText": "بيت جميل يا فستق بندق",
+      "diacritizedText": "بَيت جَمِيلٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-054",
+      "order": 54,
+      "speakerId": "bondoq",
+      "rawText": "بذرة صغيرة يا فستق بندق",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-055",
+      "order": 55,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت يا فستق اليوم",
+      "diacritizedText": "بَيت بَيت يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-056",
+      "order": 56,
+      "speakerId": "bondoq",
+      "rawText": "هل تري بيت جميل اليوم",
+      "diacritizedText": "هَلْ تُرَى بَيت جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-057",
+      "order": 57,
+      "speakerId": "fistak",
+      "rawText": "هل تري بذرة صغيرة اليوم",
+      "diacritizedText": "هَلْ تُرَى بَذْرَةً صَغِيرَةً الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-058",
+      "order": 58,
+      "speakerId": "bondoq",
+      "rawText": "فستق بندق معا اليوم يا",
+      "diacritizedText": "فُسْتُقُ بُنْدُقُ مَعًا الْيَوْمَ يَا",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-059",
+      "order": 59,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق بيت جميل",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ بَيت جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-060",
+      "order": 60,
+      "speakerId": "bondoq",
+      "rawText": "فستق يا بندق بذرة صغيرة",
+      "diacritizedText": "فُسْتُقُ يَا بُنْدُقُ بَذْرَةً صَغِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-061",
+      "order": 61,
+      "speakerId": "fistak",
+      "rawText": "بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-062",
+      "order": 62,
+      "speakerId": "bondoq",
+      "rawText": "هل نزرعها اليوم معا فستق",
+      "diacritizedText": "هَلْ نَزْرَعُهَا الْيَوْمَ مَعًا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-063",
+      "order": 63,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-064",
+      "order": 64,
+      "speakerId": "bondoq",
+      "rawText": "تصله اشعة الشمس وتكون تربته",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-065",
+      "order": 65,
+      "speakerId": "fistak",
+      "rawText": "ناعمة وغنية يا فستق اليوم",
+      "diacritizedText": "نَاعِمَةً وَغَنِيَّةً يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-066",
+      "order": 66,
+      "speakerId": "bondoq",
+      "rawText": "تري شجرة كبيرة يا فستق",
+      "diacritizedText": "تُرَى شَجَرَةً كَبِيرَةً يَا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-067",
+      "order": 67,
+      "speakerId": "fistak",
+      "rawText": "طلعت ورقة جديدة يا بندق",
+      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ يَا بُنْدُقُ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-068",
+      "order": 68,
+      "speakerId": "bondoq",
+      "rawText": "وقت وصبر يا فستق بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-069",
+      "order": 69,
+      "speakerId": "fistak",
+      "rawText": "بالعناية يكبر يا فستق بندق",
+      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-070",
+      "order": 70,
+      "speakerId": "bondoq",
+      "rawText": "فكل شيء جميل يا بندق",
+      "diacritizedText": "فَكُلُّ شَيْءٍ جَمِيلٍ يَا بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-071",
+      "order": 71,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا",
+      "emotion": "encouraging",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-072",
+      "order": 72,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا",
+      "emotion": "calm",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-073",
+      "order": 73,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-074",
+      "order": 74,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-075",
+      "order": 75,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-076",
+      "order": 76,
+      "speakerId": "bondoq",
+      "rawText": "بندق فستق اليوم فكرة جميلة",
+      "diacritizedText": "بُنْدُقُ فُسْتُقُ الْيَوْمَ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-077",
+      "order": 77,
+      "speakerId": "fistak",
+      "rawText": "بيت جميل يا فستق بندق",
+      "diacritizedText": "بَيت جَمِيلٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-078",
+      "order": 78,
+      "speakerId": "bondoq",
+      "rawText": "بذرة صغيرة يا فستق بندق",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-079",
+      "order": 79,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت يا فستق اليوم",
+      "diacritizedText": "بَيت بَيت يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-080",
+      "order": 80,
+      "speakerId": "bondoq",
+      "rawText": "هل تري بيت جميل اليوم",
+      "diacritizedText": "هَلْ تُرَى بَيت جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-081",
+      "order": 81,
+      "speakerId": "fistak",
+      "rawText": "هل تري بذرة صغيرة اليوم",
+      "diacritizedText": "هَلْ تُرَى بَذْرَةً صَغِيرَةً الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-082",
+      "order": 82,
+      "speakerId": "bondoq",
+      "rawText": "فستق بندق معا اليوم يا",
+      "diacritizedText": "فُسْتُقُ بُنْدُقُ مَعًا الْيَوْمَ يَا",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-083",
+      "order": 83,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق بيت جميل",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ بَيت جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-084",
+      "order": 84,
+      "speakerId": "bondoq",
+      "rawText": "فستق يا بندق بذرة صغيرة",
+      "diacritizedText": "فُسْتُقُ يَا بُنْدُقُ بَذْرَةً صَغِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-085",
+      "order": 85,
+      "speakerId": "fistak",
+      "rawText": "بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-086",
+      "order": 86,
+      "speakerId": "bondoq",
+      "rawText": "هل نزرعها اليوم معا فستق",
+      "diacritizedText": "هَلْ نَزْرَعُهَا الْيَوْمَ مَعًا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-087",
+      "order": 87,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-088",
+      "order": 88,
+      "speakerId": "bondoq",
+      "rawText": "تصله اشعة الشمس وتكون تربته",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-089",
+      "order": 89,
+      "speakerId": "fistak",
+      "rawText": "ناعمة وغنية يا فستق اليوم",
+      "diacritizedText": "نَاعِمَةً وَغَنِيَّةً يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-090",
+      "order": 90,
+      "speakerId": "bondoq",
+      "rawText": "تري شجرة كبيرة يا فستق",
+      "diacritizedText": "تُرَى شَجَرَةً كَبِيرَةً يَا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-091",
+      "order": 91,
+      "speakerId": "fistak",
+      "rawText": "طلعت ورقة جديدة يا بندق",
+      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ يَا بُنْدُقُ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-092",
+      "order": 92,
+      "speakerId": "bondoq",
+      "rawText": "وقت وصبر يا فستق بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-093",
+      "order": 93,
+      "speakerId": "fistak",
+      "rawText": "بالعناية يكبر يا فستق بندق",
+      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-094",
+      "order": 94,
+      "speakerId": "bondoq",
+      "rawText": "فكل شيء جميل يا بندق",
+      "diacritizedText": "فَكُلُّ شَيْءٍ جَمِيلٍ يَا بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-095",
+      "order": 95,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا",
+      "emotion": "encouraging",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-096",
+      "order": 96,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا",
+      "emotion": "calm",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-097",
+      "order": 97,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-098",
+      "order": 98,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق يا فستق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-099",
+      "order": 99,
+      "speakerId": "fistak",
+      "rawText": "فكرة جميلة يا فستق اليوم",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-100",
+      "order": 100,
+      "speakerId": "bondoq",
+      "rawText": "بندق فستق اليوم فكرة جميلة",
+      "diacritizedText": "بُنْدُقُ فُسْتُقُ الْيَوْمَ فِكْرَةٌ جَمِيلَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-101",
+      "order": 101,
+      "speakerId": "fistak",
+      "rawText": "بيت جميل يا فستق بندق",
+      "diacritizedText": "بَيت جَمِيلٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-102",
+      "order": 102,
+      "speakerId": "bondoq",
+      "rawText": "بذرة صغيرة يا فستق بندق",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-103",
+      "order": 103,
+      "speakerId": "fistak",
+      "rawText": "بيت بيت يا فستق اليوم",
+      "diacritizedText": "بَيت بَيت يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-104",
+      "order": 104,
+      "speakerId": "bondoq",
+      "rawText": "هل تري بيت جميل اليوم",
+      "diacritizedText": "هَلْ تُرَى بَيت جَمِيلٍ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-105",
+      "order": 105,
+      "speakerId": "fistak",
+      "rawText": "هل تري بذرة صغيرة اليوم",
+      "diacritizedText": "هَلْ تُرَى بَذْرَةً صَغِيرَةً الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-106",
+      "order": 106,
+      "speakerId": "bondoq",
+      "rawText": "فستق بندق معا اليوم يا",
+      "diacritizedText": "فُسْتُقُ بُنْدُقُ مَعًا الْيَوْمَ يَا",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-107",
+      "order": 107,
+      "speakerId": "fistak",
+      "rawText": "بندق يا فستق بيت جميل",
+      "diacritizedText": "بُنْدُقُ يَا فُسْتُقُ بَيت جَمِيلٍ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-108",
+      "order": 108,
+      "speakerId": "bondoq",
+      "rawText": "فستق يا بندق بذرة صغيرة",
+      "diacritizedText": "فُسْتُقُ يَا بُنْدُقُ بَذْرَةً صَغِيرَةً",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-109",
+      "order": 109,
+      "speakerId": "fistak",
+      "rawText": "بذرة صغيرة قرب الشجرة الكبيرة",
+      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-110",
+      "order": 110,
+      "speakerId": "bondoq",
+      "rawText": "هل نزرعها اليوم معا فستق",
+      "diacritizedText": "هَلْ نَزْرَعُهَا الْيَوْمَ مَعًا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-111",
+      "order": 111,
+      "speakerId": "fistak",
+      "rawText": "نحتاج مكان قرب الشجرة الكبيرة",
+      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-112",
+      "order": 112,
+      "speakerId": "bondoq",
+      "rawText": "تصله اشعة الشمس وتكون تربته",
+      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-113",
+      "order": 113,
+      "speakerId": "fistak",
+      "rawText": "ناعمة وغنية يا فستق اليوم",
+      "diacritizedText": "نَاعِمَةً وَغَنِيَّةً يَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-114",
+      "order": 114,
+      "speakerId": "bondoq",
+      "rawText": "تري شجرة كبيرة يا فستق",
+      "diacritizedText": "تُرَى شَجَرَةً كَبِيرَةً يَا فُسْتُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0,
+      "interaction": {
+        "kind": "visual",
+        "cue": "question-prompt-card"
+      }
+    },
+    {
+      "segmentId": "seg-115",
+      "order": 115,
+      "speakerId": "fistak",
+      "rawText": "طلعت ورقة جديدة يا بندق",
+      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ يَا بُنْدُقُ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-116",
+      "order": 116,
+      "speakerId": "bondoq",
+      "rawText": "وقت وصبر يا فستق بندق",
+      "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-117",
+      "order": 117,
+      "speakerId": "fistak",
+      "rawText": "بالعناية يكبر يا فستق بندق",
+      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ يَا فُسْتُقُ بُنْدُقُ",
+      "emotion": "happy",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-118",
+      "order": 118,
+      "speakerId": "bondoq",
+      "rawText": "فكل شيء جميل يا بندق",
+      "diacritizedText": "فَكُلُّ شَيْءٍ جَمِيلٍ يَا بُنْدُقُ",
+      "emotion": "curious",
+      "durationSeconds": 2.5641,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-119",
+      "order": 119,
+      "speakerId": "fistak",
+      "rawText": "بكرة نجي ونشوف اذا",
+      "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا",
+      "emotion": "encouraging",
+      "durationSeconds": 2.05128,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-120",
+      "order": 120,
+      "speakerId": "bondoq",
+      "rawText": "سنعود كل صباح لنرعاها",
+      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا",
+      "emotion": "calm",
+      "durationSeconds": 2.0515800000003424,
+      "pauseAfterSeconds": 0
+    }
+  ],
+  "targetLetter": "ب"
+}
