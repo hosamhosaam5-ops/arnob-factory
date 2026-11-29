@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "schemaVersion",
     "policy",
@@ -17,6 +18,7 @@
       "type": "array",
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "episodeId",
           "approved_by_owner",
@@ -28,7 +30,7 @@
             "type": "string"
           },
           "approved_by_owner": {
-            "const": false
+            "type": "boolean"
           },
           "approvalId": {
             "type": [
@@ -40,9 +42,58 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "format": "date-time"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "approved_by_owner": {
+                  "const": true
+                }
+              },
+              "required": [
+                "approved_by_owner"
+              ]
+            },
+            "then": {
+              "properties": {
+                "approvalId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "approvedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "approved_by_owner": {
+                  "const": false
+                }
+              },
+              "required": [
+                "approved_by_owner"
+              ]
+            },
+            "then": {
+              "properties": {
+                "approvalId": {
+                  "const": null
+                },
+                "approvedAt": {
+                  "const": null
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }
