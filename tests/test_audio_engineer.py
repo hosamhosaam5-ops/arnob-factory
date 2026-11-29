@@ -75,6 +75,7 @@ class AudioEngineerTests(unittest.TestCase):
             self.assertEqual(before, audio.sha(voice))
             source = MODULE_PATH.read_text(encoding="utf-8")
             self.assertIn("sidechaincompress", source)
+            self.assertIn("asplit=2[v][side]", source)
             self.assertNotIn("alimiter", source)
             self.assertNotIn("silenceremove", source)
 

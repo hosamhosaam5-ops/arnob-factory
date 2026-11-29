@@ -123,10 +123,11 @@ def choose_gain(integrated_lufs, sample_peak, target=TARGET_LUFS_INTERNAL):
 def mix_audio(voice, music, output, total, voice_gain_db=0.0):
     graph = (
         f"[0:a]aresample={RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
-        f"volume={voice_gain_db:.6f}dB,apad,atrim=duration={total:.6f},asetpts=PTS-STARTPTS[v];"
+        f"volume={voice_gain_db:.6f}dB,apad,atrim=duration={total:.6f},asetpts=PTS-STARTPTS[vsrc];"
+        "[vsrc]asplit=2[v][side];"
         f"[1:a]aresample={RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
         f"volume={MUSIC_GAIN_DB:.6f}dB,apad,atrim=duration={total:.6f},asetpts=PTS-STARTPTS[m];"
-        "[m][v]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=300:makeup=1:mix=1[d];"
+        "[m][side]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=300:makeup=1:mix=1[d];"
         f"[v][d]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
         f"atrim=duration={total:.6f},asetpts=PTS-STARTPTS[o]"
     )

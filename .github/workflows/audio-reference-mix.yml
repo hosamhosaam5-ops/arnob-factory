@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: audio-reference-mix-\${{ github.event.pull_request.number }}
+  group: audio-reference-mix-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
   reference-mix:
-    if: \${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' }}
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -44,8 +44,8 @@ jobs:
         with:
           artifact-ids: 15257366397
           run-id: 46130035251
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           path: run8
 
       - name: Verify fixed source hashes and create diagnostic mix
@@ -69,10 +69,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: arnob-audio-reference-\${{ github.event.pull_request.number }}-\${{ github.run_id }}
+          name: arnob-audio-reference-${{ github.event.pull_request.number }}-${{ github.run_id }}
           path: |
-            \${{ runner.temp }}/arnob-audio-reference/audio-engineer-report.json
-            \${{ runner.temp }}/arnob-audio-reference/alif-reference-mix.wav
+            ${{ runner.temp }}/arnob-audio-reference/audio-engineer-report.json
+            ${{ runner.temp }}/arnob-audio-reference/alif-reference-mix.wav
           if-no-files-found: ignore
           compression-level: 0
           retention-days: 14
