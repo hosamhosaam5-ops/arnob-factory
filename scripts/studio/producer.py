@@ -1,44 +1,138 @@
 from __future__ import annotations
-import argparse, json
+
+import argparse
+import json
 from pathlib import Path
 from typing import Any
-ROOT=Path(__file__).resolve().parents[2]
-TRANSITIONS={"مخططة":{"بحث"},"بحث":{"كتابة"},"كتابة":{"إخراج"},"إخراج":{"إنتاج"},"إنتاج":{"QA"},"QA":{"جاهزة للنشر"},"جاهزة للنشر":{"نُشرت يدوياً من المالك"},"نُشرت يدوياً من المالك":set(),"نُفِّذت":set()}
-def validate_transition(current:str, proposed:str, owner_approved:bool=False)->list[str]:
- errors=[]
- if proposed not in TRANSITIONS.get(current,set()): errors.append("P001")
- if proposed in {"جاهزة للنشر","نُشرت يدوياً من المالك"} and not owner_approved: errors.append("P002")
- return errors
-def validate_queue(q:dict[str,Any])->list[str]:
- errors=[];ids=set()
- if q.get("schemaVersion")!=1 or len(q.get("sequence",[]))!=6: errors.append("P010")
- for e in q.get("episodes",[]):
-  eid=e.get("episodeId","")
-  if not eid or eid in ids: errors.append("P011")
-  ids.add(eid)
-  if e.get("status") not in q.get("allowedStates",[]): errors.append("P012")
-  if e.get("status")=="نُفِّذت" and (eid!="letter-alif" or not e.get("releaseUrl","").endswith("/alif-episode-v1") or len(e.get("runIds",[]))==0): errors.append("P013")
- for group,n in (("arabic-letters",28),("english-letters",26),("arabic-numbers",10),("english-numbers",10)):
-  found=next((x for x in q.get("sequence",[]) if x.get("series")==group),{})
-  if len(found.get("items",[]))!=n: errors.append("P014")
- return sorted(set(errors))
-def validate_approvals(a:dict[str,Any])->list[str]:
- return [f"P0{20+i}" for i,x in enumerate(a.get("records",[])) if x.get("approved_by_owner") is not False]
-def build_status(q:dict[str,Any],runs:list[dict[str,Any]])->str:
- byid={x.get("id"):x for x in runs}
- out=["# ARNOB STUDIO — STATUS","",f"Episode count: {len(q['episodes'])}","","| Episode | State | Latest run | Conclusion | Release |","|---|---|---:|---|---|"]
- for e in q["episodes"]:
-  r=next((byid[x] for x in reversed(e.get("runIds",[])) if x in byid),{})
-  out.append(f"| {e['episodeId']} | {e['status']} | {r.get('id','—')} | {r.get('conclusion','UNKNOWN')} | {e.get('releaseUrl','—')} |")
- out+=["","## Assets","", "| Episode | Assets |","|---|---|"]
- for e in q["episodes"]: out.append(f"| {e['episodeId']} | {', '.join(e.get('assetPaths',[])) or '—'} |")
- return "\n".join(out)+"\n"
-def main()->int:
- p=argparse.ArgumentParser();p.add_argument("--runs",type=Path,default=ROOT/"studio/runs-snapshot.json");p.add_argument("--output",type=Path,default=ROOT/"docs/studio/STATUS.md");a=p.parse_args()
- q=json.loads((ROOT/"studio/queue.json").read_text());ap=json.loads((ROOT/"studio/approvals.json").read_text())
- errors=validate_queue(q)+validate_approvals(ap)
- if errors: print(f"STATUS_FAIL reasons={len(errors)} codes={','.join(errors)}");return 2
- runs=json.loads(a.runs.read_text()) if a.runs.exists() else []
- a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(build_status(q,runs),encoding="utf-8")
- print(f"STATUS_PASS episodes={len(q['episodes'])} runs={len(runs)}");return 0
-if __name__=="__main__": raise SystemExit(main())
+
+ROOT = Path(__file__).resolve().parents[2]
+TRANSITIONS = {
+    "مخططة": {"بحث"},
+    "بحث": {"كتابة"},
+    "كتابة": {"إخراج"},
+    "إخراج": {"إنتاج"},
+    "إنتاج": {"QA"},
+    "QA": {"جاهزة للنشر"},
+    "جاهزة للنشر": {"نُشرت يدوياً من المالك"},
+    "نُشرت يدوياً من المالك": set(),
+    "نُفِّذت": set(),
+}
+
+
+def validate_transition(
+    current: str, proposed: str, owner_approved: bool = False
+) -> list[str]:
+    errors: list[str] = []
+    if proposed not in TRANSITIONS.get(current, set()):
+        errors.append("P001")
+    if proposed in {"جاهزة للنشر", "نُشرت يدوياً من المالك"} and not owner_approved:
+        errors.append("P002")
+    return errors
+
+
+def validate_queue(queue: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    episode_ids: set[str] = set()
+    if queue.get("schemaVersion") != 1 or len(queue.get("sequence", [])) != 6:
+        errors.append("P010")
+    for episode in queue.get("episodes", []):
+        episode_id = episode.get("episodeId", "")
+        if not episode_id or episode_id in episode_ids:
+            errors.append("P011")
+        episode_ids.add(episode_id)
+        if episode.get("status") not in queue.get("allowedStates", []):
+            errors.append("P012")
+        if episode.get("status") == "نُفِّذت":
+            valid_release = episode.get("releaseUrl", "").endswith(
+                "/alif-episode-v1"
+            )
+            if episode_id != "letter-alif" or not valid_release:
+                errors.append("P013")
+            if not episode.get("runIds"):
+                errors.append("P014")
+    expected_counts = {
+        "arabic-letters": 28,
+        "english-letters": 26,
+        "arabic-numbers": 10,
+        "english-numbers": 10,
+    }
+    sequence = {item.get("series"): item for item in queue.get("sequence", [])}
+    for series, expected in expected_counts.items():
+        actual = len(sequence.get(series, {}).get("items", []))
+        if actual != expected:
+            errors.append("P015")
+    return sorted(set(errors))
+
+
+def validate_approvals(approvals: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    for index, record in enumerate(approvals.get("records", [])):
+        if record.get("approved_by_owner") is not False:
+            errors.append(f"P{20 + index:03d}")
+    return errors
+
+
+def build_status(queue: dict[str, Any], runs: list[dict[str, Any]]) -> str:
+    by_id = {run.get("id"): run for run in runs}
+    rows = [
+        "# ARNOB STUDIO — STATUS",
+        "",
+        f"Episode count: {len(queue['episodes'])}",
+        "",
+        "| Episode | Series | State | Latest run | Conclusion | Release |",
+        "|---|---|---|---:|---|---|",
+    ]
+    for episode in queue["episodes"]:
+        latest = next(
+            (
+                by_id[run_id]
+                for run_id in reversed(episode.get("runIds", []))
+                if run_id in by_id
+            ),
+            {},
+        )
+        rows.append(
+            f"| {episode['episodeId']} | {episode['series']} | "
+            f"{episode['status']} | {latest.get('id', '—')} | "
+            f"{latest.get('conclusion', 'UNKNOWN')} | "
+            f"{episode.get('releaseUrl', '—')} |"
+        )
+    rows.extend(
+        [
+            "",
+            "## Assets",
+            "",
+            "| Episode | Asset paths |",
+            "|---|---|",
+        ]
+    )
+    for episode in queue["episodes"]:
+        assets = ", ".join(episode.get("assetPaths", [])) or "—"
+        rows.append(f"| {episode['episodeId']} | {assets} |")
+    return "\n".join(rows) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--runs", type=Path, default=ROOT / "studio" / "runs-snapshot.json"
+    )
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "docs" / "studio" / "STATUS.md"
+    )
+    args = parser.parse_args()
+    queue = json.loads((ROOT / "studio" / "queue.json").read_text())
+    approvals = json.loads((ROOT / "studio" / "approvals.json").read_text())
+    errors = validate_queue(queue) + validate_approvals(approvals)
+    if errors:
+        print(f"STATUS_FAIL reasons={len(errors)} codes={','.join(errors)}")
+        return 2
+    runs = json.loads(args.runs.read_text()) if args.runs.exists() else []
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(build_status(queue, runs), encoding="utf-8")
+    print(f"STATUS_PASS episodes={len(queue['episodes'])} runs={len(runs)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
