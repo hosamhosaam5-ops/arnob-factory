@@ -1115,6 +1115,40 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
       "license": "CC0-1.0",
       "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+    },
+    {
+      "word": "أذن",
+      "diacritizedForm": "أُذْنٌ",
+      "sourceIds": [
+        "wd-lexeme-l1499408"
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1499408",
+      "license": "CC0-1.0",
+      "diacritizationBasis": "Wikidata Lexeme L1499408 nominative singular indefinite form F8, read 2026-11-29."
+    },
+    {
+      "word": "نسمع",
+      "diacritizedForm": "نَسْمَعُ",
+      "sourceIds": [
+        "alif-approved-script"
+      ],
+      "sourcePath": "assets/episodes/letter-alif.json",
+      "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
+      "sourceSceneIndices": [
+        5
+      ]
+    },
+    {
+      "word": "بالأذن",
+      "diacritizedForm": "بِالْأُذُنِ",
+      "sourceIds": [
+        "alif-approved-script"
+      ],
+      "sourcePath": "assets/episodes/letter-alif.json",
+      "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
+      "sourceSceneIndices": [
+        5
+      ]
     }
   ]
 }
