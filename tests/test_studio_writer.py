@@ -38,7 +38,7 @@ class WriterScriptTests(unittest.TestCase):
         import re
         alif = json.loads((ROOT / "assets" / "episodes" / "letter-alif.json").read_text(encoding="utf-8"))
         lexicon = load_lexicon(ROOT)
-        pattern = re.compile(r"[\\u0621-\\u064A\\u066E-\\u06D3][\\u0621-\\u064A\\u066E-\\u06D3\\u064B-\\u065F\\u0670]*")
+        pattern = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
         words = {
             normalize_arabic(word)
             for scene in alif["scenes"]
