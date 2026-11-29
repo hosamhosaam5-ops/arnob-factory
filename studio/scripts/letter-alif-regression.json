@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-alif-regression",
+  "ageGroup": "3-5",
+  "format": "9:16",
+  "targetDurationSeconds": 60,
+  "sourceResearchBrief": "studio/research/letter-alif.json",
+  "title": "إعادة بناء تعليمية لحرف الألف من كلمة أنا",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا فستق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "هل انا فستق؟",
+      "diacritizedText": "هَلْ أَنَا فُسْتُقُ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "لا يا فستق",
+      "diacritizedText": "لَا يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "انا بندق",
+      "diacritizedText": "أَنَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "فكرة جميلة يا فستق",
+      "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "انا فستق اليوم",
+      "diacritizedText": "أَنَا فُسْتُقُ الْيَوْمَ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "انا بندق اليوم",
+      "diacritizedText": "أَنَا بُنْدُقُ الْيَوْمَ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "هل انا بندق؟",
+      "diacritizedText": "هَلْ أَنَا بُنْدُقُ؟",
+      "emotion": "curious",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0.2,
+      "interaction": {
+        "kind": "sfx",
+        "cue": "assets/audio/sfx/click-qubodup.wav; CC0-1.0; source: LICENSES.json"
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "لا يا فستق",
+      "diacritizedText": "لَا يَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "شيء جميل",
+      "diacritizedText": "شَيْءٍ جَمِيلٍ",
+      "emotion": "happy",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "انا فستق",
+      "diacritizedText": "أَنَا فُسْتُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ",
+      "emotion": "calm",
+      "durationSeconds": 4,
+      "pauseAfterSeconds": 0
+    }
+  ],
+  "teachingWords": [
+    "أنا"
+  ]
+}
