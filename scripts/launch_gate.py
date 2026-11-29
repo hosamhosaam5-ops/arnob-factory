@@ -13,14 +13,13 @@ from studio.validate_contracts import validate_document  # noqa: E402
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--episode-id", required=True)
     parser.add_argument("--brief", type=Path, required=True)
     parser.add_argument("--script", type=Path, required=True)
     parser.add_argument("--shot-list", type=Path, required=True)
     parser.add_argument("--bundle-manifest", type=Path, required=True)
     parser.add_argument("--approval", type=Path, required=True)
-    parser.add_argument(
-        "--licenses", type=Path, default=ROOT / "LICENSES.json"
-    )
+    parser.add_argument("--licenses", type=Path, default=ROOT / "LICENSES.json")
     args = parser.parse_args()
     errors: list[str] = []
     contract_inputs = [
@@ -59,7 +58,8 @@ def main() -> int:
     if args.approval.is_file():
         approval_doc = json.loads(args.approval.read_text(encoding="utf-8"))
         approval_ok = any(
-            record.get("approved_by_owner") is True
+            record.get("episodeId") == args.episode_id
+            and record.get("approved_by_owner") is True
             and record.get("approvalId")
             and record.get("approvedAt")
             for record in approval_doc.get("records", [])
