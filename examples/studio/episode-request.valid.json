@@ -11,8 +11,6 @@
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
   "externalUpload": false,
-  "ownerApproval": {
-    "approved": false
-  },
-  "requestedAt": "2026-11-29T09:00:00Z"
+  "requestedAt": "2026-11-29T09:00:00Z",
+  "approved_by_owner": false
 }
