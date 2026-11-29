@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "story-age-6-8",
+  "ageGroup": "6-8",
+  "letter": "ب",
+  "educationalGoal": "Use a sourced household noun as a prompt for original, non-factual story scenes.",
+  "sources": [
+    {
+      "id": "wd-lexeme-l1551422",
+      "title": "Wikidata Arabic-variant Lexeme L1551422",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+      "readDate": "2026-11-29",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata",
+      "languageNote": "Palestinian Arabic (apc), not Modern Standard Arabic."
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-house-lexeme",
+      "claim": "The cited Lexeme identifies the headword as a noun in Palestinian Arabic (apc).",
+      "status": "confirmed",
+      "sourceIds": [
+        "wd-lexeme-l1551422"
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "بَيت",
+      "ageGroup": "6-8",
+      "classification": "noun",
+      "meaningStatus": "source-sense",
+      "sourceIds": [
+        "wd-lexeme-l1551422"
+      ]
+    }
+  ],
+  "normalizationPolicy": "For first-letter comparison only, strip U+064B–U+065F and U+0670, remove tatweel U+0640, map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي, and ى to ي. Display text is never rewritten.",
+  "blockedCategories": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ]
+}
