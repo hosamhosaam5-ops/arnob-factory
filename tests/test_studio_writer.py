@@ -98,7 +98,7 @@ class WriterValidationTests(unittest.TestCase):
 
     def test_rejects_missing_repetition_word(self) -> None:
         data = load_script("studio/scripts/letter-b.json")
-        data["teachingWords"] = ["شيء"]
+        data["teachingWords"] = ["بيت", "بذرة"]
         errors = validate_script(data)
         self.assertIn("W020", errors, "W_TEST_TEACHING_WORD")
         self.assertIn("W021", errors, "W_TEST_REPETITION")
