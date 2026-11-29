@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "method": "ordinary-least-squares linear regression of trimmed word-count samples",
+  "source": {
+    "workflowRunId": 46130035251,
+    "runNumber": 8,
+    "artifactId": 15257366397,
+    "artifactName": "letter-card-alif-007-46130035251",
+    "release": "https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1",
+    "measurement": "FFprobe duration of the eight post-trim WAV chunks in the preflight trimmed timeline; no media was changed."
+  },
+  "trainingSamples": [
+    {
+      "segmentId": "chunk-01",
+      "wordCount": 5,
+      "measuredDurationSeconds": 2.099917
+    },
+    {
+      "segmentId": "chunk-02",
+      "wordCount": 6,
+      "measuredDurationSeconds": 3.566375
+    },
+    {
+      "segmentId": "chunk-03",
+      "wordCount": 5,
+      "measuredDurationSeconds": 2.418625
+    },
+    {
+      "segmentId": "chunk-04",
+      "wordCount": 5,
+      "measuredDurationSeconds": 2.673833
+    },
+    {
+      "segmentId": "chunk-05",
+      "wordCount": 4,
+      "measuredDurationSeconds": 1.928542
+    },
+    {
+      "segmentId": "chunk-06",
+      "wordCount": 5,
+      "measuredDurationSeconds": 1.999833
+    },
+    {
+      "segmentId": "chunk-07",
+      "wordCount": 7,
+      "measuredDurationSeconds": 3.111917
+    },
+    {
+      "segmentId": "chunk-08",
+      "wordCount": 5,
+      "measuredDurationSeconds": 3.065208
+    }
+  ],
+  "pilotHoldout": {
+    "episodeId": "episode-pilot-1",
+    "workflowRunId": 45821000995,
+    "usage": "out-of-sample diagnostic only; not used to fit coefficients",
+    "measurement": "Original committed PCM WAV file durations from the manifest; no trimming or audio modification performed.",
+    "samples": [
+      {
+        "segmentId": "chunk-01",
+        "wordCount": 14,
+        "measuredDurationSeconds": 8.662167
+      },
+      {
+        "segmentId": "chunk-02",
+        "wordCount": 14,
+        "measuredDurationSeconds": 10.020542
+      },
+      {
+        "segmentId": "chunk-03",
+        "wordCount": 14,
+        "measuredDurationSeconds": 8.812667
+      },
+      {
+        "segmentId": "chunk-04",
+        "wordCount": 13,
+        "measuredDurationSeconds": 8.189
+      },
+      {
+        "segmentId": "chunk-05",
+        "wordCount": 13,
+        "measuredDurationSeconds": 6.442042
+      },
+      {
+        "segmentId": "chunk-06",
+        "wordCount": 13,
+        "measuredDurationSeconds": 7.872375
+      },
+      {
+        "segmentId": "chunk-07",
+        "wordCount": 11,
+        "measuredDurationSeconds": 5.907375
+      },
+      {
+        "segmentId": "chunk-08",
+        "wordCount": 13,
+        "measuredDurationSeconds": 9.667042
+      }
+    ]
+  },
+  "limitations": {
+    "trainingSampleCount": 8,
+    "pilotHoldoutSampleCount": 8,
+    "warning": "Tiny calibration samples; pilot holdout is raw clip duration while Alif training values are post-trim. These distributions are not identical; metrics are descriptive, not a guarantee."
+  }
+}
