@@ -1,23 +1,79 @@
 from __future__ import annotations
-import argparse,hashlib,json,sys
+
+import argparse
+import hashlib
+import json
+import sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"scripts"))
-from studio.validate_contracts import validate_document
-def main()->int:
- p=argparse.ArgumentParser();p.add_argument("--brief",type=Path,required=True);p.add_argument("--script",type=Path,required=True);p.add_argument("--shot-list",type=Path,required=True);p.add_argument("--bundle-manifest",type=Path,required=True);p.add_argument("--approval",type=Path,required=True);p.add_argument("--licenses",type=Path,default=ROOT/"LICENSES.json");a=p.parse_args();e=[]
- for f,t,c in ((a.brief,"research-brief","L101"),(a.script,"script","L201"),(a.shot_list,"shot-list","L301")):
-  if not f.is_file():e.append(c)
-  elif validate_document(t,json.loads(f.read_text(encoding="utf-8"))):e.append(c+"-INVALID")
- if not a.licenses.is_file():e.append("L401")
- if not a.bundle_manifest.is_file():e.append("L501")
- else:
-  bundle=json.loads(a.bundle_manifest.read_text(encoding="utf-8"));allowed=set(json.loads(a.licenses.read_text(encoding="utf-8"))["policy"]["allowed"])
-  for item in bundle.get("assets",[]):
-   f=ROOT/item["path"]
-   if item.get("license") not in allowed:e.append("L402")
-   if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=item.get("sha256"):e.append("L502")
- if not a.approval.is_file() or not any(x.get("approved_by_owner") is True and x.get("approvalId") and x.get("approvedAt") for x in json.loads(a.approval.read_text(encoding="utf-8")).get("records",[])):e.append("L601")
- print(f"LAUNCH_GATE_{'PASS' if not e else 'FAIL'} checks=6 reasons={len(set(e))}")
- for x in sorted(set(e)):print(f"LAUNCH_GATE_REASON code={x}")
- return 0 if e else 2
-if __name__=="__main__":raise SystemExit(main())
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from studio.validate_contracts import validate_document  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--brief", type=Path, required=True)
+    parser.add_argument("--script", type=Path, required=True)
+    parser.add_argument("--shot-list", type=Path, required=True)
+    parser.add_argument("--bundle-manifest", type=Path, required=True)
+    parser.add_argument("--approval", type=Path, required=True)
+    parser.add_argument(
+        "--licenses", type=Path, default=ROOT / "LICENSES.json"
+    )
+    args = parser.parse_args()
+    errors: list[str] = []
+    contract_inputs = [
+        (args.brief, "research-brief", "L101"),
+        (args.script, "script", "L201"),
+        (args.shot_list, "shot-list", "L301"),
+    ]
+    for path, contract_type, code in contract_inputs:
+        if not path.is_file():
+            errors.append(code)
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if validate_document(contract_type, document):
+            errors.append(f"{code}-INVALID")
+
+    if not args.licenses.is_file():
+        errors.append("L401")
+    if not args.bundle_manifest.is_file():
+        errors.append("L501")
+    elif args.licenses.is_file():
+        licenses = json.loads(args.licenses.read_text(encoding="utf-8"))
+        allowed = set(licenses.get("policy", {}).get("allowed", []))
+        bundle = json.loads(args.bundle_manifest.read_text(encoding="utf-8"))
+        for asset in bundle.get("assets", []):
+            if asset.get("license") not in allowed:
+                errors.append("L402")
+            path = ROOT / asset.get("path", "")
+            if not path.is_file():
+                errors.append("L502")
+                continue
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != asset.get("sha256"):
+                errors.append("L503")
+
+    approval_ok = False
+    if args.approval.is_file():
+        approval_doc = json.loads(args.approval.read_text(encoding="utf-8"))
+        approval_ok = any(
+            record.get("approved_by_owner") is True
+            and record.get("approvalId")
+            and record.get("approvedAt")
+            for record in approval_doc.get("records", [])
+        )
+    if not approval_ok:
+        errors.append("L601")
+
+    unique_errors = sorted(set(errors))
+    state = "PASS" if not unique_errors else "FAIL"
+    print(f"LAUNCH_GATE_{state} checks=6 reasons={len(unique_errors)}")
+    for code in unique_errors:
+        print(f"LAUNCH_GATE_REASON code={code}")
+    return 0 if not unique_errors else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
