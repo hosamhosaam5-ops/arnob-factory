@@ -140,3 +140,11 @@ def load_rejection(cache_dir: Path, key: str):
     ):
         return None
     return record["rejection"]
+
+
+def cached_success_or_call(cache_dir: Path, key: str, generate):
+    """Return an integrity-checked cache hit, or call the generator exactly once."""
+    cached = load_success(cache_dir, key)
+    if cached is not None:
+        return True, cached
+    return False, generate()
