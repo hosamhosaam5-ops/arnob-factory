@@ -75,3 +75,13 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - Audio Engineer owns Method A persona settings: fistak → pistachio / ar+f3 / speed 160 / pitch 68; bondoq → hazelnut / ar+m3 / speed 140 / pitch 43; NFE 16.
 - DevOps may shard only with exact chunk ID authorization, model/reference fingerprint preflight, bounded auto-seed, and verified checkpoint restore. Existing audio QA gates are not to be changed.
 - QA owns ALIF parity, 24-segment conversion, reference identity and ASCII-only rejection tests. No-inference tests do not certify generated audio quality.
+
+
+---
+
+## SILMA 3.7 trial stop condition — 2026-11-30
+
+- DevOps must verify a supported cleanup path for both the temporary branch/ref and temporary push workflow before creating either resource. Required post-cleanup evidence is an HTTP 404 for the deleted branch/ref and workflow file.
+- If branch/ref deletion cannot be performed through an already-authorized operation, stop before creating the temporary workflow or pushing a trial branch. Do not add permissions or secrets to manufacture cleanup capability.
+- QA records the PR #31 no-inference evidence separately from generated-audio evidence. The final PR head passed 141 tests; this does not certify SILMA output, per-shard measurements, cache/resume behavior in live inference or 48-segment throughput.
+- Performance estimates for 48 segments require actual serial and parallel 12-segment trial timings. Until those measurements exist, report serial time, parallel time and speedup as UNKNOWN.
