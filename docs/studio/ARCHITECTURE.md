@@ -64,3 +64,10 @@ Voice-only silence is measured before any music/SFX mix. A mixed track cannot ov
 ## Legacy ALIF peak exception
 
 Only alif-episode-v1 has a dated owner-acknowledged audit exception. Its raw source measurement remains a fail at 0.99038696 against the unchanged `<0.95` limit. The mixed measurement (0.718) cannot override the raw measurement. All new audio remains strict; exceptions are exact-ID only and fail-closed.
+
+
+## Distributed SILMA execution boundary
+
+The distributed trial requires an adapter between writer segments and the generator's existing chunks contract. The adapter must preserve source text, persona mapping, ordering and duration metadata; it must not alter seed order or any QA threshold. Each shard must independently verify the approved pistachio/hazelnut PCM references and exact SILMA/Vocos weight fingerprints before inference, then checkpoint each completed segment and restore the same cache namespace across shards.
+
+The existing generator currently hard-codes the ALIF episode ID and a one-chunk push request. It is not yet a four-segment shard runner for letter-b-mini. Until an adapter and parity/resume tests exist, do not dispatch the distributed workflow. No 3.7 inference was run on 2026-11-30; shard performance and 48-segment timing remain UNKNOWN.
