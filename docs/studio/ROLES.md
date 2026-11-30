@@ -66,3 +66,12 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - A shard is not a successful unit merely because its workflow exits zero: every segment requires the existing unchanged silence, peak and duration evaluation, manifest record and media fingerprint.
 - No estimate for 48 segments may be presented as measured throughput until a 12-segment trial provides per-shard wall time and download/cache timing.
 - Current scripts/silma_episode.py accepts the ALIF chunks/single-chunk push contract, not the letter-b-mini segments/four-segment shard contract. The 2026-11-30 trial was therefore blocked before inference; no trial artifacts or measurements exist.
+
+
+## Writer-to-SILMA ownership
+
+- Script Writer owns the approved source schema, segment order, speaker IDs, raw text and diacritized text.
+- The adapter owns deterministic conversion to chunk IDs, source script ID and source SHA-256 provenance. It never prints source text in rejection output.
+- Audio Engineer owns Method A persona settings: fistak → pistachio / ar+f3 / speed 160 / pitch 68; bondoq → hazelnut / ar+m3 / speed 140 / pitch 43; NFE 16.
+- DevOps may shard only with exact chunk ID authorization, model/reference fingerprint preflight, bounded auto-seed, and verified checkpoint restore. Existing audio QA gates are not to be changed.
+- QA owns ALIF parity, 24-segment conversion, reference identity and ASCII-only rejection tests. No-inference tests do not certify generated audio quality.

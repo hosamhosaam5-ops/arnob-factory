@@ -1,0 +1,46 @@
+{
+  "engine": "eSpeak NG",
+  "files": {
+    "hazelnut": {
+      "channels": 1,
+      "durationSeconds": 5.598792,
+      "fileSha256": "d8bc7d163a0ece3c4b885619473ddf8ac2cd4894672227aaa5d141bd82108e5d",
+      "path": "hazelnut-reference.wav",
+      "pcmSha256": "225479707276b3947c1e453da4074798b968183a2a969ceae0869ca69e14e9da",
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "samples": 134371,
+      "sha256": "d8bc7d163a0ece3c4b885619473ddf8ac2cd4894672227aaa5d141bd82108e5d",
+      "sizeBytes": 268820
+    },
+    "pistachio": {
+      "channels": 1,
+      "durationSeconds": 4.818208,
+      "fileSha256": "f5318de003d2a9d41852478cddcf9439be976132f1d420aab72a10c78c97389f",
+      "path": "pistachio-reference.wav",
+      "pcmSha256": "724b5f6020aef1f87d0942d15cb2f6aa78a70fbbfbf86d2800cd2b99972a49cb",
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "samples": 115637,
+      "sha256": "f5318de003d2a9d41852478cddcf9439be976132f1d420aab72a10c78c97389f",
+      "sizeBytes": 231352
+    }
+  },
+  "license": "GPL-3.0-or-later",
+  "method": "A",
+  "personas": {
+    "hazelnut": {
+      "file": "hazelnut-reference.wav",
+      "pitch": 43,
+      "speed": 140,
+      "voice": "ar+m3"
+    },
+    "pistachio": {
+      "file": "pistachio-reference.wav",
+      "pitch": 68,
+      "speed": 160,
+      "voice": "ar+f3"
+    }
+  },
+  "referenceText": "\u0645\u064e\u0631\u0652\u062d\u064e\u0628\u064b\u0627\u060c \u0647\u064e\u0630\u064e\u0627 \u0635\u064e\u0648\u0652\u062a\u064c \u062a\u064e\u062c\u0652\u0631\u0650\u064a\u0628\u0650\u064a\u064c\u0651 \u0644\u0650\u0634\u064e\u062e\u0652\u0635\u0650\u064a\u064e\u0651\u0629\u064d \u0643\u064e\u0631\u0652\u062a\u064f\u0648\u0646\u0650\u064a\u064e\u0651\u0629\u064d."
+}
