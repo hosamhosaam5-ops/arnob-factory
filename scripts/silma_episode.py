@@ -382,10 +382,7 @@ def run_dry(root: Path, started: float) -> int:
                 },
                 "wav": wav_meta, "mp3": mp3_meta, "synthetic": True,
             }
-            entry["cacheHit"] = bool(auto_seed and any(
-                item.get("seed") == chosen["seed"] and item.get("cacheHit") is True
-                for item in trial_records
-            ))
+            entry["cacheHit"] = chunk_cache_hit
             manifest["completedChunks"].append(entry)
             save_progress(root, manifest)
         manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
@@ -397,7 +394,7 @@ def run_dry(root: Path, started: float) -> int:
             "status": manifest["status"], "dryRun": True,
             "modelInferenceInvoked": False, "chunks": len(manifest["completedChunks"]),
             "modelWeightsDownloaded": False,
-        }, ensure_ascii=False, indent=2))
+        }, ensure_ascii=True, indent=2))
         return 0
     except Exception as exc:
         manifest["status"] = "failed"
@@ -577,7 +574,7 @@ def restore_rejected_seed_checkpoints(
         }
         restored.append(trial)
         print("AUTO_SEED_RESUMED_TRIAL " + json.dumps(
-            {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=False
+            {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=True
         ), flush=True)
 
     return restored, sha256_file(checkpoint_path)
@@ -838,6 +835,7 @@ def run_real(
             resumed_by_seed = {item["seed"]: item for item in restored}
 
             chosen: dict[str, Any] | None = None
+            chunk_cache_hit = False
             for attempt_number, inference_seed in enumerate(candidate_seeds, start=1):
                 if time.perf_counter() - started >= time_budget_seconds:
                     manifest["status"] = "paused-time-budget"
@@ -851,7 +849,7 @@ def run_real(
                             "nextSeed": inference_seed,
                             "timeBudgetSeconds": time_budget_seconds,
                             "jobElapsedSeconds": round(time.perf_counter() - started, 3),
-                        }, ensure_ascii=False),
+                        }, ensure_ascii=True),
                         flush=True,
                     )
                     return 0
@@ -996,6 +994,7 @@ def run_real(
                     seed_cache_dir, seed_key, generate_candidate
                 )
                 if cache_hit:
+                    chunk_cache_hit = True
                     cached_evaluation = candidate_payload["extra"].get("evaluation", {})
                     if cached_evaluation.get("pass") is not True:
                         raise RuntimeError("CACHE_SUCCESS_METADATA_INVALID")
@@ -1082,7 +1081,7 @@ def run_real(
                 save_progress(root, manifest)
                 print(
                     "AUTO_SEED_TRIAL " + json.dumps(
-                        {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=False
+                        {"chunkId": chunk["chunkId"], **trial}, ensure_ascii=True
                     ),
                     flush=True,
                 )
@@ -1179,7 +1178,7 @@ def run_real(
                 "rtf": timing["rtf"],
                 "wavSha256": wav_meta["sha256"][:12],
                 "mp3Sha256": mp3_meta["sha256"][:12],
-            }, ensure_ascii=False), flush=True)
+            }, ensure_ascii=True), flush=True)
 
         if len(manifest["completedChunks"]) != len(active_chunks):
             raise RuntimeError(
@@ -1245,7 +1244,7 @@ def run_real(
             "totalInferenceWallSeconds": manifest["measurementSummary"]["totalInferenceWallSeconds"],
             "actualGeneratedSpeechSeconds": manifest["measurementSummary"]["totalSpeechAudioSeconds"],
             "weights": weights,
-        }, ensure_ascii=False, indent=2), flush=True)
+        }, ensure_ascii=True, indent=2), flush=True)
         return 0
 
     except Exception as exc:
