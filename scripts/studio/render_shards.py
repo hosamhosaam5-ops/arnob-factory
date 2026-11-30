@@ -355,7 +355,10 @@ def main() -> int:
 
         previews = preview_set(parallel_frames, output / "storyboard", len(tasks))
         cpu_count = os.cpu_count() or 1
-        peak_rss = int(__import__("resource").getrusage(__import__("resource").RUSAGE_SELF).ru_maxrss)
+        resource = __import__("resource")
+        parent_peak_rss = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        worker_peak_rss = int(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+        peak_rss = max(parent_peak_rss, worker_peak_rss)
         disk = shutil.disk_usage(output)
         serial_estimate = serial_wall / len(tasks) * PRODUCTION_FRAMES / 60
         parallel_estimate = parallel_wall / len(tasks) * PRODUCTION_FRAMES / 60
@@ -406,7 +409,9 @@ def main() -> int:
                 "resumeWallSeconds": round(resume_wall, 3),
             },
             "memoryAndDisk": {
-                "processPeakRssKiB": peak_rss,
+                "parentPeakRssKiB": parent_peak_rss,
+                "workerMaxPeakRssKiB": worker_peak_rss,
+                "observedMaxProcessRssKiB": peak_rss,
                 "diskFreeBytesAfter": disk.free,
                 "diskTotalBytes": disk.total,
             },
@@ -430,6 +435,8 @@ def main() -> int:
             "resume_rendered": resume["rendered"],
             "storyboard_frames": previews,
             "peak_rss_kib": peak_rss,
+            "parent_peak_rss_kib": parent_peak_rss,
+            "worker_max_peak_rss_kib": worker_peak_rss,
             "disk_free_bytes": disk.free,
             "serial_7200_frame_minutes_estimate": round(serial_estimate, 3),
             "parallel_7200_frame_minutes_estimate": round(parallel_estimate, 3),
