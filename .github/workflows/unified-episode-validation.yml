@@ -1,6 +1,8 @@
 name: Unified episode pull-request preflight (dry run only)
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -9,19 +11,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: unified-episode-validation-${{ github.event.pull_request.number }}
+  group: unified-episode-validation-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: false
 
 jobs:
   preflight:
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout feature head with two commits of history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 2
           persist-credentials: false
 
