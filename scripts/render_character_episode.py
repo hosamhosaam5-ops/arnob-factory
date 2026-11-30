@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Code-generated SVG characters and garden, driven by the eight approved WAV chunks."""
+"""Code-generated SVG characters and garden, driven by fingerprinted approved WAV chunks."""
 from __future__ import annotations
 
 import argparse
@@ -78,8 +78,8 @@ def load_sources(input_dir: Path) -> tuple[dict, list[dict], list[Path]]:
     if not isinstance(episode_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", episode_id):
         raise RuntimeError("Unexpected episode identifier")
     chunks = manifest.get("completedChunks", [])
-    if not isinstance(chunks, list) or not 1 <= len(chunks) <= 16:
-        raise RuntimeError(f"Expected between one and sixteen approved chunks, received {len(chunks)}")
+    if not isinstance(chunks, list) or not 1 <= len(chunks) <= 48:
+        raise RuntimeError(f"Expected between one and forty-eight approved chunks, received {len(chunks)}")
     sources: list[Path] = []
     expected_audio_names = {Path(str(item.get("wav", {}).get("path", ""))).name for item in chunks}
     actual_audio_names = {item.name for item in (input_dir / "chunks").iterdir() if item.is_file()}
@@ -804,7 +804,7 @@ def render(args) -> dict:
     report = {
         "status": "rendered-awaiting-qa",
         "versionName": "نسخة شخصيات v2",
-        "sourceRunId": 45821000995,
+        "sourceRunId": manifest.get("sourceRunId", 45821000995),
         "sourceManifestSha256": sha256(input_dir / "manifest.json"),
         "sourceWavCount": len(sources),
         "sourceWavSha256": [sha256(path) for path in sources],
