@@ -33,6 +33,24 @@ class RenderShardTests(unittest.TestCase):
         self.assertNotIn("sensitive fixture phrase", first[0]["taskKey"])
         self.assertEqual(len(first), 24)
 
+    def test_baseline_frame_window_uses_existing_av_limit_without_padding_audio(self):
+        scenes = [{
+            "index": 1,
+            "chunkId": "chunk-01",
+            "speakerId": "pistachio",
+            "text": "fixture",
+            "startSeconds": 0.0,
+            "durationSeconds": 22.158417,
+            "endSeconds": 22.158417,
+            "envelope": [0.1] * 532,
+        }]
+        tasks = build_tasks(scenes, 22.158417, "b" * 64, frame_count=535)
+        self.assertEqual(len(tasks), 535)
+        self.assertEqual(tasks[-1]["level"], 0.0)
+        self.assertAlmostEqual(535 / 24 - 22.158417, 0.1332496667, places=6)
+        with self.assertRaisesRegex(RuntimeError, "audio_video_duration_delta_exceeds_limit"):
+            build_tasks(scenes, 22.0, "b" * 64, frame_count=535)
+
     def test_hash_comparison_requires_exact_frames_and_bytes(self):
         expected = {"frame_000001.png": {"sha256": "a" * 64, "sizeBytes": 4}}
         self.assertTrue(compare(expected, expected)["equal"])
