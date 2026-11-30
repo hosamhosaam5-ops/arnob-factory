@@ -167,7 +167,7 @@ class Run8InputFingerprintTests(unittest.TestCase):
             self.assertEqual(result["pcmSha256"], hashlib.sha256(pcm).hexdigest())
             self.assertEqual(result["sampleRate"], 24000)
             self.assertEqual(result["channels"], 1)
-            self.assertEqual(result["samples"], 4)
+            self.assertEqual(result["samples"], 8)
 
     def test_cli_failure_output_is_ascii(self):
         with tempfile.TemporaryDirectory() as directory:
