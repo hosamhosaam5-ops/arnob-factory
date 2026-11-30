@@ -8,6 +8,16 @@ The approved source is \`assets/episodes/letter-alif.json\` at Release \`alif-ep
 
 The actual SILMA invocation uses \`gen_text=chunk["text"]\` and \`force_tashkeel=False\`. The model receives the already-diacritized \`text\` verbatim; \`rawText\` is not used. Run #8 artifact ID \`15257366397\` contains the ALIF output manifest with 8 completed chunks and corresponding text entries. The Release \`manifest.json\` asset SHA-256 is \`4f43a2815606e2ae9066f29f855b37cbcf1d563cf2eba02c3e4b7894eb378d14\`.
 
+### Regression source fingerprint — current generator input
+
+- \`studio/writer/alif-regression.json\` records \`sourceBlobSha\` as the Git blob SHA-1 of the exact current bytes in \`assets/episodes/letter-alif.json\`. The regression test recomputes the Git blob object ID from those bytes and compares it with the fixture on every CI run. Current source blob SHA-1: \`49553cc0215afabcb6ac39b1d0fff2537d860709\`.
+- The adapter separately computes \`source.inputSha256\` as SHA-256 over those exact source bytes and passes that digest into the generator manifest. CI checks the generated provenance against the freshly computed input digest and verifies that the ALIF legacy chunks are passed through unchanged.
+
+### Historical Release fingerprint — immutable reference
+
+- The historical Release asset digest above belongs to \`alif-episode-v1/manifest.json\`. It is deliberately recorded separately from the current repository Git blob SHA-1 and the runtime source-input SHA-256; these identify different objects and must not be compared as if they were interchangeable.
+
+
 ## Segment adapter
 
 \`scripts/studio/script_to_chunks.py\` accepts legacy \`chunks\` or writer \`segments\`. Legacy chunks pass through unchanged. Writer mapping is deterministic:
