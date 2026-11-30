@@ -21,7 +21,8 @@
     "attributions",
     "platformAcknowledgments",
     "approved_by_owner",
-    "runAuthorization"
+    "runAuthorization",
+    "toolchain"
   ],
   "properties": {
     "schemaVersion": {
@@ -345,6 +346,44 @@
         "runAuthorizationPr": {
           "type": "integer",
           "minimum": 1
+        }
+      }
+    },
+    "toolchain": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "license",
+          "sourceUrl",
+          "separateExecutable",
+          "readDate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "license": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 180
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "separateExecutable": {
+            "type": "boolean"
+          },
+          "readDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
         }
       }
     }
