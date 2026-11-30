@@ -55,7 +55,7 @@ Voice-only silence is measured before any music/SFX mix. A mixed track cannot ov
 
 ## Render execution
 
-The render-shard utility reuses the existing SVG/Arabic-overlay renderer. Frame tasks are keyed by input/text digest and renderer fingerprint; serial, parallel, checkpoint-resume and cache-replay outputs are compared by SHA-256. The five-minute/7200-frame estimate is a linear extrapolation from the fixed 535-frame ALIF reference, not a complete measured production render.
+The render-shard utility reuses the existing SVG/Arabic-overlay renderer. Frame tasks are keyed by input/text digest and renderer fingerprint; serial, parallel, checkpoint-resume and cache-replay outputs are compared by SHA-256. The five-minute/7200-frame estimate is a linear extrapolation from the fixed 535-frame ALIF reference, not a complete measured production render. The partial-checkpoint exercise restores only hash-verified frames and renders the missing set; parent and worker maximum RSS are recorded separately.
 
 
 ## Run 8 render input gates
