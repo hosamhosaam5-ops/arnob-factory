@@ -17,7 +17,11 @@
     "audienceReview",
     "aiDisclosureReview",
     "ownerReviewStatus",
-    "externalUpload"
+    "externalUpload",
+    "attributions",
+    "platformAcknowledgments",
+    "approved_by_owner",
+    "runAuthorization"
   ],
   "properties": {
     "schemaVersion": {
@@ -37,7 +41,9 @@
         "fileName",
         "sha256",
         "durationSeconds",
-        "format"
+        "format",
+        "width",
+        "height"
       ],
       "properties": {
         "fileName": {
@@ -58,6 +64,12 @@
             "16:9",
             "9:16"
           ]
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
         }
       }
     },
@@ -121,7 +133,8 @@
       "required": [
         "fileName",
         "sha256",
-        "language"
+        "language",
+        "segmentCount"
       ],
       "properties": {
         "fileName": {
@@ -134,6 +147,10 @@
         },
         "language": {
           "const": "ar"
+        },
+        "segmentCount": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -142,7 +159,9 @@
       "additionalProperties": false,
       "required": [
         "fileName",
-        "sha256"
+        "sha256",
+        "width",
+        "height"
       ],
       "properties": {
         "fileName": {
@@ -152,6 +171,12 @@
         "sha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "const": 1280
+        },
+        "height": {
+          "const": 720
         }
       }
     },
@@ -164,7 +189,8 @@
         "required": [
           "asset",
           "license",
-          "sourceUrl"
+          "sourceUrl",
+          "readDate"
         ],
         "properties": {
           "asset": {
@@ -180,12 +206,29 @@
               "BSD-3-Clause",
               "CC0-1.0",
               "CC-BY-4.0",
-              "owner-original"
+              "owner-original",
+              "CC-BY-3.0",
+              "ISC",
+              "OFL-1.1",
+              "LGPL-2.1-or-later",
+              "GPL-3.0-or-later"
             ]
           },
           "sourceUrl": {
             "type": "string",
             "format": "uri"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "readDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "separateExecutable": {
+            "type": "boolean"
           }
         }
       }
@@ -201,6 +244,109 @@
     },
     "externalUpload": {
       "const": false
+    },
+    "attributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "author",
+          "license",
+          "sourceUrl",
+          "licenseUrl"
+        ],
+        "properties": {
+          "asset": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "license": {
+            "enum": [
+              "CC-BY-3.0",
+              "CC-BY-4.0"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licenseUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "platformAcknowledgments": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "url",
+          "readDate",
+          "decision",
+          "reasonCode"
+        ],
+        "properties": {
+          "topic": {
+            "enum": [
+              "audience-classification",
+              "synthetic-content-disclosure",
+              "how-content-was-made"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "readDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "decision": {
+            "const": "owner-review-required"
+          },
+          "reasonCode": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]+$"
+          }
+        }
+      }
+    },
+    "approved_by_owner": {
+      "const": false
+    },
+    "runAuthorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runAuthorized",
+        "publishAuthorized",
+        "runAuthorizationPr"
+      ],
+      "properties": {
+        "runAuthorized": {
+          "const": true
+        },
+        "publishAuthorized": {
+          "const": false
+        },
+        "runAuthorizationPr": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "allOf": [
