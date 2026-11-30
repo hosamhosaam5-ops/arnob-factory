@@ -51,3 +51,8 @@ flowchart TD
 ## Audio integrity rule
 
 Voice-only silence is measured before any music/SFX mix. A mixed track cannot overrule a failed voice-only silence result. The reference mixer has no limiter on the output and no voice normalization. Source PCM/model hashes remain immutable.
+
+
+## Legacy ALIF peak exception
+
+Only alif-episode-v1 has a dated owner-acknowledged audit exception. Its raw source measurement remains a fail at 0.99038696 against the unchanged `<0.95` limit. The mixed measurement (0.718) cannot override the raw measurement. All new audio remains strict; exceptions are exact-ID only and fail-closed.

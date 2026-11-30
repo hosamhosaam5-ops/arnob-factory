@@ -41,3 +41,8 @@
 - لا تظهر مؤشرات waveform على قص رقمي محتمل السمع في ALIF V1. هذا حكم مبني على عدد العينات وتوزيعها؛ لم يُجر اختبار استماع بشري أعمى.
 - القيمة 0.99996948 التي سبق رصدها تخص assets/audio/manifest.json ذي episodeId=episode-pilot-1، وWAV chunk-07 SHA f9b8fa5fc2f10127438347e2b9a98abf2203461d8ae1b0c549852b8b81653315. ليست قيمة ALIF V1: chunk-07 في Artifact ALIF V1 له SHA bb9008b9b268594bc131d6d58cede1a5638a0777c9406adaf60357ca1e9fee53 وpeak 0.81936646. يجب عدم الخلط بين الملفين.
 - لا تطبيع، ولا خفض gain، ولا قص، ولا إعادة توليد تمت أو تُقترح لإخفاء المشكلة المنفصلة في pilot.
+
+
+## Peak exception decision (2026-11-30)
+
+The owner authorized a dated exception for the single historical episode ID `alif-episode-v1`. The audited ALIF V1 segment 04 raw peak is 0.99038696; zero source samples are >=0.999. The mixed track peak is 0.718 and does not change the raw-source result. The raw `voicePeakPass` remains false for this measurement. The exception registry authorizes only this exact episode ID and records its date, name, and owner acknowledgment. Every new audio ID remains subject to the unchanged strict raw-source peak limit `<0.95`; malformed registry entries and unlisted IDs fail closed.

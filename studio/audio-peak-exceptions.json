@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "episodeId": "alif-episode-v1",
+      "date": "2026-11-30",
+      "name": "ALIF V1 legacy source-peak exception",
+      "ownerAcknowledgment": "Explicit owner authorization in the 2026-11-30 Part 3 instruction"
+    }
+  ]
+}
