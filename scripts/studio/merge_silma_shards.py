@@ -45,7 +45,7 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
             raise ValueError("SHARD_MANIFEST_NOT_COMPLETE")
         if manifest.get("episodeId") != source.get("episodeId"):
             raise ValueError("SHARD_EPISODE_ID_MISMATCH")
-        if manifest.get("episodeScriptSha256") != source.get("source", {}).get("inputSha256"):
+        if manifest.get("sourceProvenance", {}).get("inputSha256") != source.get("source", {}).get("inputSha256"):
             raise ValueError("SHARD_SOURCE_SHA_MISMATCH")
         if base is None:
             base = manifest
