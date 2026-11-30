@@ -298,6 +298,7 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
+    stage = "input_validation"
     try:
         if not 1 <= args.workers <= 3:
             raise ValueError("workers_out_of_range")
@@ -310,13 +311,16 @@ def main() -> int:
             sha256(Path(__file__)) + sha256(ROOT / "scripts" / "render_character_episode.py")
         ).encode("ascii")
         engine_sha = hashlib.sha256(renderer_inputs).hexdigest()
+        stage = "source_timeline"
         scenes, clips, audio_duration, manifest_sha = source_timeline(
             args.input_dir.resolve(), output / "audio-work"
         )
+        stage = "frame_tasks"
         tasks = build_tasks(scenes, audio_duration, engine_sha)
         if len(tasks) != EXPECTED_FRAMES:
             raise RuntimeError("unexpected_run8_task_count")
 
+        stage = "serial_render"
         serial_dir = output / "serial"
         serial_frames = serial_dir / "frames"
         serial_started = time.perf_counter()
@@ -325,6 +329,7 @@ def main() -> int:
         save_checkpoint(serial_dir / "checkpoint.json", serial_records)
         serial_hashes = hashes(serial_frames)
 
+        stage = "parallel_render"
         parallel_dir = output / "parallel"
         parallel_frames = parallel_dir / "frames"
         shard_root = parallel_dir / "shards"
@@ -348,16 +353,19 @@ def main() -> int:
         serial_baseline = compare(serial_hashes, baseline)
         parallel_baseline = compare(parallel_hashes, baseline)
 
+        stage = "cache_fill"
         cache_dir = output / "frame-cache"
         cache_started = time.perf_counter()
         cache_fill = fill_cache(tasks, parallel_frames, cache_dir)
         cache_fill_wall = time.perf_counter() - cache_started
+        stage = "cache_replay"
         replay_dir = output / "cache-replay" / "frames"
         replay_started = time.perf_counter()
         cache_replay = replay_cache(tasks, cache_dir, replay_dir)
         cache_replay_wall = time.perf_counter() - replay_started
         cache_equal = compare(parallel_hashes, hashes(replay_dir))
 
+        stage = "partial_checkpoint_resume"
         resume_started = time.perf_counter()
         resume_seed_dir = output / "resume-seed"
         resume_seed_frames = resume_seed_dir / "frames"
@@ -382,6 +390,7 @@ def main() -> int:
         resume_wall = time.perf_counter() - resume_started
         resume_equal = compare(parallel_hashes, hashes(resume_frames))
 
+        stage = "report"
         previews = preview_set(parallel_frames, output / "storyboard", len(tasks))
         cpu_count = os.cpu_count() or 1
         resource = __import__("resource")
@@ -472,8 +481,8 @@ def main() -> int:
         }
         print("RENDER_SHARDS_RESULT " + json.dumps(summary, ensure_ascii=True, sort_keys=True))
         return 0 if status == "PASS" else 1
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError):
-        print("RENDER_SHARDS_FAIL code=RENDER_OR_INPUT_ERROR")
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
+        print(f"RENDER_SHARDS_FAIL code=RENDER_OR_INPUT_ERROR stage={stage} error_type={type(exc).__name__}")
         return 2
 
 
