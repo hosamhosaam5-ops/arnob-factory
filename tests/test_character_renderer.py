@@ -217,6 +217,41 @@ class SourceIntegrityTests(unittest.TestCase):
         self.assertEqual(len(sources), 8)
         self.assertTrue(all(path.suffix == ".wav" for path in sources))
 
+    def test_load_sources_accepts_twenty_four_fingerprinted_wavs(self):
+        source_root = ROOT / "assets" / "audio"
+        manifest, chunks, sources = renderer.load_sources(source_root)
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            chunk_dir = target / "chunks"
+            chunk_dir.mkdir()
+            expanded = []
+            for index in range(24):
+                base = chunks[index % len(chunks)]
+                name = f"chunk-{index + 1:02d}.wav"
+                data = sources[index % len(sources)].read_bytes()
+                (chunk_dir / name).write_bytes(data)
+                item = dict(base)
+                item["chunkId"] = f"chunk-{index + 1:02d}"
+                item["wav"] = {
+                    "path": f"chunks/{name}",
+                    "sha256": __import__("hashlib").sha256(data).hexdigest(),
+                    "sizeBytes": len(data),
+                }
+                expanded.append(item)
+            (target / "manifest.json").write_text(
+                __import__("json").dumps({
+                    **manifest,
+                    "episodeId": "renderer-test-24",
+                    "completedChunks": expanded,
+                }),
+                encoding="utf-8",
+            )
+            loaded, loaded_chunks, loaded_sources = renderer.load_sources(target)
+            self.assertEqual(loaded["episodeId"], "renderer-test-24")
+            self.assertEqual(len(loaded_chunks), 24)
+            self.assertEqual(len(loaded_sources), 24)
+
+
 
 if __name__ == "__main__":
     unittest.main()
