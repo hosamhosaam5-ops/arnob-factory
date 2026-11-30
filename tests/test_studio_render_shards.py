@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "studio" / "render_shards.py"
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from studio.render_shards import build_tasks, compare, restore_checkpoint, save_checkpoint  # noqa: E402
+from studio.render_shards import build_tasks, compare, restore_checkpoint, save_checkpoint, stage_wav_only_input  # noqa: E402
 
 
 class RenderShardTests(unittest.TestCase):
@@ -38,6 +39,34 @@ class RenderShardTests(unittest.TestCase):
         changed = {"frame_000001.png": {"sha256": "b" * 64, "sizeBytes": 4}}
         self.assertFalse(compare(expected, changed)["equal"])
         self.assertFalse(compare(expected, {})["equal"])
+
+    def test_wav_only_staging_preserves_source_and_excludes_mp3(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source"
+            chunks = source / "chunks"
+            chunks.mkdir(parents=True)
+            wav = chunks / "01-pistachio.wav"
+            wav.write_bytes(b"approved-wav")
+            (chunks / "01-pistachio.mp3").write_bytes(b"unneeded-mp3")
+            manifest = {
+                "completedChunks": [{
+                    "chunkId": "chunk-01",
+                    "speakerId": "pistachio",
+                    "wav": {"path": "chunks/01-pistachio.wav", "sha256": "fixture"},
+                }]
+            }
+            (source / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            original_wav = wav.read_bytes()
+            original_mp3 = (chunks / "01-pistachio.mp3").read_bytes()
+
+            staged = stage_wav_only_input(source, Path(directory) / "work")
+            staged_files = sorted(path.name for path in (staged / "chunks").iterdir())
+
+            self.assertEqual(staged_files, ["01-pistachio.wav"])
+            self.assertTrue((staged / "chunks" / "01-pistachio.wav").is_symlink())
+            self.assertEqual((staged / "chunks" / "01-pistachio.wav").read_bytes(), original_wav)
+            self.assertEqual(wav.read_bytes(), original_wav)
+            self.assertEqual((chunks / "01-pistachio.mp3").read_bytes(), original_mp3)
 
     def test_partial_checkpoint_restores_only_verified_frames(self):
         with tempfile.TemporaryDirectory() as directory:
