@@ -50,7 +50,7 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
         raw = source_path.read_bytes()
         source = json.loads(raw.decode("utf-8"))
         fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
-        git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+        git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + bytes([0]) + raw).hexdigest()
         self.assertEqual(fixture["sourcePath"], "assets/episodes/letter-alif.json")
         self.assertEqual(fixture["sourceBlobSha"], git_blob)
         input_sha256 = hashlib.sha256(raw).hexdigest()
@@ -63,7 +63,7 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
             {"chunkId", "speakerId", "speakerArabic", "text", "reference", "settings"},
         )
         self.assertEqual(source["episodeId"], "letter-alif")
-        self.assertEqual(len(digest), 64)
+        self.assertEqual(len(input_sha256), 64)
 
     def test_letter_b_mini_all_24_segments_convert_and_pass_generator_preflight(self):
         source, digest = self.load(ROOT / "studio" / "writer" / "letter-b-mini.json")
