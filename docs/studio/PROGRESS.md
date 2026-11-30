@@ -518,4 +518,4 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - `.github/workflows/_shard-trial.yml` غير موجود على main (GET 404)؛ بقي ملف التجربة على الفرع المؤقت وحُذف مع ref.
 - قائمة الفروع المباشرة بعد التنظيف: `tmp/**=0` و`run/**=0`.
 - `letter-card-pipeline` بقي عند 8 تشغيلات بالضبط؛ آخرها Run #8 / ID `46130035251` = success. لم يتم dispatch للإنتاج أو نشر أو إنفاق أو تغيير أسرار/صلاحيات/عتبات.
-- main الحالي عند هذا الإغلاق هو `bd82cf726fe9cbc97df2cb1e30920b2a59671759`. بعد دمج PR #33: `letter-card-checks` #186 و`unified-episode-validation` #90 كلاهما push/success على هذا SHA.
+- رأس main الذي بُنيت عليه هذه الوثيقة بعد PR #33 وقبل PR الإغلاق المستندي هو `bd82cf726fe9cbc97df2cb1e30920b2a59671759`. على هذا الرأس: `letter-card-checks` #186 و`unified-episode-validation` #90 كلاهما push/success.
