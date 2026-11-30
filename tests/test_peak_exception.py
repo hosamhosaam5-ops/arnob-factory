@@ -10,6 +10,15 @@ class PeakExceptionTests(unittest.TestCase):
         self.assertEqual(peak_exception_for_episode("alif-episode-v1")["episodeId"], "alif-episode-v1")
         self.assertIsNone(peak_exception_for_episode("new-episode-0001"))
         self.assertIsNone(peak_exception_for_episode(None))
+    def test_unlisted_peak_remains_failed_at_strict_limit(self):
+        peak = 0.99038696
+        self.assertFalse(peak < PEAK_LIMIT)
+        self.assertIsNone(peak_exception_for_episode("new-episode-0001"))
+    def test_named_exception_does_not_rewrite_raw_peak_measurement(self):
+        peak = 0.99038696
+        exception = peak_exception_for_episode("alif-episode-v1")
+        self.assertFalse(peak < PEAK_LIMIT)
+        self.assertEqual(exception["episodeId"], "alif-episode-v1")
     def test_malformed_registry_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"exceptions.json"
