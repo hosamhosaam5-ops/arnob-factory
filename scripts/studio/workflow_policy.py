@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 ARABIC_RANGE = re.compile(r"[\u0600-\u06FF]")
-USES = re.compile(r"^\s*uses:\s*([^\s#]+)", re.MULTILINE)
+USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", re.MULTILINE)
 RUNS_ON = re.compile(r"^\s*runs-on:\s*(.+?)\s*$", re.MULTILINE)
 WRITE_PERMISSION = re.compile(
     r"^\s*(?:permissions:\s*write-all|(?:actions|checks|contents|deployments|discussions|id-token|issues|packages|pages|pull-requests|repository-projects|security-events|statuses):\s*write)\s*(?:#.*)?$",
