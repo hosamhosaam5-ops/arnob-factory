@@ -99,10 +99,21 @@ def source_timeline(input_dir: Path, work_dir: Path):
     return scenes, clip_rows, audio_duration, sha256(input_dir / "manifest.json")
 
 
-def build_tasks(scenes: list[dict], duration: float, renderer_sha: str) -> list[dict]:
+def build_tasks(
+    scenes: list[dict],
+    duration: float,
+    renderer_sha: str,
+    frame_count: int | None = None,
+) -> list[dict]:
     boundaries = [scene["startSeconds"] for scene in scenes]
+    natural_frame_count = math.ceil(duration * FPS)
+    requested_frame_count = natural_frame_count if frame_count is None else frame_count
+    if requested_frame_count < natural_frame_count or requested_frame_count < 1:
+        raise RuntimeError("requested_frame_window_shorter_than_audio")
+    if abs(requested_frame_count / FPS - duration) > 0.15:
+        raise RuntimeError("audio_video_duration_delta_exceeds_limit")
     tasks = []
-    for frame in range(1, math.ceil(duration * FPS) + 1):
+    for frame in range(1, requested_frame_count + 1):
         global_time = (frame - 1) / FPS
         scene_index = max(i for i, start in enumerate(boundaries) if start <= global_time)
         scene = scenes[scene_index]
@@ -316,7 +327,16 @@ def main() -> int:
             args.input_dir.resolve(), output / "audio-work"
         )
         stage = "frame_tasks"
-        tasks = build_tasks(scenes, audio_duration, engine_sha)
+        video_duration = len(baseline) / FPS
+        av_duration_difference = abs(video_duration - audio_duration)
+        if av_duration_difference > 0.15:
+            raise RuntimeError("audio_video_duration_delta_exceeds_limit")
+        tasks = build_tasks(scenes, audio_duration, engine_sha, frame_count=len(baseline))
+        print(
+            "RENDER_WINDOW_GATE status=PASS "
+            f"baseline_frames={len(baseline)} natural_frames={math.ceil(audio_duration * FPS)} "
+            f"audio_video_delta_ms={round(av_duration_difference * 1000)} max_delta_ms=150"
+        )
         if len(tasks) != EXPECTED_FRAMES:
             raise RuntimeError("unexpected_run8_task_count")
 
@@ -414,6 +434,10 @@ def main() -> int:
             "manifestSha256": manifest_sha,
             "sourceChunkCount": len(clips),
             "frames": len(tasks),
+            "audioDurationSeconds": round(audio_duration, 6),
+            "videoDurationSeconds": round(video_duration, 6),
+            "avDurationDifferenceSeconds": round(av_duration_difference, 6),
+            "maxAvDurationDifferenceSeconds": 0.15,
             "workers": args.workers,
             "cpuCount": cpu_count,
             "serialWallSeconds": round(serial_wall, 3),
@@ -462,6 +486,9 @@ def main() -> int:
         summary = {
             "status": status,
             "frames": len(tasks),
+            "audio_duration_seconds": round(audio_duration, 6),
+            "video_duration_seconds": round(video_duration, 6),
+            "av_duration_difference_seconds": round(av_duration_difference, 6),
             "workers": args.workers,
             "serial_seconds": report["serialWallSeconds"],
             "parallel_seconds": report["parallelWallSeconds"],
