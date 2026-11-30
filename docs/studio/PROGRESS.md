@@ -363,3 +363,16 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - قراءة الفروع أظهرت tmp/* = 0. لا نشر، لا إنفاق، لا أسرار أو صلاحيات جديدة، ولا حفظ أصوات تجربة.
 - لم تتغير عتبات الصمت أو الذروة أو المدة. LUFS-I -23 إلى -14 نطاق قياس وتحذير فقط؛ الذروة الخام <0.95 بقيت كما هي.
 - رأس main بعد دمج #29 هو 3a5d4600819cee1e2fa8cc963e81670f91a9a33a. حالة CI النهائية على main تبقى غير محسومة حتى اكتمال attempt 2.
+
+
+---
+
+## Adapter work — 2026-11-30
+
+- PR #30 was merged by Squash at \`b3520c8c3cb6f9cc56f941d0f7aff2191692df54\`; all three PR checks were green before merge.
+- Main CI run \`46420244552\`, attempt 2, finished \`completed/success\`. Attempt 1 failed at the Actionlint download endpoint with HTTP 500; attempt 2 completed successfully.
+- The adapter branch \`feat/studio-script-adapter-20261130\` adds the ALIF-compatible legacy chunks pass-through and deterministic writer-segment conversion.
+- The verified SILMA input for ALIF is the stored diacritized \`chunk["text"]\`, passed directly as \`gen_text\` with \`force_tashkeel=False\`. The source has 8 chunks.
+- The reference manifest is built only from committed WAV files and pinned file/PCM fingerprints; no eSpeak generation has occurred.
+- SILMA 3.7 has not been run. No trial workflow or trial branch has been created. The requested experiment remains gated until the full branch/workflow deletion path can be verified; no disposable test will be started without a proven cleanup mechanism.
+- \`letter-card-pipeline\` remains uninvoked; production run count remains 8. No spend, deployment, secret, or permission changes occurred.

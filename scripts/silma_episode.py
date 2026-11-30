@@ -53,9 +53,10 @@ PERSONAS = {
     },
 }
 
-CHUNKS: list[dict[str, str]] = []
+CHUNKS: list[dict[str, Any]] = []
 EPISODE_ID = "letter-alif"
 SCRIPT_MANIFEST_SHA256 = ""
+SCRIPT_SOURCE_RECORD: dict[str, Any] = {}
 DEFAULT_MAX_SEEDS = 8
 AUTO_SEED_ATTEMPTS = DEFAULT_MAX_SEEDS
 AUTO_SEED_MAX_CHUNKS_PER_RUN = 16
@@ -67,17 +68,57 @@ AUTO_SEED_DURATION_TOLERANCE_SECONDS = 0.30
 
 
 def select_chunks(
-    chunks: list[dict[str, str]],
-    chunk_id: str | None,
-) -> list[dict[str, str]]:
-    if chunk_id is None:
+    chunks: list[dict[str, Any]],
+    chunk_ids: str | list[str] | None,
+) -> list[dict[str, Any]]:
+    if chunk_ids is None:
         return list(chunks)
-    matches = [item for item in chunks if item.get("chunkId") == chunk_id]
-    if len(matches) != 1:
-        raise ValueError(
-            f"Expected exactly one chunk with id {chunk_id!r}; found {len(matches)}"
-        )
-    return matches
+    requested = [chunk_ids] if isinstance(chunk_ids, str) else list(chunk_ids)
+    if not requested or len(set(requested)) != len(requested):
+        raise ValueError("selection_invalid")
+    counts: dict[str, int] = {}
+    for item in chunks:
+        chunk_id = item.get("chunkId")
+        counts[chunk_id] = counts.get(chunk_id, 0) + 1
+    if any(counts.get(item, 0) != 1 for item in requested):
+        raise ValueError("selection_unknown_or_duplicate_chunk")
+    selected = set(requested)
+    return [item for item in chunks if item.get("chunkId") in selected]
+
+
+def validate_episode_manifest(
+    document: Any,
+    expected_episode_id: str = "letter-alif",
+) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(document, dict):
+        return ["G001"]
+    if document.get("schemaVersion") != 1 or document.get("status") != "approved-script":
+        errors.append("G002")
+    episode_id = document.get("episodeId")
+    if (
+        not isinstance(episode_id, str)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", episode_id)
+        or episode_id != expected_episode_id
+    ):
+        errors.append("G003")
+    chunks = document.get("chunks")
+    if not isinstance(chunks, list) or not 1 <= len(chunks) <= 48:
+        errors.append("G004")
+        return sorted(set(errors))
+    ids: set[str] = set()
+    for item in chunks:
+        if not isinstance(item, dict) or item.get("speakerId") not in PERSONAS:
+            errors.append("G005")
+            continue
+        chunk_id = item.get("chunkId")
+        if not isinstance(chunk_id, str) or not re.fullmatch(r"chunk-[0-9]{2}", chunk_id) or chunk_id in ids:
+            errors.append("G006")
+        else:
+            ids.add(chunk_id)
+        if not isinstance(item.get("text"), str) or not item["text"].strip():
+            errors.append("G007")
+    return sorted(set(errors))
 
 
 def resolve_seed(index: int, override: int | None) -> int:
@@ -93,55 +134,58 @@ def resolve_seed(index: int, override: int | None) -> int:
 def authorize_run_event(
     event: str,
     attempt: str,
-    selected_chunk_id: str | None,
+    selected_chunk_id: str | list[str] | None,
     seed_override: int | None,
+    auto_seed: bool = False,
+    max_seeds: int = DEFAULT_MAX_SEEDS,
 ) -> dict[str, Any]:
     if attempt != "1":
-        raise RuntimeError(
-            f"Run guard rejected attempt: expected 1, received {attempt!r}"
-        )
+        raise RuntimeError(f"Run guard rejected attempt: expected 1, received {attempt!r}")
+    selected_ids = (
+        [] if selected_chunk_id is None
+        else [selected_chunk_id] if isinstance(selected_chunk_id, str)
+        else list(selected_chunk_id)
+    )
     if event == "workflow_dispatch":
         return {
-            "mode": "full-episode" if selected_chunk_id is None else "single-chunk",
+            "mode": "full-episode" if not selected_ids else "selected-chunks",
             "automaticRetry": False,
         }
-    if event != "push" or selected_chunk_id is None or seed_override is None:
-        raise RuntimeError(
-            "Run guard rejected event: push is restricted to a seeded single-chunk request"
-        )
+    if event != "push" or not selected_ids:
+        raise RuntimeError("Run guard rejected event")
     request_name = os.environ.get("ARNOB_RUN_REQUEST_PATH", "")
     request_path = Path(request_name)
     if not request_name or not request_path.is_file():
         raise RuntimeError("Run guard rejected push event: missing run request file")
     request = json.loads(request_path.read_text(encoding="utf-8"))
     if request.get("schemaVersion") != 1 or request.get("episodeId") != EPISODE_ID:
-        raise RuntimeError(
-            "Run guard rejected push event: invalid request schema or episode"
-        )
-    if request.get("chunkId") != selected_chunk_id:
-        raise RuntimeError(
-            "Run guard rejected push event: chunk id does not match request"
-        )
-    allowed_seeds = request.get("seeds")
-    if not isinstance(allowed_seeds, list):
-        allowed_seeds = [request.get("seed")]
-    if seed_override not in allowed_seeds:
-        raise RuntimeError(
-            "Run guard rejected push event: seed is not authorized by request"
-        )
+        raise RuntimeError("Run guard rejected push event: request identity mismatch")
+    request_ids = request.get("chunkIds")
+    if request_ids is None:
+        request_ids = [request.get("chunkId")]
+    if request_ids != selected_ids:
+        raise RuntimeError("Run guard rejected push event: chunk selection mismatch")
     purpose = request.get("purpose")
-    if purpose not in {"seed-trials", "one-shot-replacement"}:
-        raise RuntimeError(
-            "Run guard rejected push event: unsupported request purpose"
-        )
+    if len(selected_ids) == 1 and purpose in {"seed-trials", "one-shot-replacement"}:
+        seeds = request.get("seeds")
+        if not isinstance(seeds, list):
+            seeds = [request.get("seed")]
+        if seed_override not in seeds:
+            raise RuntimeError("Run guard rejected push event: seed is not authorized")
+        mode = purpose
+    elif purpose == "shard-trial" and len(selected_ids) >= 2:
+        if not auto_seed or request.get("autoSeed") is not True or request.get("maxSeeds") != max_seeds or seed_override is not None:
+            raise RuntimeError("Run guard rejected push event: shard policy mismatch")
+        mode = purpose
+    else:
+        raise RuntimeError("Run guard rejected push event: unsupported purpose")
     return {
-        "mode": purpose,
-        "chunkId": selected_chunk_id,
+        "mode": mode,
+        "chunkIds": selected_ids,
         "seed": seed_override,
         "requestPath": request_name,
         "automaticRetry": False,
     }
-
 
 
 
@@ -170,6 +214,52 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def validate_reference_manifest(
+    references_dir: Path,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    manifest_path = references_dir / "reference-manifest.json"
+    if not manifest_path.is_file():
+        raise RuntimeError("REFERENCE_MANIFEST_MISSING")
+    document = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if document.get("method") != "A" or document.get("referenceText") != ARABIC_REFERENCE_TEXT:
+        raise RuntimeError("REFERENCE_MANIFEST_CONTRACT_MISMATCH")
+    details: dict[str, dict[str, Any]] = {}
+    for persona, settings in PERSONAS.items():
+        row = document.get("files", {}).get(persona, {})
+        path = references_dir / settings["reference"]
+        if not path.is_file():
+            raise RuntimeError("REFERENCE_FILE_MISSING")
+        pcm_hash, channels, rate, width, samples = pcm_sha256(path)
+        file_hash = sha256_file(path)
+        if (channels, rate, width) != (1, 24000, 2):
+            raise RuntimeError("REFERENCE_PCM_FORMAT_MISMATCH")
+        if pcm_hash != row.get("pcmSha256") or samples != row.get("samples"):
+            raise RuntimeError("REFERENCE_PCM_IDENTITY_MISMATCH")
+        if file_hash != row.get("fileSha256", row.get("sha256")):
+            raise RuntimeError("REFERENCE_FILE_IDENTITY_MISMATCH")
+        voice = document.get("personas", {}).get(persona, {})
+        if (
+            voice.get("voice") != settings["voice"]
+            or voice.get("speed") != settings["speed"]
+            or voice.get("pitch") != settings["pitch"]
+            or voice.get("file") != settings["reference"]
+        ):
+            raise RuntimeError("REFERENCE_VOICE_SETTINGS_MISMATCH")
+        duration = round(samples / rate, 6)
+        if abs(float(row.get("durationSeconds", duration)) - duration) > 0.000001:
+            raise RuntimeError("REFERENCE_DURATION_MISMATCH")
+        details[persona] = {
+            "path": settings["reference"],
+            "sha256": file_hash,
+            "pcmSha256": pcm_hash,
+            "verification": "sha256-and-pcm-sha256",
+            "sizeBytes": path.stat().st_size,
+            "sampleRate": rate, "channels": channels, "sampleWidthBytes": width,
+            "samples": samples, "durationSeconds": duration,
+        }
+    return document, details
 
 
 def write_json_atomic(path: Path, value: dict[str, Any]) -> None:
@@ -431,6 +521,86 @@ def load_audio_via_soundfile(
     return torch.from_numpy(data), int(sample_rate)
 
 
+def restore_completed_chunks(
+    resume_dir: Path | None,
+    root: Path,
+    active_chunks: list[dict[str, Any]],
+    model_sha: str,
+    vocoder_sha: str,
+    reference_details: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    if resume_dir is None:
+        return []
+    checkpoint_path = resume_dir / "manifest.json"
+    if not checkpoint_path.is_file():
+        raise RuntimeError("RESUME_MANIFEST_MISSING")
+    checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+    if (
+        checkpoint.get("episodeId") != EPISODE_ID
+        or checkpoint.get("episodeScriptSha256") != SCRIPT_MANIFEST_SHA256
+        or checkpoint.get("autoSeed") is not True
+        or checkpoint.get("status") not in {"complete", "paused-time-budget", "failed"}
+    ):
+        raise RuntimeError("RESUME_MANIFEST_IDENTITY_MISMATCH")
+    selected = [item["chunkId"] for item in active_chunks]
+    previous = checkpoint.get("selectedChunkIds") or (
+        [checkpoint["selectedChunkId"]] if checkpoint.get("selectedChunkId") else []
+    )
+    if selected != previous:
+        raise RuntimeError("RESUME_SELECTION_MISMATCH")
+    weights = checkpoint.get("weights", {})
+    if (
+        weights.get("silma", {}).get("sha256") != model_sha
+        or weights.get("vocos", {}).get("sha256") != vocoder_sha
+        or weights.get("silma", {}).get("verifiedBeforeInference") is not True
+        or weights.get("vocos", {}).get("verifiedBeforeInference") is not True
+    ):
+        raise RuntimeError("RESUME_MODEL_FINGERPRINT_MISMATCH")
+    completed = {
+        item.get("chunkId"): item
+        for item in checkpoint.get("completedChunks", [])
+        if isinstance(item, dict) and item.get("chunkId")
+    }
+    restored: list[dict[str, Any]] = []
+    source_root = checkpoint_path.parent
+    for index, chunk in enumerate(CHUNKS, start=1):
+        if chunk not in active_chunks:
+            continue
+        prior = completed.get(chunk["chunkId"])
+        if prior is None:
+            continue
+        speaker = chunk["speakerId"]
+        if prior.get("speakerId") != speaker or prior.get("text") != chunk["text"]:
+            raise RuntimeError("RESUME_CHUNK_CONTENT_MISMATCH")
+        if checkpoint.get("references", {}).get(speaker, {}).get("pcmSha256") != reference_details[speaker]["pcmSha256"]:
+            raise RuntimeError("RESUME_REFERENCE_PCM_MISMATCH")
+        media: dict[str, dict[str, Any]] = {}
+        for kind in ("wav", "mp3"):
+            item = prior.get(kind, {})
+            relative = Path(str(item.get("path", "")))
+            if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                raise RuntimeError("RESUME_MEDIA_PATH_REJECTED")
+            source = source_root / relative
+            expected = item.get("sha256")
+            if not source.is_file() or not isinstance(expected, str) or sha256_file(source) != expected:
+                raise RuntimeError("RESUME_MEDIA_SHA256_MISMATCH")
+            suffix = ".wav" if kind == "wav" else ".mp3"
+            target_relative = Path("chunks") / f"{index:02d}-{speaker}{suffix}"
+            target = root / target_relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            if sha256_file(target) != expected:
+                raise RuntimeError("RESUME_COPY_SHA256_MISMATCH")
+            media[kind] = {**item, "path": target_relative.as_posix()}
+        restored.append({**prior, "wav": media["wav"], "mp3": media["mp3"], "resumedCheckpoint": True})
+        print("RESUME_COMPLETED " + json.dumps({
+            "chunkId": chunk["chunkId"],
+            "wavSha256": media["wav"]["sha256"][:12],
+            "mp3Sha256": media["mp3"]["sha256"][:12],
+        }, ensure_ascii=True, sort_keys=True), flush=True)
+    return restored
+
+
 def restore_rejected_seed_checkpoints(
     resume_dir: Path | None,
     root: Path,
@@ -451,7 +621,10 @@ def restore_rejected_seed_checkpoints(
         if (
             payload.get("episodeId") == EPISODE_ID
             and payload.get("episodeScriptSha256") == SCRIPT_MANIFEST_SHA256
-            and payload.get("selectedChunkId") == chunk["chunkId"]
+            and (
+                payload.get("selectedChunkId") == chunk["chunkId"]
+                or chunk["chunkId"] in payload.get("selectedChunkIds", [])
+            )
             and payload.get("autoSeed") is True
             and isinstance(payload.get("autoSeedTrials", {}).get(chunk["chunkId"]), list)
         ):
@@ -589,8 +762,10 @@ def run_real(
     max_seeds: int = DEFAULT_MAX_SEEDS,
     time_budget_seconds: int = DEFAULT_TIME_BUDGET_SECONDS,
     resume_dir: Path | None = None,
+    selected_chunk_ids: list[str] | None = None,
 ) -> int:
-    active_chunks = select_chunks(CHUNKS, selected_chunk_id)
+    selection = selected_chunk_ids if selected_chunk_ids is not None else selected_chunk_id
+    active_chunks = select_chunks(CHUNKS, selection)
     if len(active_chunks) > AUTO_SEED_MAX_CHUNKS_PER_RUN:
         raise RuntimeError(
             f"This generation run is limited to {AUTO_SEED_MAX_CHUNKS_PER_RUN} selected chunks; "
@@ -619,6 +794,8 @@ def run_real(
         "chunksPlanned": len(active_chunks),
         "totalChunksInScript": len(CHUNKS),
         "selectedChunkId": selected_chunk_id,
+        "selectedChunkIds": list(selected_chunk_ids or ([] if selected_chunk_id is None else [selected_chunk_id])),
+        "sourceProvenance": SCRIPT_SOURCE_RECORD,
         "seedOverride": seed_override,
         "autoSeed": auto_seed,
         "maxSeeds": max_seeds,
@@ -646,11 +823,14 @@ def run_real(
                 if item["chunkId"] == selected_chunk_id
             )
             guard_seed = resolve_seed(selected_index, None)
+        selected_for_guard = selected_chunk_ids if selected_chunk_ids is not None else selected_chunk_id
         manifest["runPolicy"]["request"] = authorize_run_event(
             os.environ.get("GITHUB_EVENT_NAME", ""),
             os.environ.get("GITHUB_RUN_ATTEMPT", ""),
-            selected_chunk_id,
+            selected_for_guard,
             guard_seed,
+            auto_seed,
+            max_seeds,
         )
 
         import numpy as np
@@ -678,62 +858,7 @@ def run_real(
             pass
         torchaudio.load = load_audio_via_soundfile
 
-        ref_manifest_path = references_dir / "reference-manifest.json"
-        if not ref_manifest_path.is_file():
-            raise RuntimeError(f"Missing Method A reference manifest: {ref_manifest_path}")
-        ref_manifest = json.loads(ref_manifest_path.read_text(encoding="utf-8"))
-        if ref_manifest.get("method") != "A" or ref_manifest.get("referenceText") != ARABIC_REFERENCE_TEXT:
-            raise RuntimeError("Method A reference manifest does not match the approved Arabic reference text")
-
-        reference_details: dict[str, dict[str, Any]] = {}
-        for persona, settings in PERSONAS.items():
-            entry = ref_manifest.get("files", {}).get(persona, {})
-            ref_path = references_dir / settings["reference"]
-            if not ref_path.is_file():
-                raise RuntimeError(f"Missing committed Method A PCM reference for {persona}")
-            actual_pcm, channels, rate, sample_width, samples = pcm_sha256(ref_path)
-            if (channels, rate, sample_width) != (1, 24000, 2):
-                raise RuntimeError(f"Method A PCM container mismatch for {persona}")
-            if actual_pcm != entry.get("pcmSha256"):
-                raise RuntimeError(
-                    f"REFERENCE_PCM_SHA256_MISMATCH {persona} "
-                    f"expected={entry.get('pcmSha256')} actual={actual_pcm}"
-                )
-            if samples != entry.get("samples"):
-                raise RuntimeError(
-                    f"REFERENCE_SAMPLE_COUNT_MISMATCH {persona} "
-                    f"expected={entry.get('samples')} actual={samples}"
-                )
-            audio, decoded_rate = sf.read(ref_path, dtype="float32", always_2d=True)
-            if decoded_rate != 24000 or audio.shape[1] != 1 or audio.size == 0 or not np.isfinite(audio).all():
-                raise RuntimeError(f"Method A reference audio failed decode preflight for {persona}")
-            declared = ref_manifest.get("personas", {}).get(persona, {})
-            if (
-                declared.get("voice") != settings["voice"]
-                or declared.get("speed") != settings["speed"]
-                or declared.get("pitch") != settings["pitch"]
-            ):
-                raise RuntimeError(f"Method A voice settings mismatch for {persona}")
-            reference_details[persona] = {
-                "path": settings["reference"],
-                "sha256": sha256_file(ref_path),
-                "pcmSha256": actual_pcm,
-                "verification": "pcm-sha256-only",
-                "sizeBytes": ref_path.stat().st_size,
-                "sampleRate": rate,
-                "channels": channels,
-                "sampleWidthBytes": sample_width,
-                "samples": samples,
-                **{
-                    key: entry[key]
-                    for key in (
-                        "approvalId", "approvalName", "canonicalSha256",
-                        "legacyReferenceSha256", "legacyReferenceReproducible",
-                        "approvalNote",
-                    )
-                    if key in entry
-                },
-            }
+        _, reference_details = validate_reference_manifest(references_dir)
         manifest["references"] = reference_details
         manifest["runtime"] = versions
         save_progress(root, manifest)
@@ -779,6 +904,14 @@ def run_real(
         if not all(item["verifiedBeforeInference"] for item in weights.values()):
             raise RuntimeError("SILMA/Vocos weight SHA-256 mismatch before inference; aborting without generation")
 
+        restored_completed = restore_completed_chunks(
+            resume_dir, root, active_chunks, model_sha, vocoder_sha, reference_details
+        )
+        manifest["completedChunks"].extend(restored_completed)
+        resumed_ids = {item["chunkId"] for item in restored_completed}
+        if restored_completed:
+            save_progress(root, manifest)
+
         seed_cache_dir = Path(os.environ.get(
             "ARNOB_SEED_CACHE_DIR",
             str(Path.home() / ".cache" / "arnob-studio" / "silma-seed-cache"),
@@ -807,6 +940,10 @@ def run_real(
 
         for index, chunk in enumerate(CHUNKS, start=1):
             if selected_chunk_id is not None and chunk["chunkId"] != selected_chunk_id:
+                continue
+            if selected_chunk_ids is not None and chunk["chunkId"] not in selected_chunk_ids:
+                continue
+            if chunk["chunkId"] in resumed_ids:
                 continue
             speaker = chunk["speakerId"]
             voice = PERSONAS[speaker]
@@ -872,6 +1009,7 @@ def run_real(
                 if auto_seed:
                     rejected_cache = load_rejection(seed_cache_dir, seed_key)
                     if rejected_cache is not None:
+                        chunk_cache_hit = True
                         trial = {
                             "attempt": attempt_number,
                             "seed": inference_seed,
@@ -992,6 +1130,7 @@ def run_real(
                 cache_hit, candidate_payload = cached_success_or_call(
                     seed_cache_dir, seed_key, generate_candidate
                 )
+                chunk_cache_hit = chunk_cache_hit or cache_hit
                 if cache_hit:
                     cached_wav = candidate_payload["wavPath"]
                     cached_mp3 = candidate_payload["mp3Path"]
@@ -1222,7 +1361,7 @@ def run_real(
                 f"{len(manifest['completedChunks'])}/{len(active_chunks)}"
             )
 
-        if selected_chunk_id is None:
+        if selected_chunk_id is None and selected_chunk_ids is None:
             manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
             total_cpu = sum(
                 float(item["timing"]["cpuSeconds"])
@@ -1266,6 +1405,7 @@ def run_real(
             }
             manifest["partialGeneration"] = {
                 "chunkId": selected_chunk_id,
+                "chunkIds": list(selected_chunk_ids or ([] if selected_chunk_id is None else [selected_chunk_id])),
                 "seed": seed_override,
                 "fullEpisodeRebuildRequired": True,
             }
@@ -1316,75 +1456,55 @@ def main() -> int:
     parser.add_argument("--output-dir", default="artifacts/silma-letter-card")
     parser.add_argument("--references-dir", default="artifacts/silma-letter-card/references")
     parser.add_argument("--dry-run", action="store_true", help="Synthetic media plumbing test; never downloads or invokes SILMA.")
-    parser.add_argument(
-        "--episode-manifest",
-        required=True,
-        help="Owner-approved eight-chunk JSON script manifest.",
-    )
-    parser.add_argument(
-        "--only-chunk-id",
-        help="Generate exactly one existing chunk without replacing the others.",
-    )
-    parser.add_argument(
-        "--seed",
-        type=int,
-        help="Explicit deterministic SILMA seed; requires --only-chunk-id.",
-    )
-    parser.add_argument(
-        "--auto-seed",
-        action="store_true",
-        help="Try bounded ascending deterministic seeds and keep the first candidate passing every strict gate.",
-    )
+    parser.add_argument("--episode-manifest", required=True, help="Approved generator manifest produced by script_to_chunks.py.")
+    parser.add_argument("--episode-id", default="letter-alif")
+    parser.add_argument("--only-chunk-id", help="Generate exactly one existing chunk without replacing the others.")
+    parser.add_argument("--chunk-ids", nargs="+", help="Generate a fixed ordered selection of chunks for an auto-seed shard.")
+    parser.add_argument("--seed", type=int, help="Explicit deterministic SILMA seed; requires --only-chunk-id.")
+    parser.add_argument("--auto-seed", action="store_true")
     parser.add_argument("--max-seeds", type=int, default=DEFAULT_MAX_SEEDS)
     parser.add_argument("--time-budget-seconds", type=int, default=DEFAULT_TIME_BUDGET_SECONDS)
     parser.add_argument("--resume-from", help="Directory containing a previous checkpoint artifact.")
     args = parser.parse_args()
 
-    global CHUNKS, EPISODE_ID, SCRIPT_MANIFEST_SHA256
+    global CHUNKS, EPISODE_ID, SCRIPT_MANIFEST_SHA256, SCRIPT_SOURCE_RECORD
     script_path = Path(args.episode_manifest).resolve(strict=True)
     script_data = json.loads(script_path.read_text(encoding="utf-8"))
-    if script_data.get("schemaVersion") != 1 or script_data.get("status") != "approved-script":
-        raise RuntimeError("Script manifest must have schemaVersion=1 and status=approved-script")
-    episode_id = script_data.get("episodeId")
-    if not isinstance(episode_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", episode_id):
-        raise RuntimeError("episodeId must be a lowercase slug")
-    chunks = script_data.get("chunks")
-    if not isinstance(chunks, list) or not 1 <= len(chunks) <= 16:
-        raise RuntimeError("Episode manifest must contain between one and sixteen chunks per generation run")
-    ids: set[str] = set()
-    for index, item in enumerate(chunks):
-        if not isinstance(item, dict) or item.get("speakerId") not in PERSONAS:
-            raise RuntimeError(f"Unknown speaker in chunk {index + 1}")
-        chunk_id = item.get("chunkId")
-        source_text = item.get("text")
-        if not isinstance(chunk_id, str) or not chunk_id.strip() or chunk_id in ids:
-            raise RuntimeError(f"Invalid or duplicate chunkId in chunk {index + 1}")
-        if not isinstance(source_text, str) or not source_text.strip():
-            raise RuntimeError(f"Missing Arabic source text in chunk {index + 1}")
-        ids.add(chunk_id)
+    input_errors = validate_episode_manifest(script_data, args.episode_id)
+    if input_errors:
+        raise RuntimeError("INPUT_REJECT codes=" + ",".join(input_errors))
+    if args.only_chunk_id is not None and args.chunk_ids is not None:
+        raise RuntimeError("SELECTION_REJECT code=G008")
+    selection: str | list[str] | None = args.chunk_ids if args.chunk_ids is not None else args.only_chunk_id
+    if args.chunk_ids is not None and not args.auto_seed:
+        raise RuntimeError("SELECTION_REJECT code=G009")
+    if args.chunk_ids is not None and args.seed is not None:
+        raise RuntimeError("SELECTION_REJECT code=G010")
     if not 1 <= args.max_seeds <= 32:
-        raise RuntimeError("--max-seeds must be between 1 and 32")
+        raise RuntimeError("SELECTION_REJECT code=G011")
     if not 1 <= args.time_budget_seconds <= MAX_TIME_BUDGET_SECONDS:
-        raise RuntimeError("--time-budget-seconds must be between 1 and 2100")
-    if args.resume_from is not None and (not args.auto_seed or args.only_chunk_id is None):
-        raise RuntimeError("--resume-from requires --auto-seed and --only-chunk-id")
-    if args.seed is not None and args.only_chunk_id is None:
-        raise RuntimeError("--seed requires --only-chunk-id")
+        raise RuntimeError("SELECTION_REJECT code=G012")
+    if args.resume_from is not None and (not args.auto_seed or selection is None):
+        raise RuntimeError("SELECTION_REJECT code=G013")
+    if args.seed is not None and selection is None:
+        raise RuntimeError("SELECTION_REJECT code=G014")
     if args.seed is not None and args.auto_seed:
-        raise RuntimeError("--seed and --auto-seed are mutually exclusive")
+        raise RuntimeError("SELECTION_REJECT code=G015")
     if args.only_chunk_id is not None and args.seed is None and not args.auto_seed:
-        raise RuntimeError("--only-chunk-id requires --seed or --auto-seed")
+        raise RuntimeError("SELECTION_REJECT code=G016")
     if args.seed is not None and not 0 <= args.seed <= 2**31 - 1:
-        raise RuntimeError("--seed must be between 0 and 2147483647")
-    select_chunks(chunks, args.only_chunk_id)
-    if args.dry_run and args.only_chunk_id is not None:
-        raise RuntimeError("--dry-run cannot be combined with --only-chunk-id")
+        raise RuntimeError("SELECTION_REJECT code=G017")
+    if selection is not None:
+        select_chunks(script_data["chunks"], selection)
+    if args.dry_run and selection is not None:
+        raise RuntimeError("SELECTION_REJECT code=G018")
     if args.dry_run and args.auto_seed:
-        raise RuntimeError("--dry-run cannot be combined with --auto-seed")
+        raise RuntimeError("SELECTION_REJECT code=G019")
 
-    CHUNKS = chunks
+    CHUNKS = script_data["chunks"]
     EPISODE_ID = script_data["episodeId"]
     SCRIPT_MANIFEST_SHA256 = sha256_file(script_path)
+    SCRIPT_SOURCE_RECORD = script_data.get("source", {})
     root = Path(args.output_dir).resolve()
     if args.dry_run and root.exists() and any(root.iterdir()):
         raise RuntimeError(f"Dry-run output directory must be new and empty: {root}")
@@ -1405,6 +1525,7 @@ def main() -> int:
         args.max_seeds,
         args.time_budget_seconds,
         Path(args.resume_from).resolve() if args.resume_from else None,
+        args.chunk_ids,
     )
 
 

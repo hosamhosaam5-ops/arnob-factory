@@ -71,3 +71,12 @@ Only alif-episode-v1 has a dated owner-acknowledged audit exception. Its raw sou
 The distributed trial requires an adapter between writer segments and the generator's existing chunks contract. The adapter must preserve source text, persona mapping, ordering and duration metadata; it must not alter seed order or any QA threshold. Each shard must independently verify the approved pistachio/hazelnut PCM references and exact SILMA/Vocos weight fingerprints before inference, then checkpoint each completed segment and restore the same cache namespace across shards.
 
 The existing generator currently hard-codes the ALIF episode ID and a one-chunk push request. It is not yet a four-segment shard runner for letter-b-mini. Until an adapter and parity/resume tests exist, do not dispatch the distributed workflow. No 3.7 inference was run on 2026-11-30; shard performance and 48-segment timing remain UNKNOWN.
+
+
+## Writer → generator adapter (2026-11-30)
+
+\`script_to_chunks.py\` maps validated writer segments to generator chunks deterministically. Order maps to \`chunk-NN\`; speaker IDs map to fixed persona/reference/settings; \`diacritizedText\` is copied unchanged to \`text\`; episode and source IDs are preserved; source bytes are SHA-256 fingerprinted. Legacy ALIF chunks are copied without mutation.
+
+The generator defaults \`--episode-id\` to \`letter-alif\`, accepts explicit ordered \`--chunk-ids\`, and supports verified checkpoint restore that skips completed chunk IDs. A restore requires matching episode, source manifest, selection, text/speaker, PCM reference, SILMA/Vocos model and media hashes.
+
+The reference manifest is deterministic and built from pinned WAV assets without running eSpeak. Full-file and PCM hashes plus container metadata and voice configuration are validated before inference. No audio acceptance threshold is altered.
