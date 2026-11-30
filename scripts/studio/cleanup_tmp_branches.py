@@ -175,9 +175,10 @@ def run(repository: str, now: datetime | None = None) -> int:
     for name, age_seconds in selected:
         _gh_delete_and_verify(repository, name)
         print(f"CLEANUP_AGE_SECONDS value={age_seconds}")
+    open_pr_skipped = sum(name in open_heads for name in candidates)
     print(
         f"CLEANUP_RESULT status=PASS deleted={len(selected)} "
-        f"open_pr_skipped={len(open_heads)}"
+        f"open_pr_skipped={open_pr_skipped}"
     )
     return 0
 

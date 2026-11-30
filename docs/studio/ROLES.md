@@ -79,9 +79,13 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 
 ---
 
-## SILMA 3.7 trial stop condition — 2026-11-30
+## SILMA 3.7 trial completion and permanent cleanup — 2026-11-30
 
-- DevOps must verify a supported cleanup path for both the temporary branch/ref and temporary push workflow before creating either resource. Required post-cleanup evidence is an HTTP 404 for the deleted branch/ref and workflow file.
-- If branch/ref deletion cannot be performed through an already-authorized operation, stop before creating the temporary workflow or pushing a trial branch. Do not add permissions or secrets to manufacture cleanup capability.
-- QA records the PR #31 no-inference evidence separately from generated-audio evidence. The final PR head passed 141 tests; this does not certify SILMA output, per-shard measurements, cache/resume behavior in live inference or 48-segment throughput.
-- Performance estimates for 48 segments require actual serial and parallel 12-segment trial timings. Until those measurements exist, report serial time, parallel time and speedup as UNKNOWN.
+- The old stop condition that assumed no supported delete-ref path is superseded. PR #33 merged `.github/workflows/_cleanup-tmp-branches.yml`; it uses only `workflow_dispatch` and push on `cleanup/**`, with `contents: write` and `pull-requests: read`. It never schedules itself.
+- Cleanup may select only `tmp/**` and `run/**` refs older than 3600 seconds, with no open PR, and with a reliable latest branch `CreateEvent`. Missing creation evidence is a fail-safe skip. Every delete must be followed by a GET that proves HTTP 404.
+- The SILMA 3.7 trial completed on 12 source segments as three four-segment shards. All 12 passed QA on their first tested seed; rejected seeds=0 and segments with no passing seed=0. No QA thresholds were changed.
+- Before every shard inference, DevOps must verify SILMA, Vocos, and persona PCM fingerprints. Use the existing adapter, explicit `--chunk-ids`, `--auto-seed`, and a fixed `--max-seeds`; never expand a selected shard silently.
+- Resume proof is separate from new synthesis: restore the saved manifest/media, verify every identity/hash, emit a completed-checkpoint record, and skip the completed IDs. Record `modelInferenceInvoked=false` when no new inference occurs, and compare WAV/MP3 hashes against the original checkpoint.
+- All future Python-based TTS invocations must configure stdout and stderr as ASCII with `backslashreplace` before importing/invoking the TTS runtime. QA must scan both job logs and uploaded `generation.log` artifacts for U+0600–U+06FF. The initial trial exposed 428 Arabic codepoints across its three generation logs; do not describe those logs as clean. The subsequent resume log was ASCII-only, and the generator now has an explicit helper plus a unit test to prevent recurrence.
+- Performance roles must distinguish inference-only segment timing from full shard wall time. Any 48-segment projection must state shard size, concurrency slots, waves, cold-download handling, and extrapolation limits; it is not a measured 48-segment run.
+- `letter-card-pipeline` remains a separate production path. Do not dispatch it without explicit approval; its count remains 8 until a separately authorized run changes it. QA thresholds and approved source text remain unchanged.

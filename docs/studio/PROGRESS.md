@@ -408,3 +408,114 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 
 - The post-merge commit is `a8fdaf72831ee17e484c123973c5cd13d1c53918`. The combined-status query returned no status entries, and the available workflow-run lookup exposes PR-triggered runs only. Consequently, PR gates are proven green, but a separate post-merge `main` CI-green result is **not verified** here.
 - The latest progress record still states 8 production `letter-card-pipeline` runs; no production dispatch was made in this task. Branch search for `tmp` returned 0 branches after merge. No publish, deployment, spend, secret/permission change or QA-threshold change occurred.
+
+
+---
+
+## إغلاق تجربة SILMA 3.7 وتفعيل CI على main — 2026-11-30
+
+### تصحيح الحالة السابقة
+
+هذا القسم يحدّث الحالة المسجلة سابقاً تحت عنوان `SILMA 3.7 — not executed`: مسار حذف refs كان متاحاً عبر `gh api -X DELETE repos/{repo}/git/refs/heads/{branch}` مع تحقق GET 404. تم إثباته في تشغيل التجربة رقم 3؛ لذلك لم يعد غياب عملية حذف الفرع مانعاً قائماً.
+
+### PR #33 — التنظيف الدائم وpush CI
+
+- PR #33: https://github.com/hosamhosaam5-ops/arnob-factory/pull/33
+- دُمج Squash إلى main بالالتزام `bd82cf726fe9cbc97df2cb1e30920b2a59671759`.
+- أضيف `.github/workflows/_cleanup-tmp-branches.yml`: `workflow_dispatch` و`push` على `cleanup/**` فقط، مع `contents: write` و`pull-requests: read`؛ لا يوجد `schedule`.
+- ينظف السكربت فقط `tmp/**` و`run/**` الأقدم من ساعة، ويستبعد الفروع ذات PR مفتوح. يعتمد وقت الإنشاء على أحدث `CreateEvent` للفرع؛ إذا لم تتوفر واقعة موثوقة يتخطى الفرع ولا يستنتج عمره من تاريخ commit. بعد الحذف يتحقق من HTTP 404.
+- أضيفت اختبارات للعمر وحد الساعة وPR المفتوح وغياب/تجدد حدث الإنشاء. استثناء صلاحية الكتابة محصور بالاسم الدقيق للـWorkflow وبالـtriggers والنطاق المحددين.
+- أضيف `push` إلى main في `unified-episode-validation.yml` دون تعديل خطوات الفحص. كان `letter-card-checks.yml` يملك push على main بالفعل.
+- بوابات PR #33 على الرأس النهائي `500bdaeea426488e96e5166923fb52b1f0a1eedf`: Unit/Syntax run `46498678953` وUnified preflight run `46498678805` نجحا؛ 148 اختباراً، Ruff=0، وActionlint v1.7.12 فحص 9 workflows بنجاح. سجلا الوظائف: 0 محرف عربي لكل منهما.
+- إثبات push بعد الدمج على SHA أعلاه: `letter-card-checks` run #186 / ID `46499006078` = success؛ `unified-episode-validation` run #90 / ID `46499006175` = success. كلاهما شغّل 148 اختباراً؛ Ruff=0؛ سجل كل منهما 0 محرف عربي. Unified preflight سجّل `SOURCE_ARTIFACTS_AND_READY_AUDIO=PASS` و`PR_DRY_RUN=PASS` و`SILMA_INFERENCE=NOT_INVOKED`.
+- تشغيل `letter-card-checks` رقم 183 / ID `46496968016` كان أخضر على main السابق كما هو مسجل. بعد PR #33 أصبح التشغيل #186 هو إثبات الرأس الحالي.
+
+### SILMA 3.7 — التنفيذ والقياسات المثبتة
+
+المصدر `studio/writer/letter-b-mini.json` يحتوي 24 segment؛ حُوّل بالمحوّل الحالي ثم حُددت أول 12 فقط، بترتيب `chunk-01..chunk-12`، في 3 shards ×4. التشغيل استخدم Python 3.12 وCPU، `--auto-seed --max-seeds 8 --chunk-ids`، ولم يغيّر أي عتبة.
+
+- تشغيل إعداد أول رقم 1 / ID `46504718392` فشل قبل إنشاء Jobs بسبب شرط matrix غير صالح؛ jobs=0 ولم يحدث تنزيل أوزان أو inference. صُحح تكوين matrix من request outputs.
+- التشغيل الأول الفعلي رقم 2 / ID `46505043332` انتهى success على الفروع الثلاثة، مع 4 مقاطع مكتملة في كل shard.
+- تشغيل الاستئناف رقم 3 / ID `46506434628` أعاد shard-01 وحده من artifact التشغيل رقم 2. ظهرت `RESUME_COMPLETED` للمقاطع الأربعة. Manifest الاستئناف سجل `modelInferenceInvoked=false` و`resumedCompletedSegmentCount=4`، وبصمة WAV وMP3 لكل مقطع مطابقة للأصل (`resumeFingerprintParity=true` للأربعة).
+- ملفات artifacts: shard-01 ID `15418274840`، shard-02 ID `15420003955`، shard-03 ID `15421261016`، bootstrap ID `15419328881`، وresume shard-01 ID `15420477762`.
+
+بصمات الأوزان التي تم التحقق منها قبل inference في كل shard:
+- SILMA SHA-256: `f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c`.
+- Vocos SHA-256: `97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a`.
+
+بصمات PCM المرجعية:
+- Pistachio: `724b5f6020aef1f87d0942d15cb2f6aa78a70fbbfbf86d2800cd2b99972a49cb`.
+- Hazelnut: `225479707276b3947c1e453da4074798b968183a2a969ceae0869ca69e14e9da`.
+
+#### نتيجة كل مقطع
+
+كل مقطع اجتاز المدة والصمت والذروة وRMS من أول seed مجرّبة. `cacheHit=false` في جميع المقاطع على التشغيل الأول؛ لم تُستخدم نتيجة seed مخزنة لإنتاج أي مقطع.
+
+| المقطع | seed المختارة | أطول صمت داخلي (s) | peak amplitude | رفض seeds |
+|---|---:|---:|---:|---:|
+| chunk-01 | 4243 | 0.076458 | 0.73263550 | 0 |
+| chunk-02 | 4244 | 0.073042 | 0.78515625 | 0 |
+| chunk-03 | 4245 | 0.079958 | 0.66589355 | 0 |
+| chunk-04 | 4246 | 0.100333 | 0.73431396 | 0 |
+| chunk-05 | 4247 | 0.125167 | 0.64755249 | 0 |
+| chunk-06 | 4248 | 0.077000 | 0.55191040 | 0 |
+| chunk-07 | 4249 | 0.024583 | 0.79702759 | 0 |
+| chunk-08 | 4250 | 0.059250 | 0.66781616 | 0 |
+| chunk-09 | 4251 | 0.107625 | 0.79898071 | 0 |
+| chunk-10 | 4252 | 0.048583 | 0.56274414 | 0 |
+| chunk-11 | 4253 | 0.053167 | 0.65704346 | 0 |
+| chunk-12 | 4254 | 0.039042 | 0.78051758 | 0 |
+
+- النجاح: 12/12 = 100%.
+- البذور المرفوضة: 0. أسباب الرفض: duration=0، internal silence=0، peak amplitude=0، RMS=0.
+- المقاطع التي لم تجتز أي seed: 0؛ المقاطع التي استنفدت الثماني بذور: 0. لذلك لا توجد توصية بتعديل كتابة النص بناءً على QA لهذه العينة، ولا تغيير للعتبات.
+
+#### تنزيل الأوزان وcache والأزمنة
+
+| القياس | shard-01 | shard-02 | shard-03 |
+|---|---:|---:|---:|
+| shard wall time (s) | 235.598203 | 223.512829 | 345.761060 |
+| cold weight download (s، قياس prepare المشترك) | 11.433583 | 11.433583 | 11.433583 |
+| weight cache restore (s) | 17.027008 | 17.697735 | 19.025244 |
+| warm `cached_path` lookup (s) | 0.075280 | 0.077793 | 0.230819 |
+| weight cache hit | true | true | true |
+| seed cache restore (s) | 0.195718 | 0.213948 | 0.330931 |
+| seed cache hit | false | false | false |
+
+حجم cache الأوزان المقاس نحو 7,972,904,224 bytes. في تشغيل الاستئناف كان seed cache hit=true، وزمن استرجاعه 1.713895s؛ وحصل استئناف المقاطع الأربعة من artifact دون inference جديد. سجل الاستئناف وprepare سجلا 0 محرف عربي.
+
+#### الذاكرة والقرص
+
+| القياس | shard-01 | shard-02 | shard-03 |
+|---|---:|---:|---:|
+| RAM المستخدمة في لقطة القياس (total - available) | 1.018 GB | 1.023 GB | 1.037 GB |
+| RAM الكلية | 16.463 GB | 16.463 GB | 16.759 GB |
+| disk used | 63.844 GB | 63.844 GB | 67.626 GB |
+| disk total | 154.994 GB | 154.994 GB | 154.994 GB |
+| output bytes | 1,183,370 | 1,342,005 | 1,294,496 |
+
+حقل cgroup `memory.peak` أعاد 0 في المقاييس الثلاثة؛ لذلك ذروة الذاكرة **غير متاحة/غير مقاسة**، ولا تُسجل كأنها صفر فعلي.
+
+### تقدير 48 مقطعاً من القياس
+
+التقدير end-to-end يستخدم shard wall time الفعلي (يشمل restore/cache/install والتحويل والاستدلال وإنتاج المقاييس) ويعامل 48 مقطعاً كـ12 shard من أربعة مقاطع:
+- تسلسلياً: `4 × (235.598203 + 223.512829 + 345.761060) + 11.433583` = 3,230.922s ≈ **53m 51s**.
+- بالتوازي على 3 runners (أربع موجات): `4 × max(235.598203, 223.512829, 345.761060) + 11.433583` = 1,394.478s ≈ **23m 14s**.
+
+وللاستدلال الصوتي وحده، مجموع أزمنة `timing.wallSeconds` المقاسة للمقاطع الـ12 = 357.140s؛ وعليه التقدير inference-only لـ48 هو نحو **23m 49s تسلسلياً** و**12m 54s بالتوازي** على 3 lanes. لا تشمل هذه الأرقام إعداد runner أو cache restore؛ لذلك أرقام end-to-end أعلاه هي تقدير التشغيل الكامل الأقرب.
+
+هذه استقراءات وليست تشغيل 48 مقطعاً فعلياً: تفترض بقاء تكلفة shards وتوافر 3 runners في كل موجة، ولا تثبت حدود GitHub concurrency أو أثر اختلاف طول النصوص أو ازدحام CPU أو throttling. لم يتم تشغيل 48 مقطعاً.
+
+### السجلات والخصوصية التشغيلية
+
+- سجلات توليد التشغيل الأول احتوت نصوص `Text chunk #0` المطبوعة بواسطة مكتبة SILMA: shard-01=132، shard-02=148، shard-03=148 من محارف U+0600–U+06FF (المجموع 428). هذا **إخفاق مثبت** لشرط عدم كتابة العربية في السجلات؛ مصدره stdout الخاص بالمكتبة، لا ملفات الصوت أو مقاييس QA.
+- سجل الاستئناف رقم 3 كان 0 محرف عربي بعد ضبط `PYTHONIOENCODING=ascii:backslashreplace`. أضيف الآن أيضاً ضبط ASCII داخل مولّد SILMA نفسه واختبار وحدة لحماية هذا السلوك في التشغيلات المقبلة. لا يزيل ذلك المحارف من السجلات التاريخية ولا يعيد كتابتها.
+- محاولة CI جانبية على فرع التجربة (run #187 / ID `46505227755`) فشلت في Workflow YAML syntax لأن دفعة وسيطة من الفرع أزالت `_shard-trial.yml` بينما ظل فحص YAML يشير إليه. السبب `ENOENT` على الملف المؤقت؛ لم يؤثر على main، وسجلها 0 محرف عربي. أُعيد `letter-card-checks.yml` على الفرع إلى نسخة main.
+
+### التنظيف وحدود الإنتاج
+
+- التشغيل رقم 3 طبع `TEMP_BRANCH_DELETE=HTTP_404` بعد حذف `tmp/shard-trial-20261130`. تحقق GET مباشر أعاد 404.
+- `.github/workflows/_shard-trial.yml` غير موجود على main (GET 404)؛ بقي ملف التجربة على الفرع المؤقت وحُذف مع ref.
+- قائمة الفروع المباشرة بعد التنظيف: `tmp/**=0` و`run/**=0`.
+- `letter-card-pipeline` بقي عند 8 تشغيلات بالضبط؛ آخرها Run #8 / ID `46130035251` = success. لم يتم dispatch للإنتاج أو نشر أو إنفاق أو تغيير أسرار/صلاحيات/عتبات.
+- رأس main الذي بُنيت عليه هذه الوثيقة بعد PR #33 وقبل PR الإغلاق المستندي هو `bd82cf726fe9cbc97df2cb1e30920b2a59671759`. على هذا الرأس: `letter-card-checks` #186 و`unified-episode-validation` #90 كلاهما push/success.

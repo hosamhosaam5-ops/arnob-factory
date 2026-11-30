@@ -35,6 +35,18 @@ def digest(value: bytes) -> str:
 
 
 class SilmaSeedTests(unittest.TestCase):
+    def test_ascii_console_escapes_non_ascii_output(self):
+        stdout = mock.Mock()
+        stderr = mock.Mock()
+        with mock.patch.object(silma.sys, "stdout", stdout), mock.patch.object(silma.sys, "stderr", stderr):
+            silma.configure_ascii_console()
+        stdout.reconfigure.assert_called_once_with(
+            encoding="ascii", errors="backslashreplace"
+        )
+        stderr.reconfigure.assert_called_once_with(
+            encoding="ascii", errors="backslashreplace"
+        )
+
     def test_selects_only_requested_chunk_without_mutating_source_list(self):
         chunks = [
             {"chunkId": "chunk-01", "speakerId": "pistachio"},
