@@ -17,6 +17,7 @@ jobs:
       script_path: ${{ steps.req.outputs.script_path }}
       episode_id: ${{ steps.req.outputs.episode_id }}
       request_sha: ${{ steps.req.outputs.request_sha }}
+      run_count: ${{ steps.req.outputs.run_count }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -66,6 +67,7 @@ jobs:
             echo "script_path=$SCRIPT"
             echo "episode_id=$EPISODE"
             echo "request_sha=$HASH"
+            echo "run_count=$COUNT"
           } >> "$GITHUB_OUTPUT"
           echo "REQUEST_READY mode=$MODE episode=$EPISODE request_sha256=$HASH prior_runs=$COUNT"
       - name: Run all mandatory dry-run gates on this commit
@@ -78,7 +80,7 @@ jobs:
           python scripts/studio/pipeline_dry_run.py \
             --request "${{ steps.req.outputs.request_path }}" \
             --actor "${{ github.actor }}" --branch "${{ github.ref_name }}" \
-            --sha "${{ github.sha }}" --run-count 0 \
+            --sha "${{ github.sha }}" --run-count "${{ steps.req.outputs.run_count }}" \
             --output-dir "$RUNNER_TEMP/dry-run"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
           import json,sys
@@ -201,6 +203,8 @@ jobs:
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
           ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache
+          HF_HOME: ${{ runner.temp }}/silma-model-cache
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
           HF_HUB_DISABLE_TELEMETRY: "1"
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
@@ -300,6 +304,36 @@ jobs:
           set -euo pipefail
           python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
           python scripts/launch_gate.py --package artifacts/publish/publish-package.json
+      - name: Create archive request branch after QA and owner-ready package
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="archive/${EPISODE_ID}-${GITHUB_RUN_ID}"
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          value={
+            "schemaVersion":1,
+            "episodeId":os.environ["EPISODE_ID"],
+            "sourceRunId":int(os.environ["GITHUB_RUN_ID"]),
+            "sourceCommitSha":os.environ["SOURCE_SHA"],
+            "artifactName":f"episode-complete-{os.environ['EPISODE_ID']}-{os.environ['GITHUB_RUN_ID']}"
+          }
+          Path(os.environ["RUNNER_TEMP"]+"/archive-request.json").write_text(
+            json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          PY
+          encoded="$(base64 -w0 "$RUNNER_TEMP/archive-request.json")"
+          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
+            -f message="archive: request $EPISODE_ID" -f content="$encoded" -f branch="$branch" >/dev/null
+          echo "ARCHIVE_REQUEST_CREATED episode=$EPISODE_ID run_id=$GITHUB_RUN_ID"
+
       - name: Upload complete episode evidence even on QA failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
