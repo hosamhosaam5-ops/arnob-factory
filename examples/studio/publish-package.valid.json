@@ -6,7 +6,9 @@
     "fileName": "b-letter-001.mp4",
     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "durationSeconds": 300,
-    "format": "16:9"
+    "format": "16:9",
+    "width": 1280,
+    "height": 720
   },
   "metadata": {
     "title": "حرف الباء — حزمة اختبار",
@@ -33,21 +35,55 @@
   "subtitles": {
     "fileName": "b-letter-001.srt",
     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "language": "ar"
+    "language": "ar",
+    "segmentCount": 24
   },
   "thumbnail": {
-    "fileName": "b-letter-001.png",
-    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    "fileName": "b-letter-001.jpg",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "width": 1280,
+    "height": 720
   },
   "licenses": [
     {
       "asset": "original-character-svg",
       "license": "owner-original",
-      "sourceUrl": "https://example.org/fixture/assets"
+      "sourceUrl": "https://example.org/fixture/assets",
+      "readDate": "2026-11-30"
+    }
+  ],
+  "attributions": [],
+  "platformAcknowledgments": [
+    {
+      "topic": "audience-classification",
+      "url": "https://support.google.com/youtube/answer/9527654",
+      "readDate": "2026-11-30",
+      "decision": "owner-review-required",
+      "reasonCode": "YOUTUBE_AUDIENCE_SELECTION_REQUIRED"
+    },
+    {
+      "topic": "synthetic-content-disclosure",
+      "url": "https://support.google.com/youtube/answer/14328491",
+      "readDate": "2026-11-30",
+      "decision": "owner-review-required",
+      "reasonCode": "YOUTUBE_AI_DISCLOSURE_OWNER_REVIEW"
+    },
+    {
+      "topic": "how-content-was-made",
+      "url": "https://support.google.com/youtube/answer/15447836",
+      "readDate": "2026-11-30",
+      "decision": "owner-review-required",
+      "reasonCode": "YOUTUBE_CONTENT_ORIGIN_LABEL_REVIEW"
     }
   ],
   "audienceReview": "owner-review-required",
   "aiDisclosureReview": "owner-review-required",
   "ownerReviewStatus": "awaiting-owner",
-  "externalUpload": false
+  "approved_by_owner": false,
+  "externalUpload": false,
+  "runAuthorization": {
+    "runAuthorized": true,
+    "publishAuthorized": false,
+    "runAuthorizationPr": 35
+  }
 }
