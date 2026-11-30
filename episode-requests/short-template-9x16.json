@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "series": "short-comedy",
+  "topic": "A short visual comedy about a large spoon",
+  "ageGroup": "9-12",
+  "contentType": "comedy",
+  "format": "9:16",
+  "targetDurationSeconds": 60,
+  "maxRuns": 9,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-11-30T00:00:00Z",
+  "approved_by_owner": false,
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "explicit-owner-instruction-part-4",
+    "prNumber": 35
+  },
+  "metadataDraft": {
+    "title": "مغامرة الملعقة الكبيرة مع فستق وبندق",
+    "description": "مشهد كوميدي قصير يتعاون فيه فستق وبندق لحل مهمة بسيطة باستخدام ملعقة كبيرة.",
+    "tags": [
+      "شورت أطفال",
+      "كوميديا أطفال",
+      "فستق وبندق"
+    ]
+  },
+  "id": "short-template-9x16-request-01",
+  "episodeId": "comedy-template-9-12",
+  "sourceScript": "studio/writer/template-comedy-9-12.json"
+}
