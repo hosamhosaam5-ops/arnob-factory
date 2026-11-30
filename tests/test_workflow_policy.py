@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.studio.workflow_policy import validate
+
+
+class WorkflowPolicyTests(unittest.TestCase):
+    def make_root(self, workflow: str) -> Path:
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        (root / "studio").mkdir()
+        (root / ".github" / "workflows").mkdir(parents=True)
+        (root / "studio" / "free-services.json").write_text(
+            json.dumps({
+                "allowedActions": ["actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+                "allowedLocalActions": ["./.github/workflows/approved.yml"],
+                "allowedRunnerLabels": ["ubuntu-latest"],
+            }),
+            encoding="utf-8",
+        )
+        (root / ".github" / "workflows" / "sample.yml").write_text(workflow, encoding="utf-8")
+        return root
+
+    def tearDown(self) -> None:
+        if hasattr(self, "temp"):
+            self.temp.cleanup()
+
+    def test_approved_read_only_workflow_passes(self):
+        root = self.make_root(
+            "name: sample\non:\n  pull_request:\n    branches: [main]\n"
+            "permissions:\n  contents: read\njobs:\n  test:\n"
+            "    runs-on: ubuntu-latest\n    steps:\n"
+            "      - uses: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+        )
+        self.assertEqual(validate(root), [])
+
+    def test_unknown_action_fails_closed(self):
+        root = self.make_root(
+            "name: sample\non:\n  pull_request:\npermissions:\n  contents: read\n"
+            "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+            "      - uses: unapproved/action@v1\n"
+        )
+        self.assertIn("action_not_allowlisted:.github/workflows/sample.yml", validate(root))
+
+    def test_write_permission_and_schedule_are_rejected(self):
+        root = self.make_root(
+            "name: sample\non:\n  schedule:\n    - cron: '0 0 * * *'\n"
+            "permissions:\n  contents: write\njobs:\n"
+            "  test:\n    runs-on: ubuntu-latest\n"
+        )
+        errors = validate(root)
+        self.assertIn("write_permission_forbidden:.github/workflows/sample.yml", errors)
+        self.assertIn("scheduled_workflow_forbidden:.github/workflows/sample.yml", errors)
+
+    def test_unapproved_runner_is_rejected(self):
+        root = self.make_root(
+            "name: sample\non:\n  pull_request:\npermissions:\n  contents: read\n"
+            "jobs:\n  test:\n    runs-on: macos-latest\n"
+        )
+        self.assertIn("runner_not_allowlisted:.github/workflows/sample.yml", validate(root))
+
+    def test_repository_policy_cli_output_is_ascii(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            ["python3", "scripts/studio/workflow_policy.py", "--root", str(root)],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
+
+
+if __name__ == "__main__":
+    unittest.main()
