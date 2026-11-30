@@ -39,11 +39,40 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def stage_wav_only_input(input_dir: Path, work_dir: Path) -> Path:
+    """Expose only manifest-approved WAVs to the existing strict renderer."""
+    manifest_path = input_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    chunks = manifest.get("completedChunks", [])
+    if not isinstance(chunks, list) or not chunks:
+        raise RuntimeError("source_chunks_missing")
+
+    staged = work_dir / "wav-only-input"
+    staged_chunks = staged / "chunks"
+    staged_chunks.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(manifest_path, staged / "manifest.json")
+
+    for item in chunks:
+        relative = Path(str(item.get("wav", {}).get("path", "")))
+        if relative.is_absolute() or relative.parent != Path("chunks") or relative.name in ("", ".", ".."):
+            raise RuntimeError("source_wav_path_invalid")
+        source = input_dir / relative
+        if not source.is_file():
+            raise FileNotFoundError("source_wav_missing")
+        target = staged / relative
+        if target.exists() or target.is_symlink():
+            raise RuntimeError("staged_source_path_collision")
+        target.symlink_to(source.resolve())
+
+    return staged
+
+
 def source_timeline(input_dir: Path, work_dir: Path):
-    manifest, chunks, sources = engine.load_sources(input_dir)
+    staged_input = stage_wav_only_input(input_dir, work_dir)
+    manifest, chunks, sources = engine.load_sources(staged_input)
     before = [sha256(item) for item in sources]
     _, clip_rows, audio_duration, envelopes = engine.make_audio_timeline(
-        input_dir, work_dir, manifest, chunks, sources
+        staged_input, work_dir, manifest, chunks, sources
     )
     after = [sha256(item) for item in sources]
     if before != after:
