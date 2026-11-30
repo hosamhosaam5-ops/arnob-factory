@@ -44,8 +44,12 @@ class WorkflowPolicyTests(unittest.TestCase):
             "name: sample\non:\n  pull_request:\npermissions:\n  contents: read\n"
             "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
             "      - uses: unapproved/action@v1\n"
+            "      - name: named step\n        uses: another/unapproved@v2\n"
         )
-        self.assertIn("action_not_allowlisted:.github/workflows/sample.yml", validate(root))
+        self.assertEqual(
+            validate(root).count("action_not_allowlisted:.github/workflows/sample.yml"),
+            2,
+        )
 
     def test_write_permission_and_schedule_are_rejected(self):
         root = self.make_root(
