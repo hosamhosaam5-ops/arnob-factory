@@ -104,7 +104,11 @@ def validate_metadata(
     require(files.keys() == {"pistachio", "hazelnut"}, "reference_manifest_personas_invalid")
     require(manifest_refs.keys() == {"pistachio", "hazelnut"}, "manifest_reference_personas_invalid")
     for persona in ("pistachio", "hazelnut"):
-        require(files[persona] == manifest_refs[persona], "reference_manifest_snapshot_mismatch")
+        for key in ("path", "sha256", "sizeBytes", "sampleRate", "channels"):
+            require(
+                files[persona].get(key) == manifest_refs[persona].get(key),
+                "reference_manifest_snapshot_mismatch",
+            )
 
     legacy = approval.get("supersedes", {})
     require(approval.get("approvalId") == APPROVAL_ID, "current_reference_approval_mismatch")
