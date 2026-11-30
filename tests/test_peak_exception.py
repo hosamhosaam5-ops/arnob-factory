@@ -28,4 +28,5 @@ class PeakExceptionTests(unittest.TestCase):
     def test_threshold_is_unchanged(self):
         self.assertEqual(PEAK_LIMIT,0.95)
 
-if __name__ == "__main__": unittest.main()
+if __name__ == "__main__":
+    unittest.main()
