@@ -301,7 +301,7 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 
 ## ALIF V1 peak audit and PR #21 deferral — 2026-11-30
 
-- PR #21 was closed without merge after a comment documented deferral: current measured single-task reference for a 300-second episode is about 22 minutes; parallel shards are not justified at this workload. No shard speedup, cache, resume, parity, memory, or disk metrics were measured because the previous renderer attempt failed at frame_tasks.
+- PR #21 was closed without merge after a comment documented deferral: the owner-provided planning estimate for a 300-second episode is about 22 minutes on one task; this is not a newly measured full-length benchmark, and the owner judged it sufficient for the current workload. No shard speedup, cache, resume, parity, memory, or disk metrics were measured because the previous renderer attempt failed at frame_tasks.
 - The frame-count mismatch remains a hypothesis only. The fingerprint gate passed (8 chunks, 535 baseline frames, 2 weights, 2 references); renderer failed with RuntimeError at frame_tasks. The evidence branch evidence/render-shards-initial-20261130 remains retained.
 - PR #25 logs were re-fetched: preflight job 141638489524 (110,798 bytes) and unit/syntax job 141638489332 (108,437 bytes). Both complete log bodies were scanned and each contained 0 characters in U+0600–U+06FF.
 - ALIF V1 segment 04 raw peak is 0.99038696, with zero samples >=0.999; mixed track peak is 0.718. Raw source remains a failed `<0.95` measurement. The exact-ID exception is documented for alif-episode-v1 only; all new audio remains strict.
