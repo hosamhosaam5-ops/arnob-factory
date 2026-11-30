@@ -43,3 +43,8 @@
 3. Use -16 LUFS-I only as an internal ARNOB reference; YouTube's official upload settings do not specify a LUFS target.
 4. Apply gain only when the predicted sample peak remains strictly below 0.95. Otherwise preserve 0 dB gain and report a warning.
 5. Cache only successful WAV/MP3 candidates using hashes of text, PCM reference, seed and both immutable weights.
+
+
+## Legacy peak exception
+
+The 0.95 raw-source sample-peak gate applies to every newly generated audio source. Only an exact, dated, owner-acknowledged episode ID may carry a historical exception. The raw measurement must remain visible as pass/fail independently of the exception; mixed-track peak cannot override source peak. New episode IDs remain strict.
