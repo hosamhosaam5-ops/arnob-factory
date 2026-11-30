@@ -382,7 +382,6 @@ def run_dry(root: Path, started: float) -> int:
                 },
                 "wav": wav_meta, "mp3": mp3_meta, "synthetic": True,
             }
-            entry["cacheHit"] = chunk_cache_hit
             manifest["completedChunks"].append(entry)
             save_progress(root, manifest)
         manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
