@@ -36,6 +36,14 @@
 7. Submit the validated request and script for the owner's separate decision. No workflow or PR may set `approved_by_owner`; this phase does not trigger generation.
 
 
+## Seed cache protocol
+
+- Cache identity is SHA-256 over source text, approved reference PCM SHA-256, selected seed, SILMA weight SHA-256, and Vocos weight SHA-256.
+- Only candidates that pass the existing evaluator are stored as reusable WAV/MP3 pairs; bytes are hash-verified before reuse.
+- Auto-seed QA rejections are memoized per identical identity key so the same failed seed is not inferred again. A changed text, reference, seed, or either weight produces a different key.
+- Cache hit/miss and rejection data use segment IDs, numeric metrics, and 12-character digest prefixes only; source text and complete keys never enter workflow logs.
+- Cache is an optimization only: seed order, evaluator outputs, thresholds and the generated media bytes must remain unchanged.
+
 ## Audio measurement protocol
 
 1. Run silence detection on the standalone voice track before music or SFX.

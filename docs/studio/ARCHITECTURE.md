@@ -48,6 +48,10 @@ flowchart TD
 - QA thresholds وPCM/SILMA/Vocos hashes ثابتة؛ لا قص للصمت الداخلي ولا رفع gain لإخفاء clipping.
 
 
+## Content-addressed SILMA cache
+
+The SILMA generator checks a cache key made from the SHA-256 of source text, approved reference PCM, seed, SILMA weights and Vocos weights. A verified successful WAV/MP3 pair is reused without inference; identical previously rejected auto-seed candidates are skipped and recorded in the manifest. Cache entries cannot override the evaluator, change the candidate order, or relax silence/peak/duration limits. Workflow logs contain identifiers and truncated fingerprints only.
+
 ## Audio integrity rule
 
 Voice-only silence is measured before any music/SFX mix. A mixed track cannot overrule a failed voice-only silence result. The reference mixer has no limiter on the output and no voice normalization. Source PCM/model hashes remain immutable.

@@ -307,3 +307,15 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - ALIF V1 segment 04 raw peak is 0.99038696, with zero samples >=0.999; mixed track peak is 0.718. Raw source remains a failed `<0.95` measurement. The exact-ID exception is documented for alif-episode-v1 only; all new audio remains strict.
 - SILMA distributed trial 3.7 was not run because the prior hard boundary prohibited new SILMA inference beyond the fixed approved Run #8, and the present request retained all previous constraints. No new inference, temporary push workflow, or TTS artifact was created. No measured shard times, per-segment silence results, failure counts, or actual speedup exist.
 - The available 300-second episode reference remains approximately 22 minutes on one task. This is an estimate based on the available measured reference, not a new full-length benchmark. No production workflow invocation was made.
+
+
+---
+
+## إغلاق تكامل Seed Cache — 2026-11-30
+
+- بدأ التنفيذ من main 808b8c46db0fa330af46ccd1b2442a4598a22259 بعد إعادة قراءة الرأس وملف التقدم.
+- أُضيف تكامل cache محتوى-العنوان للمولّد: SHA-256 للنص، PCM reference، seed، SILMA weights، وVocos weights. ملفات WAV/MP3 الناجحة تُتحقق بصماتها قبل إعادة استخدامها؛ ونتائج رفض auto-seed تُخزن لتجاوز إعادة تجربة المفتاح ذاته.
+- سجل المقطع يتضمن cacheHit؛ Manifest يسجل hit/rejection مع 12 خانة من المفتاح فقط. المخرجات التشغيلية لا تحتوي نص المصدر أو المفتاح الكامل أو المحارف العربية.
+- اختبارات cache تشمل اختلاف كل مكون من المفتاح، سلامة الملفات، تخطي دالة التوليد عند hit، تخزين/استعادة الرفض، وASCII في سجل/ملف metadata. عدد الاختبارات المتوقع بعد CI: 122؛ لا تُعتبر نتيجة ناجحة قبل سجل CI.
+- مسار التوليد وترتيب البذور وحدود الصمت/الذروة/المدة لم تتغير؛ لا توجد توليدات SILMA في PR البرمجي هذا.
+- هذا تحديث حالة تنفيذ الفرع؛ يظل الدمج مشروطاً ببوابات PR الخضراء.
