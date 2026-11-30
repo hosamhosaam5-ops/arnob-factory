@@ -32,7 +32,9 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
         raise ValueError("FULL_SCRIPT_MUST_HAVE_24_SEGMENTS")
     output_dir.mkdir(parents=True, exist_ok=True)
     target_chunks = output_dir / "chunks"
+    target_mp3 = output_dir / "mp3"
     target_chunks.mkdir(parents=True, exist_ok=True)
+    target_mp3.mkdir(parents=True, exist_ok=True)
 
     base = None
     completed_by_id: dict[str, dict[str, Any]] = {}
@@ -70,13 +72,14 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
                 source_file = shard_dir / relative
                 if not source_file.is_file() or sha256(source_file) != copied[media_key]["sha256"]:
                     raise ValueError("SHARD_MEDIA_FINGERPRINT_MISMATCH")
-                destination = target_chunks / source_file.name
+                destination_dir = target_chunks if media_key == "wav" else target_mp3
+                destination = destination_dir / source_file.name
                 shutil.copy2(source_file, destination)
                 if sha256(destination) != copied[media_key]["sha256"]:
                     raise ValueError("COPIED_MEDIA_FINGERPRINT_MISMATCH")
                 copied[media_key] = {
                     **copied[media_key],
-                    "path": f"chunks/{destination.name}",
+                    "path": f"{destination_dir.name}/{destination.name}",
                     "sizeBytes": destination.stat().st_size,
                 }
             completed_by_id[chunk_id] = copied
