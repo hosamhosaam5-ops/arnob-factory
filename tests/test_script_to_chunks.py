@@ -40,7 +40,12 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
         self.assertEqual(result["source"]["inputSha256"], digest)
 
     def test_alif_chunk_fields_and_release_source_fingerprint_are_pinned(self):
-        source, digest = self.load(ROOT / "assets" / "episodes" / "letter-alif.json")
+        source_path = ROOT / "assets" / "episodes" / "letter-alif.json"
+        raw = source_path.read_bytes()
+        source, digest = self.load(source_path)
+        fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
+        blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+        self.assertEqual(blob_sha, fixture["sourceBlobSha"])
         self.assertEqual(len(source["chunks"]), 8)
         self.assertEqual(
             set(source["chunks"][0]),
