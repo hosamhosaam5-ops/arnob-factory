@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "scripts/studio/render_shards.py"
+      - "scripts/studio/verify_run8_inputs.py"
       - "tests/test_studio_render_shards.py"
+      - "tests/test_verify_run8_inputs.py"
       - ".github/workflows/render-shard-validation.yml"
       - "scripts/render_character_episode.py"
 
@@ -98,6 +100,7 @@ jobs:
             ${{ runner.temp }}/arnob-render-shards/serial/frame-hashes.json
             ${{ runner.temp }}/arnob-render-shards/parallel/frame-hashes.json
             ${{ runner.temp }}/arnob-render-shards/parallel/checkpoint.json
+            ${{ runner.temp }}/arnob-render-shards/resume-check/checkpoint.json
             ${{ runner.temp }}/arnob-render-shards/storyboard/*.png
           if-no-files-found: ignore
           compression-level: 0
