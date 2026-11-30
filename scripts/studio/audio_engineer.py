@@ -14,7 +14,8 @@ from pathlib import Path
 SILENCE_LIMIT = 0.5
 SILENCE_NOISE = "-50dB"
 PEAK_LIMIT = 0.95
-TARGET_LUFS_INTERNAL = -16.0
+LUFS_ACCEPTANCE_MIN = -23.0
+LUFS_ACCEPTANCE_MAX = -14.0
 MUSIC_GAIN_DB = -26.0
 RATE = 48000
 
@@ -122,19 +123,65 @@ def inspect_voice(path):
     }
 
 
-def choose_gain(integrated_lufs, sample_peak, target=TARGET_LUFS_INTERNAL):
-    if integrated_lufs is None:
-        return {"requestedGainDb": None, "appliedGainDb": 0.0, "warning": "lufs_unavailable",
-                "targetLufsInternal": target, "targetIsYouTubeSpecification": False}
-    requested = target - integrated_lufs
-    predicted = sample_peak * (10 ** (requested / 20))
-    allowed = predicted < PEAK_LIMIT
+def choose_gain(integrated_lufs, sample_peak):
+    """Advisory LUFS range; only a below-range gain may be applied, peak-guarded."""
+    common = {
+        "lufsAcceptanceRange": {
+            "minimumInclusive": LUFS_ACCEPTANCE_MIN,
+            "maximumInclusive": LUFS_ACCEPTANCE_MAX,
+            "unit": "LUFS-I",
+            "blockingGate": False,
+            "isYouTubeSpecification": False,
+        },
+    }
+    if (
+        integrated_lufs is None
+        or not isinstance(integrated_lufs, (int, float))
+        or not math.isfinite(float(integrated_lufs))
+    ):
+        return {
+            **common,
+            "requestedGainDb": None,
+            "appliedGainDb": 0.0,
+            "predictedPeakAfterGain": None,
+            "lufsRangeStatus": "unavailable",
+            "lufsWarning": "lufs_unavailable",
+        }
+
+    measured = float(integrated_lufs)
+    if LUFS_ACCEPTANCE_MIN <= measured <= LUFS_ACCEPTANCE_MAX:
+        return {
+            **common,
+            "requestedGainDb": 0.0,
+            "appliedGainDb": 0.0,
+            "predictedPeakAfterGain": round(float(sample_peak), 8),
+            "lufsRangeStatus": "in_range",
+            "lufsWarning": None,
+        }
+
+    if measured > LUFS_ACCEPTANCE_MAX:
+        return {
+            **common,
+            "requestedGainDb": 0.0,
+            "appliedGainDb": 0.0,
+            "predictedPeakAfterGain": round(float(sample_peak), 8),
+            "lufsRangeStatus": "above_range",
+            "lufsWarning": "lufs_above_acceptance_range_no_gain",
+        }
+
+    requested = LUFS_ACCEPTANCE_MIN - measured
+    predicted = float(sample_peak) * (10 ** (requested / 20))
+    allowed = math.isfinite(predicted) and predicted < PEAK_LIMIT
     return {
+        **common,
         "requestedGainDb": round(requested, 6),
         "predictedPeakAfterGain": round(predicted, 8),
         "appliedGainDb": round(requested, 6) if allowed else 0.0,
-        "warning": None if allowed else "requested_gain_would_violate_peak_gate",
-        "targetLufsInternal": target, "targetIsYouTubeSpecification": False,
+        "lufsRangeStatus": "below_range",
+        "lufsWarning": (
+            "lufs_below_range_gain_applied"
+            if allowed else "requested_gain_would_violate_peak_gate"
+        ),
     }
 
 
@@ -158,7 +205,7 @@ def mix_audio(voice, music, output, total, voice_gain_db=0.0):
          "-t", f"{total:.6f}", str(output)], 300)
 
 
-def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS_INTERNAL,
+def build_reference_mix(voice, music, video, output_dir,
                         expected_music_sha256=None, episode_id=None):
     voice, music, video = Path(voice), Path(music), Path(video)
     for item in (voice, music, video):
@@ -168,7 +215,7 @@ def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS
     if expected_music_sha256 and music_sha != expected_music_sha256:
         raise ValueError("music_sha_mismatch")
     before = inspect_voice(voice)
-    gain = choose_gain(before["integratedLufs"], before["peakAmplitude"], target_lufs)
+    gain = choose_gain(before["integratedLufs"], before["peakAmplitude"])
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     mixed = output_dir / "alif-reference-mix.wav"
@@ -211,16 +258,18 @@ def main():
     parser.add_argument("--music", type=Path, required=True)
     parser.add_argument("--video", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--target-lufs", type=float, default=TARGET_LUFS_INTERNAL)
     parser.add_argument("--expected-music-sha256")
     parser.add_argument("--episode-id")
     args = parser.parse_args()
     try:
         data = build_reference_mix(args.voice, args.music, args.video, args.output_dir,
-                                   args.target_lufs, args.expected_music_sha256, args.episode_id)
+                                   args.expected_music_sha256, args.episode_id)
         summary = {
             "voice_lufs_before": data["voiceOnlyBeforeMix"]["integratedLufs"],
             "requested_gain_db": data["gainDecision"]["requestedGainDb"],
+            "lufs_min": LUFS_ACCEPTANCE_MIN, "lufs_max": LUFS_ACCEPTANCE_MAX,
+            "lufs_range_status": data["lufsRangeStatus"],
+            "lufs_warning": data["lufsWarning"],
             "applied_gain_db": data["gainDecision"]["appliedGainDb"],
             "voice_peak_before": data["voiceOnlyBeforeMix"]["peakAmplitude"],
             "mix_peak": data["mixedAudio"]["peakAmplitude"], "peak_limit": PEAK_LIMIT,
