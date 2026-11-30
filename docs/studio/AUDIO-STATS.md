@@ -65,3 +65,10 @@ The existing Whisper.cpp Base measurement on ALIF V1 recorded 27 word edits acro
 ## CC0 mix source
 - assets/audio/music/calm-theme-pebonius.ogg (pebonius), CC0-1.0; source page https://opengameart.org/content/calm-music-0; SHA-256 is checked in LICENSES.json.
 - FFmpeg sidechaincompress acts on the music bed only. Voice-only silence is always checked before this mix.
+
+
+## Distributed SILMA trial 3.7 — 2026-11-30
+
+No inference was run. The existing runner accepts the ALIF chunks manifest and single-chunk push request, while letter-b-mini supplies a segments array and the requested shard size is four segments. The runner's reference preflight also expects a reference-manifest.json under the supplied references directory; this exact manifest was not present at the inspected root path. To avoid an invalid trial, no temporary workflow, inference, or audio artifact was created.
+
+Accordingly, there are no measured shard durations, model download times, chosen seeds, silence/peak values, rejection counts, no-pass segment counts, cache-hit counts, resume measurements or deterministic cross-run hashes. Actual speedup and 48-segment timing are UNKNOWN. Do not infer a parallelism factor from shard count alone.
