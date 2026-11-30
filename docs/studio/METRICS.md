@@ -28,7 +28,8 @@ Repository metadata read 2026-11-29: `private=false`, `visibility=public`. Offic
 | 434525897 | One-time CC0 audio import | 3 | 1 | 2 | 0 | 0.50 |
 | 434530162 | Remove one-time ASR log verifier | 3 | 1 | 2 | 0 | 0.30 |
 | 434535294 | One-time cancel superseded PR preflight | 1 | 1 | 0 | 0 | 0.17 |
-| 434997981 | Audio reference mix measurement | 3 | 2 | 1 | 0 | 1.93 |\n| 435005520 | Renderer shard and checkpoint validation | 1 | 0 | 1 | 0 | 0.68 |
+| 434997981 | Audio reference mix measurement | 3 | 2 | 1 | 0 | 1.93 |
+| 435005520 | Renderer shard and checkpoint validation | 1 | 0 | 1 | 0 | 0.68 |
 
 **Totals:** 269 runs, 144 successful, 112 failed, 13 cancelled, 0 other/non-final, 571.24 wall-elapsed minutes across completed runs. The 22 workflow counts reconcile to the 269 unique API records.
 
