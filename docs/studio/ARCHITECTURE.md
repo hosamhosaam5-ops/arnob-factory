@@ -84,10 +84,36 @@ The reference manifest is deterministic and built from pinned WAV assets without
 
 ---
 
-## SILMA 3.7 cleanup and measurement gate — 2026-11-30
+## SILMA 3.7 shard trial — measured state, 2026-11-30
 
-A temporary push workflow is permitted only when both creation and cleanup are demonstrably supported. Before any inference, the exact branch/ref deletion path and workflow-file removal path must be known. After execution, verify the deleted branch/ref and workflow return HTTP 404. If the approved GitHub operation set cannot delete a branch/ref, do not create the temporary branch or workflow; do not expand permissions to work around the gap.
+### Operational topology
 
-The PR #31 adapter tests establish schema conversion, chunk ordering, ALIF byte parity, fixed persona mapping, reference-manifest validation and checkpoint logic under tests. They are not live inference measurements. Until a 12-segment trial completes with verified SILMA/Vocos weights and PCM references in each shard, shard wall time, cache behavior, resume behavior, deterministic output parity and any 48-segment serial/parallel estimate remain UNKNOWN.
+- PR #33 merged the permanent stale-ref cleaner `.github/workflows/_cleanup-tmp-branches.yml`. The cleaner supports manual dispatch or pushes to `cleanup/**` only; no schedule is installed.
+- It enumerates repository branches, protects open-PR heads, and relies on the latest branch `CreateEvent` timestamp for age. Only refs under `tmp/**` or `run/**` older than one hour are eligible. Missing creation events are skipped. After delete, a GET 404 is mandatory evidence.
+- The disposable `_shard-trial.yml` existed only on `tmp/shard-trial-20261130`; it was never added to main. The final resume run uploaded its checkpoint artifact before deleting the branch and recording `TEMP_BRANCH_DELETE=HTTP_404`. Direct GET confirmed the ref was 404 and the temporary workflow file was absent from main.
 
-PR #31 merged at `a8fdaf72831ee17e484c123973c5cd13d1c53918`. Its final PR head passed 141 tests, Ruff and Actionlint on 8 workflows; direct Unit/Syntax and preflight job logs each had zero Arabic codepoints. Post-merge main CI status must be recorded only when a main-run/check result is directly available; PR checks alone do not prove a distinct post-merge main run.
+### SILMA 3.7 data path
+
+- Source: `studio/writer/letter-b-mini.json` (24 ordered segments); the trial used only the first 12.
+- The writer adapter produced the canonical manifest. Three shards each selected exactly four ordered IDs: 01–04, 05–08, and 09–12. Each shard used Python 3.12, the CPU-only SILMA stack, Method A committed references, `--auto-seed --max-seeds 8 --chunk-ids`, and checkpoint/cache artifacts.
+- The SHA-256 identities of SILMA and Vocos weights and both reference PCM streams were checked before inference in every shard. QA constants remained unchanged: maximum internal silence 0.45s, peak <0.95, and existing duration/RMS checks.
+- All 12 segments passed on their first tested seed. Rejected seed count=0; failed segments=0; no segment exhausted eight seeds. Each selected seed, longest internal silence, peak amplitude, and media fingerprints are recorded in `docs/studio/PROGRESS.md`.
+- Resume run 3 restored shard-01 and skipped all four already-completed segments. Its manifest reports `modelInferenceInvoked=false`, `resumedCompletedSegmentCount=4`, and exact WAV/MP3 parity for all four IDs.
+
+### Timing and resource model
+
+- The 3 measured full-shard wall times were 235.598203s, 223.512829s, and 345.761060s. Cold weight retrieval took 11.433583s; action-cache restores, warm model lookups, seed-cache restores, memory snapshots and disk usage are recorded in the progress report.
+- The 48-segment end-to-end projection models twelve four-segment shards. Serial means 12 shards one after another; parallel means three concurrent shard slots over four waves. It adds the shared cold weight retrieval once. It remains an extrapolation—not a 48-segment execution—and assumes comparable runner capacity, cache behavior, install cost and segment distribution.
+- The per-segment inference-only projection is reported separately from end-to-end shard wall time. The latter includes CPU stack installation and caches. Do not mix these measures.
+- The cgroup peak-memory source returned 0 and is not treated as a measured peak. Available/total RAM snapshots and disk-used values are the valid observations.
+
+### Console logging contract
+
+- The first inference run exposed 428 raw Arabic codepoints across the three generation logs because the upstream TTS library prints each input text chunk to stdout. This is a recorded logging-policy breach, not an audio-QA failure.
+- `scripts/silma_episode.py` now configures stdout and stderr with ASCII `backslashreplace` before parsing/inference, and a unit test protects the behavior. The checkpoint-resume run used the same ASCII mode and its job log contained 0 Arabic codepoints. Do not claim historical logs have been rewritten.
+- QA must scan both GitHub job logs and uploaded generation log files; source text and generated WAV/MP3 remain unchanged by this console-encoding safeguard.
+
+### Main CI and production isolation
+
+- Main commit `bd82cf726fe9cbc97df2cb1e30920b2a59671759` has two verified push runs: letter-card-checks #186 (`46499006078`) and unified-episode-validation #90 (`46499006175`), both success on the exact same SHA.
+- The separate `letter-card-pipeline` production workflow remains at 8 total runs; latest Run #8 is `46130035251` and succeeded. No production dispatch, publication, deployment, spend, secret change, or QA-threshold modification occurred in this trial.
