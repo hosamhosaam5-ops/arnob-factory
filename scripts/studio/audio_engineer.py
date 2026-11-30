@@ -178,6 +178,8 @@ def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS
     delta = abs(video_duration - after["durationSeconds"])
     peak_exception = peak_exception_for_episode(episode_id)
     voice_peak_pass = before["peakAmplitude"] < PEAK_LIMIT
+    peak_exception = peak_exception_for_episode(episode_id)
+    voice_peak_pass = before["peakAmplitude"] < PEAK_LIMIT
     report = {
         "schemaVersion": 1, "measurementOnly": True,
         "sourceVoiceSha256": sha(voice), "sourceMusicSha256": music_sha,
@@ -213,6 +215,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--target-lufs", type=float, default=TARGET_LUFS_INTERNAL)
     parser.add_argument("--expected-music-sha256")
+    parser.add_argument("--episode-id")
     parser.add_argument("--episode-id")
     args = parser.parse_args()
     try:
