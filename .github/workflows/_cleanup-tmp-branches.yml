@@ -1,0 +1,29 @@
+name: cleanup stale temporary branches
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cleanup/**
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: cleanup-tmp-branches-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Run stale branch selection and verified deletion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 scripts/studio/cleanup_tmp_branches.py --repository "$REPOSITORY"
