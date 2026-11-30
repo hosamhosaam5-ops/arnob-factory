@@ -67,6 +67,14 @@ AUTO_SEED_MAX_PEAK_AMPLITUDE = 0.95
 AUTO_SEED_DURATION_TOLERANCE_SECONDS = 0.30
 
 
+def configure_ascii_console() -> None:
+    """Escape non-ASCII console output so third-party TTS logs cannot leak script text."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="ascii", errors="backslashreplace")
+
+
 def select_chunks(
     chunks: list[dict[str, Any]],
     chunk_ids: str | list[str] | None,
@@ -1452,6 +1460,7 @@ def prepare_output_dir(root: Path) -> None:
 
 
 def main() -> int:
+    configure_ascii_console()
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default="artifacts/silma-letter-card")
     parser.add_argument("--references-dir", default="artifacts/silma-letter-card/references")
