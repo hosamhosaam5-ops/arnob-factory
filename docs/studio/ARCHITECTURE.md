@@ -30,7 +30,7 @@ flowchart TD
 | Researcher | الموضوع والعمر والهدف | research brief: facts, sources, dates, licenses, vocabulary | كل حقيقة لها مصدر وقراءة حديثة؛ uncertain ليس confirmed |
 | Writer | research brief + series lexicon | raw + diacritized script، speaker IDs، emotion، timing | لغة آمنة، تشكيل كامل، segment ≤6s، مجموع المدة مطابق |
 | Director | validated script | shot-list + storyboard preview + transitions | كل segment مرتبط بلقطة؛ safe areas/contrast؛ أصول أصلية |
-| Audio engineer | script + persona references | audio-plan، seed list، pronunciation/ASR/LUFS diagnostics | PCM/model hashes ثابتة، NFE16، seed silence <0.45، peak <0.95 |
+| Audio engineer | script + persona references | audio-plan، seed list، pronunciation/ASR/LUFS diagnostics | LUFS-I -23..-14 warning-only؛ PCM/model hashes ثابتة، NFE16، seed silence <0.45، raw peak <0.95 |
 | SILMA | audio-plan | bounded seed candidates + WAV/MP3 + manifest | max 8 seeds، لا retry دون موافقة، بصمات ثابتة |
 | Renderer | storyboard + approved WAVs | MP4 16:9/9:16 + SRT + report | لا حذف للصمت الداخلي؛ لا overwrite؛ format/duration checks |
 | QA | rendered files + source hashes | تقرير فيديو وصوت وASR | silence <0.5s، A/V ≤0.15s، detector -50dB، peak <0.95، black ≤0.25s؛ ASR smoke لا يعادل WER |
@@ -51,6 +51,10 @@ flowchart TD
 ## Content-addressed SILMA cache
 
 The SILMA generator checks a cache key made from the SHA-256 of source text, approved reference PCM, seed, SILMA weights and Vocos weights. A verified successful WAV/MP3 pair is reused without inference; identical previously rejected auto-seed candidates are skipped and recorded in the manifest. Cache entries cannot override the evaluator, change the candidate order, or relax silence/peak/duration limits. Workflow logs contain identifiers and truncated fingerprints only.
+
+## LUFS advisory range
+
+Integrated loudness uses the owner-approved -23 to -14 LUFS-I inclusive measurement band. This is a warning-only diagnostic, not a blocking gate and not a YouTube specification. A below-range gain request is constrained by the unchanged raw sample-peak limit of strictly less than 0.95; no positive gain is applied when that prediction would violate the limit. Above-range levels are reported but not attenuated automatically.
 
 ## Audio integrity rule
 

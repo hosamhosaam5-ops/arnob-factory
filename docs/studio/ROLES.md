@@ -48,8 +48,8 @@
 
 1. Run silence detection on the standalone voice track before music or SFX.
 2. Record integrated LUFS, sample peak, true peak, longest internal silence and A/V delta with source hashes.
-3. Use -16 LUFS-I only as an internal ARNOB reference; YouTube's official upload settings do not specify a LUFS target.
-4. Apply gain only when the predicted sample peak remains strictly below 0.95. Otherwise preserve 0 dB gain and report a warning.
+3. Measure integrated LUFS-I against the owner-specified advisory band -23 to -14 inclusive. This is warning-only, not a blocking QA gate or YouTube specification.
+4. When below -23 LUFS-I, gain may raise the source to -23 only if predicted raw sample peak remains strictly below 0.95. Above -14, do not attenuate; report a warning. If the peak guard rejects gain, preserve 0 dB.
 5. Cache only successful WAV/MP3 candidates using hashes of text, PCM reference, seed and both immutable weights.
 
 

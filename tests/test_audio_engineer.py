@@ -56,12 +56,40 @@ class AudioEngineerTests(unittest.TestCase):
             self.assertFalse(before["voiceOnlySilencePass"])
 
     def test_gain_refused_if_predicted_peak_is_not_strictly_below_095(self):
-        decision = audio.choose_gain(-20.0, .90, -16.0)
+        decision = audio.choose_gain(-30.0, .50)
         self.assertEqual(decision["appliedGainDb"], 0.0)
-        self.assertEqual(decision["warning"], "requested_gain_would_violate_peak_gate")
-        safe = audio.choose_gain(-20.0, .50, -16.0)
-        self.assertAlmostEqual(safe["appliedGainDb"], 4.0, places=6)
+        self.assertEqual(decision["lufsWarning"], "requested_gain_would_violate_peak_gate")
+        self.assertGreaterEqual(decision["predictedPeakAfterGain"], .95)
+        safe = audio.choose_gain(-30.0, .40)
+        self.assertAlmostEqual(safe["appliedGainDb"], 7.0, places=6)
         self.assertLess(safe["predictedPeakAfterGain"], .95)
+        self.assertEqual(safe["lufsRangeStatus"], "below_range")
+
+    def test_lufs_inside_acceptance_range_is_advisory_and_needs_no_gain(self):
+        result = audio.choose_gain(-20.0, .50)
+        self.assertEqual(result["appliedGainDb"], 0.0)
+        self.assertEqual(result["lufsRangeStatus"], "in_range")
+        self.assertIsNone(result["lufsWarning"])
+        self.assertEqual(result["lufsAcceptanceRange"]["minimumInclusive"], -23.0)
+        self.assertEqual(result["lufsAcceptanceRange"]["maximumInclusive"], -14.0)
+        self.assertFalse(result["lufsAcceptanceRange"]["blockingGate"])
+
+    def test_lufs_above_range_warns_without_failing_or_attenuating(self):
+        result = audio.choose_gain(-12.0, .50)
+        self.assertEqual(result["appliedGainDb"], 0.0)
+        self.assertEqual(result["lufsRangeStatus"], "above_range")
+        self.assertEqual(result["lufsWarning"], "lufs_above_acceptance_range_no_gain")
+
+    def test_unavailable_lufs_is_a_warning_only(self):
+        result = audio.choose_gain(None, .50)
+        self.assertEqual(result["appliedGainDb"], 0.0)
+        self.assertEqual(result["lufsRangeStatus"], "unavailable")
+        self.assertEqual(result["lufsWarning"], "lufs_unavailable")
+
+    def test_existing_audio_gate_constants_are_unchanged(self):
+        self.assertEqual(audio.PEAK_LIMIT, .95)
+        self.assertEqual(audio.SILENCE_LIMIT, .5)
+        self.assertEqual(audio.SILENCE_NOISE, "-50dB")
 
     def test_source_is_unchanged_and_mixer_has_no_limiter_or_trim(self):
         with tempfile.TemporaryDirectory() as directory:
