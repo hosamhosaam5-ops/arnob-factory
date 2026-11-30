@@ -376,3 +376,35 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - The reference manifest is built only from committed WAV files and pinned file/PCM fingerprints; no eSpeak generation has occurred.
 - SILMA 3.7 has not been run. No trial workflow or trial branch has been created. The requested experiment remains gated until the full branch/workflow deletion path can be verified; no disposable test will be started without a proven cleanup mechanism.
 - \`letter-card-pipeline\` remains uninvoked; production run count remains 8. No spend, deployment, secret, or permission changes occurred.
+
+
+---
+
+## PR #31 merge and SILMA 3.7 execution boundary — 2026-11-30
+
+### PR #31 — verified before squash
+
+- PR #31 final head: `5237e0539b669d574c09ce5e0aa3e5d7c91363d5`.
+- Unit/Syntax run `46495901169`, job `142120622055`: success. Direct job log: 113,449 bytes; 0 characters in U+0600–U+06FF; `Ran 141 tests in 4.065s`; Ruff diagnostics = 0; Actionlint v1.7.12 = PASS for 8 workflows.
+- Unified preflight run `46495901190`, job `142120652086`: success. Direct job log: 115,275 bytes; 0 characters in U+0600–U+06FF; 141 tests; Ruff diagnostics = 0; all preflight and synthetic no-inference dry-run steps succeeded.
+- The initial test on the preceding head was exactly 127 and therefore did not satisfy the required `>127` gate. A dynamic ALIF source-fingerprint regression test was added. Its first run exposed Ruff F821 at the new test; the undefined variable and Git blob NUL separator were corrected. Only the final successful head above is eligible evidence.
+- PR #31 was squash-merged as `a8fdaf72831ee17e484c123973c5cd13d1c53918`.
+
+### ALIF source identity versus historical Release identity
+
+- The current generator source is `assets/episodes/letter-alif.json`; its current Git blob SHA-1 is `49553cc0215afabcb6ac39b1d0fff2537d860709`.
+- The regression fixture `studio/writer/alif-regression.json` stores that Git blob identifier, and CI recomputes the Git blob object ID from the exact current source bytes before comparing it. The same bytes are independently SHA-256 hashed by the adapter into `source.inputSha256`; the regression test verifies the generated provenance and byte-preserving legacy chunk pass-through.
+- The historical `alif-episode-v1/manifest.json` Release asset SHA-256 remains `4f43a2815606e2ae9066f29f855b37cbcf1d563cf2eba02c3e4b7894eb378d14`. It identifies a different immutable Release asset and is not substituted for the current source Git blob SHA-1 or runtime source-input SHA-256.
+
+### SILMA 3.7 — not executed
+
+- The adapter was merged, but no `tmp/shard-trial-20261130` branch or temporary push workflow was created; no SILMA inference or model-weight download was started.
+- The available GitHub operations did not expose a safe delete-ref/branch operation. Since the requested cleanup requires deleting both the temporary branch and workflow and verifying HTTP 404, creating a disposable push-triggered workflow without a supported cleanup path would risk leaving an active workflow or branch behind. The trial was therefore stopped before resource creation rather than bypassing cleanup or changing permissions.
+- `studio/writer/letter-b-mini.json` contains 24 ordered source segments. The unit suite verifies deterministic conversion of all 24 through the adapter and generator preflight; it does not establish that 12 live segments were synthesized.
+- For trial 3.7, shards, selected segment outputs, SILMA/Vocos downloads, per-shard PCM/weight checks, seed outcomes, cache hit/miss, resume, repeated-run determinism and shard wall times are all **UNMEASURED**. No trial artifacts exist.
+- A measurement-only serial or parallel estimate for 48 segments cannot be computed without the 12-segment per-shard measurements. The historical ~22-minute / 300-second figure elsewhere in this file is a planning estimate, not a new benchmark and not valid evidence of 3.7 throughput. Do not extrapolate it as a measured result.
+
+### Post-merge boundaries
+
+- The post-merge commit is `a8fdaf72831ee17e484c123973c5cd13d1c53918`. The combined-status query returned no status entries, and the available workflow-run lookup exposes PR-triggered runs only. Consequently, PR gates are proven green, but a separate post-merge `main` CI-green result is **not verified** here.
+- The latest progress record still states 8 production `letter-card-pipeline` runs; no production dispatch was made in this task. Branch search for `tmp` returned 0 branches after merge. No publish, deployment, spend, secret/permission change or QA-threshold change occurred.

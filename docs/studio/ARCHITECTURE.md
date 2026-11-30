@@ -80,3 +80,14 @@ The existing generator currently hard-codes the ALIF episode ID and a one-chunk 
 The generator defaults \`--episode-id\` to \`letter-alif\`, accepts explicit ordered \`--chunk-ids\`, and supports verified checkpoint restore that skips completed chunk IDs. A restore requires matching episode, source manifest, selection, text/speaker, PCM reference, SILMA/Vocos model and media hashes.
 
 The reference manifest is deterministic and built from pinned WAV assets without running eSpeak. Full-file and PCM hashes plus container metadata and voice configuration are validated before inference. No audio acceptance threshold is altered.
+
+
+---
+
+## SILMA 3.7 cleanup and measurement gate — 2026-11-30
+
+A temporary push workflow is permitted only when both creation and cleanup are demonstrably supported. Before any inference, the exact branch/ref deletion path and workflow-file removal path must be known. After execution, verify the deleted branch/ref and workflow return HTTP 404. If the approved GitHub operation set cannot delete a branch/ref, do not create the temporary branch or workflow; do not expand permissions to work around the gap.
+
+The PR #31 adapter tests establish schema conversion, chunk ordering, ALIF byte parity, fixed persona mapping, reference-manifest validation and checkpoint logic under tests. They are not live inference measurements. Until a 12-segment trial completes with verified SILMA/Vocos weights and PCM references in each shard, shard wall time, cache behavior, resume behavior, deterministic output parity and any 48-segment serial/parallel estimate remain UNKNOWN.
+
+PR #31 merged at `a8fdaf72831ee17e484c123973c5cd13d1c53918`. Its final PR head passed 141 tests, Ruff and Actionlint on 8 workflows; direct Unit/Syntax and preflight job logs each had zero Arabic codepoints. Post-merge main CI status must be recorded only when a main-run/check result is directly available; PR checks alone do not prove a distinct post-merge main run.
