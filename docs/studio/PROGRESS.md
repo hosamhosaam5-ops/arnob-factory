@@ -251,3 +251,22 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Reference-mix job 46314019551 uploaded Artifact 15330763997. Voice-only: -20.2 LUFS-I, peak 0.99038696 (FAIL <0.95), longest internal silence 0.444875 s (PASS <0.5). Requested gain +4.2 dB would predict peak 1.60621957, so applied gain was 0 dB.
 - Mixed CC0 sidechain track: -20.3 LUFS-I, peak 0.71008301, duration delta 0.000 s. Mixed peak alone passes, but source voice peak does not; overall source-and-mix peak readiness remains FAIL. No limiter, voice compression or trimming used.
 - Seed cache helper verifies content-addressed successful WAV/MP3 files but is not yet integrated into the SILMA generator; this remains open for Part 3.7/DevOps integration.
+
+
+---
+
+# الجزء 3 — DevOps (تحديث 2026-11-30)
+
+- أُعيدت قراءة main بعد دمج الصوت وقبل هذه المجموعة: 2579c4cb890c0a3431b3063b2b5249fc568afd7b.
+- PR #22 الخاص بحراسة Workflows دُمج Squash من الرأس 4cc6aa952626a6eae6002f27e22323b5b8525476d إلى a13fb05b3baaa5fd56520ee8f11b48ecba94d455.
+- المدقق scripts/studio/workflow_policy.py يفحص جميع Workflows الثمانية مقابل studio/free-services.json: allowlist للإجراءات والـrunners، permissions صريحة بلا write، منع schedule، ومنع المحارف العربية في ملفات Workflow. الاختبار السلبي يغطي صيغتي uses:، بما فيها صيغة القائمة - uses:.
+- بوابات PR #22 النهائية: run #146 = نجاح (114 اختباراً، Ruff بلا تشخيصات، py_compile، Node/Bash/YAML، Actionlint=8)؛ run #61 preflight = نجاح؛ نتيجة المدقق PASS workflows=8؛ سجلات الوظائف النهائية = 0 محرف عربي. فشل تشغيل أولي واحد كشف عيباً في regex للمدقق، ثم أصلح واختُبر على الرأس الجديد؛ لم تُخفّف أي بوابة.
+- فحص main بعد الدمج run #147 (ID 46352590695) = نجاح.
+- PR #21 للرندر/الشظايا بقي مفتوحاً؛ لم تُنفّذ مقارنة serial/parallel أو cache/resume. محاولته الأولى توقفت قبل التجربة عند Ruff E402 وتنزيل artifact بسبب expressions مهروبة حرفياً في Workflow. تُعالج هذه العيوب بعد مجموعة الجودة وبوابات بصمات الأوزان والمراجع؛ لا يُعاد تشغيل التجربة قبل ذلك.
+
+## الجودة والمراقبة — تحديث 2026-11-30
+
+- اختبار الصوت الخام قبل المزج موجود ضمن tests/test_audio_engineer.py: فجوة اصطناعية 0.6 ثانية تفشل على الصوت الخام حتى عندما يخفض الموسيقى قياس الفجوة في المكس إلى أقل من 0.5 ثانية؛ قيمة voiceOnlySilencePass لا تُستبدل بنتيجة المكس.
+- القياس الثابت من Run 8: ذروة الصوت الخام 0.99038696 = FAIL مقابل <0.95؛ أطول هدوء داخلي 0.444875s = PASS مقابل <0.5s. الذروة في المكس 0.71008301 لا تجعل المصدر جاهزاً؛ الجاهزية الإجمالية FAIL، والكسب المطبق 0dB.
+- حدود الفيديو/الصوت لم تتغير: صمت الفيديو 0.5s، فارق مدة A/V = 0.15s، كاشف -50dB، وبذرة SILMA أقل من 0.45s وذروة أقل من 0.95.
+- ملخص Actions المحدث في docs/studio/METRICS.md: 269 تشغيلًا فريداً عبر 22 Workflow؛ 144 نجاحاً، 112 فشلاً، 13 إلغاءً؛ 571.24 دقيقة زمن جدار تراكمي للتشغيلات المكتملة (ليس billable minutes). Workflow الإنتاج 432215617 بقي عند 8 تشغيلات.
