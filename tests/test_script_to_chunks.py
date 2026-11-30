@@ -44,6 +44,19 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
         source, digest = self.load(source_path)
         fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
         self.assertEqual(fixture["sourceBlobSha"], "49553cc0215afabcb6ac39b1d0fff2537d860709")
+
+    def test_alif_regression_fingerprint_tracks_current_generator_input(self):
+        source_path = ROOT / "assets" / "episodes" / "letter-alif.json"
+        raw = source_path.read_bytes()
+        source = json.loads(raw.decode("utf-8"))
+        fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
+        git_blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
+        self.assertEqual(fixture["sourcePath"], "assets/episodes/letter-alif.json")
+        self.assertEqual(fixture["sourceBlobSha"], git_blob)
+        input_sha256 = hashlib.sha256(raw).hexdigest()
+        generated = adapter.adapt_script(source, input_sha256)
+        self.assertEqual(generated["source"]["inputSha256"], input_sha256)
+        self.assertEqual(generated["chunks"], source["chunks"])
         self.assertEqual(len(source["chunks"]), 8)
         self.assertEqual(
             set(source["chunks"][0]),
