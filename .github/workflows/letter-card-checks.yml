@@ -99,7 +99,8 @@ jobs:
             .github/workflows/letter-card-checks.yml \
             .github/workflows/letter-card-pipeline.yml \
             .github/workflows/unified-episode-pipeline.yml \
-            .github/workflows/unified-episode-validation.yml
+            .github/workflows/unified-episode-validation.yml \
+            .github/workflows/_cleanup-tmp-branches.yml
       - name: Install pinned actionlint and lint every GitHub Actions workflow
         shell: bash
         run: |

@@ -31,6 +31,31 @@ def workflow_files(root: Path) -> list[Path]:
     return sorted({*folder.glob("*.yml"), *folder.glob("*.yaml")})
 
 
+def _cleanup_write_exception_is_valid(path: Path, content: str) -> bool:
+    if path.name != "_cleanup-tmp-branches.yml":
+        return False
+    if len(re.findall(r"^permissions:\s*$", content, re.MULTILINE)) != 1:
+        return False
+    expected_permissions = "permissions:\n  contents: write\n  pull-requests: read\n"
+    if expected_permissions not in content:
+        return False
+    event_match = re.search(
+        r"(?ms)^on:\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\s*$|\Z)",
+        content,
+    )
+    if event_match is None:
+        return False
+    event_block = event_match.group(1)
+    if re.findall(r"^  ([A-Za-z_][A-Za-z0-9_-]*):", event_block, re.MULTILINE) != [
+        "workflow_dispatch", "push"
+    ]:
+        return False
+    return re.search(
+        r"(?m)^    branches:\s*\n      - cleanup/\*\*\s*$",
+        event_block,
+    ) is not None
+
+
 def validate(root: Path) -> list[str]:
     policy = load_policy(root)
     actions = set(policy["allowedActions"])
@@ -48,7 +73,7 @@ def validate(root: Path) -> list[str]:
             errors.append(f"workflow_contains_arabic:{relative}")
         if not re.search(r"^permissions:\s*$", content, re.MULTILINE):
             errors.append(f"missing_explicit_permissions:{relative}")
-        if WRITE_PERMISSION.search(content):
+        if WRITE_PERMISSION.search(content) and not _cleanup_write_exception_is_valid(path, content):
             errors.append(f"write_permission_forbidden:{relative}")
         if SCHEDULE.search(content):
             errors.append(f"scheduled_workflow_forbidden:{relative}")

@@ -10,7 +10,7 @@ from scripts.studio.workflow_policy import validate
 
 
 class WorkflowPolicyTests(unittest.TestCase):
-    def make_root(self, workflow: str) -> Path:
+    def make_root(self, workflow: str, filename: str = "sample.yml") -> Path:
         self.temp = tempfile.TemporaryDirectory()
         root = Path(self.temp.name)
         (root / "studio").mkdir()
@@ -23,7 +23,7 @@ class WorkflowPolicyTests(unittest.TestCase):
             }),
             encoding="utf-8",
         )
-        (root / ".github" / "workflows" / "sample.yml").write_text(workflow, encoding="utf-8")
+        (root / ".github" / "workflows" / filename).write_text(workflow, encoding="utf-8")
         return root
 
     def tearDown(self) -> None:
@@ -67,6 +67,45 @@ class WorkflowPolicyTests(unittest.TestCase):
             "jobs:\n  test:\n    runs-on: macos-latest\n"
         )
         self.assertIn("runner_not_allowlisted:.github/workflows/sample.yml", validate(root))
+
+    def test_cleanup_write_exception_is_scoped_to_one_workflow_and_branch_glob(self):
+        workflow = (
+            "name: cleanup\n"
+            "on:\n"
+            "  workflow_dispatch:\n"
+            "  push:\n"
+            "    branches:\n"
+            "      - cleanup/**\n"
+            "permissions:\n"
+            "  contents: write\n"
+            "  pull-requests: read\n"
+            "jobs:\n"
+            "  cleanup:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "_cleanup-tmp-branches.yml")
+        self.assertEqual(validate(root), [])
+
+    def test_cleanup_write_exception_rejects_other_push_branches(self):
+        workflow = (
+            "name: cleanup\n"
+            "on:\n"
+            "  workflow_dispatch:\n"
+            "  push:\n"
+            "    branches:\n"
+            "      - main\n"
+            "permissions:\n"
+            "  contents: write\n"
+            "  pull-requests: read\n"
+            "jobs:\n"
+            "  cleanup:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "_cleanup-tmp-branches.yml")
+        self.assertIn(
+            "write_permission_forbidden:.github/workflows/_cleanup-tmp-branches.yml",
+            validate(root),
+        )
 
     def test_repository_policy_cli_output_is_ascii(self):
         root = Path(__file__).resolve().parents[1]
