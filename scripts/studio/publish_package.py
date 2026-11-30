@@ -97,10 +97,9 @@ def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dic
         "SILMA TTS source code",
         "SILMA model weights",
         "Vocos model weights",
-        "eSpeak NG",
         "Noto Arabic font family",
-        "FFmpeg system binary",
-        "librsvg / rsvg-convert",
+        "whisper.cpp source",
+        "whisper.cpp multilingual Tiny model",
     }
     selected = [item for item in entries if item.get("name") in required_names]
     by_name = {item.get("name"): item for item in selected}
@@ -111,6 +110,20 @@ def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dic
             errors.append({"code": "P301", "asset": name})
     licenses = []
     attributions = []
+    toolchain = []
+    for item in entries:
+        if item.get("name") not in {
+            "FFmpeg system binary", "librsvg / rsvg-convert", "Pillow", "eSpeak NG"
+        }:
+            continue
+        source = item.get("source")
+        toolchain.append({
+            "name": str(item.get("name")),
+            "license": str(item.get("license")),
+            "sourceUrl": source if isinstance(source, str) and source.startswith("https://") else REPOSITORY_URL,
+            "separateExecutable": item.get("name") in {"FFmpeg system binary", "librsvg / rsvg-convert", "eSpeak NG"},
+            "readDate": item.get("readDate", READ_DATE),
+        })
     for item in selected:
         source = item.get("source")
         if not isinstance(source, str) or not source.startswith("https://"):
@@ -132,7 +145,7 @@ def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dic
                 "sourceUrl": source,
                 "licenseUrl": item.get("licenseUrl", ""),
             })
-    return licenses, attributions + errors
+    return licenses, attributions + errors, toolchain
 
 
 def acknowledgment_rows() -> list[dict[str, str]]:
@@ -270,7 +283,7 @@ def build_package(
     srt_path.write_text(srt, encoding="utf-8")
     thumbnail_path = output_dir / "thumbnail.jpg"
     make_thumbnail(render_report_path.parent, thumbnail_path)
-    licenses, attribution_or_errors = resolve_licenses(license_file)
+    licenses, attribution_or_errors, toolchain = resolve_licenses(license_file)
     attribution_errors = [row for row in attribution_or_errors if row.get("code")]
     attributions = [row for row in attribution_or_errors if not row.get("code")]
     if attribution_errors:
@@ -306,6 +319,7 @@ def build_package(
         },
         "licenses": licenses,
         "attributions": attributions,
+        "toolchain": toolchain,
         "platformAcknowledgments": acknowledgment_rows(),
         "audienceReview": "owner-review-required",
         "aiDisclosureReview": "owner-review-required",
