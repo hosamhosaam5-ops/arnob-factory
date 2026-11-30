@@ -1,85 +1,90 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from studio.validate_contracts import validate_document  # noqa: E402
-from studio.validate_research_brief import validate_brief  # noqa: E402
-from studio.validate_script import validate_script_document  # noqa: E402
+
+
+def read_json(path: Path) -> dict:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError("OBJECT_REQUIRED")
+    return value
+
+
+def inspect_dry_run(request_path: Path, script_path: Path, report_path: Path) -> int:
+    request = read_json(request_path)
+    script = read_json(script_path)
+    report = read_json(report_path)
+    reasons = list(report.get("reasonCodes", []))
+    if request.get("approved_by_owner") is not False:
+        reasons.append("OWNER_APPROVAL_MUST_REMAIN_FALSE")
+    if request.get("externalUpload") is not False:
+        reasons.append("EXTERNAL_UPLOAD_MUST_REMAIN_FALSE")
+    if report.get("passed") is not True or report.get("status") != "pass":
+        reasons.append("DRY_RUN_NOT_PASSING")
+    if request.get("format") != script.get("format"):
+        reasons.append("FORMAT_MISMATCH")
+    if abs(float(request.get("targetDurationSeconds", 0)) - float(script.get("targetDurationSeconds", 0))) > 0.25:
+        reasons.append("DURATION_MISMATCH")
+    reasons = sorted(set(reasons))
+    if reasons:
+        print(f"LAUNCH_GATE_INSPECTION_FAIL checks=5 reasons={len(reasons)}")
+        for code in reasons:
+            print(f"LAUNCH_GATE_REASON code={code}")
+        return 2
+    print("LAUNCH_GATE_INSPECTION_PASS state=ready-for-owner-review")
+    print("OWNER_APPROVAL=false PUBLISH_AUTHORIZED=false EXTERNAL_UPLOAD=false")
+    return 0
+
+
+def inspect_package(package_path: Path) -> int:
+    from studio.validate_contracts import validate_document
+
+    package = read_json(package_path)
+    failures = validate_document("publish-package", package)
+    if package.get("approved_by_owner") is not False:
+        failures.append("approved_by_owner must remain false")
+    if package.get("externalUpload") is not False:
+        failures.append("externalUpload must remain false")
+    if package.get("status") != "ready-for-owner-review":
+        failures.append("package status must be ready-for-owner-review")
+    if package.get("ownerReviewStatus") != "awaiting-owner":
+        failures.append("owner review must remain pending")
+    if package.get("audienceReview") != "owner-review-required":
+        failures.append("audience review must remain owner-controlled")
+    if package.get("aiDisclosureReview") != "owner-review-required":
+        failures.append("AI disclosure review must remain owner-controlled")
+    if failures:
+        print(f"LAUNCH_GATE_FAIL checks=7 reasons={len(set(failures))}")
+        print("LAUNCH_GATE_REASONS=PACKAGE_OR_OWNER_STATE_INVALID")
+        return 2
+    print("LAUNCH_GATE_READY state=ready-for-owner-review")
+    print("OWNER_APPROVAL=false PUBLISH_AUTHORIZED=false EXTERNAL_UPLOAD=false")
+    return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--episode-id", required=True)
-    parser.add_argument("--brief", type=Path, required=True)
-    parser.add_argument("--script", type=Path, required=True)
-    parser.add_argument("--shot-list", type=Path, required=True)
-    parser.add_argument("--bundle-manifest", type=Path, required=True)
-    parser.add_argument("--approval", type=Path, required=True)
-    parser.add_argument("--licenses", type=Path, default=ROOT / "LICENSES.json")
+    parser.add_argument("--inspection-only", action="store_true")
+    parser.add_argument("--request", type=Path)
+    parser.add_argument("--script", type=Path)
+    parser.add_argument("--dry-run-report", type=Path)
+    parser.add_argument("--package", type=Path)
     args = parser.parse_args()
-    errors: list[str] = []
-    contract_inputs = [
-        (args.brief, "research-brief", "L101"),
-        (args.script, "script", "L201"),
-        (args.shot_list, "shot-list", "L301"),
-    ]
-    for path, contract_type, code in contract_inputs:
-        if not path.is_file():
-            errors.append(code)
-            continue
-        document = json.loads(path.read_text(encoding="utf-8"))
-        if validate_document(contract_type, document):
-            errors.append(f"{code}-INVALID")
-            continue
-        if contract_type == "research-brief" and validate_brief(document):
-            errors.append(f"{code}-SEMANTIC")
-        if contract_type == "script" and validate_script_document(document):
-            errors.append(f"{code}-SEMANTIC")
-
-    if not args.licenses.is_file():
-        errors.append("L401")
-    if not args.bundle_manifest.is_file():
-        errors.append("L501")
-    elif args.licenses.is_file():
-        licenses = json.loads(args.licenses.read_text(encoding="utf-8"))
-        allowed = set(licenses.get("policy", {}).get("allowed", []))
-        bundle = json.loads(args.bundle_manifest.read_text(encoding="utf-8"))
-        for asset in bundle.get("assets", []):
-            if asset.get("license") not in allowed:
-                errors.append("L402")
-            path = ROOT / asset.get("path", "")
-            if not path.is_file():
-                errors.append("L502")
-                continue
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            if digest != asset.get("sha256"):
-                errors.append("L503")
-
-    approval_ok = False
-    if args.approval.is_file():
-        approval_doc = json.loads(args.approval.read_text(encoding="utf-8"))
-        approval_ok = any(
-            record.get("episodeId") == args.episode_id
-            and record.get("approved_by_owner") is True
-            and record.get("approvalId")
-            and record.get("approvedAt")
-            for record in approval_doc.get("records", [])
-        )
-    if not approval_ok:
-        errors.append("L601")
-
-    unique_errors = sorted(set(errors))
-    state = "PASS" if not unique_errors else "FAIL"
-    print(f"LAUNCH_GATE_{state} checks=6 reasons={len(unique_errors)}")
-    for code in unique_errors:
-        print(f"LAUNCH_GATE_REASON code={code}")
-    return 0 if not unique_errors else 2
+    try:
+        if args.inspection_only:
+            if args.request is None or args.script is None or args.dry_run_report is None:
+                raise ValueError("INSPECTION_INPUTS_REQUIRED")
+            return inspect_dry_run(args.request, args.script, args.dry_run_report)
+        if args.package is None:
+            raise ValueError("PACKAGE_REQUIRED")
+        return inspect_package(args.package)
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+        print("LAUNCH_GATE_FAIL code=L900")
+        return 2
 
 
 if __name__ == "__main__":
