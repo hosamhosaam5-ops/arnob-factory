@@ -53,3 +53,15 @@ Method A and NFE 16 are used. Reject output contains ASCII numeric reason codes 
 ## CI
 
 The repository unit workflow already runs \`python -m unittest discover -s tests -v\`; this includes adapter parity, 24-segment conversion, generator preflight, shard authorization, checkpoint restoration, reference-manifest rebuilding and ASCII-only rejections. These tests do not load weights or invoke SILMA.
+
+
+---
+
+## PR #31 CI and ALIF identity verification — 2026-11-30
+
+- Final tested PR head: `5237e0539b669d574c09ce5e0aa3e5d7c91363d5`; squash commit: `a8fdaf72831ee17e484c123973c5cd13d1c53918`.
+- Unit/Syntax run `46495901169` / job `142120622055`: 141 tests, Ruff diagnostics 0, Actionlint v1.7.12 across 8 workflows, 0 Arabic codepoints in the complete fetched job log.
+- Unified preflight run `46495901190` / job `142120652086`: success, synthetic no-inference dry run success, 0 Arabic codepoints in the complete fetched job log.
+- The ALIF regression test calculates the Git blob SHA-1 from the current `assets/episodes/letter-alif.json` bytes and compares it to the fixture's `sourceBlobSha` (`49553cc0215afabcb6ac39b1d0fff2537d860709`). It also verifies the adapter's SHA-256 `source.inputSha256` from those same source bytes and checks exact legacy `chunks` pass-through.
+- Historical Release `alif-episode-v1/manifest.json` SHA-256 is `4f43a2815606e2ae9066f29f855b37cbcf1d563cf2eba02c3e4b7894eb378d14`. Keep it distinct from the current source Git blob SHA-1 and runtime input SHA-256.
+- The Release hash is historical evidence only; it must not be used as the current generator source fingerprint.
