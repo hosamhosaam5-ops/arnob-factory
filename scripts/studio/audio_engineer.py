@@ -18,6 +18,24 @@ TARGET_LUFS_INTERNAL = -16.0
 MUSIC_GAIN_DB = -26.0
 RATE = 48000
 
+PEAK_EXCEPTION_FILE = Path(__file__).resolve().parents[2] / "studio" / "audio-peak-exceptions.json"
+
+
+def peak_exception_for_episode(episode_id, exceptions_path=PEAK_EXCEPTION_FILE):
+    if not episode_id:
+        return None
+    data = json.loads(Path(exceptions_path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(data.get("exceptions"), list):
+        raise ValueError("invalid_peak_exception_registry")
+    for entry in data["exceptions"]:
+        if not isinstance(entry, dict) or set(entry) != {"episodeId", "date", "name", "ownerAcknowledgment"}:
+            raise ValueError("invalid_peak_exception_entry")
+        if any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in ("episodeId", "date", "name", "ownerAcknowledgment")):
+            raise ValueError("invalid_peak_exception_entry")
+        if entry["episodeId"] == episode_id:
+            return {"episodeId": entry["episodeId"], "date": entry["date"], "name": entry["name"]}
+    return None
+
 
 def run(args, timeout=300):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=True)
@@ -141,7 +159,7 @@ def mix_audio(voice, music, output, total, voice_gain_db=0.0):
 
 
 def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS_INTERNAL,
-                        expected_music_sha256=None):
+                        expected_music_sha256=None, episode_id=None):
     voice, music, video = Path(voice), Path(music), Path(video)
     for item in (voice, music, video):
         if not item.is_file() or item.stat().st_size == 0:
@@ -158,6 +176,8 @@ def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS
     mix_audio(voice, music, mixed, video_duration, gain["appliedGainDb"])
     after = inspect_voice(mixed)
     delta = abs(video_duration - after["durationSeconds"])
+    peak_exception = peak_exception_for_episode(episode_id)
+    voice_peak_pass = before["peakAmplitude"] < PEAK_LIMIT
     report = {
         "schemaVersion": 1, "measurementOnly": True,
         "sourceVoiceSha256": sha(voice), "sourceMusicSha256": music_sha,
@@ -168,10 +188,12 @@ def build_reference_mix(voice, music, video, output_dir, target_lufs=TARGET_LUFS
         "avDurationDifferenceSeconds": round(delta, 6), "avDurationLimitSeconds": .15,
         "avDurationPass": delta <= .15,
         "peakLimitAmplitudeExclusive": PEAK_LIMIT,
-        "voicePeakPass": before["peakAmplitude"] < PEAK_LIMIT,
+        "voicePeakPass": voice_peak_pass,
+        "voicePeakExceptionApplied": peak_exception,
+        "voicePeakAcceptedForEpisode": voice_peak_pass or peak_exception is not None,
         "mixedPeakPass": after["peakAmplitude"] < PEAK_LIMIT,
         "overallPeakPass": (
-            before["peakAmplitude"] < PEAK_LIMIT
+            (voice_peak_pass or peak_exception is not None)
             and after["peakAmplitude"] < PEAK_LIMIT
         ),
         "voiceOnlySilencePass": before["voiceOnlySilencePass"],
@@ -191,10 +213,11 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--target-lufs", type=float, default=TARGET_LUFS_INTERNAL)
     parser.add_argument("--expected-music-sha256")
+    parser.add_argument("--episode-id")
     args = parser.parse_args()
     try:
         data = build_reference_mix(args.voice, args.music, args.video, args.output_dir,
-                                   args.target_lufs, args.expected_music_sha256)
+                                   args.target_lufs, args.expected_music_sha256, args.episode_id)
         summary = {
             "voice_lufs_before": data["voiceOnlyBeforeMix"]["integratedLufs"],
             "requested_gain_db": data["gainDecision"]["requestedGainDb"],
