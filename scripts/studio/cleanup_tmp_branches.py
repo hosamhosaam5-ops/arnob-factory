@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Delete only stale tmp/** and run/** refs that have no open pull request."""
+"""Delete only tmp/** and run/** branches created over one hour ago without an open PR."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 MINIMUM_AGE_SECONDS = 3600
@@ -20,11 +20,34 @@ class CleanupError(RuntimeError):
 
 def _parse_time(value: str) -> datetime:
     if not isinstance(value, str):
-        raise ValueError("invalid_commit_time")
+        raise ValueError("invalid_branch_creation_time")
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
-        raise ValueError("naive_commit_time")
+        raise ValueError("naive_branch_creation_time")
     return parsed.astimezone(timezone.utc)
+
+
+def branch_creation_times(events: list[dict[str, Any]]) -> dict[str, str]:
+    created: dict[str, str] = {}
+    for event in events:
+        if not isinstance(event, dict) or event.get("type") != "CreateEvent":
+            continue
+        payload = event.get("payload")
+        if not isinstance(payload, dict) or payload.get("ref_type") != "branch":
+            continue
+        name, timestamp = payload.get("ref"), event.get("created_at")
+        if not isinstance(name, str) or not name.startswith(TARGET_PREFIXES):
+            continue
+        if not isinstance(timestamp, str):
+            continue
+        try:
+            current = _parse_time(timestamp)
+            previous = _parse_time(created[name]) if name in created else None
+        except ValueError:
+            continue
+        if previous is None or current > previous:
+            created[name] = timestamp
+    return created
 
 
 def select_stale_branches(
@@ -39,13 +62,13 @@ def select_stale_branches(
     selected: list[tuple[str, int]] = []
     for item in branches:
         name = item.get("name")
-        committed_at = item.get("commitDate")
+        created_at = item.get("createdAt")
         if not isinstance(name, str) or not name.startswith(TARGET_PREFIXES):
             continue
         if name in open_pr_heads:
             continue
         try:
-            created = _parse_time(committed_at)
+            created = _parse_time(created_at)
         except (TypeError, ValueError):
             continue
         age_seconds = int((current - created).total_seconds())
@@ -79,8 +102,7 @@ def _gh_json(endpoint: str, *, paginate: bool = False) -> Any:
 
 
 def _gh_delete_and_verify(repository: str, branch: str) -> None:
-    encoded_branch = branch
-    delete_endpoint = f"repos/{repository}/git/refs/heads/{encoded_branch}"
+    delete_endpoint = f"repos/{repository}/git/refs/heads/{branch}"
     deleted = subprocess.run(
         ["gh", "api", "-X", "DELETE", delete_endpoint],
         capture_output=True,
@@ -90,7 +112,7 @@ def _gh_delete_and_verify(repository: str, branch: str) -> None:
     if deleted.returncode != 0:
         raise CleanupError("GH_API_DELETE_FAILED")
 
-    verify_endpoint = f"repos/{repository}/git/ref/heads/{encoded_branch}"
+    verify_endpoint = f"repos/{repository}/git/ref/heads/{branch}"
     verified = subprocess.run(
         ["gh", "api", "--include", verify_endpoint],
         capture_output=True,
@@ -98,7 +120,7 @@ def _gh_delete_and_verify(repository: str, branch: str) -> None:
         check=False,
     )
     response = verified.stdout + "\n" + verified.stderr
-    if verified.returncode == 0 or re.search(r"HTTP/[0-9.]+ 404(?:\\s|$)", response) is None:
+    if verified.returncode == 0 or re.search(r"HTTP/[0-9.]+ 404(?:\s|$)", response) is None:
         raise CleanupError("GH_API_DELETE_NOT_VERIFIED_404")
 
     printable = json.dumps(branch, ensure_ascii=True, separators=(",", ":"))
@@ -114,12 +136,10 @@ def run(repository: str, now: datetime | None = None) -> int:
         paginate=True,
     )
     candidates = [
-        item for item in raw_branches
+        item["name"] for item in raw_branches
         if isinstance(item, dict)
         and isinstance(item.get("name"), str)
         and item["name"].startswith(TARGET_PREFIXES)
-        and isinstance(item.get("commit"), dict)
-        and isinstance(item["commit"].get("sha"), str)
     ]
 
     open_prs = _gh_json(
@@ -132,18 +152,15 @@ def run(repository: str, now: datetime | None = None) -> int:
         if isinstance(item, dict) and isinstance(item.get("head"), dict)
     }
 
-    enriched: list[dict[str, Any]] = []
-    for item in candidates:
-        name = item["name"]
-        if name in open_heads:
-            continue
-        sha = item["commit"]["sha"]
-        commit = _gh_json(f"repos/{repository}/commits/{sha}")
-        try:
-            commit_date = commit["commit"]["committer"]["date"]
-        except (KeyError, TypeError):
-            continue
-        enriched.append({"name": name, "commitDate": commit_date})
+    events = _gh_json(
+        f"repos/{repository}/events?per_page=100",
+        paginate=True,
+    )
+    creation_times = branch_creation_times(events)
+    enriched = [
+        {"name": name, "createdAt": creation_times[name]}
+        for name in candidates if name in creation_times
+    ]
 
     selected = select_stale_branches(
         enriched,
@@ -152,7 +169,8 @@ def run(repository: str, now: datetime | None = None) -> int:
     )
     print(
         f"CLEANUP_SCAN branches={len(raw_branches)} "
-        f"candidates={len(candidates)} selected={len(selected)}"
+        f"candidates={len(candidates)} creation_events={len(enriched)} "
+        f"selected={len(selected)}"
     )
     for name, age_seconds in selected:
         _gh_delete_and_verify(repository, name)
