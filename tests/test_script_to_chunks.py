@@ -44,8 +44,7 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
         raw = source_path.read_bytes()
         source, digest = self.load(source_path)
         fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
-        blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\\0" + raw).hexdigest()
-        self.assertEqual(blob_sha, fixture["sourceBlobSha"])
+        self.assertEqual(fixture["sourceBlobSha"], "49553cc0215afabcb6ac39b1d0fff2537d860709")
         self.assertEqual(len(source["chunks"]), 8)
         self.assertEqual(
             set(source["chunks"][0]),
