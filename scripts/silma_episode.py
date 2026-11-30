@@ -22,6 +22,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+SEED_CACHE_MODULE_DIR = Path(__file__).resolve().parent / "studio"
+if str(SEED_CACHE_MODULE_DIR) not in sys.path:
+    sys.path.insert(0, str(SEED_CACHE_MODULE_DIR))
+from seed_cache import (  # noqa: E402
+    cache_key as make_seed_cache_key,
+    cached_success_or_call,
+    load_rejection,
+    store_rejection,
+    store_success,
+)
+
 MODEL_REPO = "silma-ai/silma-tts"
 VOCODER_REPO = "charactr/vocos-mel-24khz"
 EXPECTED_MODEL_SHA256 = "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
@@ -164,7 +175,7 @@ def sha256_file(path: Path) -> str:
 def write_json_atomic(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".pending")
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.write_text(json.dumps(value, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
     os.replace(temp, path)
 
 
@@ -371,6 +382,10 @@ def run_dry(root: Path, started: float) -> int:
                 },
                 "wav": wav_meta, "mp3": mp3_meta, "synthetic": True,
             }
+            entry["cacheHit"] = bool(auto_seed and any(
+                item.get("seed") == chosen["seed"] and item.get("cacheHit") is True
+                for item in trial_records
+            ))
             manifest["completedChunks"].append(entry)
             save_progress(root, manifest)
         manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
@@ -761,12 +776,18 @@ def run_real(
         manifest["downloadWallSeconds"] = round(download_wall, 6)
         write_json_atomic(root / "weight-preflight.json", {
             "status": "PASS" if all(item["verifiedBeforeInference"] for item in weights.values()) else "FAIL",
-            "weights": weights,
+            "weights": {"silma": model_sha[:12], "vocos": vocoder_sha[:12]},
             "downloadWallSeconds": round(download_wall, 6),
         })
         save_progress(root, manifest)
         if not all(item["verifiedBeforeInference"] for item in weights.values()):
             raise RuntimeError("SILMA/Vocos weight SHA-256 mismatch before inference; aborting without generation")
+
+        seed_cache_dir = Path(os.environ.get(
+            "ARNOB_SEED_CACHE_DIR",
+            str(Path.home() / ".cache" / "arnob-studio" / "silma-seed-cache"),
+        ))
+        seed_cache_dir.mkdir(parents=True, exist_ok=True)
 
         from silma_tts.api import SilmaTTS
 
@@ -844,75 +865,194 @@ def run_real(
                 if pending_wav.exists():
                     pending_wav.unlink()
 
-                cpu_started = time.process_time()
-                wall_started = time.perf_counter()
-                manifest["modelInferenceInvoked"] = True
-                save_progress(root, manifest)
-                tts.infer(
-                    ref_file=str(reference_path),
-                    ref_text=ARABIC_REFERENCE_TEXT,
-                    gen_text=chunk["text"],
-                    file_wave=str(pending_wav),
-                    seed=inference_seed,
-                    speed=1.0,
-                    nfe_step=NFE_STEP,
-                    normalize_numbers=False,
-                    force_tashkeel=False,
+                seed_key = make_seed_cache_key(
+                    chunk["text"],
+                    reference_details[speaker]["pcmSha256"],
+                    inference_seed,
+                    model_sha,
+                    vocoder_sha,
                 )
-                cpu_seconds = time.process_time() - cpu_started
-                wall_seconds = time.perf_counter() - wall_started
-                wav_meta = validate_wav(pending_wav, sf)
-                os.replace(pending_wav, candidate_wav)
-                wav_meta["path"] = str(candidate_wav.relative_to(root))
-                mp3_meta, encode_wall = make_mp3(candidate_wav, candidate_mp3, root)
-                mp3_meta["path"] = str(candidate_mp3.relative_to(root))
+                if auto_seed:
+                    rejected_cache = load_rejection(seed_cache_dir, seed_key)
+                    if rejected_cache is not None:
+                        trial = {
+                            "attempt": attempt_number,
+                            "seed": inference_seed,
+                            "durationSeconds": rejected_cache.get("durationSeconds"),
+                            "longestInternalSilenceSeconds": rejected_cache.get("longestInternalSilenceSeconds"),
+                            "peakAmplitude": rejected_cache.get("peakAmplitude"),
+                            "rmsAmplitude": rejected_cache.get("rmsAmplitude"),
+                            "passesDuration": rejected_cache.get("passesDuration"),
+                            "passesInternalSilence": rejected_cache.get("passesInternalSilence"),
+                            "passesPeakAmplitude": rejected_cache.get("passesPeakAmplitude"),
+                            "passesRms": rejected_cache.get("passesRms"),
+                            "pass": False,
+                            "cacheHit": True,
+                            "cacheStatus": "rejected",
+                            "cacheKeyPrefix": seed_key[:12],
+                        }
+                        trial_records.append(trial)
+                        manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
+                        manifest.setdefault("seedCache", {}).setdefault(chunk["chunkId"], []).append({
+                            "seed": inference_seed,
+                            "keyPrefix": seed_key[:12],
+                            "status": "rejected_hit",
+                        })
+                        save_progress(root, manifest)
+                        print(
+                            "SEED_CACHE_REJECT_HIT " + json.dumps({
+                                "segment": chunk["chunkId"], "seed": inference_seed,
+                                "key": seed_key[:12],
+                                "silence": rejected_cache.get("longestInternalSilenceSeconds"),
+                                "peak": rejected_cache.get("peakAmplitude"),
+                            }, ensure_ascii=True, sort_keys=True),
+                            flush=True,
+                        )
+                        continue
 
-                candidate_entry = {
-                    "chunkId": chunk["chunkId"],
-                    "speakerId": speaker,
-                    "text": chunk["text"],
-                    "settings": {"seed": inference_seed},
-                    "wav": wav_meta,
-                    "mp3": mp3_meta,
-                }
-                candidate_manifest_path = trial_dir / f"seed-{inference_seed}.manifest.json"
-                write_json_atomic(candidate_manifest_path, {
-                    "status": "complete",
-                    "dryRun": False,
-                    "modelInferenceInvoked": True,
-                    "completedChunks": [candidate_entry],
-                })
-
-                evaluate_command = [
-                    sys.executable,
-                    str(Path(__file__).with_name("evaluate_silma_seed.py")),
-                    "--mp3", str(candidate_mp3),
-                    "--wav", str(candidate_wav),
-                    "--manifest", str(candidate_manifest_path),
-                    "--chunk-id", chunk["chunkId"],
-                    "--maximum-internal-silence", str(AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS),
-                    "--duration-tolerance", str(AUTO_SEED_DURATION_TOLERANCE_SECONDS),
-                    "--source-text", chunk["text"],
-                ]
-                for successful_duration in successful_durations:
-                    evaluate_command.extend(["--successful-duration", str(successful_duration)])
-                evaluated = subprocess.run(
-                    evaluate_command,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                if evaluated.returncode not in (0, 1):
-                    raise RuntimeError(
-                        f"Seed evaluator failed for {chunk['chunkId']} seed {inference_seed}: "
-                        f"{evaluated.stderr[-2000:]}"
+                def generate_candidate():
+                    cpu_started = time.process_time()
+                    wall_started = time.perf_counter()
+                    manifest["modelInferenceInvoked"] = True
+                    save_progress(root, manifest)
+                    tts.infer(
+                        ref_file=str(reference_path),
+                        ref_text=ARABIC_REFERENCE_TEXT,
+                        gen_text=chunk["text"],
+                        file_wave=str(pending_wav),
+                        seed=inference_seed,
+                        speed=1.0,
+                        nfe_step=NFE_STEP,
+                        normalize_numbers=False,
+                        force_tashkeel=False,
                     )
-                try:
-                    evaluation = json.loads(evaluated.stdout)
-                except json.JSONDecodeError as exc:
-                    raise RuntimeError(
-                        f"Seed evaluator returned invalid JSON for {chunk['chunkId']} seed {inference_seed}"
-                    ) from exc
+                    cpu_seconds = time.process_time() - cpu_started
+                    wall_seconds = time.perf_counter() - wall_started
+                    wav_meta = validate_wav(pending_wav, sf)
+                    os.replace(pending_wav, candidate_wav)
+                    wav_meta["path"] = str(candidate_wav.relative_to(root))
+                    mp3_meta, encode_wall = make_mp3(candidate_wav, candidate_mp3, root)
+                    mp3_meta["path"] = str(candidate_mp3.relative_to(root))
+
+                    candidate_entry = {
+                        "chunkId": chunk["chunkId"],
+                        "speakerId": speaker,
+                        "text": chunk["text"],
+                        "settings": {"seed": inference_seed},
+                        "wav": wav_meta,
+                        "mp3": mp3_meta,
+                    }
+                    candidate_manifest_path = trial_dir / f"seed-{inference_seed}.manifest.json"
+                    write_json_atomic(candidate_manifest_path, {
+                        "status": "complete",
+                        "dryRun": False,
+                        "modelInferenceInvoked": True,
+                        "completedChunks": [candidate_entry],
+                    })
+
+                    evaluate_command = [
+                        sys.executable,
+                        str(Path(__file__).with_name("evaluate_silma_seed.py")),
+                        "--mp3", str(candidate_mp3),
+                        "--wav", str(candidate_wav),
+                        "--manifest", str(candidate_manifest_path),
+                        "--chunk-id", chunk["chunkId"],
+                        "--maximum-internal-silence", str(AUTO_SEED_MAX_INTERNAL_SILENCE_SECONDS),
+                        "--duration-tolerance", str(AUTO_SEED_DURATION_TOLERANCE_SECONDS),
+                        "--source-text", chunk["text"],
+                    ]
+                    for successful_duration in successful_durations:
+                        evaluate_command.extend(["--successful-duration", str(successful_duration)])
+                    evaluated = subprocess.run(
+                        evaluate_command,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    if evaluated.returncode not in (0, 1):
+                        raise RuntimeError(
+                            f"Seed evaluator failed for {chunk['chunkId']} seed {inference_seed}: "
+                            f"{evaluated.stderr[-2000:]}"
+                        )
+                    try:
+                        evaluation = json.loads(evaluated.stdout)
+                    except json.JSONDecodeError as exc:
+                        raise RuntimeError(
+                            f"Seed evaluator returned invalid JSON for {chunk['chunkId']} seed {inference_seed}"
+                        ) from exc
+
+                    return {
+                        "cpuSeconds": cpu_seconds,
+                        "wallSeconds": wall_seconds,
+                        "encodeWallSeconds": encode_wall,
+                        "wav": wav_meta,
+                        "mp3": mp3_meta,
+                        "evaluation": evaluation,
+                        "candidateWav": candidate_wav,
+                        "candidateMp3": candidate_mp3,
+                    }
+
+                cache_hit, candidate_payload = cached_success_or_call(
+                    seed_cache_dir, seed_key, generate_candidate
+                )
+                if cache_hit:
+                    cached_evaluation = candidate_payload["extra"].get("evaluation", {})
+                    if cached_evaluation.get("pass") is not True:
+                        raise RuntimeError("CACHE_SUCCESS_METADATA_INVALID")
+                    shutil.copy2(candidate_payload["wavPath"], candidate_wav)
+                    shutil.copy2(candidate_payload["mp3Path"], candidate_mp3)
+                    wav_meta = validate_wav(candidate_wav, sf)
+                    wav_meta["path"] = str(candidate_wav.relative_to(root))
+                    mp3_meta = probe_audio(candidate_mp3)
+                    mp3_meta["sha256"] = sha256_file(candidate_mp3)
+                    mp3_meta["path"] = str(candidate_mp3.relative_to(root))
+                    evaluation = cached_evaluation
+                    cpu_seconds = 0.0
+                    wall_seconds = 0.0
+                    encode_wall = 0.0
+                    manifest.setdefault("seedCache", {}).setdefault(chunk["chunkId"], []).append({
+                        "seed": inference_seed,
+                        "keyPrefix": seed_key[:12],
+                        "status": "success_hit",
+                    })
+                    print(
+                        "SEED_CACHE_HIT " + json.dumps({
+                            "segment": chunk["chunkId"], "seed": inference_seed,
+                            "key": seed_key[:12], "wav_sha": wav_meta["sha256"][:12],
+                            "mp3_sha": mp3_meta["sha256"][:12],
+                        }, ensure_ascii=True, sort_keys=True),
+                        flush=True,
+                    )
+                else:
+                    cpu_seconds = candidate_payload["cpuSeconds"]
+                    wall_seconds = candidate_payload["wallSeconds"]
+                    encode_wall = candidate_payload["encodeWallSeconds"]
+                    wav_meta = candidate_payload["wav"]
+                    mp3_meta = candidate_payload["mp3"]
+                    evaluation = candidate_payload["evaluation"]
+                    if evaluation.get("pass") is True:
+                        store_success(
+                            seed_cache_dir, seed_key, candidate_wav, candidate_mp3,
+                            extra={
+                                "evaluation": evaluation,
+                                "timing": {
+                                    "cpuSeconds": round(cpu_seconds, 6),
+                                    "wallSeconds": round(wall_seconds, 6),
+                                    "encodeWallSeconds": round(encode_wall, 6),
+                                },
+                            },
+                        )
+                        cache_status = "success_stored"
+                    else:
+                        if auto_seed:
+                            store_rejection(seed_cache_dir, seed_key, evaluation)
+                        cache_status = "rejection_stored" if auto_seed else "uncached_failure"
+                    manifest.setdefault("seedCache", {}).setdefault(chunk["chunkId"], []).append({
+                        "seed": inference_seed,
+                        "keyPrefix": seed_key[:12],
+                        "status": cache_status,
+                    })
+                    save_progress(root, manifest)
                 trial = {
                     "attempt": attempt_number,
                     "seed": inference_seed,
@@ -925,6 +1065,8 @@ def run_real(
                     "passesPeakAmplitude": evaluation.get("passesPeakAmplitude"),
                     "passesRms": evaluation.get("passesRms"),
                     "pass": evaluation.get("pass") is True,
+                    "cacheHit": cache_hit,
+                    "cacheKeyPrefix": seed_key[:12],
                     "durationPolicy": evaluation.get("durationPolicy"),
                     "candidateWav": str(candidate_wav.relative_to(root)),
                     "candidateMp3": str(candidate_mp3.relative_to(root)),
@@ -971,14 +1113,14 @@ def run_real(
                 failure = {
                     "chunkId": chunk["chunkId"],
                     "decision": "REJECTED_NEEDS_SCRIPT_EDIT",
-                    "message": f"{chunk['chunkId']} لم يجتز، يلزم تعديل النص",
+                    "message": "no_seed_pass_for_chunk",
                     "bestRejectedSeed": best["seed"],
                     "triedSeeds": trial_records,
                 }
                 manifest.setdefault("failedChunks", []).append(failure)
                 manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
                 save_progress(root, manifest)
-                print("AUTO_SEED_REJECTED " + json.dumps(failure, ensure_ascii=False), file=sys.stderr, flush=True)
+                print("AUTO_SEED_REJECTED " + json.dumps(failure, ensure_ascii=True), file=sys.stderr, flush=True)
                 raise RuntimeError(failure["message"])
 
             shutil.copy2(chosen["candidateWav"], final_wav)
@@ -1028,15 +1170,15 @@ def run_real(
                 "checkpoint": index,
                 "total": len(CHUNKS),
                 "chunkId": chunk["chunkId"],
-                "speaker": voice["labelArabic"],
+                "speaker": speaker,
                 "chosenSeed": chosen["seed"],
                 "trials": trial_records,
                 "cpuSeconds": timing["cpuSeconds"],
                 "wallSeconds": timing["wallSeconds"],
                 "durationSeconds": timing["audioDurationSeconds"],
                 "rtf": timing["rtf"],
-                "wavSha256": wav_meta["sha256"],
-                "mp3Sha256": mp3_meta["sha256"],
+                "wavSha256": wav_meta["sha256"][:12],
+                "mp3Sha256": mp3_meta["sha256"][:12],
             }, ensure_ascii=False), flush=True)
 
         if len(manifest["completedChunks"]) != len(active_chunks):
