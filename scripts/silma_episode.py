@@ -76,9 +76,12 @@ def select_chunks(
     requested = [chunk_ids] if isinstance(chunk_ids, str) else list(chunk_ids)
     if not requested or len(set(requested)) != len(requested):
         raise ValueError("selection_invalid")
-    available = {item.get("chunkId") for item in chunks}
-    if any(item not in available for item in requested):
-        raise ValueError("selection_unknown_chunk")
+    counts: dict[str, int] = {}
+    for item in chunks:
+        chunk_id = item.get("chunkId")
+        counts[chunk_id] = counts.get(chunk_id, 0) + 1
+    if any(counts.get(item, 0) != 1 for item in requested):
+        raise ValueError("selection_unknown_or_duplicate_chunk")
     selected = set(requested)
     return [item for item in chunks if item.get("chunkId") in selected]
 
