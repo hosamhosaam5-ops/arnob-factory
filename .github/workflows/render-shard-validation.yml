@@ -41,7 +41,7 @@ jobs:
           command -v rsvg-convert
           .venv-render/bin/python -c "import PIL; print('PILLOW_VERSION=' + PIL.__version__)"
           fc-match "Noto Sans Arabic"
-          printf "CPU_COUNT=%s\\n" "$(nproc)"
+          echo "CPU_COUNT=$(nproc)"
           free -b
           df -B1 "$GITHUB_WORKSPACE"
 
