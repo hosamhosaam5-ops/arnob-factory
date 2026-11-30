@@ -41,7 +41,6 @@ class ScriptToChunksIntegrationTests(unittest.TestCase):
 
     def test_alif_chunk_fields_and_release_source_fingerprint_are_pinned(self):
         source_path = ROOT / "assets" / "episodes" / "letter-alif.json"
-        raw = source_path.read_bytes()
         source, digest = self.load(source_path)
         fixture = json.loads((ROOT / "studio" / "writer" / "alif-regression.json").read_text(encoding="utf-8"))
         self.assertEqual(fixture["sourceBlobSha"], "49553cc0215afabcb6ac39b1d0fff2537d860709")
