@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "series": "arabic-letters",
+  "topic": "Arabic letter B, home and seed",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 300,
+  "maxRuns": 9,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-11-30T00:00:00Z",
+  "approved_by_owner": false,
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "explicit-owner-instruction-part-4",
+    "prNumber": 35
+  },
+  "metadataDraft": {
+    "title": "حرف الباء: بيت وبذرة مع فستق وبندق",
+    "description": "حلقة تعليمية عن حرف الباء مع فستق وبندق. نستمع إلى كلمات تبدأ بحرف الباء ونتدرّب على نطقها من خلال مشاهد قصيرة.",
+    "tags": [
+      "حرف الباء",
+      "الحروف العربية",
+      "تعليم الأطفال",
+      "فستق وبندق"
+    ]
+  },
+  "id": "b-mini-request-01",
+  "episodeId": "letter-b-mini-20261130",
+  "sourceScript": "studio/writer/letter-b-mini.json"
+}
