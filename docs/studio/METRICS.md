@@ -27,7 +27,8 @@ Repository metadata read 2026-11-29: `private=false`, `visibility=public`. Offic
 | 434507405 | One-time cancellation of duplicate ASR run | 2 | 1 | 1 | 0 | 0.27 |
 | 434525897 | One-time CC0 audio import | 3 | 1 | 2 | 0 | 0.50 |
 | 434530162 | Remove one-time ASR log verifier | 3 | 1 | 2 | 0 | 0.30 |
-| 434535294 | One-time cancel superseded PR preflight | 1 | 1 | 0 | 0 | 0.17 |\n| 434997981 | Audio reference mix measurement | 3 | 2 | 1 | 0 | 1.93 |\n| 435005520 | Renderer shard and checkpoint validation | 1 | 0 | 1 | 0 | 0.68 |
+| 434535294 | One-time cancel superseded PR preflight | 1 | 1 | 0 | 0 | 0.17 |
+| 434997981 | Audio reference mix measurement | 3 | 2 | 1 | 0 | 1.93 |\n| 435005520 | Renderer shard and checkpoint validation | 1 | 0 | 1 | 0 | 0.68 |
 
 **Totals:** 269 runs, 144 successful, 112 failed, 13 cancelled, 0 other/non-final, 571.24 wall-elapsed minutes across completed runs. The 22 workflow counts reconcile to the 269 unique API records.
 
@@ -36,7 +37,7 @@ Repository metadata read 2026-11-29: `private=false`, `visibility=public`. Offic
 - Workflow ID: `432215617`.
 - Actual API runs: exactly 8, numbered #1–#8. Runs #1–#7 failed; run #8 (`46130035251`) succeeded on `3177f6a3e9917e2f4d37cc43f0a1865a4da60d71`.
 - No additional production invocation was initiated during Part 2.
-- The 129 runs of workflow `432214504` are validation/unit checks, not the production pipeline. The 47 runs of `433715951` are explicitly dry-run PR preflights.
+- The 147 runs of workflow `432214504` are validation/unit checks, not the production pipeline. The 61 runs of `433715951` are explicitly dry-run PR preflights.
 
 Official sources read 2026-11-29:
 - https://docs.github.com/en/actions/concepts/billing-and-usage
