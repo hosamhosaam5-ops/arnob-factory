@@ -1160,6 +1160,7 @@ def run_real(
                 "mp3": mp3_meta,
                 "synthetic": False,
             }
+            entry["cacheHit"] = chunk_cache_hit
             if auto_seed:
                 entry["autoSeedTrials"] = trial_records
                 manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
