@@ -56,3 +56,13 @@
 ## Legacy peak exception
 
 The 0.95 raw-source sample-peak gate applies to every newly generated audio source. Only an exact, dated, owner-acknowledged episode ID may carry a historical exception. The raw measurement must remain visible as pass/fail independently of the exception; mixed-track peak cannot override source peak. New episode IDs remain strict.
+
+
+## Distributed SILMA trial readiness (Part 3.7)
+
+- Monitoring must distinguish measured shard timings from estimates; absent runs are recorded as UNKNOWN, never as zero.
+- DevOps may create a temporary push-triggered trial workflow only after the generator accepts the exact writer manifest shape, shard boundaries, checkpoint semantics and reference/model preflight.
+- Audio Engineer must verify both persona PCM fingerprints and the exact SILMA/Vocos weight fingerprints inside each shard before inference. Rejections remain memoized by the full content-addressed key.
+- A shard is not a successful unit merely because its workflow exits zero: every segment requires the existing unchanged silence, peak and duration evaluation, manifest record and media fingerprint.
+- No estimate for 48 segments may be presented as measured throughput until a 12-segment trial provides per-shard wall time and download/cache timing.
+- Current scripts/silma_episode.py accepts the ALIF chunks/single-chunk push contract, not the letter-b-mini segments/four-segment shard contract. The 2026-11-30 trial was therefore blocked before inference; no trial artifacts or measurements exist.
