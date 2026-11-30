@@ -51,3 +51,15 @@ flowchart TD
 ## Audio integrity rule
 
 Voice-only silence is measured before any music/SFX mix. A mixed track cannot overrule a failed voice-only silence result. The reference mixer has no limiter on the output and no voice normalization. Source PCM/model hashes remain immutable.
+
+
+## Render execution
+
+The render-shard utility reuses the existing SVG/Arabic-overlay renderer. Frame tasks are keyed by input/text digest and renderer fingerprint; serial, parallel, checkpoint-resume and cache-replay outputs are compared by SHA-256. The five-minute/7200-frame estimate is a linear extrapolation from the fixed 535-frame ALIF reference, not a complete measured production render.
+
+
+## Run 8 render input gates
+
+The shard workflow verifies the fixed artifact digest, both model-weight SHA-256 values and pre-inference verification flags, the recorded legacy reference manifest, the explicit chunk-03 transition to the approved pistachio v2 reference, and the committed reference WAV file/PCM hashes. The historical Run 8 artifact keeps its legacy reference snapshot for chunks 01/05/07; chunk 03 alone carries the approved v2 transition. No SILMA generation or reference replacement occurs in the render workflow.
+
+All 535 baseline frame files are checked against the pinned frame-hash manifest before the serial or parallel renderer is invoked.
