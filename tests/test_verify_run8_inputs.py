@@ -76,7 +76,10 @@ def fixture_documents():
         "method": "A",
         "engine": "eSpeak NG",
         "license": "GPL-3.0-or-later",
-        "files": old_refs,
+        "files": {
+            "pistachio": {**old_refs["pistachio"], "durationSeconds": 4.818208},
+            "hazelnut": {**old_refs["hazelnut"], "durationSeconds": 5.598792},
+        },
         "personas": {
             "pistachio": {"voice": "ar+f3", "speed": 160, "pitch": 68, "file": "pistachio-reference.wav"},
             "hazelnut": {"voice": "ar+m3", "speed": 140, "pitch": 43, "file": "hazelnut-reference.wav"},
