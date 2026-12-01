@@ -271,6 +271,29 @@ def validate_reference_manifest(
     return document, details
 
 
+
+def snapshot_method_a_references(root: Path, references_dir: Path) -> dict[str, dict[str, Any]]:
+    """Create the exact reference snapshot embedded in every real SILMA manifest."""
+    _, details = validate_reference_manifest(references_dir)
+    destination = root / "references"
+    destination.mkdir(parents=True, exist_ok=True)
+    for persona, item in details.items():
+        source = references_dir / item["path"]
+        target = destination / item["path"]
+        if source.resolve() != target.resolve():
+            shutil.copy2(source, target)
+        if (
+            sha256_file(target) != item["sha256"]
+            or pcm_sha256(target)[0] != item["pcmSha256"]
+        ):
+            raise RuntimeError(f"REFERENCE_COPY_FINGERPRINT_MISMATCH: {persona}")
+    write_json_atomic(
+        destination / "reference-snapshot.json",
+        {"method": "A", "referenceText": ARABIC_REFERENCE_TEXT, "files": details},
+    )
+    return details
+
+
 def write_json_atomic(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".pending")
@@ -867,19 +890,7 @@ def run_real(
             pass
         torchaudio.load = load_audio_via_soundfile
 
-        _, reference_details = validate_reference_manifest(references_dir)
-        reference_output = root / "references"
-        reference_output.mkdir(parents=True, exist_ok=True)
-        for persona, details in reference_details.items():
-            reference_source = references_dir / details["path"]
-            reference_target = reference_output / details["path"]
-            if reference_source.resolve() != reference_target.resolve():
-                shutil.copy2(reference_source, reference_target)
-            if (
-                sha256_file(reference_target) != details["sha256"]
-                or pcm_sha256(reference_target)[0] != details["pcmSha256"]
-            ):
-                raise RuntimeError("REFERENCE_COPY_FINGERPRINT_MISMATCH")
+        reference_details = snapshot_method_a_references(root, references_dir)
         manifest["references"] = reference_details
         manifest["runtime"] = versions
         save_progress(root, manifest)
