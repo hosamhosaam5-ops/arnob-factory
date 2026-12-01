@@ -151,7 +151,7 @@ def validate_reference_cases(root: Path, references_dir: Path) -> None:
             changed = json.loads(json.dumps(valid))
             changed["references"][persona][field] = invalid_value
             report_path.write_text(
-                json.dumps(changed, ensure_ascii=True, sort_keys=True, indent=2) + "\\n",
+                json.dumps(changed, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
                 encoding="ascii",
             )
             rejected = subprocess.run(
@@ -162,11 +162,11 @@ def validate_reference_cases(root: Path, references_dir: Path) -> None:
             text = rejected.stdout + rejected.stderr
             if rejected.returncode == 0 or (expected_error + persona) not in text:
                 raise RuntimeError(f"REFERENCE_{persona.upper()}_{field.upper()}_MISMATCH_NOT_REJECTED")
-            arabic = sum(1 for char in text if "\\u0600" <= char <= "\\u06ff")
+            arabic = sum(1 for char in text if "\u0600" <= char <= "\u06ff")
             if arabic:
                 raise RuntimeError(f"REFERENCE_{persona.upper()}_REJECTION_LOG_NOT_ASCII")
         report_path.write_text(
-            json.dumps(valid, ensure_ascii=True, sort_keys=True, indent=2) + "\\n",
+            json.dumps(valid, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
             encoding="ascii",
         )
 
