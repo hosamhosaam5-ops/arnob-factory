@@ -18,6 +18,7 @@ jobs:
       episode_id: ${{ steps.req.outputs.episode_id }}
       request_sha: ${{ steps.req.outputs.request_sha }}
       run_count: ${{ steps.req.outputs.run_count }}
+      reuse_approved: ${{ steps.resume.outputs.reuse_approved }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -37,6 +38,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
+          RUN_NUMBER: ${{ github.run_number }}
         shell: bash
         run: |
           set -euo pipefail
@@ -56,14 +58,21 @@ jobs:
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
           EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
           test -s "$SCRIPT"
-          test "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST")" = "9"
+          CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST")"
+          if [ "$KEY" = "b-mini" ]; then
+            test "$CAP" = "15"
+          else
+            test "$CAP" = "9"
+          fi
           COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
             jq --arg key "$KEY" --arg current "$RUN_ID" \
             '[.workflow_runs[] | select(.id != ($current|tonumber)) | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
           if [ "$MODE" = execute ]; then
             test "$KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
             test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
-            if [ "$COUNT" -ge 9 ]; then echo "RUN_CAP_REJECT count=$COUNT cap=9" >&2; exit 2; fi
+            test "$RUN_NUMBER" = "15" || { echo "RUN_NUMBER_REJECT expected=15 actual=$RUN_NUMBER" >&2; exit 2; }
+            test "$COUNT" = "3" || { echo "RUN_COUNT_REJECT expected=3 actual=$COUNT" >&2; exit 2; }
+            test "$CAP" = "15" || { echo "RUN_CAP_REJECT expected=15 actual=$CAP" >&2; exit 2; }
             MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
             test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT" >&2; exit 2; }
             for workflow in letter-card-checks.yml unified-episode-validation.yml; do
@@ -72,10 +81,14 @@ jobs:
               if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
             done
             for proof_key in b-mini short-template-9x16; do
-              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
-                jq --arg sha "$GITHUB_SHA" --arg dry_branch "run/dry-run/$proof_key" \
+              DRY_BRANCH="preflight/dry-run/$proof_key"
+              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?branch=$DRY_BRANCH&per_page=100" | \
+                jq --arg sha "$GITHUB_SHA" --arg dry_branch "$DRY_BRANCH" \
                 '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == $dry_branch and .event == "push" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')"
               test -n "$DRY_RUN_ID" || { echo "PRIOR_DRY_RUN_MISSING key=$proof_key" >&2; exit 2; }
+              PROOF_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+                jq --arg key "$proof_key" \
+                '[.workflow_runs[] | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
               mkdir -p "$RUNNER_TEMP/proof-$proof_key"
               gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" \
                 --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$proof_key"
@@ -84,7 +97,7 @@ jobs:
               python scripts/studio/episode_policy.py \
                 --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" \
                 --actor "$ACTOR" --branch "run/execute/$proof_key" --sha "$GITHUB_SHA" \
-                --run-count "$COUNT" --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
+                --run-count "$PROOF_COUNT" --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
                 --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
               echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
             done
@@ -133,6 +146,42 @@ jobs:
               raise SystemExit("DRY_RUN_PROOF_REJECT")
           print(f"DRY_RUN_PROOF_PASS request_sha256={proof['requestSha256']} commit_sha={proof['commitSha']}")
           PY
+      - name: Verify previous shards before any inference; reject all-or-nothing
+        id: resume
+        if: steps.req.outputs.mode == 'execute'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REQUEST_PATH: ${{ steps.req.outputs.request_path }}
+          SCRIPT_PATH: ${{ steps.req.outputs.script_path }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/verify_resume_artifacts.py \
+            --repository "$REPOSITORY" --request "$REQUEST_PATH" --source-script "$SCRIPT_PATH" \
+            --output-dir "$RUNNER_TEMP/resume-check" \
+            --report "$RUNNER_TEMP/resume-check/report.json" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload previous-shard decision evidence
+        if: always() && steps.req.outputs.mode == 'execute' && hashFiles(format('{0}/resume-check/report.json', runner.temp)) != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-resume-check-${{ github.run_id }}
+          path: ${{ runner.temp }}/resume-check/report.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload accepted previous shards as a verified all-or-nothing checkpoint
+        if: steps.resume.outputs.reuse_approved == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-reuse-${{ github.run_id }}
+          path: ${{ runner.temp }}/resume-check/accepted-shards/
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Upload dry-run proof regardless of result
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -285,36 +334,31 @@ jobs:
           Path("trial/request.json").write_text(json.dumps({"schemaVersion":1,"episodeId":os.environ["EPISODE"],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids},ensure_ascii=True,sort_keys=True)+"\n",encoding="ascii")
           print("SHARD_SELECTION_PASS segments=8 max_seeds=8")
           PY
-      - name: Read optional checkpoint reference
-        id: resume
+      - name: Download the all-or-nothing verified prior episode shards
+        if: needs.preflight.outputs.reuse_approved == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: episode-reuse-${{ github.run_id }}
+          path: ${{ runner.temp }}/verified-resume
+
+      - name: Restore and revalidate accepted prior shard without editing its manifest
+        id: restore
+        if: needs.preflight.outputs.reuse_approved == 'true'
         env:
-          REQUEST_PATH: ${{ needs.preflight.outputs.request_path }}
+          SHARD: ${{ matrix.shard }}
+          SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json,os,re
-          from pathlib import Path
-          request=json.loads(Path(os.environ["REQUEST_PATH"]).read_text(encoding="utf-8"))
-          resume=request.get("resumeCheckpoint") or {}
-          run_id=str(resume.get("runId") or "")
-          shard=str(resume.get("shard") or "")
-          if run_id and (not re.fullmatch(r"[0-9]{1,20}",run_id) or shard not in {"shard-01","shard-02","shard-03"}):
-              raise SystemExit("RESUME_CHECKPOINT_REJECT")
-          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as output:
-              output.write(f"run_id={run_id}\nshard={shard}\n")
-          print(f"RESUME_CHECKPOINT present={str(bool(run_id)).lower()} shard={shard or 'none'}")
-          PY
-      - name: Restore requested previous shard checkpoint
-        if: steps.resume.outputs.run_id != '' && steps.resume.outputs.shard == matrix.shard
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: episode-shard-${{ matrix.shard }}-${{ steps.resume.outputs.run_id }}
-          run-id: ${{ steps.resume.outputs.run_id }}
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          path: ${{ runner.temp }}/resume-checkpoint
-      - name: Run one bounded SILMA attempt
+          mkdir -p "artifacts/$SHARD"
+          cp -a "$RUNNER_TEMP/verified-resume/$SHARD/." "artifacts/$SHARD/"
+          python scripts/validate_silma_episode.py "artifacts/$SHARD" "$SHARD_INPUT_DIR/shard.json" > "artifacts/$SHARD/validation.json"
+          echo "RESUME_SHARD_REVALIDATED shard=$SHARD"
+
+      - name: Run one bounded SILMA attempt for every shard after any resume rejection
+        id: generate
+        if: needs.preflight.outputs.reuse_approved != 'true'
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
           SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
@@ -338,6 +382,21 @@ jobs:
             --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
             2>&1 | tee "$OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$OUT" "$SHARD_INPUT_DIR/shard.json" > "$OUT/validation.json"
+      - name: Compare regenerated or reused seeds and old media fingerprints
+        id: seed_fidelity
+        if: (needs.preflight.outputs.reuse_approved == 'true' && steps.restore.outcome == 'success') || (needs.preflight.outputs.reuse_approved != 'true' && steps.generate.outcome == 'success')
+        env:
+          SHARD: ${{ matrix.shard }}
+          OUT: artifacts/${{ matrix.shard }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/check_seed_fidelity.py \
+            --manifest "$OUT/manifest.json" \
+            --csv docs/studio/evidence/b-mini-run-46733165509-chunks.csv \
+            --shard "$SHARD" --report "$OUT/seed-fidelity.json"
+
       - name: Fail on Arabic in shard logs
         if: always()
         shell: bash
