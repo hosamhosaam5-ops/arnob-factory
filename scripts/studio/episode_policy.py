@@ -62,7 +62,14 @@ def validate_request(
     auth = request.get("run_authorization", {})
     if not isinstance(auth, dict) or auth.get("authorized") is not True:
         reasons.append("RUN_AUTHORIZATION_MISSING")
-    if not isinstance(auth, dict) or auth.get("prNumber") != 35:
+    if (
+        not isinstance(auth, dict)
+        or not isinstance(auth.get("prNumber"), int)
+        or auth.get("prNumber", 0) < 1
+        or not isinstance(auth.get("authorizationRef"), str)
+        or not auth.get("authorizationRef", "").strip()
+        or auth.get("scope") != "one-time-run"
+    ):
         reasons.append("RUN_AUTHORIZATION_REFERENCE_INVALID")
     if request.get("approved_by_owner") is not False:
         reasons.append("OWNER_APPROVAL_MUST_REMAIN_FALSE")
