@@ -57,8 +57,8 @@ jobs:
           EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
           test -s "$SCRIPT"
           test "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST")" = "9"
-          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" \
-            --jq --arg key "$KEY" --arg current "$RUN_ID" \
+          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+            jq --arg key "$KEY" --arg current "$RUN_ID" \
             '[.workflow_runs[] | select(.id != ($current|tonumber)) | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
           if [ "$MODE" = execute ]; then
             test "$KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
@@ -67,13 +67,13 @@ jobs:
             MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
             test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT" >&2; exit 2; }
             for workflow in letter-card-checks.yml unified-episode-validation.yml; do
-              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" \
-                --jq --arg sha "$MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
+              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | \
+                jq --arg sha "$MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
               if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
             done
             for proof_key in b-mini short-template-9x16; do
-              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" \
-                --jq --arg sha "$GITHUB_SHA" --arg dry_branch "run/dry-run/$proof_key" \
+              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+                jq --arg sha "$GITHUB_SHA" --arg dry_branch "run/dry-run/$proof_key" \
                 '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == $dry_branch and .event == "push" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')"
               test -n "$DRY_RUN_ID" || { echo "PRIOR_DRY_RUN_MISSING key=$proof_key" >&2; exit 2; }
               mkdir -p "$RUNNER_TEMP/proof-$proof_key"
@@ -468,9 +468,30 @@ jobs:
           gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "verify-logs") | .id' > "$RUNNER_TEMP/job-ids.txt"
           while read -r job_id; do
             [ -n "$job_id" ] || continue
-            curl --fail --location --silent --show-error --retry 0 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPOSITORY/actions/jobs/$job_id/logs" --output "$RUNNER_TEMP/logs/$job_id.zip"
-            mkdir -p "$RUNNER_TEMP/logs/$job_id"
-            unzip -q "$RUNNER_TEMP/logs/$job_id.zip" -d "$RUNNER_TEMP/logs/$job_id"
+            archive="$RUNNER_TEMP/logs/$job_id.download"
+            curl --fail --location --silent --show-error --retry 0 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$REPOSITORY/actions/jobs/$job_id/logs" \
+              --output "$archive"
+            python - "$archive" "$RUNNER_TEMP/logs/$job_id" "$job_id" <<'PY'
+          import io,sys,zipfile
+          from pathlib import Path
+          source=Path(sys.argv[1])
+          target=Path(sys.argv[2])
+          job_id=sys.argv[3]
+          target.mkdir(parents=True,exist_ok=True)
+          raw=source.read_bytes()
+          if zipfile.is_zipfile(io.BytesIO(raw)):
+              with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
+                  entries=[item for item in bundle.infolist() if not item.is_dir() and item.filename.lower().endswith(".txt")]
+                  if not entries: raise SystemExit("JOB_LOG_ARCHIVE_EMPTY")
+                  for index,item in enumerate(entries):
+                      name=Path(item.filename).name or f"log-{index}.txt"
+                      (target/f"{index:03d}-{name}").write_bytes(bundle.read(item))
+          else:
+              (target/f"{job_id}.log").write_bytes(raw)
+          PY
+            rm "$archive"
           done < "$RUNNER_TEMP/job-ids.txt"
       - name: Fail when any job log contains Arabic codepoints
         shell: bash
