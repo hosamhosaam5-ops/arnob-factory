@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { execFile } from "node:child_process";
 import { mixAudioForVideo } from "../../src/production/audio-mixer.js";
-import { inspectVideoQuality } from "../../src/production/video-qa.js";
+import { inspectVideoQuality, parseSilenceSegments } from "../../src/production/video-qa.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -18,9 +18,38 @@ async function measureLufs(filePath) {
     "-hide_banner", "-nostdin", "-i", filePath,
     "-af", "ebur128=framelog=verbose", "-f", "null", "-"
   ], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
-  const matches = [...result.stderr.matchAll(/\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS/g)];
+  const matches = [...result.stderr.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];
   if (!matches.length) throw new Error("LUFS_MEASUREMENT_UNAVAILABLE");
   return Number(matches[matches.length - 1][1]);
+}
+
+async function measureSilence(filePath) {
+  const result = await execFileAsync("ffmpeg", [
+    "-hide_banner", "-nostdin", "-nostats", "-i", filePath,
+    "-map", "0:a:0", "-af", "silencedetect=noise=-50dB:d=0.02",
+    "-vn", "-f", "null", "-"
+  ], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
+  const probe = await execFileAsync("ffprobe", [
+    "-v", "error", "-show_entries", "format=duration",
+    "-of", "default=noprint_wrappers=1:nokey=1", filePath
+  ], { timeout: 30000 });
+  const duration = Number(probe.stdout.trim());
+  const segments = parseSilenceSegments(result.stderr, duration);
+  return {
+    maxSilenceSegmentSeconds: segments.reduce((maximum, row) => Math.max(maximum, row.durationSeconds), 0),
+    segments
+  };
+}
+
+async function measurePeakAmplitude(filePath) {
+  const result = await execFileAsync("ffmpeg", [
+    "-hide_banner", "-nostdin", "-i", filePath,
+    "-af", "astats=metadata=1:reset=0", "-f", "null", "-"
+  ], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
+  const matches = [...result.stderr.matchAll(/Peak level dB:\\s*(-?(?:\\d+(?:\\.\\d+)?|inf))/g)];
+  if (!matches.length) throw new Error("PEAK_MEASUREMENT_UNAVAILABLE");
+  const db = Number(matches[matches.length - 1][1]);
+  return Number.isFinite(db) ? Number((10 ** (db / 20)).toFixed(8)) : 0;
 }
 
 async function run() {
@@ -33,6 +62,7 @@ async function run() {
   const source = path.resolve(inputDir);
   const output = path.resolve(outDir);
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  const renderReport = JSON.parse(await fs.readFile(path.join(render, "render-report.json"), "utf8"));
   await fs.mkdir(output, { recursive: true });
   const voiceTrack = path.join(render, "episode-audio.wav");
   const silentBed = path.join(output, "silent-bed.wav");
@@ -50,6 +80,8 @@ async function run() {
   ], { timeout: 30000 });
 
   const lufsBefore = await measureLufs(voiceTrack);
+  const rawVoiceSilence = await measureSilence(voiceTrack);
+  const rawVoicePeak = await measurePeakAmplitude(voiceTrack);
   const mix = await mixAudioForVideo({
     videoPath: rawVideo,
     voiceoverPath: voiceTrack,
@@ -59,6 +91,7 @@ async function run() {
   });
   await fs.writeFile(mixReportPath, JSON.stringify(mix, null, 2) + "\n", "utf8");
   const lufsAfter = await measureLufs(mixedAudio);
+  const mixedAudioPeak = await measurePeakAmplitude(mixedAudio);
 
   await execFileAsync("ffmpeg", [
     "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
@@ -88,20 +121,47 @@ async function run() {
   for (const name of frames) {
     frameHashes.push({ file: name, sha256: await sha256(path.join(frameDir, name)) });
   }
+  const rawSilencePass = rawVoiceSilence.maxSilenceSegmentSeconds <= 0.45;
+  const peakPass = rawVoicePeak < 0.95 && mixedAudioPeak < 0.95;
+  const lufsRange = value => value >= -23 && value <= -14;
+  const lufsWarnings = [];
+  if (!lufsRange(lufsBefore)) lufsWarnings.push("LUFS_BEFORE_OUTSIDE_ADVISORY_RANGE");
+  if (!lufsRange(lufsAfter)) lufsWarnings.push("LUFS_AFTER_OUTSIDE_ADVISORY_RANGE");
+  const captionSafeArea = renderReport.captionSafeArea ?? null;
   const report = {
     schemaVersion: 1,
     episodeId: manifest.episodeId,
-    status: mix.passed && videoQa.passed ? "pass" : "fail",
-    passed: Boolean(mix.passed && videoQa.passed),
+    status: mix.passed && videoQa.passed && rawSilencePass && peakPass ? "pass" : "fail",
+    passed: Boolean(mix.passed && videoQa.passed && rawSilencePass && peakPass),
     video: { path: finalVideo, sha256: await sha256(finalVideo) },
     voiceTrack: { path: voiceTrack, sha256: await sha256(voiceTrack) },
     audioMix: mix,
     videoQa,
+    audioMeasurements: {
+      rawVoiceTrack: {
+        maxSilenceSegmentSeconds: rawVoiceSilence.maxSilenceSegmentSeconds,
+        silenceSegments: rawVoiceSilence.segments,
+        peakAmplitude: rawVoicePeak,
+        peakPass: rawVoicePeak < 0.95,
+        maxSilenceLimitSeconds: 0.45
+      },
+      finalMixedTrack: {
+        maxSilenceSegmentSeconds: mix.measurements.maxSilenceSegmentSeconds,
+        silenceSegments: mix.measurements.silenceSegments,
+        peakAmplitude: mixedAudioPeak,
+        peakPass: mixedAudioPeak < 0.95,
+        maxSilenceLimitSeconds: mix.limits.maxSilenceSegmentSeconds
+      }
+    },
     lufs: {
       before: lufsBefore,
       after: lufsAfter,
-      delta: Number((lufsAfter - lufsBefore).toFixed(3))
+      delta: Number((lufsAfter - lufsBefore).toFixed(3)),
+      advisoryRange: { minimum: -23, maximum: -14 },
+      withinAdvisoryRange: { before: lufsRange(lufsBefore), after: lufsRange(lufsAfter) },
+      warnings: lufsWarnings
     },
+    captionSafeArea,
     avDurationDifferenceSeconds: avDifference,
     audioQaMaximumSilenceSeconds: mix.limits.maxSilenceSegmentSeconds,
     videoQaMaximumSilenceSeconds: videoQa.limits.maxSilenceSegmentSeconds,
