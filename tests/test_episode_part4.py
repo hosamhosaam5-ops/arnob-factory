@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -302,6 +303,56 @@ class EpisodePolicyTests(unittest.TestCase):
                     proof, request_sha256="a" * 64, commit_sha="b" * 40
                 ),
             )
+
+    def run_full_dry_run(self, request_name: str, branch_name: str, directory: str) -> subprocess.CompletedProcess[str]:
+        output_dir = Path(directory) / "run-report"
+        request = ROOT / "episode-requests" / request_name
+        return subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "studio" / "pipeline_dry_run.py"),
+                "--request", str(request),
+                "--actor", "hosamhosaam5-ops",
+                "--branch", branch_name,
+                "--sha", "a" * 40,
+                "--run-count", "0",
+                "--output-dir", str(output_dir),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_short_template_full_dry_run_passes_without_inference_or_render(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_full_dry_run(
+                "short-template-9x16.json", "run/dry-run/short-template-9x16", directory
+            )
+            report = json.loads((Path(directory) / "run-report" / "dry-run-report.json").read_text(encoding="ascii"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(report["passed"])
+        self.assertFalse(report["modelInferenceInvoked"])
+        self.assertFalse(report["rendererInvoked"])
+        self.assertEqual(report["spendUsd"], 0)
+        self.assertFalse(report["externalUpload"])
+        self.assertTrue(all(stage["passed"] for stage in report["stages"]))
+        self.assertEqual(len(__import__("re").findall(r"[\\u0600-\\u06ff]", result.stdout + result.stderr)), 0)
+
+    def test_b_mini_full_dry_run_fails_on_source_contract_without_inference(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.run_full_dry_run(
+                "b-mini.json", "run/dry-run/b-mini", directory
+            )
+            report = json.loads((Path(directory) / "run-report" / "dry-run-report.json").read_text(encoding="ascii"))
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(report["passed"])
+        self.assertIn("SCRIPT_FORMAT_MISMATCH", report["reasonCodes"])
+        self.assertIn("SCRIPT_DURATION_MISMATCH", report["reasonCodes"])
+        self.assertFalse(report["modelInferenceInvoked"])
+        self.assertFalse(report["rendererInvoked"])
+        self.assertEqual(report["spendUsd"], 0)
+        self.assertFalse(report["externalUpload"])
+        self.assertEqual(len(__import__("re").findall(r"[\\u0600-\\u06ff]", result.stdout + result.stderr)), 0)
 
     def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
