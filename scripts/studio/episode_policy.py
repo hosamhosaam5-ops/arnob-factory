@@ -60,7 +60,7 @@ def validate_request(
         reasons.append("REQUEST_SCHEMA_INVALID")
     if actor not in OWNER_ALLOWLIST:
         reasons.append("ACTOR_NOT_ALLOWLISTED")
-    if not branch.startswith("run/"):
+    if not (branch.startswith("run/") or branch.startswith("preflight/dry-run/")):
         reasons.append("BRANCH_NOT_RUN_PREFIX")
     if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
         reasons.append("COMMIT_SHA_INVALID")
@@ -82,9 +82,28 @@ def validate_request(
         reasons.append("COST_OR_UPLOAD_POLICY_INVALID")
     if request.get("deliveryMode") != "local-only":
         reasons.append("DELIVERY_MODE_INVALID")
-    if request.get("maxRuns") != 9:
-        reasons.append("RUN_CAP_MUST_EQUAL_9")
-    if run_count >= int(request.get("maxRuns", 0) or 0):
+    cap = request.get("maxRuns")
+    one_time_auth = (
+        request.get("episodeId") == "letter-b-mini-20261130"
+        and request.get("id") == "b-mini-request-01"
+        and cap == 15
+        and isinstance(auth, dict)
+        and auth.get("authorizationRef") == "explicit-owner-instruction-2026-12-01-b-mini-run-15"
+        and auth.get("oneTimeRunCap") == 15
+        and auth.get("oneTimePreviousExecuteRuns") == 3
+        and auth.get("expectedRunNumber") == 15
+        and auth.get("supersededFailedRunId") == 46733165509
+        and auth.get("prNumber") == 42
+    )
+    if cap == 9:
+        pass
+    elif not one_time_auth:
+        reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
+    elif run_count != 3:
+        reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_STALE")
+    if not isinstance(cap, int) or cap < 1:
+        reasons.append("RUN_CAP_INVALID")
+    elif run_count >= cap:
         reasons.append("RUN_CAP_REACHED")
 
     if script.get("episodeId") != request.get("episodeId"):

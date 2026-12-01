@@ -179,10 +179,15 @@ def main() -> int:
             fail(f"Committed PCM reference format mismatch: {persona}")
         if actual_pcm != reference.get("pcmSha256"):
             fail(f"Committed PCM reference SHA-256 mismatch: {persona}")
+        actual_file_sha = sha256_file(reference_path)
+        if actual_file_sha != reference.get("sha256", reference.get("fileSha256")):
+            fail(f"Committed reference file SHA-256 mismatch: {persona}")
         if samples != reference.get("samples"):
             fail(f"Committed PCM reference sample count mismatch: {persona}")
         if reference.get("verification") != "pcm-sha256-only":
             fail(f"Reference verification mode mismatch: {persona}")
+        if reference.get("fileDigestVerification") != "sha256-and-pcm-sha256":
+            fail(f"Reference file digest verification mode mismatch: {persona}")
         reference_pcm_hashes[persona] = actual_pcm
 
     measurement = report.get("measurementSummary", {})

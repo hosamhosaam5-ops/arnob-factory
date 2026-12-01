@@ -171,7 +171,7 @@ class EpisodePolicyTests(unittest.TestCase):
                     "--actor", "hosamhosaam5-ops",
                     "--branch", "run/dry-run/b-mini",
                     "--sha", "a" * 40,
-                    "--run-count", "0",
+                    "--run-count", "3",
                     "--mode", "dry-run",
                     "--report", str(report),
                 ],
@@ -224,7 +224,7 @@ class EpisodePolicyTests(unittest.TestCase):
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / request["sourceScript"],
             actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-            expected_sha="a" * 40, run_count=0,
+            expected_sha="a" * 40, run_count=3,
         )
         self.assertEqual(reasons, [])
         self.assertEqual(script["format"], "16:9")
@@ -233,6 +233,24 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(script["segments"], full_script["segments"][:24])
         self.assertEqual(script["renderPauseSeconds"], 0.2)
         self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
+
+    def test_b_mini_one_time_run_15_accepts_exact_prior_count(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
+            expected_sha="a" * 40, run_count=3,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_b_mini_one_time_run_15_rejects_any_later_execute_count(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini",
+            expected_sha="a" * 40, run_count=4,
+        )
+        self.assertIn("RUN_CAP_ONE_TIME_AUTHORIZATION_STALE", reasons)
 
     def test_b_mini_rejects_a_format_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
@@ -243,7 +261,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=0,
+                expected_sha="a" * 40, run_count=3,
             )
         self.assertIn("SCRIPT_FORMAT_MISMATCH", reasons)
 
@@ -256,7 +274,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=0,
+                expected_sha="a" * 40, run_count=3,
             )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
 
@@ -265,6 +283,51 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("Checkout exact run commit for log scanner", workflow)
         self.assertIn("ref: ${{ github.sha }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
+
+    def test_unit_ci_concurrency_isolated_by_pr_head_sha(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "letter-card-checks.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "group: letter-card-checks-${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}",
+            workflow,
+        )
+
+    def test_run_workflow_uses_run_number_15_and_separate_dry_run_proofs(self) -> None:
+        workflow_dir = ROOT / ".github" / "workflows"
+        run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
+        dry_workflow = (workflow_dir / "episode-dry-run.yml").read_text(encoding="utf-8")
+        self.assertIn('test "$RUN_NUMBER" = "15"', run_workflow)
+        self.assertIn('test "$RUN_ATTEMPT" = "1"', run_workflow)
+        self.assertIn('test "$COUNT" = "3"', run_workflow)
+        self.assertIn("episode-dry-run.yml", run_workflow)
+        self.assertIn("preflight/dry-run/", dry_workflow)
+        self.assertNotIn("branches: [run/**]", dry_workflow)
+
+    def test_audio_video_qa_reads_the_verified_voice_track_path_from_render_report(self) -> None:
+        source = (ROOT / "scripts/studio/episode_media_qa.mjs").read_text(encoding="utf-8")
+        self.assertIn("renderReport.audioProcessing?.voiceTrackPath", source)
+        self.assertIn('path.basename(voiceTrackName) !== voiceTrackName', source)
+        self.assertIn("await fs.access(voiceTrack)", source)
+        self.assertNotIn('path.join(render, "episode-audio.wav")', source)
+
+    def test_finalize_install_uses_bounded_apt_retries(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        finalize = workflow[workflow.index("  finalize:"):]
+        self.assertIn("sudo apt-get -o Acquire::Retries=3 update", finalize)
+        self.assertIn("sudo apt-get -o Acquire::Retries=3 install", finalize)
+
+    def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("verify_resume_artifacts.py", workflow)
+        self.assertIn("check_seed_fidelity.py", workflow)
+        self.assertIn("episode-reuse-${{ github.run_id }}", workflow)
+        self.assertIn("seed-fidelity.json", workflow)
+
+    def test_full_regeneration_uses_fresh_run_scoped_seed_cache(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}", workflow)
+        self.assertIn('mkdir -p "$ARNOB_SEED_CACHE_DIR"', workflow)
+        self.assertNotIn("arnob-seeds-${{ runner.os }}-${{ matrix.shard }}", workflow)
+        self.assertNotIn("path: ${{ runner.temp }}/seed-cache", workflow)
 
     def test_run_workflow_keeps_shard_inputs_outside_silma_output_dir(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
@@ -320,6 +383,15 @@ class EpisodePolicyTests(unittest.TestCase):
             run_count=0,
         )
         self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
+
+    def test_preflight_dry_run_namespace_accepts_exact_owner_request(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="preflight/dry-run/b-mini",
+            expected_sha="a" * 40, run_count=3,
+        )
+        self.assertEqual(reasons, [])
 
     def test_request_is_rejected_outside_run_branch_namespace(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
@@ -439,7 +511,7 @@ class EpisodePolicyTests(unittest.TestCase):
                 "--actor", "hosamhosaam5-ops",
                 "--branch", branch_name,
                 "--sha", "a" * 40,
-                "--run-count", "0",
+                "--run-count", "3" if request_name == "b-mini.json" else "0",
                 "--output-dir", str(output_dir),
             ],
             check=False,
@@ -652,9 +724,35 @@ class ShardMergeTests(unittest.TestCase):
             merged = merge_silma_shards.merge_shards(shards, full, output, "12345")
             self.assertEqual(len(merged["completedChunks"]), 24)
             self.assertEqual(merged["mergedShardCount"], 3)
+            self.assertTrue(merged["modelInferenceInvoked"])
             self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
             self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
             self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
+
+    def test_merges_three_synthetic_chunks_with_explicit_test_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            full_data = json.loads(full.read_text(encoding="ascii"))
+            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 4)]
+            full.write_text(json.dumps(full_data), encoding="ascii")
+            for index, shard_dir in enumerate(shards, start=1):
+                manifest_path = shard_dir / "manifest.json"
+                manifest = json.loads(manifest_path.read_text(encoding="ascii"))
+                chunk = manifest["completedChunks"][0]
+                chunk_id = f"chunk-{index:02d}"
+                chunk["chunkId"] = chunk_id
+                manifest["selectedChunkIds"] = [chunk_id]
+                manifest["completedChunks"] = [chunk]
+                manifest_path.write_text(json.dumps(manifest), encoding="ascii")
+            merged = merge_silma_shards.merge_shards(
+                shards, full, root / "merged-three", "synthetic",
+                expected_chunk_count=3, expected_chunks_per_shard=1,
+                model_inference_invoked=False,
+            )
+            self.assertEqual(len(merged["completedChunks"]), 3)
+            self.assertEqual(merged["mergedShardCount"], 3)
+            self.assertFalse(merged["modelInferenceInvoked"])
 
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -677,7 +775,7 @@ class ShardMergeTests(unittest.TestCase):
             data = json.loads(full.read_text(encoding="ascii"))
             data["chunks"] = data["chunks"][:-1]
             full.write_text(json.dumps(data), encoding="ascii")
-            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_MUST_HAVE_24_SEGMENTS"):
+            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_CHUNK_COUNT_MISMATCH"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
 

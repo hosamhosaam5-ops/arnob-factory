@@ -574,6 +574,11 @@ def draw_arabic_overlay(scene: dict, png_path: Path) -> None:
     draw.text((640, 70), "حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ", font=title_font,
               fill="#3D6650", anchor="mm", direction="rtl", language="ar")
     for line, y in zip(lines, caption_baselines(len(lines))):
+        bounds = draw.textbbox(
+            (640, y), line, font=caption_font, anchor="mm", direction="rtl", language="ar"
+        )
+        if bounds[0] < 150 or bounds[2] > 1130 or bounds[1] < 560 or bounds[3] > 672:
+            raise RuntimeError("Arabic caption escaped the approved safe area")
         draw.text((640, y), line, font=caption_font,
                   fill="#29483B", anchor="mm", direction="rtl", language="ar")
     image.save(png_path, format="PNG", optimize=False)
@@ -704,8 +709,10 @@ def render(args) -> dict:
     total_frames = math.ceil(audio_duration * FPS)
     frame_rows: list[tuple[int, int, float, float]] = []
     boundaries = [scene["startSeconds"] for scene in scenes]
+    integration_smoke = bool(getattr(args, "integration_smoke", False))
     selected_scene_ids = (
         {0} if args.smoke_seconds is not None
+        else set(range(len(chunks))) if integration_smoke
         else {index for index in SELECTED_PREVIEW_SCENE_IDS if index < len(chunks)}
     )
     selected_frame_numbers: set[int] = set()
@@ -746,7 +753,7 @@ def render(args) -> dict:
         if sha256(source) != item["wav"]["sha256"]:
             raise RuntimeError(f"Source WAV changed after rendering: {source.name}")
 
-    if args.smoke_seconds is None:
+    if args.smoke_seconds is None and not integration_smoke:
         comparison_svg, comparison_png = write_before_after_comparison(
             preview_dir, Path("docs/preview"), output_dir
         )
@@ -816,8 +823,19 @@ def render(args) -> dict:
         "fps": FPS,
         "framesWritten": len(frame_rows),
         "audioDurationSeconds": round(audio_duration, 6),
+        "sourceSpeechDurationSeconds": round(sum(row["sourceDurationSeconds"] for row in clip_rows), 6),
+        "interScenePauseCount": max(0, len(scenes) - 1),
+        "interScenePauseSeconds": round(PAUSE_SECONDS * max(0, len(scenes) - 1), 6),
+        "expectedDurationFromSpeechAndPausesSeconds": round(sum(row["sourceDurationSeconds"] for row in clip_rows) + PAUSE_SECONDS * max(0, len(scenes) - 1), 6),
         "sceneCount": len(scenes),
         "scenes": scenes,
+        "captionSafeArea": {
+            "left": 150, "right": 1130, "top": 560, "bottom": 672,
+            "horizontalCenter": 640, "maxCaptionLines": 3,
+            "baselineYForThreeLines": caption_baselines(3),
+            "maximumLineWidthPixels": 980,
+            "runtimeTextBoundsCheckedOnEveryFrame": True,
+        },
         "audioProcessing": {
             "trimFilter": TRIM_FILTER,
             "pauseBetweenChunksSeconds": PAUSE_SECONDS,
@@ -847,6 +865,7 @@ def render(args) -> dict:
         },
         "previewFrames": preview_times,
         "smokeSeconds": args.smoke_seconds,
+        "integrationSmoke": integration_smoke,
         "beforeAfterComparison": (
             {"svg": comparison_svg.name, "png": comparison_png.name, "referenceScenes": [1, 4, 8]}
             if comparison_svg is not None and comparison_png is not None else None
@@ -926,7 +945,9 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--preview-set", action="store_true")
     parser.add_argument("--smoke-seconds", type=float, default=None,
-                        help="Render exactly three seconds of the first scene for pipeline smoke tests")
+                        help="Render exactly three seconds of the first scene for quick rendering smoke tests")
+    parser.add_argument("--integration-smoke", action="store_true",
+                        help="Render every source scene without the baseline comparison; for synthetic end-to-end validation")
     args = parser.parse_args()
     if args.preview_set:
         write_preview_set(Path(args.input_dir), Path(args.output_dir))

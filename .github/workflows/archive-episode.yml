@@ -73,6 +73,7 @@ jobs:
           test -s "$RUNNER_TEMP/archive-source/episode/manifest.json"
           test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
           test -s "$RUNNER_TEMP/archive-source/qa/episode.mp4"
+          test -s "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3"
       - name: Verify manifest, references, media and publish fingerprints
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
@@ -87,7 +88,11 @@ jobs:
           def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
           manifest=json.loads((root/"episode/manifest.json").read_text(encoding="utf-8"))
           package=json.loads((root/"publish/publish-package.json").read_text(encoding="utf-8"))
+          avqa=json.loads((root/"qa/audio-video-qa.json").read_text(encoding="utf-8"))
           assert manifest.get("status")=="complete" and len(manifest.get("completedChunks",[]))==24
+          assert avqa.get("passed") is True
+          assert avqa.get("video",{}).get("sha256")==sha(root/"qa/episode.mp4")
+          assert avqa.get("finalMixedAudioMp3",{}).get("sha256")==sha(root/"qa/episode-audio-mix.mp3")
           assert manifest.get("weights",{}).get("silma",{}).get("sha256")=="f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
           assert manifest.get("weights",{}).get("vocos",{}).get("sha256")=="97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a"
           assert package.get("approved_by_owner") is False and package.get("externalUpload") is False
@@ -124,6 +129,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/branch-assets"
           cp "$SOURCE_DIR/qa/episode.mp4" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/render/render-report.json" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/seed-fidelity" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/release/"
           cp -a "$SOURCE_DIR/episode/chunks" "$RUNNER_TEMP/release/"
           cp -a "$SOURCE_DIR/episode/mp3" "$RUNNER_TEMP/release/"
@@ -140,6 +148,7 @@ jobs:
           cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/branch-assets/"
+          cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/branch-assets/"
           find "$RUNNER_TEMP/release" -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/release/SHA256SUMS"
           cd "$RUNNER_TEMP"
           tar -czf "episode-$EPISODE_ID-release.tar.gz" release
@@ -166,7 +175,7 @@ jobs:
             --notes "Owner-review package and verified local media archive. No publication or owner approval."
           branch="artifacts/$EPISODE_ID"
           gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
-          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg; do
+          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
             data="$RUNNER_TEMP/branch-assets/$file"
             encoded="$(base64 -w0 "$data")"
             gh api -X PUT "repos/$REPOSITORY/contents/$file" \
@@ -198,7 +207,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg; do
+          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
             curl --fail --location --silent --show-error \
               -H "Authorization: Bearer $GH_TOKEN" \
               "https://raw.githubusercontent.com/$REPOSITORY/artifacts/$EPISODE_ID/$file" \
@@ -208,6 +217,7 @@ jobs:
               publish-package.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/publish-package.json" ;;
               subtitles-ar.srt) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/subtitles-ar.srt" ;;
               thumbnail.jpg) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/thumbnail.jpg" ;;
+              episode-audio-mix.mp3) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3" ;;
             esac
           done
           echo "ARCHIVE_BRANCH_ROUNDTRIP=PASS"
