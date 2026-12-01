@@ -35,7 +35,8 @@ def run_ascii(args: list[str], label: str, *, cwd: Path = ROOT) -> str:
     if arabic:
         raise RuntimeError(f"{label}_ARABIC_LOG_REJECT count={arabic}")
     if result.returncode != 0:
-        raise RuntimeError(f"{label}_FAILED exit={result.returncode}")
+        detail = combined.encode("ascii", "backslashreplace").decode("ascii")[-1200:]
+        raise RuntimeError(f"{label}_FAILED exit={result.returncode} detail={detail}")
     return combined
 
 
@@ -72,6 +73,7 @@ def build_validation_manifest(root: Path, persona: str, references_dir: Path) ->
     references = silma_episode.snapshot_method_a_references(output, references_dir)
     wav_path = output / "chunks" / "chunk-01.wav"
     mp3_path = output / "mp3" / "chunk-01.mp3"
+    mp3_path.parent.mkdir(parents=True, exist_ok=True)
     write_tone(wav_path)
     write_mp3(wav_path, mp3_path)
     chunk = {
