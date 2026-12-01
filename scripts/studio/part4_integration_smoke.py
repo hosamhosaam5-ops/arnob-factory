@@ -245,6 +245,7 @@ def main() -> int:
         merged = merge_silma_shards.merge_shards(
             shards, full, merged_dir, "synthetic",
             expected_chunk_count=3, expected_chunks_per_shard=1,
+            model_inference_invoked=False,
         )
         if len(merged.get("completedChunks", [])) != 3:
             raise RuntimeError("SYNTHETIC_MERGE_CHUNK_COUNT_REJECT")
@@ -254,10 +255,18 @@ def main() -> int:
         renderer = ROOT / "scripts" / "render_character_episode.py"
         run_ascii([
             sys.executable, str(renderer), "--input-dir", str(merged_dir),
-            "--output-dir", str(render_dir), "--smoke-seconds", "3.0",
+            "--output-dir", str(render_dir), "--integration-smoke",
         ], "SYNTHETIC_RENDER")
         report = json.loads((render_dir / "render-report.json").read_text(encoding="utf-8"))
-        if report.get("framesWritten") != 72 or report.get("picture", {}).get("durationSeconds", 0) < 2.9:
+        expected_frames = math.ceil(float(report.get("audioDurationSeconds", 0)) * 24)
+        if (
+            report.get("integrationSmoke") is not True
+            or report.get("sceneCount") != 3
+            or report.get("framesWritten") != expected_frames
+            or report.get("framesWritten", 0) <= 72
+            or report.get("picture", {}).get("durationSeconds", 0) < 9.0
+            or merged.get("modelInferenceInvoked") is not False
+        ):
             raise RuntimeError("SYNTHETIC_RENDER_DURATION_REJECT")
         baselines = caption_baselines(3)
         safe_area = {"left": 150, "right": 1130, "top": 560, "bottom": 672, "baselines": baselines}
