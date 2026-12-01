@@ -1,0 +1,508 @@
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+import wave
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import launch_gate  # noqa: E402
+from studio import asr_wer, episode_policy, frame_visual_qa, merge_silma_shards, publish_package  # noqa: E402
+
+
+def write_wav(path: Path) -> tuple[str, str]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pcm = b"\x00\x00" * 64
+    with wave.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(24000)
+        handle.writeframes(pcm)
+    return hashlib.sha256(path.read_bytes()).hexdigest(), hashlib.sha256(pcm).hexdigest()
+
+
+class PublishMetadataTests(unittest.TestCase):
+    def test_valid_metadata_is_accepted(self) -> None:
+        self.assertEqual(
+            publish_package.validate_metadata({
+                "title": "Arabic letter learning",
+                "description": "An original early-learning episode about one letter.",
+                "tags": ["Arabic", "letters", "early learning"],
+            }),
+            [],
+        )
+
+    def test_title_over_limit_is_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "A" * 101,
+            "description": "A valid description for the episode.",
+            "tags": ["Arabic"],
+        })
+        self.assertIn("P101", errors)
+
+    def test_description_under_limit_is_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "Arabic letters",
+            "description": "Short",
+            "tags": ["Arabic"],
+        })
+        self.assertIn("P102", errors)
+
+    def test_empty_tags_are_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "Arabic letters",
+            "description": "A valid description for the episode.",
+            "tags": [],
+        })
+        self.assertIn("P103", errors)
+
+    def test_overlong_tag_is_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "Arabic letters",
+            "description": "A valid description for the episode.",
+            "tags": ["A" * 41],
+        })
+        self.assertIn("P104", errors)
+
+    def test_trademark_in_metadata_is_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "Mickey learns Arabic",
+            "description": "An original educational story.",
+            "tags": ["Arabic"],
+        })
+        self.assertIn("P105", errors)
+
+    def test_unsubstantiated_claim_is_rejected(self) -> None:
+        errors = publish_package.validate_metadata({
+            "title": "Arabic letters",
+            "description": "This is scientifically proven to teach every child.",
+            "tags": ["Arabic"],
+        })
+        self.assertIn("P106", errors)
+
+    def test_srt_time_keeps_millisecond_precision(self) -> None:
+        self.assertEqual(publish_package.srt_time(61.65158), "00:01:01,652")
+
+    def test_srt_uses_supplied_scene_timing(self) -> None:
+        srt = publish_package.build_srt([
+            {"startSeconds": 0.0, "endSeconds": 2.25, "text": "First caption"},
+            {"startSeconds": 2.45, "endSeconds": 4.0, "text": "Second caption"},
+        ])
+        self.assertIn("00:00:00,000 --> 00:00:02,250", srt)
+        self.assertIn("00:00:02,450 --> 00:00:04,000", srt)
+        self.assertIn("Second caption", srt)
+
+    def test_srt_rejects_overlapping_cues(self) -> None:
+        with self.assertRaisesRegex(ValueError, "P203"):
+            publish_package.build_srt([
+                {"startSeconds": 0.0, "endSeconds": 3.0, "text": "First"},
+                {"startSeconds": 2.5, "endSeconds": 4.0, "text": "Second"},
+            ])
+
+    def test_srt_requires_zero_start(self) -> None:
+        with self.assertRaisesRegex(ValueError, "P202"):
+            publish_package.build_srt([
+                {"startSeconds": 0.1, "endSeconds": 1.0, "text": "Caption"},
+            ])
+
+    def test_srt_rejects_empty_timeline(self) -> None:
+        with self.assertRaisesRegex(ValueError, "P204"):
+            publish_package.build_srt([])
+
+    def test_chapters_are_zero_anchored_and_spaced(self) -> None:
+        script = {"segments": [{"learningStage": "listen"}, {"learningStage": "pronounce"}, {"learningStage": "compose"}]}
+        scenes = [
+            {"startSeconds": 0.0},
+            {"startSeconds": 5.0},
+            {"startSeconds": 10.2},
+            {"startSeconds": 20.4},
+        ]
+        chapters = publish_package.build_chapters(script, scenes)
+        self.assertEqual([row["startSeconds"] for row in chapters], [0, 10, 20])
+        self.assertEqual(chapters[0]["title"], "Listen 01")
+
+    def test_platform_acknowledgements_are_owner_controlled_and_current(self) -> None:
+        rows = publish_package.acknowledgment_rows()
+        self.assertEqual(len(rows), 3)
+        self.assertTrue(all(row["decision"] == "owner-review-required" for row in rows))
+        self.assertTrue(all(row["readDate"] == "2026-12-01" for row in rows))
+        self.assertEqual(
+            {row["url"] for row in rows},
+            {
+                publish_package.AUDIENCE_URL,
+                publish_package.AI_DISCLOSURE_URL,
+                publish_package.HOW_MADE_URL,
+            },
+        )
+
+    def test_license_registry_returns_assets_attributions_and_toolchain(self) -> None:
+        licenses, attributions, toolchain = publish_package.resolve_licenses(ROOT / "LICENSES.json")
+        names = {row["asset"] for row in licenses}
+        self.assertIn("SILMA model weights", names)
+        self.assertIn("whisper.cpp multilingual Tiny model", names)
+        self.assertIsInstance(attributions, list)
+        tool_names = {row["name"] for row in toolchain}
+        self.assertIn("FFmpeg system binary", tool_names)
+        self.assertIn("librsvg / rsvg-convert", tool_names)
+        self.assertTrue(next(row for row in toolchain if row["name"] == "FFmpeg system binary")["separateExecutable"])
+
+
+class EpisodePolicyTests(unittest.TestCase):
+    def test_short_template_request_matches_script_contract(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        script_path = ROOT / request["sourceScript"]
+        _, _, reasons = episode_policy.validate_request(
+            request_path,
+            script_path,
+            actor="hosamhosaam5-ops",
+            branch="run/dry-run/short-template-9x16",
+            expected_sha="a" * 40,
+            run_count=0,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_b_mini_request_exposes_format_and_duration_mismatch(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        _, _, reasons = episode_policy.validate_request(
+            request_path,
+            ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/dry-run/b-mini",
+            expected_sha="a" * 40,
+            run_count=0,
+        )
+        self.assertIn("SCRIPT_FORMAT_MISMATCH", reasons)
+        self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
+
+    def test_request_is_rejected_for_non_allowlisted_actor(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        _, _, reasons = episode_policy.validate_request(
+            request_path,
+            ROOT / request["sourceScript"],
+            actor="external-contributor",
+            branch="run/dry-run/short-template-9x16",
+            expected_sha="a" * 40,
+            run_count=0,
+        )
+        self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
+
+    def test_request_is_rejected_outside_run_branch_namespace(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        _, _, reasons = episode_policy.validate_request(
+            request_path,
+            ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="feature/short-template",
+            expected_sha="a" * 40,
+            run_count=0,
+        )
+        self.assertIn("BRANCH_NOT_RUN_PREFIX", reasons)
+
+    def test_execution_cap_rejects_tenth_run(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        _, _, reasons = episode_policy.validate_request(
+            request_path,
+            ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/execute/short-template-9x16",
+            expected_sha="a" * 40,
+            run_count=9,
+        )
+        self.assertIn("RUN_CAP_REACHED", reasons)
+
+    def test_owner_publish_approval_must_remain_false(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        request["approved_by_owner"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "request.json"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed,
+                ROOT / request["sourceScript"],
+                actor="hosamhosaam5-ops",
+                branch="run/dry-run/short-template-9x16",
+                expected_sha="a" * 40,
+                run_count=0,
+            )
+        self.assertIn("OWNER_APPROVAL_MUST_REMAIN_FALSE", reasons)
+
+    def test_dry_run_proof_matches_both_hashes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+            }), encoding="ascii")
+            self.assertEqual(
+                episode_policy.validate_dry_run_proof(
+                    proof, request_sha256="a" * 64, commit_sha="b" * 40
+                ),
+                [],
+            )
+
+    def test_dry_run_proof_rejects_request_hash_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+            }), encoding="ascii")
+            self.assertIn(
+                "DRY_RUN_REQUEST_HASH_MISMATCH",
+                episode_policy.validate_dry_run_proof(
+                    proof, request_sha256="c" * 64, commit_sha="b" * 40
+                ),
+            )
+
+    def test_dry_run_proof_rejects_commit_mismatch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+            }), encoding="ascii")
+            self.assertIn(
+                "DRY_RUN_COMMIT_SHA_MISMATCH",
+                episode_policy.validate_dry_run_proof(
+                    proof, request_sha256="a" * 64, commit_sha="d" * 40
+                ),
+            )
+
+    def test_dry_run_proof_rejects_failed_status(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "fail",
+                "passed": False,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+            }), encoding="ascii")
+            self.assertIn(
+                "DRY_RUN_PROOF_NOT_PASSING",
+                episode_policy.validate_dry_run_proof(
+                    proof, request_sha256="a" * 64, commit_sha="b" * 40
+                ),
+            )
+
+    def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        script_path = ROOT / request["sourceScript"]
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "reasonCodes": [],
+            }), encoding="ascii")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = launch_gate.inspect_dry_run(request_path, script_path, report)
+        self.assertEqual(result, 0)
+        self.assertIn("OWNER_APPROVAL=false", output.getvalue())
+
+    def test_launch_gate_rejects_failed_dry_run(self) -> None:
+        request_path = ROOT / "episode-requests" / "short-template-9x16.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        script_path = ROOT / request["sourceScript"]
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps({
+                "status": "fail",
+                "passed": False,
+                "reasonCodes": ["FORMAT_MISMATCH"],
+            }), encoding="ascii")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                result = launch_gate.inspect_dry_run(request_path, script_path, report)
+        self.assertEqual(result, 2)
+        self.assertIn("DRY_RUN_NOT_PASSING", output.getvalue())
+
+
+class FrameAndWerTests(unittest.TestCase):
+    def test_default_caption_contrast_is_above_minimum(self) -> None:
+        self.assertGreaterEqual(frame_visual_qa.contrast_ratio(), 4.5)
+
+    def test_constant_luminance_sequence_has_no_flash_events(self) -> None:
+        self.assertEqual(frame_visual_qa.max_flash_events_per_second([0.4] * 60), 0)
+
+    def test_repeated_high_luminance_changes_are_counted(self) -> None:
+        values = [0.0, 1.0, 0.0, 1.0, 0.0, 1.0] + [1.0] * 30
+        self.assertEqual(frame_visual_qa.max_flash_events_per_second(values), 5)
+
+    def test_frame_inspection_fingerprints_every_frame(self) -> None:
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(3):
+                Image.new("RGB", (16, 16), "#FFF8EA").save(root / f"frame_{index + 1:06d}.png")
+            report = frame_visual_qa.inspect_frames(root)
+        self.assertEqual(report["frameCount"], 3)
+        self.assertEqual(len(report["frameFingerprints"]), 3)
+        self.assertTrue(all(len(row["sha256"]) == 64 for row in report["frameFingerprints"]))
+
+    def test_frame_inspection_rejects_empty_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "FRAME_SEQUENCE_EMPTY"):
+                frame_visual_qa.inspect_frames(Path(directory))
+
+    def test_wer_identical_sequences_have_zero_edits(self) -> None:
+        tokens = ["alif", "ba", "ta"]
+        self.assertEqual(asr_wer.edit_distance(tokens, tokens), 0)
+
+    def test_wer_counts_one_substitution(self) -> None:
+        self.assertEqual(asr_wer.edit_distance(["alif", "ba"], ["alif", "ta"]), 1)
+
+    def test_wer_counts_insertions_and_deletions(self) -> None:
+        self.assertEqual(asr_wer.edit_distance(["alif", "ba"], ["alif", "ba", "ta"]), 1)
+        self.assertEqual(asr_wer.edit_distance(["alif", "ba", "ta"], ["alif", "ta"]), 1)
+
+    def test_wer_normalizes_punctuation_and_tashkeel(self) -> None:
+        self.assertEqual(
+            asr_wer.normalize_arabic("بَابٌ، بَيْتٌ!"),
+            asr_wer.normalize_arabic("باب بيت"),
+        )
+
+
+class ShardMergeTests(unittest.TestCase):
+    def build_fixture(self, root: Path, *, duplicate_second: bool = False, mismatch_weights: bool = False) -> tuple[list[Path], Path]:
+        source_sha = "a" * 64
+        full_manifest = {
+            "episodeId": "episode-merge-test",
+            "source": {"inputSha256": source_sha},
+            "chunks": [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 25)],
+        }
+        full_path = root / "full.json"
+        full_path.write_text(json.dumps(full_manifest), encoding="ascii")
+        shard_dirs = []
+        reference_bytes = {}
+        for shard_index in range(3):
+            shard_dir = root / f"shard-{shard_index + 1}"
+            shard_dir.mkdir()
+            reference_dir = shard_dir / "references"
+            reference_dir.mkdir()
+            reference_data = {}
+            for persona in ("pistachio", "hazelnut"):
+                name = f"{persona}-reference.wav"
+                file_sha, pcm_sha = write_wav(reference_dir / name)
+                reference_data[persona] = {
+                    "path": name,
+                    "sha256": file_sha,
+                    "pcmSha256": pcm_sha,
+                }
+            ids = (
+                [f"chunk-{index:02d}" for index in range(1, 9)]
+                if shard_index == 0
+                else [f"chunk-{index:02d}" for index in range(9, 17)]
+                if shard_index == 1
+                else [f"chunk-{index:02d}" for index in range(17, 25)]
+            )
+            if duplicate_second and shard_index == 1:
+                ids = [f"chunk-{index:02d}" for index in range(1, 9)]
+            chunks = []
+            for offset, chunk_id in enumerate(ids, start=1):
+                chunk_dir = shard_dir / "chunks"
+                wav_path = chunk_dir / f"{chunk_id}.wav"
+                wav_sha, _ = write_wav(wav_path)
+                mp3_path = chunk_dir / f"{chunk_id}.mp3"
+                mp3_path.write_bytes((chunk_id + "-mp3").encode("ascii"))
+                chunks.append({
+                    "chunkId": chunk_id,
+                    "timing": {
+                        "cpuSeconds": 2.0,
+                        "wallSeconds": 3.0,
+                        "audioDurationSeconds": 2.5,
+                    },
+                    "wav": {
+                        "path": f"chunks/{wav_path.name}",
+                        "sha256": wav_sha,
+                        "sizeBytes": wav_path.stat().st_size,
+                    },
+                    "mp3": {
+                        "path": f"chunks/{mp3_path.name}",
+                        "sha256": hashlib.sha256(mp3_path.read_bytes()).hexdigest(),
+                        "sizeBytes": mp3_path.stat().st_size,
+                    },
+                })
+            weights = {
+                "silma": {"sha256": "b" * 64},
+                "vocos": {"sha256": "c" * 64},
+            }
+            if mismatch_weights and shard_index == 1:
+                weights["silma"]["sha256"] = "d" * 64
+            manifest = {
+                "episodeId": "episode-merge-test",
+                "status": "complete",
+                "dryRun": False,
+                "modelInferenceInvoked": True,
+                "sourceProvenance": {"inputSha256": source_sha},
+                "selectedChunkIds": ids,
+                "completedChunks": chunks,
+                "autoSeedTrials": {},
+                "jobElapsedSeconds": 30.0,
+                "weights": weights,
+                "references": reference_data,
+            }
+            (shard_dir / "manifest.json").write_text(json.dumps(manifest), encoding="ascii")
+            shard_dirs.append(shard_dir)
+        return shard_dirs, full_path
+
+    def test_merges_all_24_chunks_and_preserves_reference_pcm(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            output = root / "merged"
+            merged = merge_silma_shards.merge_shards(shards, full, output, "12345")
+        self.assertEqual(len(merged["completedChunks"]), 24)
+        self.assertEqual(merged["mergedShardCount"], 3)
+        self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
+        self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
+        self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
+
+    def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root, mismatch_weights=True)
+            with self.assertRaisesRegex(ValueError, "SHARD_FINGERPRINTS_DIVERGE"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_duplicate_chunk_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root, duplicate_second=True)
+            with self.assertRaisesRegex(ValueError, "DUPLICATE_CHUNK_ACROSS_SHARDS"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_wrong_full_episode_size(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            data = json.loads(full.read_text(encoding="ascii"))
+            data["chunks"] = data["chunks"][:-1]
+            full.write_text(json.dumps(data), encoding="ascii")
+            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_MUST_HAVE_24_SEGMENTS"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+
+if __name__ == "__main__":
+    unittest.main()
