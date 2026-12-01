@@ -297,7 +297,8 @@
           "url",
           "readDate",
           "decision",
-          "reasonCode"
+          "reasonCode",
+          "summary"
         ],
         "properties": {
           "topic": {
@@ -321,6 +322,11 @@
           "reasonCode": {
             "type": "string",
             "pattern": "^[A-Z0-9_]+$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 800
           }
         }
       }
