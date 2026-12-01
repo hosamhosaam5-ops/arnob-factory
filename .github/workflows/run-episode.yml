@@ -243,7 +243,7 @@ jobs:
           import sys
           from pathlib import Path
           value=Path(sys.argv[1]).read_text(encoding="utf-8",errors="replace")
-          arabic=sum(1 for char in value if "\\u0600" <= char <= "\\u06ff")
+          arabic=sum(1 for char in value if "\u0600" <= char <= "\u06ff")
           print(f"CPU_SETUP_LOG_ARABIC_CODEPOINTS={arabic}")
           if arabic:
               print("CPU_SETUP_DIAGNOSTICS=SUPPRESSED")
@@ -337,7 +337,7 @@ jobs:
             --episode-manifest "$SHARD_INPUT_DIR/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
             --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
             2>&1 | tee "$OUT/logs/generation.log"
-          python scripts/validate_silma_episode.py "$OUT" "$OUT/shard.json" > "$OUT/validation.json"
+          python scripts/validate_silma_episode.py "$OUT" "$SHARD_INPUT_DIR/shard.json" > "$OUT/validation.json"
       - name: Fail on Arabic in shard logs
         if: always()
         shell: bash
