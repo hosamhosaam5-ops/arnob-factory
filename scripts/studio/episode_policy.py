@@ -93,6 +93,7 @@ def validate_request(
         and auth.get("oneTimePreviousExecuteRuns") == 3
         and auth.get("expectedRunNumber") == 15
         and auth.get("supersededFailedRunId") == 46733165509
+        and auth.get("prNumber") == 42
     )
     if cap == 9:
         pass
