@@ -64,7 +64,14 @@ async function run() {
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   const renderReport = JSON.parse(await fs.readFile(path.join(render, "render-report.json"), "utf8"));
   await fs.mkdir(output, { recursive: true });
-  const voiceTrack = path.join(render, "episode-audio.wav");
+  const voiceTrackName = renderReport.audioProcessing?.voiceTrackPath;
+  if (
+    typeof voiceTrackName !== "string" || !voiceTrackName ||
+    path.basename(voiceTrackName) !== voiceTrackName || voiceTrackName.includes("..")
+  ) throw new Error("RENDER_VOICE_TRACK_PATH_REJECT");
+  const voiceTrack = path.resolve(render, voiceTrackName);
+  if (path.dirname(voiceTrack) !== render) throw new Error("RENDER_VOICE_TRACK_ESCAPE_REJECT");
+  await fs.access(voiceTrack);
   const silentBed = path.join(output, "silent-bed.wav");
   const mixedAudio = path.join(output, "audio-mix.wav");
   const finalMixedAudioMp3 = path.join(output, "episode-audio-mix.mp3");
