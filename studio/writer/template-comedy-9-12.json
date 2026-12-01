@@ -4,7 +4,7 @@
   "title": "قالب شورت كوميدي عمودي للفئة 9–12",
   "ageGroup": "9-12",
   "format": "9:16",
-  "targetDurationSeconds": 60,
+  "targetDurationSeconds": 64.3812,
   "sourceResearchBrief": "editorial-template-no-external-facts",
   "segments": [
     {
@@ -15,7 +15,7 @@
       "diacritizedText": "أَنَا بِجِيبُ الْمَاءَ وَأَنْتَ احْفِرْ حُفْرَةً",
       "emotion": "happy",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -29,7 +29,7 @@
       "diacritizedText": "بِهَذِهِ الْمِلْعَقَةِ لَا نَحْتَاجُ أَدَوَاتٍ كَثِيرَةٍ",
       "emotion": "curious",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -43,7 +43,7 @@
       "diacritizedText": "جَهَّزْتُ الْحُفْرَةَ ضَعِ الْبَذْرَةَ فِي وَسَطِهَا",
       "emotion": "encouraging",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -57,7 +57,7 @@
       "diacritizedText": "ثُمَّ غَطِّهَا بِطَبَقَةٍ خَفِيفَةٍ مِنَ التُّرَابِ",
       "emotion": "calm",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -71,7 +71,7 @@
       "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ يَا فُسْتُقُ",
       "emotion": "happy",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -85,7 +85,7 @@
       "diacritizedText": "يَا فُسْتُقُ فِكْرَةٌ جَمِيلَةٌ الْيَوْمَ مَعًا",
       "emotion": "curious",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -99,7 +99,7 @@
       "diacritizedText": "وَجَدْتُ بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
       "emotion": "encouraging",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -113,7 +113,7 @@
       "diacritizedText": "لِنَبْحَثْ عَنْ مَكَانٍ تَصِلُهُ أَشِعَّةُ الشَّمْسِ",
       "emotion": "calm",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -127,7 +127,7 @@
       "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ مَعًا",
       "emotion": "happy",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -141,7 +141,7 @@
       "diacritizedText": "جَهَّزْتُ الْحُفْرَةَ ضَعِ الْبَذْرَةَ فِي وَسَطِهَا",
       "emotion": "curious",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -155,7 +155,7 @@
       "diacritizedText": "ثُمَّ غَطِّهَا بِطَبَقَةٍ خَفِيفَةٍ مِنَ التُّرَابِ",
       "emotion": "encouraging",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -169,7 +169,7 @@
       "diacritizedText": "سَقَيْتُهَا قَلِيلًا مِنَ الْمَاءَ يَا فُسْتُقُ",
       "emotion": "calm",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -183,7 +183,7 @@
       "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ إِذَا طَلَعَتْ وَرَقَةٌ",
       "emotion": "happy",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -197,7 +197,7 @@
       "diacritizedText": "جَدِيدَةٌ يَا فُسْتُقُ مَعًا بُنْدُقُ الْيَوْمَ",
       "emotion": "curious",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -211,7 +211,7 @@
       "diacritizedText": "وَأَنَا سَأَحْمِي الْبَذْرَةَ وَأُبْعِدُ عَنْهَا الْأَشْيَاءَ",
       "emotion": "encouraging",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -225,7 +225,7 @@
       "diacritizedText": "الَّتِي تُؤْذِيهَا فَكُلُّ شَيْءٍ جَمِيلٍ الْيَوْمَ",
       "emotion": "calm",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -239,7 +239,7 @@
       "diacritizedText": "وَقْتٍ وَصَبْرٍ يَا فُسْتُقُ يَا بُنْدُقُ",
       "emotion": "happy",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -253,7 +253,7 @@
       "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ الْيَوْمَ",
       "emotion": "curious",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"
@@ -267,7 +267,7 @@
       "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ وَتَكُونُ تُرْبَتُهُ نَاعِمَةً",
       "emotion": "encouraging",
       "durationSeconds": 3,
-      "pauseAfterSeconds": 0,
+      "pauseAfterSeconds": 0.2,
       "interaction": {
         "kind": "visual",
         "cue": "oversized-spoon-visual-gag"

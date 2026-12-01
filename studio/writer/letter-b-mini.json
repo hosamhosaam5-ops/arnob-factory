@@ -3,8 +3,8 @@
   "episodeId": "letter-b-mini-20261130",
   "title": "Letter B — Mini 24",
   "ageGroup": "3-5",
-  "format": "9:16",
-  "targetDurationSeconds": 61.65158,
+  "format": "16:9",
+  "targetDurationSeconds": 64.17158,
   "sourceResearchBrief": "studio/research/letter-b.json",
   "targetLetter": "ب",
   "segments": [
@@ -16,7 +16,7 @@
       "diacritizedText": "صَبَاحُ الْخَيْرِ يَا فُسْتُقُ الْيَوْمَ.",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen"
     },
@@ -28,7 +28,7 @@
       "diacritizedText": "أَنَا بُنْدُقُ يَا فُسْتُقُ الْيَوْمَ.",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen"
     },
@@ -40,7 +40,7 @@
       "diacritizedText": "نَسْمَعُ حَرْفَ بَيت يَا بُنْدُقُ.",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen",
       "interaction": {
@@ -56,7 +56,7 @@
       "diacritizedText": "هَلْ وَجَدْتُ بَيت قُرْبَ الشَّجَرَةِ؟",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.12,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen",
       "interaction": {
@@ -72,7 +72,7 @@
       "diacritizedText": "وَجَدْتُ بَيت قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen",
       "interaction": {
@@ -88,7 +88,7 @@
       "diacritizedText": "بَيت جَمِيلٍ قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-01",
       "learningStage": "listen",
       "interaction": {
@@ -104,7 +104,7 @@
       "diacritizedText": "هَلْ قُرْبَ الشَّجَرَةِ مَكَانٍ جَمِيلٍ؟",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.12,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish",
       "interaction": {
@@ -120,7 +120,7 @@
       "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا فُسْتُقُ الْيَوْمَ.",
       "emotion": "thinking",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish"
     },
@@ -132,7 +132,7 @@
       "diacritizedText": "لِنَبْحَثْ عَنْ بَيت قُرْبَ الشَّجَرَةِ.",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish",
       "interaction": {
@@ -148,7 +148,7 @@
       "diacritizedText": "لَا لِنَبْحَثْ بَيت فِي الْحُفْرَةَ.",
       "emotion": "thinking",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish",
       "interaction": {
@@ -164,7 +164,7 @@
       "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ الْيَوْمَ.",
       "emotion": "curious",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish"
     },
@@ -176,7 +176,7 @@
       "diacritizedText": "هَلْ تَصِلُهُ أَشِعَّةُ الشَّمْسِ الْيَوْمَ؟",
       "emotion": "thinking",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.12,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-02",
       "learningStage": "distinguish",
       "interaction": {
@@ -192,7 +192,7 @@
       "diacritizedText": "وَتَكُونُ تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً الْيَوْمَ.",
       "emotion": "encouraging",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -204,7 +204,7 @@
       "diacritizedText": "أَنَا وَجَدْتُ بَذْرَةً قُرْبَ الشَّجَرَةِ.",
       "emotion": "calm",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -216,7 +216,7 @@
       "diacritizedText": "نَزْرَعُهَا فِي الْحُفْرَةَ يَا بُنْدُقُ.",
       "emotion": "encouraging",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -228,7 +228,7 @@
       "diacritizedText": "احْفِرْ حُفْرَةً خَفِيفَةٍ يَا بُنْدُقُ.",
       "emotion": "calm",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -240,7 +240,7 @@
       "diacritizedText": "ضَعِ الْمِلْعَقَةِ قُرْبَ الْحُفْرَةَ الْيَوْمَ.",
       "emotion": "encouraging",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -252,7 +252,7 @@
       "diacritizedText": "بِجِيبُ أَدَوَاتٍ يَا فُسْتُقُ الْيَوْمَ.",
       "emotion": "calm",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-03",
       "learningStage": "pronounce"
     },
@@ -264,7 +264,7 @@
       "diacritizedText": "هَلْ سَقَيْتُهَا قَلِيلًا يَا بُنْدُقُ؟",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.12,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-04",
       "learningStage": "compose",
       "interaction": {
@@ -280,7 +280,7 @@
       "diacritizedText": "سَقَيْتُهَا قَلِيلًا ثُمَّ غَطِّهَا.",
       "emotion": "encouraging",
       "durationSeconds": 2.01937,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-04",
       "learningStage": "compose"
     },
@@ -292,7 +292,7 @@
       "diacritizedText": "فِكْرَةٌ جَمِيلَةٌ يَا بُنْدُقُ الْيَوْمَ.",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-04",
       "learningStage": "compose"
     },
@@ -304,7 +304,7 @@
       "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ لِنَرْعَاهَا.",
       "emotion": "encouraging",
       "durationSeconds": 2.01937,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-04",
       "learningStage": "compose"
     },
@@ -316,7 +316,7 @@
       "diacritizedText": "بُكْرَةَ نَجِي وَنَشُوفُ وَرَقَةٌ جَدِيدَةٌ.",
       "emotion": "happy",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0.2,
       "sceneId": "scene-04",
       "learningStage": "compose"
     },
@@ -328,7 +328,7 @@
       "diacritizedText": "أَحْسَنْتُمْ يَا بُنْدُقُ فِكْرَةٌ جَمِيلَةٌ.",
       "emotion": "encouraging",
       "durationSeconds": 2.52422,
-      "pauseAfterSeconds": 0.08,
+      "pauseAfterSeconds": 0,
       "sceneId": "scene-04",
       "learningStage": "compose"
     }

@@ -68,7 +68,7 @@
       ]
     },
     "targetDurationSeconds": {
-      "type": "integer",
+      "type": "number",
       "minimum": 60,
       "maximum": 300
     },
@@ -200,7 +200,8 @@
       "then": {
         "properties": {
           "targetDurationSeconds": {
-            "const": 300
+            "minimum": 60,
+            "maximum": 300
           }
         }
       }
