@@ -91,6 +91,7 @@ async function run() {
   });
   await fs.writeFile(mixReportPath, JSON.stringify(mix, null, 2) + "\n", "utf8");
   const lufsAfter = await measureLufs(mixedAudio);
+  const mixedAudioSilence = await measureSilence(mixedAudio);
   const mixedAudioPeak = await measurePeakAmplitude(mixedAudio);
 
   await execFileAsync("ffmpeg", [
@@ -146,8 +147,8 @@ async function run() {
         maxSilenceLimitSeconds: 0.45
       },
       finalMixedTrack: {
-        maxSilenceSegmentSeconds: mix.measurements.maxSilenceSegmentSeconds,
-        silenceSegments: mix.measurements.silenceSegments,
+        maxSilenceSegmentSeconds: mixedAudioSilence.maxSilenceSegmentSeconds,
+        silenceSegments: mixedAudioSilence.segments,
         peakAmplitude: mixedAudioPeak,
         peakPass: mixedAudioPeak < 0.95,
         maxSilenceLimitSeconds: mix.limits.maxSilenceSegmentSeconds
@@ -179,6 +180,10 @@ async function run() {
     " av_diff_s=" + avDifference.toFixed(6) +
     " lufs_before=" + lufsBefore.toFixed(2) +
     " lufs_after=" + lufsAfter.toFixed(2) +
+    " raw_silence_s=" + rawVoiceSilence.maxSilenceSegmentSeconds.toFixed(6) +
+    " mixed_silence_s=" + mixedAudioSilence.maxSilenceSegmentSeconds.toFixed(6) +
+    " raw_peak=" + rawVoicePeak.toFixed(6) +
+    " mixed_peak=" + mixedAudioPeak.toFixed(6) +
     " video_sha256=" + report.video.sha256 + "\n"
   );
   return report.passed ? 0 : 2;
