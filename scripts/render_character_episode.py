@@ -574,6 +574,11 @@ def draw_arabic_overlay(scene: dict, png_path: Path) -> None:
     draw.text((640, 70), "حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ", font=title_font,
               fill="#3D6650", anchor="mm", direction="rtl", language="ar")
     for line, y in zip(lines, caption_baselines(len(lines))):
+        bounds = draw.textbbox(
+            (640, y), line, font=caption_font, anchor="mm", direction="rtl", language="ar"
+        )
+        if bounds[0] < 150 or bounds[2] > 1130 or bounds[1] < 560 or bounds[3] > 672:
+            raise RuntimeError("Arabic caption escaped the approved safe area")
         draw.text((640, y), line, font=caption_font,
                   fill="#29483B", anchor="mm", direction="rtl", language="ar")
     image.save(png_path, format="PNG", optimize=False)
@@ -827,6 +832,7 @@ def render(args) -> dict:
             "horizontalCenter": 640, "maxCaptionLines": 3,
             "baselineYForThreeLines": caption_baselines(3),
             "maximumLineWidthPixels": 980,
+            "runtimeTextBoundsCheckedOnEveryFrame": True,
         },
         "audioProcessing": {
             "trimFilter": TRIM_FILTER,
