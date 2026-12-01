@@ -182,9 +182,10 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(reasons, [])
         self.assertEqual(script["format"], "16:9")
         self.assertEqual(len(script["segments"]), 24)
+        full_script = json.loads((ROOT / "studio/writer/letter-b.json").read_text(encoding="utf-8"))
+        self.assertEqual(script["segments"], full_script["segments"][:24])
+        self.assertEqual(script["renderPauseSeconds"], 0.2)
         self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
-        self.assertEqual([s["pauseAfterSeconds"] for s in script["segments"][:-1]], [0.2] * 23)
-        self.assertEqual(script["segments"][-1]["pauseAfterSeconds"], 0)
 
     def test_b_mini_rejects_a_format_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
@@ -396,7 +397,9 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(report["spendUsd"], 0)
         self.assertFalse(report["externalUpload"])
         self.assertTrue(all(stage["passed"] for stage in report["stages"]))
-        self.assertAlmostEqual(report["durationEstimate"]["renderEstimateSeconds"], 64.171509, places=3)
+        self.assertAlmostEqual(report["durationEstimate"]["renderEstimateSeconds"], 64.17158, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["plannedSpeechSeconds"], 59.57158, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["wordCalibrationSpeechSeconds"], 59.571509, places=5)
         self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 64.17158, places=5)
         self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
@@ -569,11 +572,11 @@ class ShardMergeTests(unittest.TestCase):
             shards, full = self.build_fixture(root)
             output = root / "merged"
             merged = merge_silma_shards.merge_shards(shards, full, output, "12345")
-        self.assertEqual(len(merged["completedChunks"]), 24)
-        self.assertEqual(merged["mergedShardCount"], 3)
-        self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
-        self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
-        self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
+            self.assertEqual(len(merged["completedChunks"]), 24)
+            self.assertEqual(merged["mergedShardCount"], 3)
+            self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
+            self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
+            self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
 
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

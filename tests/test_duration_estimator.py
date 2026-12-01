@@ -25,9 +25,10 @@ class DurationEstimatorTests(unittest.TestCase):
         estimate = estimate_render_duration(script, calibration["seconds_per_word"])
         self.assertEqual(estimate["word_count"], 118)
         self.assertEqual(estimate["pause_count"], 23)
-        self.assertAlmostEqual(estimate["speech_seconds"], 59.571509, places=5)
+        self.assertAlmostEqual(estimate["speech_seconds"], 59.57158, places=5)
+        self.assertAlmostEqual(estimate["calibrated_word_seconds"], 59.571509, places=5)
         self.assertAlmostEqual(estimate["pause_seconds"], 4.6, places=6)
-        self.assertAlmostEqual(estimate["render_seconds"], 64.171509, places=5)
+        self.assertAlmostEqual(estimate["render_seconds"], 64.17158, places=5)
         self.assertAlmostEqual(script["targetDurationSeconds"], estimate["render_seconds"], delta=0.25)
 
     def test_short_template_render_estimate_matches_fractional_duration(self) -> None:
@@ -36,8 +37,10 @@ class DurationEstimatorTests(unittest.TestCase):
         estimate = estimate_render_duration(script, calibration["seconds_per_word"])
         self.assertEqual(estimate["word_count"], 120)
         self.assertEqual(estimate["pause_count"], 19)
+        self.assertAlmostEqual(estimate["speech_seconds"], 60.0, places=6)
+        self.assertAlmostEqual(estimate["calibrated_word_seconds"], 60.581196, places=5)
         self.assertAlmostEqual(estimate["pause_seconds"], 3.8, places=6)
-        self.assertAlmostEqual(estimate["render_seconds"], 64.381196, places=5)
+        self.assertAlmostEqual(estimate["render_seconds"], 63.8, places=5)
         self.assertAlmostEqual(script["targetDurationSeconds"], estimate["render_seconds"], delta=0.25)
 
     def test_pilot_source_is_separate(self) -> None:

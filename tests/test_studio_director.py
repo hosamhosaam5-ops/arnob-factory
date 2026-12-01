@@ -44,6 +44,15 @@ class DirectorTests(unittest.TestCase):
             len(script["segments"]),
         )
 
+    def test_render_pause_field_drives_timing_without_changing_writer_pauses(self) -> None:
+        script = json.loads(
+            (ROOT / "studio" / "writer" / "letter-b-mini.json").read_text(encoding="utf-8")
+        )
+        _, timing = build_shot_list(script)
+        first, second = timing[0], timing[1]
+        self.assertAlmostEqual(second["startSeconds"], first["endSeconds"] + 0.2, places=6)
+        self.assertEqual(script["segments"][0]["pauseAfterSeconds"], 0.08)
+
     def test_landscape_and_portrait_dimensions(self) -> None:
         script = self.script()
         landscape, _ = build_shot_list(script)
