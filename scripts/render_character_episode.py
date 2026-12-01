@@ -816,6 +816,10 @@ def render(args) -> dict:
         "fps": FPS,
         "framesWritten": len(frame_rows),
         "audioDurationSeconds": round(audio_duration, 6),
+        "sourceSpeechDurationSeconds": round(sum(row["sourceDurationSeconds"] for row in clip_rows), 6),
+        "interScenePauseCount": max(0, len(scenes) - 1),
+        "interScenePauseSeconds": round(PAUSE_SECONDS * max(0, len(scenes) - 1), 6),
+        "expectedDurationFromSpeechAndPausesSeconds": round(sum(row["sourceDurationSeconds"] for row in clip_rows) + PAUSE_SECONDS * max(0, len(scenes) - 1), 6),
         "sceneCount": len(scenes),
         "scenes": scenes,
         "captionSafeArea": {
