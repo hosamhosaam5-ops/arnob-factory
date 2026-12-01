@@ -67,6 +67,7 @@ async function run() {
   const voiceTrack = path.join(render, "episode-audio.wav");
   const silentBed = path.join(output, "silent-bed.wav");
   const mixedAudio = path.join(output, "audio-mix.wav");
+  const finalMixedAudioMp3 = path.join(output, "episode-audio-mix.mp3");
   const finalVideo = path.join(output, "episode.mp4");
   const rawVideo = path.join(render, "characters-video-raw.mp4");
   const mixReportPath = path.join(output, "audio-mix-qa.json");
@@ -93,6 +94,12 @@ async function run() {
   const lufsAfter = await measureLufs(mixedAudio);
   const mixedAudioSilence = await measureSilence(mixedAudio);
   const mixedAudioPeak = await measurePeakAmplitude(mixedAudio);
+  await execFileAsync("ffmpeg", [
+    "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
+    "-i", mixedAudio, "-map", "0:a:0", "-codec:a", "libmp3lame",
+    "-b:a", "192k", "-ar", "48000", "-ac", "2", finalMixedAudioMp3
+  ], { timeout: 180000 });
+  const finalMixedAudioMp3Sha256 = await sha256(finalMixedAudioMp3);
 
   await execFileAsync("ffmpeg", [
     "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
@@ -135,6 +142,7 @@ async function run() {
     status: mix.passed && videoQa.passed && rawSilencePass && peakPass ? "pass" : "fail",
     passed: Boolean(mix.passed && videoQa.passed && rawSilencePass && peakPass),
     video: { path: finalVideo, sha256: await sha256(finalVideo) },
+    finalMixedAudioMp3: { path: finalMixedAudioMp3, sha256: finalMixedAudioMp3Sha256 },
     voiceTrack: { path: voiceTrack, sha256: await sha256(voiceTrack) },
     audioMix: mix,
     videoQa,
