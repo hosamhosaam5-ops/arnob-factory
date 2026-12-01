@@ -704,6 +704,7 @@ class ShardMergeTests(unittest.TestCase):
             merged = merge_silma_shards.merge_shards(shards, full, output, "12345")
             self.assertEqual(len(merged["completedChunks"]), 24)
             self.assertEqual(merged["mergedShardCount"], 3)
+            self.assertTrue(merged["modelInferenceInvoked"])
             self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
             self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
             self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
@@ -730,6 +731,7 @@ class ShardMergeTests(unittest.TestCase):
             )
             self.assertEqual(len(merged["completedChunks"]), 3)
             self.assertEqual(merged["mergedShardCount"], 3)
+            self.assertFalse(merged["modelInferenceInvoked"])
 
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
