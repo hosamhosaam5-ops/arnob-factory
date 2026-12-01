@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import os
+import subprocess
 import tempfile
 import unittest
 import wave
@@ -63,6 +65,39 @@ class CommittedReferencePcmTests(unittest.TestCase):
         container = hashlib.sha256(path.read_bytes()).hexdigest()
         self.assertEqual(pcm, EXPECTED["pistachio-reference.wav"]["pcm"])
         self.assertNotEqual(container, pcm)
+
+
+    def test_generated_reference_manifest_preserves_pcm_approval_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            env = os.environ.copy()
+            env["ARNOB_COMMITTED_REFERENCES_DIR"] = str(REFERENCE_DIR)
+            env["ARNOB_REFERENCE_APPROVAL_MANIFEST"] = str(
+                REFERENCE_DIR / "pistachio-method-a-approval.json"
+            )
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts" / "prepare_silma_method_a.sh"),
+                    str(output),
+                ],
+                cwd=ROOT,
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            _, details = silma.validate_reference_manifest(output)
+            for persona in ("pistachio", "hazelnut"):
+                with self.subTest(persona=persona):
+                    self.assertEqual(
+                        details[persona]["verification"], "pcm-sha256-only"
+                    )
+                    self.assertEqual(
+                        details[persona]["fileDigestVerification"],
+                        "sha256-and-pcm-sha256",
+                    )
 
 
 if __name__ == "__main__":
