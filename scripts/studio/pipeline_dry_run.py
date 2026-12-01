@@ -14,6 +14,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from studio.episode_policy import validate_request  # noqa: E402
+from duration_estimator import estimate_render_duration, fit, load_samples  # noqa: E402
 
 EXPECTED_WEIGHTS = {
     "silma": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c",
@@ -110,6 +111,38 @@ def main() -> int:
             sys.executable, str(ROOT / "scripts/duration_estimator.py"),
             "--cohort", "alif-v1-post-trim", "--script", str(script_path),
         ], "duration-estimator"))
+        calibration = fit(load_samples(ROOT, "alif-v1-post-trim"))
+        render_estimate = estimate_render_duration(script, calibration["seconds_per_word"])
+        script_target = float(script.get("targetDurationSeconds", 0))
+        request_target = float(request_obj.get("targetDurationSeconds", 0))
+        script_delta = abs(script_target - render_estimate["render_seconds"])
+        request_delta = abs(request_target - render_estimate["render_seconds"])
+        duration_errors = []
+        if script_delta > 0.25:
+            duration_errors.append("SCRIPT_RENDER_ESTIMATE_MISMATCH")
+        if request_delta > 0.25:
+            duration_errors.append("REQUEST_RENDER_ESTIMATE_MISMATCH")
+        report["durationEstimate"] = {
+            "calibrationSampleCount": calibration["sample_count"],
+            "calibrationMaeSeconds": round(calibration["mae_seconds"], 6),
+            "wordCount": render_estimate["word_count"],
+            "speechEstimateSeconds": round(render_estimate["speech_seconds"], 6),
+            "interScenePauseCount": render_estimate["pause_count"],
+            "interScenePauseSeconds": round(render_estimate["pause_seconds"], 6),
+            "renderEstimateSeconds": round(render_estimate["render_seconds"], 6),
+            "scriptTargetSeconds": script_target,
+            "requestTargetSeconds": request_target,
+            "scriptDeltaSeconds": round(script_delta, 6),
+            "requestDeltaSeconds": round(request_delta, 6),
+        }
+        report["stages"].append({
+            "label": "render-duration-contract",
+            "exitCode": 0 if not duration_errors else 2,
+            "arabicCodepoints": 0,
+            "passed": not duration_errors,
+            "reasonCodes": duration_errors,
+        })
+        report["reasonCodes"].extend(duration_errors)
         publish_dir = output / "publish"
         report["stages"].append(run_capture([
             sys.executable, str(ROOT / "scripts/studio/publish_package.py"),

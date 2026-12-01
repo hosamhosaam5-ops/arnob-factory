@@ -45,6 +45,23 @@ def fit(samples: list[dict]) -> dict:
     return {"sample_count": len(rows), "seconds_per_word": coefficient, "mae_seconds": sum(x["absolute_error_seconds"] for x in rows) / len(rows), "mape_percent": sum(x["percentage_error"] for x in rows) / len(rows), "rows": rows}
 
 
+def estimate_render_duration(script: dict, seconds_per_word: float) -> dict:
+    from render_character_episode import PAUSE_SECONDS
+
+    segments = script.get("segments", [])
+    words = sum(len(WORD.findall(segment.get("rawText", ""))) for segment in segments)
+    speech_seconds = words * seconds_per_word
+    pause_count = max(0, len(segments) - 1)
+    pause_seconds = pause_count * PAUSE_SECONDS
+    return {
+        "word_count": words,
+        "speech_seconds": speech_seconds,
+        "pause_count": pause_count,
+        "pause_seconds": pause_seconds,
+        "render_seconds": speech_seconds + pause_seconds,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cohort", choices=sorted(COHORTS), default="alif-v1-post-trim")
@@ -56,9 +73,26 @@ def main() -> int:
         result = fit(load_samples(ROOT, args.cohort))
         if args.script:
             script = json.loads(args.script.read_text(encoding="utf-8"))
-            counts = [len(WORD.findall(s.get("rawText", ""))) for s in script.get("segments", [])]
-            words = sum(counts)
-            print(f"DURATION_ESTIMATE cohort={args.cohort} id={script.get('episodeId', 'unknown')} segments={len(counts)} words={words} seconds={words*result['seconds_per_word']:.3f} sample_n={result['sample_count']} mae_s={result['mae_seconds']:.3f} mape_pct={result['mape_percent']:.2f}")
+            estimate = estimate_render_duration(script, result["seconds_per_word"])
+            target_seconds = float(script.get("targetDurationSeconds", 0))
+            delta = abs(target_seconds - estimate["render_seconds"])
+            if delta > 0.25:
+                print(
+                    f"DURATION_ESTIMATE_FAIL code=D002 id={script.get('episodeId', 'unknown')} "
+                    f"render_seconds={estimate['render_seconds']:.3f} target_seconds={target_seconds:.3f} "
+                    f"delta_s={delta:.3f}"
+                )
+                return 2
+            print(
+                f"DURATION_ESTIMATE cohort={args.cohort} id={script.get('episodeId', 'unknown')} "
+                f"segments={len(script.get('segments', []))} words={estimate['word_count']} "
+                f"speech_seconds={estimate['speech_seconds']:.3f} "
+                f"pause_seconds={estimate['pause_seconds']:.3f} "
+                f"render_seconds={estimate['render_seconds']:.3f} "
+                f"target_seconds={target_seconds:.3f} delta_s={delta:.4f} "
+                f"sample_n={result['sample_count']} mae_s={result['mae_seconds']:.3f} "
+                f"mape_pct={result['mape_percent']:.2f}"
+            )
             return 0
         if args.words is not None:
             if args.words < 0:

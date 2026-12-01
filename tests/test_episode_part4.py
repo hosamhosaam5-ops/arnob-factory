@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import launch_gate  # noqa: E402
-from studio import asr_wer, episode_policy, frame_visual_qa, merge_silma_shards, publish_package  # noqa: E402
+from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package  # noqa: E402
 
 
 def write_wav(path: Path) -> tuple[str, str]:
@@ -170,19 +170,64 @@ class EpisodePolicyTests(unittest.TestCase):
         )
         self.assertEqual(reasons, [])
 
-    def test_b_mini_request_exposes_format_and_duration_mismatch(self) -> None:
+    def test_b_mini_request_matches_the_rendered_episode_contract(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         request = json.loads(request_path.read_text(encoding="utf-8"))
+        script = json.loads((ROOT / request["sourceScript"]).read_text(encoding="utf-8"))
         _, _, reasons = episode_policy.validate_request(
-            request_path,
-            ROOT / request["sourceScript"],
-            actor="hosamhosaam5-ops",
-            branch="run/dry-run/b-mini",
-            expected_sha="a" * 40,
-            run_count=0,
+            request_path, ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
+            expected_sha="a" * 40, run_count=0,
         )
+        self.assertEqual(reasons, [])
+        self.assertEqual(script["format"], "16:9")
+        self.assertEqual(len(script["segments"]), 24)
+        self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
+        self.assertEqual([s["pauseAfterSeconds"] for s in script["segments"][:-1]], [0.2] * 23)
+        self.assertEqual(script["segments"][-1]["pauseAfterSeconds"], 0)
+
+    def test_b_mini_rejects_a_format_override(self) -> None:
+        request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
+        request["format"] = "9:16"
+        with tempfile.TemporaryDirectory() as directory:
+            changed_request = Path(directory) / "request.json"
+            changed_request.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed_request, ROOT / request["sourceScript"],
+                actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
+                expected_sha="a" * 40, run_count=0,
+            )
         self.assertIn("SCRIPT_FORMAT_MISMATCH", reasons)
+
+    def test_b_mini_rejects_a_duration_override(self) -> None:
+        request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
+        request["targetDurationSeconds"] = 300
+        with tempfile.TemporaryDirectory() as directory:
+            changed_request = Path(directory) / "request.json"
+            changed_request.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed_request, ROOT / request["sourceScript"],
+                actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
+                expected_sha="a" * 40, run_count=0,
+            )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
+
+    def test_job_log_privacy_auditor_detects_arabic_codepoints_without_echoing_content(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "ascii.log").write_text("RUN_PASS id=123\n", encoding="utf-8")
+            (root / "mixed.log").write_text("RUN_PASS id=456 \u0600\u06ff\n", encoding="utf-8")
+            result = log_privacy.scan_logs(root)
+        self.assertEqual(result["fileCount"], 2)
+        self.assertEqual(result["arabicCodepoints"], 2)
+
+    def test_job_log_privacy_auditor_accepts_ascii_logs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "one.log").write_text("RUN_PASS id=123\n", encoding="ascii")
+            result = log_privacy.scan_logs(root)
+        self.assertEqual(result["fileCount"], 1)
+        self.assertEqual(result["arabicCodepoints"], 0)
 
     def test_request_is_rejected_for_non_allowlisted_actor(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
@@ -338,20 +383,21 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertTrue(all(stage["passed"] for stage in report["stages"]))
         self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
-    def test_b_mini_full_dry_run_fails_on_source_contract_without_inference(self) -> None:
+    def test_b_mini_full_dry_run_passes_without_inference_or_render(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             result = self.run_full_dry_run(
                 "b-mini.json", "run/dry-run/b-mini", directory
             )
             report = json.loads((Path(directory) / "run-report" / "dry-run-report.json").read_text(encoding="ascii"))
-        self.assertEqual(result.returncode, 2)
-        self.assertFalse(report["passed"])
-        self.assertIn("SCRIPT_FORMAT_MISMATCH", report["reasonCodes"])
-        self.assertIn("SCRIPT_DURATION_MISMATCH", report["reasonCodes"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(report["passed"])
         self.assertFalse(report["modelInferenceInvoked"])
         self.assertFalse(report["rendererInvoked"])
         self.assertEqual(report["spendUsd"], 0)
         self.assertFalse(report["externalUpload"])
+        self.assertTrue(all(stage["passed"] for stage in report["stages"]))
+        self.assertAlmostEqual(report["durationEstimate"]["renderEstimateSeconds"], 64.171509, places=3)
+        self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 64.17158, places=5)
         self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
     def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
