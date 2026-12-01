@@ -339,6 +339,15 @@ class EpisodePolicyTests(unittest.TestCase):
         )
         self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
 
+    def test_preflight_dry_run_namespace_accepts_exact_owner_request(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="preflight/dry-run/b-mini",
+            expected_sha="a" * 40, run_count=3,
+        )
+        self.assertEqual(reasons, [])
+
     def test_request_is_rejected_outside_run_branch_namespace(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
         request = json.loads(request_path.read_text(encoding="utf-8"))
