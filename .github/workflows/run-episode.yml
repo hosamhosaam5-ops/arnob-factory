@@ -466,7 +466,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/logs"
-          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "verify-logs") | .id' > "$RUNNER_TEMP/job-ids.txt"
+          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" | \
+            jq -r '.jobs[] | select(.name != "verify-logs" and .status == "completed" and .conclusion != "skipped") | .id' \
+            > "$RUNNER_TEMP/job-ids.txt"
           while read -r job_id; do
             [ -n "$job_id" ] || continue
             archive="$RUNNER_TEMP/logs/$job_id.download"

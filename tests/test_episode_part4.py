@@ -213,6 +213,14 @@ class EpisodePolicyTests(unittest.TestCase):
             )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
 
+    def test_run_workflow_scans_only_completed_non_skipped_job_logs(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            'select(.name != "verify-logs" and .status == "completed" and .conclusion != "skipped")',
+            workflow,
+        )
+        self.assertIn('JOB_LOG_PRIVACY_GATE', (ROOT / "scripts" / "studio" / "log_privacy.py").read_text(encoding="utf-8"))
+
     def test_job_log_privacy_auditor_detects_arabic_codepoints_without_echoing_content(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

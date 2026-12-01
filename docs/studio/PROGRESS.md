@@ -540,3 +540,15 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - أضيف نفس حقل renderPauseSeconds إلى قالب الشورت. هدف b-mini هو مجموع مدة المقاطع 59.57158s زائد 23 فجوة ×0.20s =64.17158s. هدف الشورت هو 60.0s زائد 19 فجوة ×0.20s =63.8s.
 - حقل `pauseAfterSeconds` يظل جزءاً من توقيت النص التأليفي؛ الرندر والمدير يستخدمان renderPauseSeconds عندما يكون الحقل موجوداً. النصوص الأخرى التي لا تملك الحقل تستمر في سلوكها السابق.
 - معايرة الكلمات بقيت قياساً استشارياً: b-mini=59.571509s والشورت=60.581196s. لا تُستبدل مدد المقاطع بها، ولا تتغير عتبات جودة.
+
+
+---
+
+## 4.5 — أول محاولة تجفيف b-mini (2026-12-01)
+
+- رأس main وقت التشغيل: `fb52cb93cb135ebd21867cc0f4adce730583ad03`، وهو SHA نفسه لفرع `run/dry-run/b-mini`.
+- Run `46656476341`، attempt=1، trigger=push؛ preflight نجح، وArtifact `15491018607` باسم `episode-dry-run-46656476341` رفع بنجاح.
+- طبقات request identity/allowlist/cap وpipeline dry-run نجحت. jobs weights/shards/finalize كانت skipped، وبالتالي لا تنزيل SILMA ولا inference ولا رندر.
+- فشل workflow النهائي عند `verify-logs` قبل فحص المحتوى، بسبب تنزيل log لوظيفة غير مكتملة/متخطاة؛ الخطأ الحرفي: `curl: (22) The requested URL returned error: 404`. سجل job نفسه (id `142674372998`) = 0 محرف عربي.
+- Job cleanup (`142674434868`) نجح؛ حذف فرع `run/dry-run/b-mini` وتم إثبات GET HTTP 404. Artifact الدليل لم يُحذف.
+- لذلك هذه المحاولة ليست dry-run ناجحاً كاملاً، ولا تدخل في شرط 4.6. يجري تصحيح log-job selection كي يقتصر التنزيل على jobs مكتملة وغير متخطاة، مع اختبار regression مستقل.
