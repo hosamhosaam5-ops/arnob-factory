@@ -4,7 +4,7 @@ on:
     branches: [run/**]
 permissions:
   actions: read
-  contents: write
+  contents: read
 concurrency:
   group: run-episode-${{ github.ref }}
   cancel-in-progress: false
@@ -72,21 +72,34 @@ jobs:
           echo "REQUEST_READY mode=$MODE episode=$EPISODE request_sha256=$HASH prior_runs=$COUNT"
       - name: Run all mandatory dry-run gates on this commit
         env:
+          REQUEST_PATH: ${{ steps.req.outputs.request_path }}
+          REQUEST_SHA: ${{ steps.req.outputs.request_sha }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_COUNT: ${{ steps.req.outputs.run_count }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dry-run"
           python scripts/studio/pipeline_dry_run.py \
-            --request "${{ steps.req.outputs.request_path }}" \
-            --actor "${{ github.actor }}" --branch "${{ github.ref_name }}" \
-            --sha "${{ github.sha }}" --run-count "${{ steps.req.outputs.run_count }}" \
+            --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
+            --sha "$COMMIT_SHA" --run-count "$RUN_COUNT" \
             --output-dir "$RUNNER_TEMP/dry-run"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
-          import json,sys
+          import json,os,sys
           from pathlib import Path
           proof=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
-          if proof.get("passed") is not True or proof.get("commitSha") != "${{ github.sha }}":
+          if (
+              proof.get("passed") is not True
+              or proof.get("commitSha") != os.environ["COMMIT_SHA"]
+              or proof.get("requestSha256") != os.environ["REQUEST_SHA"]
+              or proof.get("modelInferenceInvoked") is not False
+              or proof.get("rendererInvoked") is not False
+              or proof.get("spendUsd") != 0
+              or proof.get("externalUpload") is not False
+          ):
               raise SystemExit("DRY_RUN_PROOF_REJECT")
           print(f"DRY_RUN_PROOF_PASS request_sha256={proof['requestSha256']} commit_sha={proof['commitSha']}")
           PY
@@ -113,11 +126,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/silma-model-cache
           key: arnob-models-f43256d0-vocos-97ec976a
-      - name: Verify SILMA and Vocos model fingerprints
+      - name: Download pinned SILMA and Vocos weights on cache miss
         if: steps.model-cache.outputs.cache-hit != 'true'
         env:
           HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
           PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -131,6 +145,26 @@ jobs:
           for uri,expected in pins:
            path=Path(cached_path(uri,cache_dir=os.environ["HUGGINGFACE_HUB_CACHE"])).resolve(strict=True)
            if hashlib.sha256(path.read_bytes()).hexdigest()!=expected: raise SystemExit("MODEL_PIN_REJECT")
+           print(f"MODEL_DOWNLOAD_VERIFIED sha256={expected}")
+          PY
+      - name: Verify both restored or downloaded model fingerprints
+        env:
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          from cached_path import cached_path
+          pins=[
+           ("hf://silma-ai/silma-tts/model.pt","f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"),
+           ("hf://charactr/vocos-mel-24khz/pytorch_model.bin","97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a")
+          ]
+          for uri,expected in pins:
+           path=Path(cached_path(uri,cache_dir=os.environ["HUGGINGFACE_HUB_CACHE"])).resolve(strict=True)
+           if hashlib.sha256(path.read_bytes()).hexdigest()!=expected: raise SystemExit("MODEL_CACHE_PIN_REJECT")
           print("MODEL_FINGERPRINTS_VERIFIED=PASS")
 
   shards:
@@ -199,6 +233,35 @@ jobs:
           Path("trial/request.json").write_text(json.dumps({"schemaVersion":1,"episodeId":os.environ["EPISODE"],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids},ensure_ascii=True,sort_keys=True)+"\n",encoding="ascii")
           print("SHARD_SELECTION_PASS segments=8 max_seeds=8")
           PY
+      - name: Read optional checkpoint reference
+        id: resume
+        env:
+          REQUEST_PATH: ${{ needs.preflight.outputs.request_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          request=json.loads(Path(os.environ["REQUEST_PATH"]).read_text(encoding="utf-8"))
+          resume=request.get("resumeCheckpoint") or {}
+          run_id=str(resume.get("runId") or "")
+          shard=str(resume.get("shard") or "")
+          if run_id and (not re.fullmatch(r"[0-9]{1,20}",run_id) or shard not in {"shard-01","shard-02","shard-03"}):
+              raise SystemExit("RESUME_CHECKPOINT_REJECT")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as output:
+              output.write(f"run_id={run_id}\nshard={shard}\n")
+          print(f"RESUME_CHECKPOINT present={str(bool(run_id)).lower()} shard={shard or 'none'}")
+          PY
+      - name: Restore requested previous shard checkpoint
+        if: steps.resume.outputs.run_id != '' && steps.resume.outputs.shard == matrix.shard
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: episode-shard-${{ matrix.shard }}-${{ steps.resume.outputs.run_id }}
+          run-id: ${{ steps.resume.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/resume-checkpoint
       - name: Run one bounded SILMA attempt
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
@@ -212,10 +275,14 @@ jobs:
           set -euo pipefail
           IDS=(${{ matrix.ids }})
           OUT="artifacts/${{ matrix.shard }}"
+          RESUME_ARGS=()
+          if [ -s "$RUNNER_TEMP/resume-checkpoint/manifest.json" ]; then
+            RESUME_ARGS=(--resume-from "$RUNNER_TEMP/resume-checkpoint")
+          fi
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
             --episode-manifest "$OUT/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
-            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "\${IDS[@]}" \
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
             2>&1 | tee "$OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$OUT" "$OUT/shard.json" > "$OUT/validation.json"
       - name: Fail on Arabic in shard logs
@@ -244,6 +311,9 @@ jobs:
     if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.shards.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -304,6 +374,20 @@ jobs:
           set -euo pipefail
           python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
           python scripts/launch_gate.py --package artifacts/publish/publish-package.json
+      - name: Upload complete episode evidence even on QA failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
+          path: |
+            artifacts/episode/
+            artifacts/render/
+            artifacts/director/
+            artifacts/qa/
+            artifacts/publish/
+          if-no-files-found: ignore
+          retention-days: 90
+
       - name: Create archive request branch after QA and owner-ready package
         if: success()
         env:
@@ -333,20 +417,6 @@ jobs:
           gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
             -f message="archive: request $EPISODE_ID" -f content="$encoded" -f branch="$branch" >/dev/null
           echo "ARCHIVE_REQUEST_CREATED episode=$EPISODE_ID run_id=$GITHUB_RUN_ID"
-
-      - name: Upload complete episode evidence even on QA failure
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
-          path: |
-            artifacts/episode/
-            artifacts/render/
-            artifacts/director/
-            artifacts/qa/
-            artifacts/publish/
-          if-no-files-found: ignore
-          retention-days: 90
 
   verify-logs:
     needs: [preflight, shards, finalize]
