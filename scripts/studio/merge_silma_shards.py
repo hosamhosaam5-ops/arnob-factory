@@ -33,8 +33,10 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
     output_dir.mkdir(parents=True, exist_ok=True)
     target_chunks = output_dir / "chunks"
     target_mp3 = output_dir / "mp3"
+    target_references = output_dir / "references"
     target_chunks.mkdir(parents=True, exist_ok=True)
     target_mp3.mkdir(parents=True, exist_ok=True)
+    target_references.mkdir(parents=True, exist_ok=True)
 
     base = None
     completed_by_id: dict[str, dict[str, Any]] = {}
@@ -55,6 +57,24 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
             for key in ("weights", "references"):
                 if manifest.get(key) != base.get(key):
                     raise ValueError("SHARD_FINGERPRINTS_DIVERGE")
+        references = manifest.get("references", {})
+        for persona, details in references.items():
+            relative = Path(details["path"])
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValueError("UNSAFE_REFERENCE_PATH")
+            source_reference = shard_dir / "references" / relative
+            if not source_reference.is_file() or sha256(source_reference) != details.get("sha256"):
+                raise ValueError("REFERENCE_FILE_SHA_MISMATCH")
+            reference_destination = target_references / relative
+            reference_destination.parent.mkdir(parents=True, exist_ok=True)
+            if not reference_destination.exists():
+                shutil.copy2(source_reference, reference_destination)
+            if sha256(reference_destination) != details.get("sha256"):
+                raise ValueError("COPIED_REFERENCE_FILE_SHA_MISMATCH")
+            with __import__("wave").open(str(reference_destination), "rb") as stream:
+                pcm = stream.readframes(stream.getnframes())
+            if hashlib.sha256(pcm).hexdigest() != details.get("pcmSha256"):
+                raise ValueError("COPIED_REFERENCE_PCM_SHA_MISMATCH")
         selected = set(manifest.get("selectedChunkIds", []))
         if len(selected) != 8:
             raise ValueError("SHARD_MUST_SELECT_8_CHUNKS")
@@ -112,6 +132,7 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
         "sourceRunId": run_id,
         "mergedShardCount": len(shard_dirs),
         "shardWallSeconds": shard_wall,
+        "references": base.get("references", {}) if base else {},
         "measurementSummary": {
             "scope": "full-episode",
             "totalInferenceCpuSeconds": total_cpu,
