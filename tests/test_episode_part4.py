@@ -492,7 +492,6 @@ class ShardMergeTests(unittest.TestCase):
         full_path = root / "full.json"
         full_path.write_text(json.dumps(full_manifest), encoding="ascii")
         shard_dirs = []
-        reference_bytes = {}
         for shard_index in range(3):
             shard_dir = root / f"shard-{shard_index + 1}"
             shard_dir.mkdir()

@@ -5,9 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import subprocess
-from datetime import date
 from pathlib import Path
 from typing import Any
 
