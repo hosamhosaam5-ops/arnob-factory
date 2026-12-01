@@ -1,0 +1,227 @@
+name: Archive owner-ready ARNOB episode
+on:
+  push:
+    branches: [archive/**]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: archive-episode-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  archive-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read archive request and validate source run
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "hosamhosaam5-ops"
+          test -s archive-request.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          v=json.loads(Path("archive-request.json").read_text(encoding="utf-8"))
+          assert v.get("schemaVersion")==1
+          assert v.get("episodeId") and v.get("sourceRunId")
+          assert len(v.get("sourceCommitSha",""))==40
+          assert v.get("artifactName")==f"episode-complete-{v['episodeId']}-{v['sourceRunId']}"
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
+           for key in ("episodeId","sourceRunId","sourceCommitSha","artifactName"):
+            out.write(f"{key}={v[key]}\n")
+          print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
+          PY
+      - name: Verify source workflow run and immutable commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" | jq --arg sha "$SOURCE_SHA" '
+            select(.status=="completed" and .conclusion=="success") |
+            select(.head_sha==$sha) |
+            select(.event=="push") |
+            select(.path==".github/workflows/run-episode.yml") |
+            select(.head_branch | startswith("run/execute/"))
+          ' >/dev/null
+          echo "ARCHIVE_SOURCE_RUN_VERIFIED run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
+
+      - name: Download completed episode artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/archive-source"
+          gh run download "${{ steps.request.outputs.sourceRunId }}" \
+            --repo "${{ github.repository }}" \
+            --name "${{ steps.request.outputs.artifactName }}" \
+            --dir "$RUNNER_TEMP/archive-source"
+          test -s "$RUNNER_TEMP/archive-source/episode/manifest.json"
+          test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
+          test -s "$RUNNER_TEMP/archive-source/qa/episode.mp4"
+      - name: Verify manifest, references, media and publish fingerprints
+        env:
+          SOURCE_DIR: ${{ runner.temp }}/archive-source
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["SOURCE_DIR"])
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          manifest=json.loads((root/"episode/manifest.json").read_text(encoding="utf-8"))
+          package=json.loads((root/"publish/publish-package.json").read_text(encoding="utf-8"))
+          assert manifest.get("status")=="complete" and len(manifest.get("completedChunks",[]))==24
+          assert manifest.get("weights",{}).get("silma",{}).get("sha256")=="f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
+          assert manifest.get("weights",{}).get("vocos",{}).get("sha256")=="97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a"
+          assert package.get("approved_by_owner") is False and package.get("externalUpload") is False
+          assert package.get("status")=="ready-for-owner-review"
+          assert package["video"]["sha256"]==sha(root/"qa/episode.mp4")
+          assert package["thumbnail"]["sha256"]==sha(root/"publish/thumbnail.jpg")
+          assert package["subtitles"]["sha256"]==sha(root/"publish/subtitles-ar.srt")
+          rows=[]
+          reference_root=root/"episode/references"
+          for persona,reference in manifest.get("references",{}).items():
+           reference_path=(reference_root/reference["path"]).resolve()
+           if reference_root.resolve() not in reference_path.parents or not reference_path.is_file() or sha(reference_path)!=reference["sha256"]:
+            raise SystemExit("ARCHIVE_REFERENCE_FILE_REJECT")
+           import wave
+           with wave.open(str(reference_path),"rb") as audio:
+            pcm=audio.readframes(audio.getnframes())
+           if hashlib.sha256(pcm).hexdigest()!=reference["pcmSha256"]:
+            raise SystemExit("ARCHIVE_REFERENCE_PCM_REJECT")
+          for item in manifest["completedChunks"]:
+           for key in ("wav","mp3"):
+            path=(root/"episode"/item[key]["path"]).resolve()
+            if root.resolve() not in path.parents or not path.is_file() or sha(path)!=item[key]["sha256"]:
+             raise SystemExit("ARCHIVE_MEDIA_FINGERPRINT_REJECT")
+            rows.append((sha(path),str(path.relative_to(root))))
+          print(f"ARCHIVE_MEDIA_VERIFIED segments=24 files={len(rows)}")
+          PY
+      - name: Prepare release bundle and small branch assets
+        env:
+          SOURCE_DIR: ${{ runner.temp }}/archive-source
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/branch-assets"
+          cp "$SOURCE_DIR/qa/episode.mp4" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/chunks" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/mp3" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/references" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/release/"
+          cp "$SOURCE_DIR/qa/audio-video-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp "$SOURCE_DIR/qa/video-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp "$SOURCE_DIR/qa/wer-advisory.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/branch-assets/"
+          cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/branch-assets/"
+          cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/branch-assets/"
+          cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/branch-assets/"
+          find "$RUNNER_TEMP/release" -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/release/SHA256SUMS"
+          cd "$RUNNER_TEMP"
+          tar -czf "episode-$EPISODE_ID-release.tar.gz" release
+          sha256sum "episode-$EPISODE_ID-release.tar.gz" > "episode-$EPISODE_ID-release.tar.gz.sha256"
+      - name: Create release and artifact branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$EPISODE_ID"
+          if gh release view "$tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            echo "ARCHIVE_RELEASE_REJECT=TAG_EXISTS" >&2
+            exit 2
+          fi
+          gh release create "$tag" \
+            "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz" \
+            "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz.sha256" \
+            --repo "$REPOSITORY" --target "$SOURCE_SHA" \
+            --title "$EPISODE_ID" \
+            --notes "Owner-review package and verified local media archive. No publication or owner approval."
+          branch="artifacts/$EPISODE_ID"
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
+          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg; do
+            data="$RUNNER_TEMP/branch-assets/$file"
+            encoded="$(base64 -w0 "$data")"
+            gh api -X PUT "repos/$REPOSITORY/contents/$file" \
+              -f message="archive: store $file for $EPISODE_ID" \
+              -f content="$encoded" -f branch="$branch" >/dev/null
+          done
+          echo "ARCHIVE_CREATED tag=$tag branch=$branch"
+      - name: Download release assets and verify their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release-roundtrip"
+          gh release download "$EPISODE_ID" --repo "$REPOSITORY" --dir "$RUNNER_TEMP/release-roundtrip"
+          cd "$RUNNER_TEMP/release-roundtrip"
+          sha256sum --check "episode-$EPISODE_ID-release.tar.gz.sha256"
+          mkdir -p unpacked
+          tar -xzf "episode-$EPISODE_ID-release.tar.gz" -C unpacked
+          (cd unpacked/release && sha256sum --check SHA256SUMS)
+          echo "ARCHIVE_RELEASE_ROUNDTRIP=PASS"
+      - name: Verify small files on artifacts branch by re-downloading
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in manifest.json publish-package.json subtitles-ar.srt thumbnail.jpg; do
+            curl --fail --location --silent --show-error \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://raw.githubusercontent.com/$REPOSITORY/artifacts/$EPISODE_ID/$file" \
+              --output "$RUNNER_TEMP/$file"
+            case "$file" in
+              manifest.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/episode/manifest.json" ;;
+              publish-package.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/publish-package.json" ;;
+              subtitles-ar.srt) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/subtitles-ar.srt" ;;
+              thumbnail.jpg) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/thumbnail.jpg" ;;
+            esac
+          done
+          echo "ARCHIVE_BRANCH_ROUNDTRIP=PASS"
+      - name: Delete archive trigger branch and verify HTTP 404
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BRANCH_NAME" in archive/*) ;; *) echo "ARCHIVE_TRIGGER_DELETE_REJECT=PREFIX" >&2; exit 2 ;; esac
+          gh api -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" >/dev/null
+          response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
+          if ! printf '%s\n' "$response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "ARCHIVE_TRIGGER_DELETE=VERIFY_FAILED" >&2; exit 1; fi
+          echo "ARCHIVE_TRIGGER_DELETE=HTTP_404"

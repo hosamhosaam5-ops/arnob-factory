@@ -3,8 +3,8 @@
   "episodeId": "letter-b-mini-20261130",
   "title": "Letter B — Mini 24",
   "ageGroup": "3-5",
-  "format": "9:16",
-  "targetDurationSeconds": 61.65158,
+  "format": "16:9",
+  "targetDurationSeconds": 64.17158,
   "sourceResearchBrief": "studio/research/letter-b.json",
   "targetLetter": "ب",
   "segments": [
@@ -332,5 +332,6 @@
       "sceneId": "scene-04",
       "learningStage": "compose"
     }
-  ]
+  ],
+  "renderPauseSeconds": 0.2
 }

@@ -367,5 +367,5 @@
       "status": "Hugging Face repository metadata declares MIT; file SHA-256 verified in Actions"
     }
   ],
-  "note": "The strict allowlist and the explicit request to consider OFL Arabic fonts conflict. The literal allowlist was retained; OFL is not accepted. FFmpeg and librsvg remain outside the allowlist and block the current video rendering stack. eSpeak NG is only historical provenance/optional helper tooling; the approved Method A path reuses committed PCM and does not regenerate references."
+  "note": "The policy.allowed array and separateExecutableRule are authoritative. OFL-1.1 fonts are permitted. LGPL/GPL tools such as FFmpeg, librsvg, and eSpeak NG are permitted only as separate executables; no linked GPL libraries are bundled. The episode pipeline uses no selected music or SFX, so those optional CC0 assets are not included in its publish manifest. All asset and model fingerprints are unchanged."
 }

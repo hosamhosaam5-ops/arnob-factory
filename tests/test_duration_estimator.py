@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from duration_estimator import fit, load_samples  # noqa: E402
+from duration_estimator import estimate_render_duration, fit, load_samples  # noqa: E402
 from studio.alif_regression import compare  # noqa: E402
 
 
@@ -18,6 +18,30 @@ class DurationEstimatorTests(unittest.TestCase):
         self.assertAlmostEqual(result["seconds_per_word"], 0.50484329646, places=8)
         self.assertAlmostEqual(result["mae_seconds"], 0.3232209956, places=8)
         self.assertAlmostEqual(result["mape_percent"], 12.5208035, places=5)
+
+    def test_b_mini_render_estimate_includes_23_fixed_inter_scene_pauses(self) -> None:
+        script = __import__("json").loads((ROOT / "studio/writer/letter-b-mini.json").read_text(encoding="utf-8"))
+        calibration = fit(load_samples(ROOT, "alif-v1-post-trim"))
+        estimate = estimate_render_duration(script, calibration["seconds_per_word"])
+        self.assertEqual(estimate["word_count"], 118)
+        self.assertEqual(estimate["pause_count"], 23)
+        self.assertAlmostEqual(estimate["speech_seconds"], 59.57158, places=5)
+        self.assertAlmostEqual(estimate["calibrated_word_seconds"], 59.571509, places=5)
+        self.assertAlmostEqual(estimate["pause_seconds"], 4.6, places=6)
+        self.assertAlmostEqual(estimate["render_seconds"], 64.17158, places=5)
+        self.assertAlmostEqual(script["targetDurationSeconds"], estimate["render_seconds"], delta=0.25)
+
+    def test_short_template_render_estimate_matches_fractional_duration(self) -> None:
+        script = __import__("json").loads((ROOT / "studio/writer/template-comedy-9-12.json").read_text(encoding="utf-8"))
+        calibration = fit(load_samples(ROOT, "alif-v1-post-trim"))
+        estimate = estimate_render_duration(script, calibration["seconds_per_word"])
+        self.assertEqual(estimate["word_count"], 120)
+        self.assertEqual(estimate["pause_count"], 19)
+        self.assertAlmostEqual(estimate["speech_seconds"], 60.0, places=6)
+        self.assertAlmostEqual(estimate["calibrated_word_seconds"], 60.581196, places=5)
+        self.assertAlmostEqual(estimate["pause_seconds"], 3.8, places=6)
+        self.assertAlmostEqual(estimate["render_seconds"], 63.8, places=5)
+        self.assertAlmostEqual(script["targetDurationSeconds"], estimate["render_seconds"], delta=0.25)
 
     def test_pilot_source_is_separate(self) -> None:
         result = fit(load_samples(ROOT, "pilot-source"))

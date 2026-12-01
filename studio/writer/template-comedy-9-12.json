@@ -4,7 +4,7 @@
   "title": "قالب شورت كوميدي عمودي للفئة 9–12",
   "ageGroup": "9-12",
   "format": "9:16",
-  "targetDurationSeconds": 60,
+  "targetDurationSeconds": 63.8,
   "sourceResearchBrief": "editorial-template-no-external-facts",
   "segments": [
     {
@@ -287,5 +287,6 @@
         "cue": "oversized-spoon-visual-gag"
       }
     }
-  ]
+  ],
+  "renderPauseSeconds": 0.2
 }

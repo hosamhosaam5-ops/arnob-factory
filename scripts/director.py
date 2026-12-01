@@ -169,7 +169,13 @@ def build_shot_list(
                 ),
             }
         )
-        cursor += duration + float(segment.get("pauseAfterSeconds", 0))
+        render_pause = script.get("renderPauseSeconds")
+        gap = (
+            float(render_pause)
+            if render_pause is not None and index < len(script["segments"]) - 1
+            else float(segment.get("pauseAfterSeconds", 0))
+        )
+        cursor += duration + gap
 
     return (
         {

@@ -107,6 +107,84 @@ class WorkflowPolicyTests(unittest.TestCase):
             validate(root),
         )
 
+    def test_run_episode_write_exception_is_scoped_to_run_branches(self):
+        workflow = (
+            "name: run\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [run/**]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: read\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    permissions:\n"
+            "      actions: read\n"
+            "      contents: write\n"
+            "  verify-logs:\n"
+            "    permissions:\n"
+            "      actions: read\n"
+            "      contents: read\n"
+            "  cleanup:\n"
+            "    permissions:\n"
+            "      contents: write\n"
+        )
+        root = self.make_root(workflow, "run-episode.yml")
+        self.assertEqual(validate(root), [])
+
+    def test_run_episode_write_exception_rejects_other_push_branches(self):
+        workflow = (
+            "name: run\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [main]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: read\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    permissions:\n"
+            "      actions: read\n"
+            "      contents: write\n"
+            "  cleanup:\n"
+            "    permissions:\n"
+            "      contents: write\n"
+        )
+        root = self.make_root(workflow, "run-episode.yml")
+        self.assertIn("write_permission_forbidden:.github/workflows/run-episode.yml", validate(root))
+
+    def test_archive_episode_write_exception_is_scoped_to_archive_branches(self):
+        workflow = (
+            "name: archive\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [archive/**]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  archive-and-verify:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "archive-episode.yml")
+        self.assertEqual(validate(root), [])
+
+    def test_archive_episode_write_exception_rejects_other_push_branches(self):
+        workflow = (
+            "name: archive\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [main]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  archive-and-verify:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "archive-episode.yml")
+        self.assertIn("write_permission_forbidden:.github/workflows/archive-episode.yml", validate(root))
+
     def test_repository_policy_cli_output_is_ascii(self):
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(

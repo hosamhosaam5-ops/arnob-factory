@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "id": "b-letter-001-request",
   "episodeId": "b-letter-001",
   "series": "arabic-letters",
   "topic": "حرف الباء",
@@ -7,9 +8,25 @@
   "contentType": "educational",
   "format": "16:9",
   "targetDurationSeconds": 300,
-  "maxRuns": 1,
+  "maxRuns": 9,
   "spendLimitUsd": 1,
   "deliveryMode": "local-only",
   "externalUpload": false,
-  "approved_by_owner": false
+  "requestedAt": "2026-11-29T09:00:00Z",
+  "approved_by_owner": false,
+  "sourceScript": "studio/writer/letter-b-mini.json",
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "fixture-owner-instruction",
+    "prNumber": 35
+  },
+  "metadataDraft": {
+    "title": "حرف الباء — مثال",
+    "description": "وصف اختباري لحزمة تعليمية للأطفال.",
+    "tags": [
+      "حرف الباء",
+      "تعليم الحروف"
+    ]
+  }
 }

@@ -56,6 +56,54 @@ def _cleanup_write_exception_is_valid(path: Path, content: str) -> bool:
     ) is not None
 
 
+def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: str, branch_glob: str) -> bool:
+    if path.name != workflow_name or SCHEDULE.search(content):
+        return False
+    event_match = re.search(
+        r"(?ms)^on:\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\s*$|\Z)",
+        content,
+    )
+    if event_match is None:
+        return False
+    event_block = event_match.group(1)
+    if re.findall(r"^  ([A-Za-z_][A-Za-z0-9_-]*):", event_block, re.MULTILINE) != ["push"]:
+        return False
+    if f"branches: [{branch_glob}]" not in event_block:
+        return False
+    if workflow_name == "run-episode.yml":
+        required_blocks = (
+            "permissions:\n  actions: read\n  contents: read\n",
+            "    permissions:\n      actions: read\n      contents: write\n",
+            "    permissions:\n      actions: read\n      contents: read\n",
+            "    permissions:\n      contents: write\n",
+        )
+        return (
+            all(block in content for block in required_blocks)
+            and content.count("contents: write") == 2
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 4
+        )
+    if workflow_name == "archive-episode.yml":
+        required = "permissions:\n  actions: read\n  contents: write\n"
+        return (
+            required in content
+            and content.count("contents: write") == 1
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
+        )
+    return False
+
+
+def _write_permission_exception_is_valid(path: Path, content: str) -> bool:
+    return (
+        _cleanup_write_exception_is_valid(path, content)
+        or _push_write_exception_is_valid(
+            path, content, workflow_name="run-episode.yml", branch_glob="run/**"
+        )
+        or _push_write_exception_is_valid(
+            path, content, workflow_name="archive-episode.yml", branch_glob="archive/**"
+        )
+    )
+
+
 def validate(root: Path) -> list[str]:
     policy = load_policy(root)
     actions = set(policy["allowedActions"])
@@ -73,7 +121,7 @@ def validate(root: Path) -> list[str]:
             errors.append(f"workflow_contains_arabic:{relative}")
         if not re.search(r"^permissions:\s*$", content, re.MULTILINE):
             errors.append(f"missing_explicit_permissions:{relative}")
-        if WRITE_PERMISSION.search(content) and not _cleanup_write_exception_is_valid(path, content):
+        if WRITE_PERMISSION.search(content) and not _write_permission_exception_is_valid(path, content):
             errors.append(f"write_permission_forbidden:{relative}")
         if SCHEDULE.search(content):
             errors.append(f"scheduled_workflow_forbidden:{relative}")

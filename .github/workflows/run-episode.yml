@@ -1,0 +1,522 @@
+name: Run authorized ARNOB episode pipeline
+on:
+  push:
+    branches: [run/**]
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: run-episode-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.req.outputs.mode }}
+      request_path: ${{ steps.req.outputs.request_path }}
+      script_path: ${{ steps.req.outputs.script_path }}
+      episode_id: ${{ steps.req.outputs.episode_id }}
+      request_sha: ${{ steps.req.outputs.request_sha }}
+      run_count: ${{ steps.req.outputs.run_count }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install schema and dry-run dependencies
+        run: python -m pip install --disable-pip-version-check --no-input --no-cache-dir jsonschema==4.26.0 Pillow==11.1.0
+      - name: Validate request identity, allowlist and cap
+        id: req
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "hosamhosaam5-ops"
+          case "$BRANCH" in
+            run/dry-run/*) MODE=dry-run ;;
+            run/execute/*) MODE=execute ;;
+            *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;;
+          esac
+          KEY="$(basename "$BRANCH")"
+          case "$KEY" in
+            b-mini) REQUEST=episode-requests/b-mini.json ;;
+            short-template-9x16) REQUEST=episode-requests/short-template-9x16.json ;;
+            *) echo "REQUEST_REJECT=UNKNOWN_ID" >&2; exit 2 ;;
+          esac
+          test -s "$REQUEST"
+          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
+          EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
+          test -s "$SCRIPT"
+          test "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST")" = "9"
+          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+            jq --arg key "$KEY" --arg current "$RUN_ID" \
+            '[.workflow_runs[] | select(.id != ($current|tonumber)) | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
+          if [ "$MODE" = execute ]; then
+            test "$KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
+            test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
+            if [ "$COUNT" -ge 9 ]; then echo "RUN_CAP_REJECT count=$COUNT cap=9" >&2; exit 2; fi
+            MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+            test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT" >&2; exit 2; }
+            for workflow in letter-card-checks.yml unified-episode-validation.yml; do
+              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | \
+                jq --arg sha "$MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
+              if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
+            done
+            for proof_key in b-mini short-template-9x16; do
+              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+                jq --arg sha "$GITHUB_SHA" --arg dry_branch "run/dry-run/$proof_key" \
+                '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == $dry_branch and .event == "push" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')"
+              test -n "$DRY_RUN_ID" || { echo "PRIOR_DRY_RUN_MISSING key=$proof_key" >&2; exit 2; }
+              mkdir -p "$RUNNER_TEMP/proof-$proof_key"
+              gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" \
+                --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$proof_key"
+              PROOF_REQUEST="episode-requests/$proof_key.json"
+              PROOF_SCRIPT="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["sourceScript"])' "$PROOF_REQUEST")"
+              python scripts/studio/episode_policy.py \
+                --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" \
+                --actor "$ACTOR" --branch "run/execute/$proof_key" --sha "$GITHUB_SHA" \
+                --run-count "$COUNT" --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
+                --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
+              echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
+            done
+            echo "MAIN_CI_GATES_PASS sha=$MAIN_SHA"
+          fi
+          HASH="$(sha256sum "$REQUEST" | cut -d' ' -f1)"
+          {
+            echo "mode=$MODE"
+            echo "request_path=$REQUEST"
+            echo "script_path=$SCRIPT"
+            echo "episode_id=$EPISODE"
+            echo "request_sha=$HASH"
+            echo "run_count=$COUNT"
+          } >> "$GITHUB_OUTPUT"
+          echo "REQUEST_READY mode=$MODE episode=$EPISODE request_sha256=$HASH prior_runs=$COUNT"
+      - name: Run all mandatory dry-run gates on this commit
+        env:
+          REQUEST_PATH: ${{ steps.req.outputs.request_path }}
+          REQUEST_SHA: ${{ steps.req.outputs.request_sha }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_COUNT: ${{ steps.req.outputs.run_count }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dry-run"
+          python scripts/studio/pipeline_dry_run.py \
+            --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
+            --sha "$COMMIT_SHA" --run-count "$RUN_COUNT" \
+            --output-dir "$RUNNER_TEMP/dry-run"
+          python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          proof=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          if (
+              proof.get("passed") is not True
+              or proof.get("commitSha") != os.environ["COMMIT_SHA"]
+              or proof.get("requestSha256") != os.environ["REQUEST_SHA"]
+              or proof.get("modelInferenceInvoked") is not False
+              or proof.get("rendererInvoked") is not False
+              or proof.get("spendUsd") != 0
+              or proof.get("externalUpload") is not False
+          ):
+              raise SystemExit("DRY_RUN_PROOF_REJECT")
+          print(f"DRY_RUN_PROOF_PASS request_sha256={proof['requestSha256']} commit_sha={proof['commitSha']}")
+          PY
+      - name: Upload dry-run proof regardless of result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-dry-run-${{ github.run_id }}
+          path: ${{ runner.temp }}/dry-run/
+          if-no-files-found: warn
+          retention-days: 30
+
+  weights:
+    needs: preflight
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check --no-input --no-cache-dir cached_path
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: model-cache
+        with:
+          path: ${{ runner.temp }}/silma-model-cache
+          key: arnob-models-f43256d0-vocos-97ec976a
+      - name: Download pinned SILMA and Vocos weights on cache miss
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        env:
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          from cached_path import cached_path
+          pins=[
+           ("hf://silma-ai/silma-tts/model.pt","f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"),
+           ("hf://charactr/vocos-mel-24khz/pytorch_model.bin","97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a")
+          ]
+          for uri,expected in pins:
+           path=Path(cached_path(uri,cache_dir=os.environ["HUGGINGFACE_HUB_CACHE"])).resolve(strict=True)
+           if hashlib.sha256(path.read_bytes()).hexdigest()!=expected: raise SystemExit("MODEL_PIN_REJECT")
+           print(f"MODEL_DOWNLOAD_VERIFIED sha256={expected}")
+          PY
+      - name: Verify both restored or downloaded model fingerprints
+        env:
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,os
+          from pathlib import Path
+          from cached_path import cached_path
+          pins=[
+           ("hf://silma-ai/silma-tts/model.pt","f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"),
+           ("hf://charactr/vocos-mel-24khz/pytorch_model.bin","97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a")
+          ]
+          for uri,expected in pins:
+           path=Path(cached_path(uri,cache_dir=os.environ["HUGGINGFACE_HUB_CACHE"])).resolve(strict=True)
+           if hashlib.sha256(path.read_bytes()).hexdigest()!=expected: raise SystemExit("MODEL_CACHE_PIN_REJECT")
+          print("MODEL_FINGERPRINTS_VERIFIED=PASS")
+          PY
+
+  shards:
+    needs: [preflight, weights]
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.weights.result == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: shard-01
+            ids: "chunk-01 chunk-02 chunk-03 chunk-04 chunk-05 chunk-06 chunk-07 chunk-08"
+          - shard: shard-02
+            ids: "chunk-09 chunk-10 chunk-11 chunk-12 chunk-13 chunk-14 chunk-15 chunk-16"
+          - shard: shard-03
+            ids: "chunk-17 chunk-18 chunk-19 chunk-20 chunk-21 chunk-22 chunk-23 chunk-24"
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/silma-model-cache
+          key: arnob-models-f43256d0-vocos-97ec976a
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/seed-cache
+          key: arnob-seeds-${{ runner.os }}-${{ matrix.shard }}
+      - name: Install CPU runtime and verify Method A references
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/install_cpu_stack.sh > "$RUNNER_TEMP/install.log" 2>&1
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
+          mkdir -p "$RUNNER_TEMP/refs" "artifacts/${{ matrix.shard }}/logs"
+          bash scripts/prepare_silma_method_a.sh "$RUNNER_TEMP/refs" > "artifacts/${{ matrix.shard }}/logs/reference.log" 2>&1
+      - name: Create exact shard manifest and request
+        env:
+          IDS: ${{ matrix.ids }}
+          SCRIPT: ${{ needs.preflight.outputs.script_path }}
+          EPISODE: ${{ needs.preflight.outputs.episode_id }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="artifacts/${{ matrix.shard }}"
+          python scripts/studio/script_to_chunks.py --script "$SCRIPT" --output "$OUT/full.json" > "$OUT/logs/adapter.log" 2>&1
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          out=Path("artifacts/${{ matrix.shard }}")
+          data=json.loads((out/"full.json").read_text(encoding="ascii"))
+          ids=os.environ["IDS"].split()
+          selected=[c for c in data["chunks"] if c["chunkId"] in ids]
+          if [c["chunkId"] for c in selected]!=ids or len(selected)!=8: raise SystemExit("SHARD_SELECTION_REJECT")
+          data["chunks"]=selected
+          (out/"shard.json").write_text(json.dumps(data,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          Path("trial").mkdir(exist_ok=True)
+          Path("trial/request.json").write_text(json.dumps({"schemaVersion":1,"episodeId":os.environ["EPISODE"],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids},ensure_ascii=True,sort_keys=True)+"\n",encoding="ascii")
+          print("SHARD_SELECTION_PASS segments=8 max_seeds=8")
+          PY
+      - name: Read optional checkpoint reference
+        id: resume
+        env:
+          REQUEST_PATH: ${{ needs.preflight.outputs.request_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          request=json.loads(Path(os.environ["REQUEST_PATH"]).read_text(encoding="utf-8"))
+          resume=request.get("resumeCheckpoint") or {}
+          run_id=str(resume.get("runId") or "")
+          shard=str(resume.get("shard") or "")
+          if run_id and (not re.fullmatch(r"[0-9]{1,20}",run_id) or shard not in {"shard-01","shard-02","shard-03"}):
+              raise SystemExit("RESUME_CHECKPOINT_REJECT")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as output:
+              output.write(f"run_id={run_id}\nshard={shard}\n")
+          print(f"RESUME_CHECKPOINT present={str(bool(run_id)).lower()} shard={shard or 'none'}")
+          PY
+      - name: Restore requested previous shard checkpoint
+        if: steps.resume.outputs.run_id != '' && steps.resume.outputs.shard == matrix.shard
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: episode-shard-${{ matrix.shard }}-${{ steps.resume.outputs.run_id }}
+          run-id: ${{ steps.resume.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/resume-checkpoint
+      - name: Run one bounded SILMA attempt
+        env:
+          ARNOB_RUN_REQUEST_PATH: trial/request.json
+          ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache
+          HF_HOME: ${{ runner.temp }}/silma-model-cache
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          IDS=(${{ matrix.ids }})
+          OUT="artifacts/${{ matrix.shard }}"
+          RESUME_ARGS=()
+          if [ -s "$RUNNER_TEMP/resume-checkpoint/manifest.json" ]; then
+            RESUME_ARGS=(--resume-from "$RUNNER_TEMP/resume-checkpoint")
+          fi
+          timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
+            --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
+            --episode-manifest "$OUT/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
+            2>&1 | tee "$OUT/logs/generation.log"
+          python scripts/validate_silma_episode.py "$OUT" "$OUT/shard.json" > "$OUT/validation.json"
+      - name: Fail on Arabic in shard logs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          root=Path("artifacts/${{ matrix.shard }}/logs")
+          count=sum(1 for p in root.rglob("*") if p.is_file() for c in p.read_text(encoding="utf-8",errors="ignore") if "\u0600"<=c<="\u06ff")
+          print(f"SHARD_LOG_ARABIC_COUNT={count}")
+          if count: raise SystemExit("SHARD_LOG_PRIVACY_GATE=FAIL")
+          PY
+      - name: Upload shard evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: artifacts/${{ matrix.shard }}/
+          if-no-files-found: ignore
+          retention-days: 90
+
+  finalize:
+    needs: [preflight, shards]
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.shards.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install local render stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg librsvg2-bin fonts-noto-core cmake build-essential
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir Pillow==11.1.0 jsonschema==4.26.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: episode-shard-*-${{ github.run_id }}
+          path: artifacts/shards
+          merge-multiple: false
+      - name: Merge shards and render episode
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/episode
+          python scripts/studio/script_to_chunks.py --script "${{ needs.preflight.outputs.script_path }}" --output artifacts/full.json > artifacts/adapter.log 2>&1
+          python scripts/studio/merge_silma_shards.py --full-manifest artifacts/full.json --output-dir artifacts/episode --run-id "${{ github.run_id }}" \
+            --shards "artifacts/shards/episode-shard-shard-01-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-02-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-03-${{ github.run_id }}"
+          python scripts/director.py --script "${{ needs.preflight.outputs.script_path }}" --output-dir artifacts/director --no-storyboard
+          python scripts/render_character_episode.py --input-dir artifacts/episode --output-dir artifacts/render
+      - name: Execute audio and video QA
+        shell: bash
+        run: node scripts/studio/episode_media_qa.mjs artifacts/render artifacts/episode artifacts/qa artifacts/episode/manifest.json
+      - name: Flicker and contrast QA
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        run: python scripts/studio/frame_visual_qa.py --frames artifacts/render/frames --report artifacts/qa/frame-visual-qa.json
+      - name: Build whisper.cpp CPU and WER advisory
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper.cpp"
+          git -C "$RUNNER_TEMP/whisper.cpp" checkout --detach c1a24047871444999b79f5e8612828f45881ae12
+          cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/whisper.cpp/build" --config Release --parallel 2
+          curl --fail --location --silent --show-error --retry 0 "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin" --output "$RUNNER_TEMP/ggml-tiny.bin"
+          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  $RUNNER_TEMP/ggml-tiny.bin" | sha256sum --check
+          python scripts/studio/asr_wer.py --manifest artifacts/episode/manifest.json --audio-root artifacts/episode --whisper-cli "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli" --model "$RUNNER_TEMP/ggml-tiny.bin" --private-dir "$RUNNER_TEMP/asr-private" --report artifacts/qa/wer-advisory.json
+      - name: Build local owner-review package and launch gate
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
+          python scripts/launch_gate.py --package artifacts/publish/publish-package.json
+      - name: Upload complete episode evidence even on QA failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
+          path: |
+            artifacts/episode/
+            artifacts/render/
+            artifacts/director/
+            artifacts/qa/
+            artifacts/publish/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Create archive request branch after QA and owner-ready package
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="archive/${EPISODE_ID}-${GITHUB_RUN_ID}"
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          value={
+            "schemaVersion":1,
+            "episodeId":os.environ["EPISODE_ID"],
+            "sourceRunId":int(os.environ["GITHUB_RUN_ID"]),
+            "sourceCommitSha":os.environ["SOURCE_SHA"],
+            "artifactName":f"episode-complete-{os.environ['EPISODE_ID']}-{os.environ['GITHUB_RUN_ID']}"
+          }
+          Path(os.environ["RUNNER_TEMP"]+"/archive-request.json").write_text(
+            json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          PY
+          encoded="$(base64 -w0 "$RUNNER_TEMP/archive-request.json")"
+          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
+            -f message="archive: request $EPISODE_ID" -f content="$encoded" -f branch="$branch" >/dev/null
+          echo "ARCHIVE_REQUEST_CREATED episode=$EPISODE_ID run_id=$GITHUB_RUN_ID"
+
+  verify-logs:
+    needs: [preflight, shards, finalize]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Fetch job logs through Actions jobs API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/logs"
+          gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name != "verify-logs") | .id' > "$RUNNER_TEMP/job-ids.txt"
+          while read -r job_id; do
+            [ -n "$job_id" ] || continue
+            archive="$RUNNER_TEMP/logs/$job_id.download"
+            curl --fail --location --silent --show-error --retry 0 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$REPOSITORY/actions/jobs/$job_id/logs" \
+              --output "$archive"
+            python - "$archive" "$RUNNER_TEMP/logs/$job_id" "$job_id" <<'PY'
+          import io,sys,zipfile
+          from pathlib import Path
+          source=Path(sys.argv[1])
+          target=Path(sys.argv[2])
+          job_id=sys.argv[3]
+          target.mkdir(parents=True,exist_ok=True)
+          raw=source.read_bytes()
+          if zipfile.is_zipfile(io.BytesIO(raw)):
+              with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
+                  entries=[item for item in bundle.infolist() if not item.is_dir() and item.filename.lower().endswith(".txt")]
+                  if not entries: raise SystemExit("JOB_LOG_ARCHIVE_EMPTY")
+                  for index,item in enumerate(entries):
+                      name=Path(item.filename).name or f"log-{index}.txt"
+                      (target/f"{index:03d}-{name}").write_bytes(bundle.read(item))
+          else:
+              (target/f"{job_id}.log").write_bytes(raw)
+          PY
+            rm "$archive"
+          done < "$RUNNER_TEMP/job-ids.txt"
+      - name: Fail when any job log contains Arabic codepoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/log_privacy.py --root "$RUNNER_TEMP/logs"
+
+  cleanup:
+    needs: [preflight, shards, finalize, verify-logs]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete run branch and verify HTTP 404
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BRANCH_NAME" in run/*) ;; *) echo "RUN_BRANCH_REJECT=PREFIX" >&2; exit 2 ;; esac
+          gh api -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" >/dev/null
+          response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
+          if ! printf '%s\n' "$response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "RUN_BRANCH_DELETE=VERIFY_FAILED" >&2; exit 1; fi
+          echo "RUN_BRANCH_DELETE=HTTP_404"

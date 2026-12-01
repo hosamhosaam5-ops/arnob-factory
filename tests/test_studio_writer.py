@@ -32,11 +32,9 @@ class WriterScriptTests(unittest.TestCase):
         self.assertEqual(len(full["segments"]), 48)
         self.assertEqual(len(mini["segments"]), 24)
         self.assertEqual(mini["segments"], full["segments"][:24])
-        seconds = sum(
-            item["durationSeconds"] + item["pauseAfterSeconds"]
-            for item in mini["segments"]
-        )
-        self.assertAlmostEqual(seconds, mini["targetDurationSeconds"], places=3)
+        seconds = sum(item["durationSeconds"] for item in mini["segments"])
+        rendered_seconds = seconds + mini["renderPauseSeconds"] * (len(mini["segments"]) - 1)
+        self.assertAlmostEqual(rendered_seconds, mini["targetDurationSeconds"], places=3)
         full_seconds = sum(
             item["durationSeconds"] + item["pauseAfterSeconds"]
             for item in full["segments"]
