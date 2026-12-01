@@ -75,7 +75,7 @@
     "maxRuns": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 9
+      "maximum": 15
     },
     "spendLimitUsd": {
       "const": 0
@@ -129,6 +129,18 @@
         "prNumber": {
           "type": "integer",
           "minimum": 1
+        },
+        "oneTimeRunCap": {
+          "const": 15
+        },
+        "oneTimePreviousExecuteRuns": {
+          "const": 3
+        },
+        "expectedRunNumber": {
+          "const": 15
+        },
+        "supersededFailedRunId": {
+          "const": 46733165509
         }
       }
     },
@@ -168,19 +180,43 @@
       "additionalProperties": false,
       "required": [
         "runId",
-        "shard"
+        "sourceSha",
+        "artifactIds",
+        "chunksCsv",
+        "metricsJson"
       ],
       "properties": {
         "runId": {
-          "type": "string",
-          "pattern": "^[0-9]{1,20}$"
+          "const": "46733165509"
         },
-        "shard": {
-          "enum": [
+        "sourceSha": {
+          "const": "cdf6af2e02b3a6d7b89d135c6c8150bea0b60167"
+        },
+        "artifactIds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
             "shard-01",
             "shard-02",
             "shard-03"
-          ]
+          ],
+          "properties": {
+            "shard-01": {
+              "const": "15534252682"
+            },
+            "shard-02": {
+              "const": "15533538548"
+            },
+            "shard-03": {
+              "const": "15534921855"
+            }
+          }
+        },
+        "chunksCsv": {
+          "const": "docs/studio/evidence/b-mini-run-46733165509-chunks.csv"
+        },
+        "metricsJson": {
+          "const": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
         }
       }
     }
@@ -222,6 +258,59 @@
           "targetDurationSeconds": {
             "minimum": 60,
             "maximum": 180
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "maxRuns": {
+            "const": 15
+          }
+        },
+        "required": [
+          "maxRuns"
+        ]
+      },
+      "then": {
+        "properties": {
+          "episodeId": {
+            "const": "letter-b-mini-20261130"
+          },
+          "id": {
+            "const": "b-mini-request-01"
+          },
+          "run_authorization": {
+            "required": [
+              "oneTimeRunCap",
+              "oneTimePreviousExecuteRuns",
+              "expectedRunNumber",
+              "supersededFailedRunId"
+            ],
+            "properties": {
+              "oneTimeRunCap": {
+                "const": 15
+              },
+              "oneTimePreviousExecuteRuns": {
+                "const": 3
+              },
+              "expectedRunNumber": {
+                "const": 15
+              },
+              "supersededFailedRunId": {
+                "const": 46733165509
+              }
+            }
+          },
+          "resumeCheckpoint": {
+            "required": [
+              "runId",
+              "sourceSha",
+              "artifactIds",
+              "chunksCsv",
+              "metricsJson"
+            ]
           }
         }
       }
