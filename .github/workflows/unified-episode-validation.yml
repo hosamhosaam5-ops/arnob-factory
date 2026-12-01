@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y ffmpeg
+          sudo apt-get install --no-install-recommends -y ffmpeg librsvg2-bin fonts-noto-core
           python3 -m pip install --disable-pip-version-check --no-input "ruff==0.14.10" Pillow -r scripts/requirements-studio.txt
           set +e
           ruff check --output-format=json . > "$RUNNER_TEMP/ruff-report.json"
@@ -121,6 +121,46 @@ jobs:
           )},indent=2))
           PY
           echo "SOURCE_ARTIFACTS_AND_READY_AUDIO=PASS"
+
+      - name: Verify all three previous shard artifacts and current validator rejection
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/resume-preflight"
+          python scripts/studio/verify_resume_artifacts.py \
+            --repository "${{ github.repository }}" \
+            --request episode-requests/b-mini.json \
+            --source-script studio/writer/letter-b-mini.json \
+            --output-dir "$RUNNER_TEMP/resume-preflight/data" \
+            --report "$RUNNER_TEMP/resume-preflight/report.json" \
+            --github-output "$RUNNER_TEMP/resume-preflight/github-output"
+          python - "$RUNNER_TEMP/resume-preflight/report.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          report=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          rows=report.get("manifestValidation",[])
+          if (
+              report.get("decision") != "reject"
+              or report.get("allMediaHashesMatched") is not True
+              or report.get("allSeedsMatched") is not True
+              or len(rows) != 3
+              or any(row.get("accepted") is not False for row in rows)
+              or any(row.get("reasonCode") != "REFERENCE_VERIFICATION_MODE_MISMATCH" for row in rows)
+          ):
+              raise SystemExit("RESUME_REJECTION_PROOF_REJECT")
+          print("RESUME_REJECTION_PROOF_PASS shards=3 media_sha=PASS seeds=PASS validator_rejections=3 fallback=FULL_REGENERATION")
+          PY
+
+      - name: Exercise Method A references and synthetic three-segment finalize without SILMA
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/part4_integration_smoke.py
 
       - name: Run one synthetic dry run without SILMA or rendering
         run: |
