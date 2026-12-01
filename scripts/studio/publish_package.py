@@ -185,6 +185,7 @@ def acknowledgment_rows() -> list[dict[str, str]]:
             "url": AUDIENCE_URL,
             "readDate": READ_DATE,
             "decision": "owner-review-required",
+            "summary": "Creators must set the audience for existing and future videos. Content made for children must be designated Made for Kids; the owner selects the setting in YouTube Studio.",
             "reasonCode": "YOUTUBE_AUDIENCE_SELECTION_REQUIRED",
         },
         {
@@ -192,6 +193,7 @@ def acknowledgment_rows() -> list[dict[str, str]]:
             "url": AI_DISCLOSURE_URL,
             "readDate": READ_DATE,
             "decision": "owner-review-required",
+            "summary": "Disclosure is required for AI-generated or meaningfully altered content that appears realistic. Non-realistic animation and minor production assistance are listed as examples that do not require this disclosure by themselves.",
             "reasonCode": "YOUTUBE_AI_DISCLOSURE_OWNER_REVIEW",
         },
         {
@@ -199,6 +201,7 @@ def acknowledgment_rows() -> list[dict[str, str]]:
             "url": HOW_MADE_URL,
             "readDate": READ_DATE,
             "decision": "owner-review-required",
+            "summary": "The Made with AI information may originate from creator disclosure, YouTube generative AI tools, or valid Content Credentials.",
             "reasonCode": "YOUTUBE_CONTENT_ORIGIN_LABEL_REVIEW",
         },
     ]
