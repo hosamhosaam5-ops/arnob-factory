@@ -302,6 +302,19 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("preflight/dry-run/", dry_workflow)
         self.assertNotIn("branches: [run/**]", dry_workflow)
 
+    def test_audio_video_qa_reads_the_verified_voice_track_path_from_render_report(self) -> None:
+        source = (ROOT / "scripts/studio/episode_media_qa.mjs").read_text(encoding="utf-8")
+        self.assertIn("renderReport.audioProcessing?.voiceTrackPath", source)
+        self.assertIn('path.basename(voiceTrackName) !== voiceTrackName', source)
+        self.assertIn("await fs.access(voiceTrack)", source)
+        self.assertNotIn('path.join(render, "episode-audio.wav")', source)
+
+    def test_finalize_install_uses_bounded_apt_retries(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        finalize = workflow[workflow.index("  finalize:"):]
+        self.assertIn("sudo apt-get -o Acquire::Retries=3 update", finalize)
+        self.assertIn("sudo apt-get -o Acquire::Retries=3 install", finalize)
+
     def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("verify_resume_artifacts.py", workflow)
