@@ -610,3 +610,18 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - تمت إضافة اختبار تكامل في Unified preflight: manifest مراجع Method A منشأ فعلياً عبر `prepare_silma_method_a.sh` و`silma_episode.py` يُمرر إلى المدقق لكل من pistachio وhazelnut، مع اختبارات رفض mismatch. كما يُنفذ finalize اصطناعي بثلاثة مقاطع بلا SILMA: merge ثم render smoke ثم Audio/Video QA وframe QA.
 - سقف 15 لا يعمل إلا إذا بقي request/episode والتفويض المحدد وعدّاد المحاولات السابقة ورقم التشغيل المتوقع متطابقة؛ أي تشغيل تالٍ أو عداد مختلف يُرفض. لا تتغير العتبات أو إعدادات SILMA.
 - هذا السجل يصف الخطة المقيدة فقط؛ لا يثبت نجاح CI أو dry-run أو التشغيل الجديد أو الرندر أو Release قبل توفر أرقام GitHub الفعلية.
+
+---
+
+## إغلاق 4.6 — نتائج CI وdry-run وتعذر بدء inference (2026-12-02)
+
+- دُمج PR #42 بـSquash في `main` عند `b7d4c50b301fc9f8b6415cce5638360c460dfabf`. نجح push Unit/Syntax رقم `46755646817` وUnified رقم `46755646813` على SHA الدمج نفسه.
+- نجح Unified في إثبات إعادة الاستخدام المرفوضة: الشظايا الثلاث السابقة نُزّلت، وتطابقت بصمات WAV/MP3 الـ24 والبذور مع CSV/JSON، ثم رفض validator manifests الأصلية الثلاثة بعلامة التحقق القديمة. لم تُعدّل manifests. قرار المسار كان `regenerate_all_shards=true`، لكن هذا القرار لم يصل إلى توليد إنتاجي فعلي.
+- نجح تكامل Method A لكل من pistachio وhazelnut، بما في ذلك رفض markers غير الصحيحة. نجح finalize الاصطناعي بثلاثة مقاطع دون SILMA: merge، رندر كامل، Audio/Video QA وFrame QA. دليل frame QA: 298 إطاراً، وميض 0/ثانية، تباين 9.531:1، ومنطقة النص الآمنة PASS. نجح dry-run الاصطناعي أيضاً.
+- نجح dry-run proof المعزول على SHA `b7d4c50b...`: b-mini run `46756200397`، request SHA-256 `2102c5f8b6b68f4f344a3e0fb72789a8b3135ab5554859f68846e8687ac27d20`، prior execute count=3، cap=15؛ short-template run `46756259183`، request SHA-256 `22c2d6302facb43b0617131fed7f31073411b2b8336fa266f0c7c17acb6ce728`، cap=9. كلاهما passed مع inference=false وrenderer=false وspend=0 وexternalUpload=false وownerApproval=false وArabic log codepoints=0.
+- **محاولة التنفيذ #15 لم تبدأ inference:** إنشاء branch `run/execute/b-mini` من parent SHA القديم `d7810973...` أطلق push فوراً قبل تحديثه إلى main. سجل GitHub run `46756715433`، run_number=15، attempt=1، على SHA القديم، وفشل preflight بالرسالة `MAIN_SHA_REJECT`. كل من `weights` و`shards` و`finalize` كان `skipped`. نجح `verify-logs`، ونجح cleanup في حذف فرع التشغيل والتحقق من `HTTP 404`.
+- تحديث الفرع لاحقاً إلى SHA `b7d4c50b...` أطلق push ثانياً، فأنشأ run `46756738907` برقم 16. هذا الرقم خارج التفويض. عند آخر قراءة ظل في preflight setup قبل policy check؛ لم تبدأ weights أو shards. يجب أن يرفضه `RUN_NUMBER_REJECT` قبل inference. لا تتوفر أداة cancel في اتصال GitHub المتاح، لذا يُسجل كتشغيل زائد لا كإنتاج.
+- لا يوجد تشغيل SILMA جديد، ولا MP4 أو إطارات إنتاجية أو final Audio/Video QA أو WER/LUFS إنتاجي، ولا archive Release أو artifacts branch أو publish_package. Release tag `letter-b-mini-20261130` وفرع `artifacts/letter-b-mini-20261130` لم يُنشآ.
+- سجل الإنفاق ما زال `recordedSpend=0` و`entries=[]`. لا يُستنتج من ذلك أن GitHub-hosted compute مجاني؛ تظل حدود الخطة قائمة.
+- محاكاة trim للمقاطع القديمة: raw speech `60.767541s`، بعد trim `58.655043s`، إزالة `2.112498s`، ثم 23 فاصل ×0.20=`4.600000s`؛ المتوقع للصوت المركّب `63.255043s`، وفيديو 24fps نحو `63.292s`، مقابل هدف `64.17158s` (فارق نحو `0.88s`). هذه محاكاة على Artifacts القديمة وليست قياس MP4 جديداً. لم تُغيّر أي عتبة أو مدة أو مرشح أو فاصل.
+- **الحالة النهائية:** لا توجد حلقة جاهزة للنشر. التفويض المحدد لـrun_number=15 لم ينتج محاولة inference قابلة للاستخدام، ولا يمكن استهلاك الرقم 15 ثانية. أي تشغيل لاحق يتطلب تفويضاً جديداً من المالك مع رقم التشغيل المتوقع وعدّاد المحاولات محدثين، وبعد حسم خطر مدة الحزمة دون تخفيف بوابات الجودة.
