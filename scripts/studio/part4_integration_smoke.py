@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import math
 import os
@@ -64,17 +63,14 @@ def write_mp3(wav_path: Path, mp3_path: Path) -> None:
     ], "SYNTHETIC_MP3")
 
 
-def build_validation_manifest(root: Path, persona: str, references: dict) -> tuple[Path, Path]:
+def build_validation_manifest(root: Path, persona: str, references_dir: Path) -> tuple[Path, Path]:
     settings = {
         "pistachio": {"voice": "ar+f3", "speed": 160, "pitch": 68, "speakerArabic": "فستق"},
         "hazelnut": {"voice": "ar+m3", "speed": 140, "pitch": 43, "speakerArabic": "بندق"},
     }[persona]
     case = root / f"validate-{persona}"
     output = case / "output"
-    reference_dir = output / "references"
-    reference_dir.mkdir(parents=True)
-    for name in ("pistachio-reference.wav", "hazelnut-reference.wav"):
-        shutil.copy2(root / "refs" / name, reference_dir / name)
+    references = silma_episode.snapshot_method_a_references(output, references_dir)
     wav_path = output / "chunks" / "chunk-01.wav"
     mp3_path = output / "mp3" / "chunk-01.mp3"
     write_tone(wav_path)
@@ -139,10 +135,10 @@ def build_validation_manifest(root: Path, persona: str, references: dict) -> tup
     return output, script_path
 
 
-def validate_reference_cases(root: Path, references: dict) -> None:
+def validate_reference_cases(root: Path, references_dir: Path) -> None:
     validator = ROOT / "scripts" / "validate_silma_episode.py"
     for persona in ("pistachio", "hazelnut"):
-        output, script = build_validation_manifest(root, persona, references)
+        output, script = build_validation_manifest(root, persona, references_dir)
         run_ascii([sys.executable, str(validator), str(output), str(script)], f"REFERENCE_{persona.upper()}_VALID")
         report_path = output / "manifest.json"
         valid = json.loads(report_path.read_text(encoding="ascii"))
@@ -160,7 +156,7 @@ def validate_reference_cases(root: Path, references: dict) -> None:
             raise RuntimeError(f"REFERENCE_{persona.upper()}_REJECTION_LOG_NOT_ASCII")
 
 
-def build_three_shards(root: Path, references: dict) -> tuple[list[Path], Path]:
+def build_three_shards(root: Path, references_dir: Path) -> tuple[list[Path], Path]:
     source_sha = "a" * 64
     episode_id = "synthetic-finalize-qa"
     chunk_specs = [
@@ -185,9 +181,7 @@ def build_three_shards(root: Path, references: dict) -> tuple[list[Path], Path]:
         shard = root / f"shard-{index:02d}"
         (shard / "chunks").mkdir(parents=True)
         (shard / "mp3").mkdir()
-        (shard / "references").mkdir()
-        for name in ("pistachio-reference.wav", "hazelnut-reference.wav"):
-            shutil.copy2(root / "refs" / name, shard / "references" / name)
+        references = silma_episode.snapshot_method_a_references(shard, references_dir)
         wav_path = shard / "chunks" / f"{chunk_id}.wav"
         mp3_path = shard / "mp3" / f"{chunk_id}.mp3"
         write_tone(wav_path, frequency=frequency)
@@ -229,11 +223,10 @@ def main() -> int:
         root = Path(temporary)
         refs_dir = root / "refs"
         run_ascii(["bash", str(ROOT / "scripts" / "prepare_silma_method_a.sh"), str(refs_dir)], "REFERENCE_PREPARE")
-        _, references = silma_episode.validate_reference_manifest(refs_dir)
-        validate_reference_cases(root, references)
+        validate_reference_cases(root, refs_dir)
         print("PART4_REFERENCE_VALIDATOR_PASS personas=2 mismatch_rejections=2")
 
-        shards, full = build_three_shards(root, references)
+        shards, full = build_three_shards(root, refs_dir)
         merged_dir = root / "merged"
         merged = merge_silma_shards.merge_shards(
             shards, full, merged_dir, "synthetic",
@@ -253,9 +246,14 @@ def main() -> int:
         if report.get("framesWritten") != 72 or report.get("picture", {}).get("durationSeconds", 0) < 2.9:
             raise RuntimeError("SYNTHETIC_RENDER_DURATION_REJECT")
         baselines = caption_baselines(3)
-        if not all(150 <= 640 - 490 and 587 <= value <= 655 <= 672 for value in baselines):
-            raise RuntimeError("CAPTION_SAFE_AREA_REJECT")
         safe_area = {"left": 150, "right": 1130, "top": 560, "bottom": 672, "baselines": baselines}
+        if (
+            not baselines or safe_area["left"] >= 640 or safe_area["right"] <= 640
+            or safe_area["top"] < 0 or safe_area["bottom"] > 720
+            or not all(safe_area["top"] <= value <= safe_area["bottom"] for value in baselines)
+            or not (safe_area["left"] <= 640 - 490 and 640 + 490 <= safe_area["right"])
+        ):
+            raise RuntimeError("CAPTION_SAFE_AREA_REJECT")
         if not (safe_area["left"] >= 100 and safe_area["right"] <= 1180 and
                 all(safe_area["top"] <= value <= safe_area["bottom"] for value in baselines)):
             raise RuntimeError("CAPTION_SAFE_AREA_REJECT")
