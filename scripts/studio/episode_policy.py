@@ -60,7 +60,7 @@ def validate_request(
         reasons.append("REQUEST_SCHEMA_INVALID")
     if actor not in OWNER_ALLOWLIST:
         reasons.append("ACTOR_NOT_ALLOWLISTED")
-    if not branch.startswith("run/"):
+    if not (branch.startswith("run/") or branch.startswith("preflight/dry-run/")):
         reasons.append("BRANCH_NOT_RUN_PREFIX")
     if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
         reasons.append("COMMIT_SHA_INVALID")
