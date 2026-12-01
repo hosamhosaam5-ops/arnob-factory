@@ -284,6 +284,13 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
 
+    def test_unit_ci_concurrency_isolated_by_pr_head_sha(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "letter-card-checks.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "group: letter-card-checks-${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}",
+            workflow,
+        )
+
     def test_run_workflow_uses_run_number_15_and_separate_dry_run_proofs(self) -> None:
         workflow_dir = ROOT / ".github" / "workflows"
         run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
