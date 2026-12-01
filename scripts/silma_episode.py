@@ -867,6 +867,18 @@ def run_real(
         torchaudio.load = load_audio_via_soundfile
 
         _, reference_details = validate_reference_manifest(references_dir)
+        reference_output = root / "references"
+        reference_output.mkdir(parents=True, exist_ok=True)
+        for persona, details in reference_details.items():
+            reference_source = references_dir / details["path"]
+            reference_target = reference_output / details["path"]
+            if reference_source.resolve() != reference_target.resolve():
+                shutil.copy2(reference_source, reference_target)
+            if (
+                sha256_file(reference_target) != details["sha256"]
+                or pcm_sha256(reference_target)[0] != details["pcmSha256"]
+            ):
+                raise RuntimeError("REFERENCE_COPY_FINGERPRINT_MISMATCH")
         manifest["references"] = reference_details
         manifest["runtime"] = versions
         save_progress(root, manifest)
