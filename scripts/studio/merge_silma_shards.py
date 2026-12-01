@@ -28,6 +28,7 @@ def read_json(path: Path) -> dict[str, Any]:
 def merge_shards(
     shard_dirs: list[Path], full_manifest_path: Path, output_dir: Path, run_id: str,
     *, expected_chunk_count: int = 24, expected_chunks_per_shard: int = 8,
+    model_inference_invoked: bool = True,
 ) -> dict[str, Any]:
     if (
         not isinstance(expected_chunk_count, int) or expected_chunk_count < 1
@@ -128,7 +129,7 @@ def merge_shards(
     merged.update({
         "status": "complete",
         "dryRun": False,
-        "modelInferenceInvoked": True,
+        "modelInferenceInvoked": bool(model_inference_invoked),
         "episodeId": source["episodeId"],
         "episodeScriptSha256": source["source"]["inputSha256"],
         "selectedChunkId": None,
