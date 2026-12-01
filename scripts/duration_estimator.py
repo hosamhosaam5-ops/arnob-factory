@@ -50,12 +50,17 @@ def estimate_render_duration(script: dict, seconds_per_word: float) -> dict:
 
     segments = script.get("segments", [])
     words = sum(len(WORD.findall(segment.get("rawText", ""))) for segment in segments)
-    speech_seconds = words * seconds_per_word
+    speech_seconds = sum(float(segment["durationSeconds"]) for segment in segments)
+    calibrated_word_seconds = words * seconds_per_word
     pause_count = max(0, len(segments) - 1)
     pause_seconds = pause_count * PAUSE_SECONDS
+    declared_render_pause = float(script.get("renderPauseSeconds", PAUSE_SECONDS))
+    if abs(declared_render_pause - PAUSE_SECONDS) > 0.000001:
+        raise ValueError("RENDER_PAUSE_POLICY_MISMATCH")
     return {
         "word_count": words,
         "speech_seconds": speech_seconds,
+        "calibrated_word_seconds": calibrated_word_seconds,
         "pause_count": pause_count,
         "pause_seconds": pause_seconds,
         "render_seconds": speech_seconds + pause_seconds,
@@ -86,7 +91,8 @@ def main() -> int:
             print(
                 f"DURATION_ESTIMATE cohort={args.cohort} id={script.get('episodeId', 'unknown')} "
                 f"segments={len(script.get('segments', []))} words={estimate['word_count']} "
-                f"speech_seconds={estimate['speech_seconds']:.3f} "
+                f"planned_speech_seconds={estimate['speech_seconds']:.3f} " +
+                f"word_calibration_seconds={estimate['calibrated_word_seconds']:.3f} "
                 f"pause_seconds={estimate['pause_seconds']:.3f} "
                 f"render_seconds={estimate['render_seconds']:.3f} "
                 f"target_seconds={target_seconds:.3f} delta_s={delta:.4f} "

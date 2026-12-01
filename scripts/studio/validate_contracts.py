@@ -81,10 +81,15 @@ def semantic_errors(contract_type: str, data: dict[str, Any]) -> list[str]:
             errors.append("/segments: segment order values must be unique")
         if sorted(orders) != list(range(1, len(orders) + 1)):
             errors.append("/segments: order must be contiguous and start at 1")
-        total_duration = sum(
-            item["durationSeconds"] + item["pauseAfterSeconds"]
-            for item in segments
-        )
+        render_pause = data.get("renderPauseSeconds")
+        if render_pause is None:
+            total_duration = sum(
+                item["durationSeconds"] + item["pauseAfterSeconds"]
+                for item in segments
+            )
+        else:
+            total_duration = sum(item["durationSeconds"] for item in segments)
+            total_duration += render_pause * max(0, len(segments) - 1)
         target_duration = data["targetDurationSeconds"]
         if abs(total_duration - target_duration) > 0.25:
             errors.append(
