@@ -139,8 +139,8 @@ def build_validation_manifest(root: Path, persona: str, references_dir: Path) ->
 def validate_reference_cases(root: Path, references_dir: Path) -> None:
     validator = ROOT / "scripts" / "validate_silma_episode.py"
     mismatches = (
-        ("verification", "sha256-and-pcm-sha256", "REFERENCE_VERIFICATION_MODE_MISMATCH"),
-        ("fileDigestVerification", "pcm-sha256-only", "REFERENCE_FILE_DIGEST_MODE_MISMATCH"),
+        ("verification", "sha256-and-pcm-sha256", "Reference verification mode mismatch: "),
+        ("fileDigestVerification", "pcm-sha256-only", "Reference file digest verification mode mismatch: "),
     )
     for persona in ("pistachio", "hazelnut"):
         output, script = build_validation_manifest(root, persona, references_dir)
@@ -160,7 +160,7 @@ def validate_reference_cases(root: Path, references_dir: Path) -> None:
                 errors="backslashreplace", timeout=300,
             )
             text = rejected.stdout + rejected.stderr
-            if rejected.returncode == 0 or expected_error not in text:
+            if rejected.returncode == 0 or (expected_error + persona) not in text:
                 raise RuntimeError(f"REFERENCE_{persona.upper()}_{field.upper()}_MISMATCH_NOT_REJECTED")
             arabic = sum(1 for char in text if "\\u0600" <= char <= "\\u06ff")
             if arabic:
