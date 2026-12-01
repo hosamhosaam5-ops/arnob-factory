@@ -561,3 +561,16 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - سجل preflight المباشر `/actions/jobs/142679289133/logs` =0 محرف عربي. سجل verify-logs المباشر =0 محرف عربي. هذا لا يعوّض فشل تشغيل scanner نفسه.
 - Cleanup job `142679473284` = success؛ فرع `run/dry-run/b-mini` أعاد GET HTTP 404. لم يُحذف Artifact.
 - أضيف checkout محدود إلى SHA `github.sha` في verify-logs مع `persist-credentials=false`، واختبار regression. النتيجة الكاملة لا تزال pending.
+
+
+---
+
+## 4.6 — محاولة التشغيل الإنتاجي الأولى توقفت قبل الاستدلال (2026-12-01)
+
+- رأس main عند إطلاق التنفيذ: `37de486077a6b12aa6cb0e058eac749175ac0c71`. Unit/Syntax push `46658675724` وUnified push `46658675633` كلاهما success على SHA نفسه.
+- تجفيفا الطلبين على SHA نفسه: b-mini run `46658815557` (24 مقطعاً، request SHA يبدأ `71dd91fc`) والشورت run `46659283513` (20 مقطعاً، request SHA يبدأ `22c2d630`) كلاهما success.
+- تنفيذ واحد: run `46659747357`، branch `run/execute/b-mini`، push، SHA نفسه، `run_attempt=1`، workflow run_number=5. فشل في preflight فقط قبل أي تنزيل أوزان أو shards أو استدلال؛ jobs weights/shards/finalize = skipped.
+- الخطأ الحرفي: `ModuleNotFoundError: No module named 'studio'` داخل `scripts/studio/episode_policy.py` عند `from studio.validate_contracts import validate_document`. السبب أن Python عند تشغيل ملف من `scripts/studio/` لا يضيف جذر `scripts/` إلى module search path. هذه مشكلة إعداد لمسار الاستيراد، وليست فشل QA أو رفض طلب أو إخفاق محتوى.
+- verify-logs نجح، وسجل preflight المباشر job `142685754202` =0 محرف عربي. cleanup job `142686092724` نجح وأثبت حذف فرع التنفيذ بـHTTP 404. لم يُنشأ Artifact إنتاجي مكتمل؛ لا inference ولا render.
+- لا تُعاد المحاولة بسبب QA؛ لم يبدأ QA أصلًا. الإصلاح المقترح يضيف `scripts/` إلى sys.path في نقطتي الدخول المباشرتين `episode_policy.py` و`publish_package.py`، مع اختبار CLI يزيل `PYTHONPATH` عمدًا لإثبات الاستقلال. لا تغيير لعتبات أو إعدادات نموذج أو نص الكاتب.
+- بعد دمج الإصلاح ونجاح CI، يسمح هذا العطل الإعدادي بمحاولة إعداد جديدة واحدة وفق حد المالك (حتى 3 محاولات إعداد فقط). يجب أن يكون workflow run الجديد `run_attempt=1`؛ ولا يُسمح بأي إعادة لتجاوز فشل QA.
