@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sudo apt-get update
-sudo apt-get install --no-install-recommends -y ffmpeg espeak-ng
+sudo apt-get -o Acquire::Retries=3 update
+sudo apt-get -o Acquire::Retries=3 install --no-install-recommends -y ffmpeg espeak-ng
 printf 'FFmpeg: %s\n' "$(ffmpeg -version | head -n 1)"
 printf 'ffprobe: %s\n' "$(ffprobe -version | head -n 1)"
 printf 'eSpeak NG: %s\n' "$(espeak-ng --version | head -n 1)"
