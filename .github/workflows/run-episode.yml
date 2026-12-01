@@ -457,6 +457,11 @@ jobs:
       actions: read
       contents: read
     steps:
+      - name: Checkout exact run commit for log scanner
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Fetch job logs through Actions jobs API
         env:
           GH_TOKEN: ${{ github.token }}

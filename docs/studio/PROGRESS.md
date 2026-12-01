@@ -552,3 +552,12 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - فشل workflow النهائي عند `verify-logs` قبل فحص المحتوى، بسبب تنزيل log لوظيفة غير مكتملة/متخطاة؛ الخطأ الحرفي: `curl: (22) The requested URL returned error: 404`. سجل job نفسه (id `142674372998`) = 0 محرف عربي.
 - Job cleanup (`142674434868`) نجح؛ حذف فرع `run/dry-run/b-mini` وتم إثبات GET HTTP 404. Artifact الدليل لم يُحذف.
 - لذلك هذه المحاولة ليست dry-run ناجحاً كاملاً، ولا تدخل في شرط 4.6. يجري تصحيح log-job selection كي يقتصر التنزيل على jobs مكتملة وغير متخطاة، مع اختبار regression مستقل.
+
+
+### محاولة b-mini الثانية — تصحيح سبب فشل verify-logs (2026-12-01)
+
+- Run `46657919274` على SHA `0a8fe24854fd14802d26a1d9e3044c4245d76c44`، attempt=1. preflight نجح ورفع Artifact `15490534863` باسم `episode-dry-run-46657919274`. weights/shards/finalize كانت skipped؛ inference والرندر لم يُستدعيا.
+- فشل Job `verify-logs` (`142679406959`) لأن وظيفة التحقق لم تكن تعمل checkout للمستودع؛ الخطأ الحرفي: `python: can't open file '/home/runner/work/arnob-factory/arnob-factory/scripts/studio/log_privacy.py': [Errno 2] No such file or directory`. هذه مشكلة إعداد للمسح، وليست نتيجة كشف نص عربي.
+- سجل preflight المباشر `/actions/jobs/142679289133/logs` =0 محرف عربي. سجل verify-logs المباشر =0 محرف عربي. هذا لا يعوّض فشل تشغيل scanner نفسه.
+- Cleanup job `142679473284` = success؛ فرع `run/dry-run/b-mini` أعاد GET HTTP 404. لم يُحذف Artifact.
+- أضيف checkout محدود إلى SHA `github.sha` في verify-logs مع `persist-credentials=false`، واختبار regression. النتيجة الكاملة لا تزال pending.
