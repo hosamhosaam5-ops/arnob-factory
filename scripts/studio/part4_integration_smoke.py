@@ -137,24 +137,37 @@ def build_validation_manifest(root: Path, persona: str, references_dir: Path) ->
 
 def validate_reference_cases(root: Path, references_dir: Path) -> None:
     validator = ROOT / "scripts" / "validate_silma_episode.py"
+    mismatches = (
+        ("verification", "sha256-and-pcm-sha256", "REFERENCE_VERIFICATION_MODE_MISMATCH"),
+        ("fileDigestVerification", "pcm-sha256-only", "REFERENCE_FILE_DIGEST_MODE_MISMATCH"),
+    )
     for persona in ("pistachio", "hazelnut"):
         output, script = build_validation_manifest(root, persona, references_dir)
         run_ascii([sys.executable, str(validator), str(output), str(script)], f"REFERENCE_{persona.upper()}_VALID")
         report_path = output / "manifest.json"
         valid = json.loads(report_path.read_text(encoding="ascii"))
-        valid["references"][persona]["verification"] = "sha256-and-pcm-sha256"
-        report_path.write_text(json.dumps(valid, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="ascii")
-        rejected = subprocess.run(
-            [sys.executable, str(validator), str(output), str(script)],
-            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="backslashreplace", timeout=300,
+        for field, invalid_value, expected_error in mismatches:
+            changed = json.loads(json.dumps(valid))
+            changed["references"][persona][field] = invalid_value
+            report_path.write_text(
+                json.dumps(changed, ensure_ascii=True, sort_keys=True, indent=2) + "\\n",
+                encoding="ascii",
+            )
+            rejected = subprocess.run(
+                [sys.executable, str(validator), str(output), str(script)],
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                errors="backslashreplace", timeout=300,
+            )
+            text = rejected.stdout + rejected.stderr
+            if rejected.returncode == 0 or expected_error not in text:
+                raise RuntimeError(f"REFERENCE_{persona.upper()}_{field.upper()}_MISMATCH_NOT_REJECTED")
+            arabic = sum(1 for char in text if "\\u0600" <= char <= "\\u06ff")
+            if arabic:
+                raise RuntimeError(f"REFERENCE_{persona.upper()}_REJECTION_LOG_NOT_ASCII")
+        report_path.write_text(
+            json.dumps(valid, ensure_ascii=True, sort_keys=True, indent=2) + "\\n",
+            encoding="ascii",
         )
-        text = rejected.stdout + rejected.stderr
-        if rejected.returncode == 0 or f"Reference verification mode mismatch: {persona}" not in text:
-            raise RuntimeError(f"REFERENCE_{persona.upper()}_MISMATCH_NOT_REJECTED")
-        arabic = sum(1 for char in text if "\u0600" <= char <= "\u06ff")
-        if arabic:
-            raise RuntimeError(f"REFERENCE_{persona.upper()}_REJECTION_LOG_NOT_ASCII")
-
 
 def build_three_shards(root: Path, references_dir: Path) -> tuple[list[Path], Path]:
     source_sha = "a" * 64
