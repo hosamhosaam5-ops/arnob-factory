@@ -6,10 +6,15 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_ROOT = ROOT / "scripts"
+if str(SCRIPTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_ROOT))
+
 REPOSITORY_URL = "https://github.com/hosamhosaam5-ops/arnob-factory"
 AUDIENCE_URL = "https://support.google.com/youtube/answer/9527654"
 AI_DISCLOSURE_URL = "https://support.google.com/youtube/answer/14328491"

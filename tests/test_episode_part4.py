@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -156,6 +157,52 @@ class PublishMetadataTests(unittest.TestCase):
 
 
 class EpisodePolicyTests(unittest.TestCase):
+    def test_episode_policy_cli_bootstraps_studio_package_without_pythonpath(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "policy-report.json"
+            env = dict(os.environ)
+            env.pop("PYTHONPATH", None)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts/studio/episode_policy.py"),
+                    "--request", str(ROOT / "episode-requests/b-mini.json"),
+                    "--script", str(ROOT / "studio/writer/letter-b-mini.json"),
+                    "--actor", "hosamhosaam5-ops",
+                    "--branch", "run/dry-run/b-mini",
+                    "--sha", "a" * 40,
+                    "--run-count", "0",
+                    "--mode", "dry-run",
+                    "--report", str(report),
+                ],
+                cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+            )
+            payload = json.loads(report.read_text(encoding="ascii"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["reasonCodes"], [])
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
+
+    def test_publish_package_entrypoint_bootstraps_studio_imports_without_pythonpath(self) -> None:
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        probe = (
+            "import runpy; "
+            f"runpy.run_path({str(ROOT / 'scripts/studio/publish_package.py')!r}, "
+            "run_name='publish_package_import_probe'); "
+            "from studio.validate_contracts import validate_document; "
+            "print('PUBLISH_PACKAGE_IMPORT_PASS')"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", probe],
+            cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("PUBLISH_PACKAGE_IMPORT_PASS", result.stdout)
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
+
     def test_short_template_request_matches_script_contract(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
         request = json.loads(request_path.read_text(encoding="utf-8"))
