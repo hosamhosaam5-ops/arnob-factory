@@ -18,7 +18,7 @@ async function measureLufs(filePath) {
     "-hide_banner", "-nostdin", "-i", filePath,
     "-af", "ebur128=framelog=verbose", "-f", "null", "-"
   ], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
-  const matches = [...result.stderr.matchAll(/\\bI:\\s*(-?\\d+(?:\\.\\d+)?)\\s*LUFS/g)];
+  const matches = [...result.stderr.matchAll(/\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS/g)];
   if (!matches.length) throw new Error("LUFS_MEASUREMENT_UNAVAILABLE");
   return Number(matches[matches.length - 1][1]);
 }
@@ -46,7 +46,7 @@ async function measurePeakAmplitude(filePath) {
     "-hide_banner", "-nostdin", "-i", filePath,
     "-af", "astats=metadata=1:reset=0", "-f", "null", "-"
   ], { timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
-  const matches = [...result.stderr.matchAll(/Peak level dB:\\s*(-?(?:\\d+(?:\\.\\d+)?|inf))/g)];
+  const matches = [...result.stderr.matchAll(/Peak level dB:\s*(-?(?:\d+(?:\.\d+)?|inf))/g)];
   if (!matches.length) throw new Error("PEAK_MEASUREMENT_UNAVAILABLE");
   const db = Number(matches[matches.length - 1][1]);
   return Number.isFinite(db) ? Number((10 ** (db / 20)).toFixed(8)) : 0;
