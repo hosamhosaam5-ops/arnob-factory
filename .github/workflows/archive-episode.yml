@@ -22,9 +22,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
         shell: bash
         run: |
           set -euo pipefail
+          test "$ACTOR" = "hosamhosaam5-ops"
           test -s archive-request.json
           python - <<'PY'
           import json,os
@@ -39,11 +41,24 @@ jobs:
             out.write(f"{key}={v[key]}\n")
           print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
-          gh api "repos/$REPOSITORY/actions/runs/${{ steps.request.outputs.sourceRunId }}" --jq '
+      - name: Verify source workflow run and immutable commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" --jq --arg sha "$SOURCE_SHA" '
             select(.status=="completed" and .conclusion=="success") |
-            select(.head_sha=="${{ steps.request.outputs.sourceCommitSha }}") |
-            select(.event=="push")
+            select(.head_sha==$sha) |
+            select(.event=="push") |
+            select(.path==".github/workflows/run-episode.yml") |
+            select(.head_branch | startswith("run/execute/"))
           ' >/dev/null
+          echo "ARCHIVE_SOURCE_RUN_VERIFIED run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
+
       - name: Download completed episode artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,6 +96,16 @@ jobs:
           assert package["thumbnail"]["sha256"]==sha(root/"publish/thumbnail.jpg")
           assert package["subtitles"]["sha256"]==sha(root/"publish/subtitles-ar.srt")
           rows=[]
+          reference_root=root/"episode/references"
+          for persona,reference in manifest.get("references",{}).items():
+           reference_path=(reference_root/reference["path"]).resolve()
+           if reference_root.resolve() not in reference_path.parents or not reference_path.is_file() or sha(reference_path)!=reference["sha256"]:
+            raise SystemExit("ARCHIVE_REFERENCE_FILE_REJECT")
+           import wave
+           with wave.open(str(reference_path),"rb") as audio:
+            pcm=audio.readframes(audio.getnframes())
+           if hashlib.sha256(pcm).hexdigest()!=reference["pcmSha256"]:
+            raise SystemExit("ARCHIVE_REFERENCE_PCM_REJECT")
           for item in manifest["completedChunks"]:
            for key in ("wav","mp3"):
             path=(root/"episode"/item[key]["path"]).resolve()
@@ -100,6 +125,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/branch-assets"
           cp "$SOURCE_DIR/qa/episode.mp4" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/chunks" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/mp3" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/references" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/release/"
