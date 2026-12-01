@@ -284,6 +284,24 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
 
+    def test_run_workflow_uses_run_number_15_and_separate_dry_run_proofs(self) -> None:
+        workflow_dir = ROOT / ".github" / "workflows"
+        run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
+        dry_workflow = (workflow_dir / "episode-dry-run.yml").read_text(encoding="utf-8")
+        self.assertIn('test "$RUN_NUMBER" = "15"', run_workflow)
+        self.assertIn('test "$RUN_ATTEMPT" = "1"', run_workflow)
+        self.assertIn('test "$COUNT" = "3"', run_workflow)
+        self.assertIn("episode-dry-run.yml", run_workflow)
+        self.assertIn("preflight/dry-run/", dry_workflow)
+        self.assertNotIn("branches: [run/**]", dry_workflow)
+
+    def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("verify_resume_artifacts.py", workflow)
+        self.assertIn("check_seed_fidelity.py", workflow)
+        self.assertIn("episode-reuse-${{ github.run_id }}", workflow)
+        self.assertIn("seed-fidelity.json", workflow)
+
     def test_run_workflow_keeps_shard_inputs_outside_silma_output_dir(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}", workflow)
