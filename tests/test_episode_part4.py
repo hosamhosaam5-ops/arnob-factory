@@ -213,6 +213,12 @@ class EpisodePolicyTests(unittest.TestCase):
             )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
 
+    def test_run_workflow_checks_out_source_for_log_privacy_script(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("Checkout exact run commit for log scanner", workflow)
+        self.assertIn("ref: ${{ github.sha }}", workflow)
+        self.assertIn("persist-credentials: false", workflow)
+
     def test_run_workflow_scans_only_completed_non_skipped_job_logs(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn(
