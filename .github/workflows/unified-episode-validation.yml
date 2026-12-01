@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: unified-episode-validation-${{ github.event.pull_request.number || github.sha }}
+  group: unified-episode-validation-${{ github.event.pull_request.number || github.sha }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
