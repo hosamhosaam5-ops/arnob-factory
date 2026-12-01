@@ -85,5 +85,35 @@
     "runAuthorized": true,
     "publishAuthorized": false,
     "runAuthorizationPr": 35
-  }
+  },
+  "toolchain": [
+    {
+      "name": "FFmpeg system binary",
+      "license": "LGPL-2.1-or-later",
+      "sourceUrl": "https://ffmpeg.org/legal.html",
+      "separateExecutable": true,
+      "readDate": "2026-11-29"
+    },
+    {
+      "name": "librsvg / rsvg-convert",
+      "license": "LGPL-2.1-or-later",
+      "sourceUrl": "https://github.com/GNOME/librsvg",
+      "separateExecutable": true,
+      "readDate": "2026-11-29"
+    },
+    {
+      "name": "Pillow",
+      "license": "MIT-CMU",
+      "sourceUrl": "https://github.com/python-pillow/Pillow/blob/main/LICENSE",
+      "separateExecutable": false,
+      "readDate": "2026-11-29"
+    },
+    {
+      "name": "eSpeak NG",
+      "license": "GPL-3.0-or-later",
+      "sourceUrl": "https://github.com/espeak-ng/espeak-ng",
+      "separateExecutable": true,
+      "readDate": "2026-11-29"
+    }
+  ]
 }
