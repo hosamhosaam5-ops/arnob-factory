@@ -818,6 +818,12 @@ def render(args) -> dict:
         "audioDurationSeconds": round(audio_duration, 6),
         "sceneCount": len(scenes),
         "scenes": scenes,
+        "captionSafeArea": {
+            "left": 150, "right": 1130, "top": 560, "bottom": 672,
+            "horizontalCenter": 640, "maxCaptionLines": 3,
+            "baselineYForThreeLines": caption_baselines(3),
+            "maximumLineWidthPixels": 980,
+        },
         "audioProcessing": {
             "trimFilter": TRIM_FILTER,
             "pauseBetweenChunksSeconds": PAUSE_SECONDS,
