@@ -73,7 +73,7 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
     if workflow_name == "run-episode.yml":
         required_blocks = (
             "permissions:\n  actions: read\n  contents: read\n",
-            "      permissions:\n        actions: read\n        contents: write\n",
+            "    permissions:\n      actions: read\n      contents: write\n",
             "    permissions:\n      contents: write\n",
         )
         return (
