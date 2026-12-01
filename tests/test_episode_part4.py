@@ -171,7 +171,7 @@ class EpisodePolicyTests(unittest.TestCase):
                     "--actor", "hosamhosaam5-ops",
                     "--branch", "run/dry-run/b-mini",
                     "--sha", "a" * 40,
-                    "--run-count", "0",
+                    "--run-count", "3",
                     "--mode", "dry-run",
                     "--report", str(report),
                 ],
