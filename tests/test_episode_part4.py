@@ -728,6 +728,7 @@ class ShardMergeTests(unittest.TestCase):
             merged = merge_silma_shards.merge_shards(
                 shards, full, root / "merged-three", "synthetic",
                 expected_chunk_count=3, expected_chunks_per_shard=1,
+                model_inference_invoked=False,
             )
             self.assertEqual(len(merged["completedChunks"]), 3)
             self.assertEqual(merged["mergedShardCount"], 3)
