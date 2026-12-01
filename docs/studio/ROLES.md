@@ -89,3 +89,13 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - All future Python-based TTS invocations must configure stdout and stderr as ASCII with `backslashreplace` before importing/invoking the TTS runtime. QA must scan both job logs and uploaded `generation.log` artifacts for U+0600–U+06FF. The initial trial exposed 428 Arabic codepoints across its three generation logs; do not describe those logs as clean. The subsequent resume log was ASCII-only, and the generator now has an explicit helper plus a unit test to prevent recurrence.
 - Performance roles must distinguish inference-only segment timing from full shard wall time. Any 48-segment projection must state shard size, concurrency slots, waves, cold-download handling, and extrapolation limits; it is not a measured 48-segment run.
 - `letter-card-pipeline` remains a separate production path. Do not dispatch it without explicit approval; its count remains 8 until a separately authorized run changes it. QA thresholds and approved source text remain unchanged.
+
+
+---
+
+## Part 4.6 — one-time b-mini run #15 and resume integrity
+
+- The one-time cap of 15 is valid only for episode `letter-b-mini-20261130`, request `b-mini-request-01`, prior execute count exactly 3, expected workflow run number 15, superseded failed run `46733165509`, and the explicit authorization reference recorded in the request. Any later count or run number is rejected; the normal cap remains 9 for every other request.
+- A prior shard artifact may be resumed only as a complete three-shard set after verifying the source run identity, artifact IDs, every WAV/MP3 SHA-256 against the published CSV and original manifest, and the untouched manifest with the current validator. Any artifact download failure or validator rejection sets resume=false for the entire episode; all 24 chunks are regenerated using the unchanged auto-seed sequence and existing QA thresholds.
+- No checkpoint manifest is edited, and no validator gate is bypassed. Reuse acceptance and full regeneration are distinct, recorded paths.
+- Unified preflight runs the actual Method A reference manifests through the episode validator for both personas and executes a three-chunk synthetic merge→render→Audio/Video QA integration test without SILMA inference. The production workflow still requires the same request hash, successful main-push CI, and same-SHA preflight proof.
