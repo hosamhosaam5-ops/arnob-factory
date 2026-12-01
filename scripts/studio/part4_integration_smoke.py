@@ -298,6 +298,10 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, RuntimeError):
-        print("PART4_INTEGRATION_SMOKE_FAIL code=I900")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, RuntimeError) as exc:
+        detail = str(exc).encode("ascii", "backslashreplace").decode("ascii")[:320]
+        print(
+            "PART4_INTEGRATION_SMOKE_FAIL code=I900 "
+            f"error_type={type(exc).__name__} detail={detail}"
+        )
         raise SystemExit(2)
