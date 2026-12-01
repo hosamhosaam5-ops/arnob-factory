@@ -220,20 +220,40 @@ def main() -> int:
             validation_output = validation.stdout + validation.stderr
             if any("\u0600" <= char <= "\u06ff" for char in validation_output):
                 raise RuntimeError("REFERENCE_VALIDATOR_LOG_NOT_ASCII")
+            mismatch = "Reference verification mode mismatch:" in validation_output
             report["manifestValidation"].append({
                 "shard": shard,
                 "exitCode": validation.returncode,
                 "accepted": validation.returncode == 0,
                 "reasonCode": (
                     "REFERENCE_VERIFICATION_MODE_MISMATCH"
-                    if "Reference verification mode mismatch:" in validation_output
+                    if mismatch
                     else "REFERENCE_MANIFEST_REJECTED"
                     if validation.returncode != 0
                     else "ACCEPTED"
                 ),
             })
-            if validation.returncode != 0:
-                raise RuntimeError("ORIGINAL_MANIFEST_REJECTED")
+
+        rejected = [row["shard"] for row in report["manifestValidation"] if not row["accepted"]]
+        if rejected:
+            report["decision"] = "reject"
+            report["reasonCodes"].extend(
+                f"ORIGINAL_MANIFEST_REJECTED_{shard.upper()}" for shard in rejected
+            )
+            report["decisionDetails"] = report["manifestValidation"]
+            write_github_output(args.github_output, {"reuse_approved": "false"})
+            print(
+                "RESUME_DECISION=REJECT "
+                f"validator_rejected={len(rejected)} of 3 regenerate_all_shards=true"
+            )
+            report["allMediaHashesMatched"] = all_hashes_match
+            report["allSeedsMatched"] = all_seeds_match
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(
+                json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
+                encoding="ascii",
+            )
+            return 0
 
         accepted_root.mkdir(parents=True, exist_ok=True)
         for shard, source in downloaded_dirs.items():
