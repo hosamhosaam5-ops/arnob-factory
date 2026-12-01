@@ -130,7 +130,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/branch-assets"
           cp "$SOURCE_DIR/qa/episode.mp4" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/episode/seed-fidelity" "$RUNNER_TEMP/release/" -a
+          cp "$SOURCE_DIR/render/render-report.json" "$RUNNER_TEMP/release/"
+          cp -a "$SOURCE_DIR/episode/seed-fidelity" "$RUNNER_TEMP/release/"
           cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/release/"
           cp -a "$SOURCE_DIR/episode/chunks" "$RUNNER_TEMP/release/"
           cp -a "$SOURCE_DIR/episode/mp3" "$RUNNER_TEMP/release/"
