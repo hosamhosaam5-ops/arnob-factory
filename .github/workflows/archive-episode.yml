@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" --jq --arg sha "$SOURCE_SHA" '
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" | jq --arg sha "$SOURCE_SHA" '
             select(.status=="completed" and .conclusion=="success") |
             select(.head_sha==$sha) |
             select(.event=="push") |
