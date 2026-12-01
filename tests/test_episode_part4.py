@@ -302,6 +302,13 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("episode-reuse-${{ github.run_id }}", workflow)
         self.assertIn("seed-fidelity.json", workflow)
 
+    def test_full_regeneration_uses_fresh_run_scoped_seed_cache(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}", workflow)
+        self.assertIn('mkdir -p "$ARNOB_SEED_CACHE_DIR"', workflow)
+        self.assertNotIn("arnob-seeds-${{ runner.os }}-${{ matrix.shard }}", workflow)
+        self.assertNotIn("path: ${{ runner.temp }}/seed-cache", workflow)
+
     def test_run_workflow_keeps_shard_inputs_outside_silma_output_dir(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}", workflow)
