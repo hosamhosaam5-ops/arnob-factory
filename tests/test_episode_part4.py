@@ -266,6 +266,23 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", workflow)
         self.assertIn("persist-credentials: false", workflow)
 
+    def test_run_workflow_keeps_shard_inputs_outside_silma_output_dir(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}", workflow)
+        self.assertIn('script_to_chunks.py --script "$SCRIPT" --output "$INPUT_DIR/full.json"', workflow)
+        self.assertIn('out=Path(os.environ["INPUT_DIR"])', workflow)
+        self.assertIn("SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}", workflow)
+        self.assertIn('--output-dir "$OUT"', workflow)
+        self.assertIn('--episode-manifest "$SHARD_INPUT_DIR/shard.json"', workflow)
+        self.assertIn('validate_silma_episode.py "$OUT" "$SHARD_INPUT_DIR/shard.json"', workflow)
+        self.assertNotIn('--episode-manifest "$OUT/shard.json"', workflow)
+
+    def test_run_workflow_reports_setup_failure_without_echoing_arabic(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn("CPU_SETUP_LOG_ARABIC_CODEPOINTS=", workflow)
+        self.assertIn("CPU_SETUP_DIAGNOSTICS=SUPPRESSED", workflow)
+        self.assertIn(r'"\u0600" <= char <= "\u06ff"', workflow)
+
     def test_run_workflow_scans_only_completed_non_skipped_job_logs(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn(
