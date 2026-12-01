@@ -6,7 +6,7 @@
   "contentType": "educational",
   "format": "16:9",
   "targetDurationSeconds": 64.17158,
-  "maxRuns": 9,
+  "maxRuns": 15,
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
   "externalUpload": false,
@@ -15,8 +15,12 @@
   "run_authorization": {
     "authorized": true,
     "scope": "one-time-run",
-    "authorizationRef": "explicit-owner-instruction-part-4",
-    "prNumber": 35
+    "authorizationRef": "explicit-owner-instruction-2026-12-01-b-mini-run-15",
+    "prNumber": 42,
+    "oneTimeRunCap": 15,
+    "oneTimePreviousExecuteRuns": 3,
+    "expectedRunNumber": 15,
+    "supersededFailedRunId": 46733165509
   },
   "metadataDraft": {
     "title": "حرف الباء: بيت وبذرة مع فستق وبندق",
@@ -30,5 +34,16 @@
   },
   "id": "b-mini-request-01",
   "episodeId": "letter-b-mini-20261130",
-  "sourceScript": "studio/writer/letter-b-mini.json"
+  "sourceScript": "studio/writer/letter-b-mini.json",
+  "resumeCheckpoint": {
+    "runId": "46733165509",
+    "sourceSha": "cdf6af2e02b3a6d7b89d135c6c8150bea0b60167",
+    "artifactIds": {
+      "shard-01": "15534252682",
+      "shard-02": "15533538548",
+      "shard-03": "15534921855"
+    },
+    "chunksCsv": "docs/studio/evidence/b-mini-run-46733165509-chunks.csv",
+    "metricsJson": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
+  }
 }
