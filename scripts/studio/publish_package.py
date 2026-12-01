@@ -16,7 +16,7 @@ REPOSITORY_URL = "https://github.com/hosamhosaam5-ops/arnob-factory"
 AUDIENCE_URL = "https://support.google.com/youtube/answer/9527654"
 AI_DISCLOSURE_URL = "https://support.google.com/youtube/answer/14328491"
 HOW_MADE_URL = "https://support.google.com/youtube/answer/15447836"
-READ_DATE = "2026-11-30"
+READ_DATE = "2026-12-01"
 BANNED_BRANDS = (
     "disney", "pixar", "ghibli", "netflix", "marvel", "mickey",
     "doraemon", "barbie", "pokemon", "peppa pig",
@@ -81,15 +81,20 @@ def build_srt(scenes: list[dict[str, Any]]) -> str:
         start = float(scene["startSeconds"])
         end = float(scene["endSeconds"])
         text = scene.get("text")
+        previous_end = float(scenes[index - 2]["endSeconds"]) if index > 1 else 0.0
         if not (0 <= start < end) or not isinstance(text, str) or not text.strip():
             raise ValueError("P201")
+        if index == 1 and abs(start) > 0.001:
+            raise ValueError("P202")
+        if index > 1 and start < previous_end - 0.001:
+            raise ValueError("P203")
         rows.append(f"{index}\n{srt_time(start)} --> {srt_time(end)}\n{text.strip()}")
-    if not rows or float(scenes[0]["startSeconds"]) != 0:
-        raise ValueError("P202")
+    if not rows:
+        raise ValueError("P204")
     return "\n\n".join(rows) + "\n"
 
 
-def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     data = read_json(license_file)
     entries = data.get("entries", [])
     required_names = {
@@ -146,6 +151,31 @@ def resolve_licenses(license_file: Path) -> tuple[list[dict[str, Any]], list[dic
                 "licenseUrl": item.get("licenseUrl", ""),
             })
     return licenses, attributions + errors, toolchain
+
+
+def build_chapters(script: dict[str, Any], scenes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Create ordered, >=10-second chapter starts; retain an initial zero timestamp."""
+    segments = script.get("segments", [])
+    stage_titles = {
+        "listen": "Listen",
+        "distinguish": "Explore",
+        "pronounce": "Practice",
+        "compose": "Review",
+    }
+    chapters = []
+    last_start = -100.0
+    for index, scene in enumerate(scenes):
+        start = max(0, int(float(scene["startSeconds"])))
+        if not chapters or start - last_start >= 10:
+            stage = segments[index].get("learningStage", "compose") if index < len(segments) else "compose"
+            chapters.append({
+                "startSeconds": start,
+                "title": f"{stage_titles.get(stage, 'Activity')} {len(chapters) + 1:02d}",
+            })
+            last_start = start
+    if chapters and chapters[0]["startSeconds"] != 0:
+        raise ValueError("P205")
+    return chapters
 
 
 def acknowledgment_rows() -> list[dict[str, str]]:
@@ -275,8 +305,18 @@ def build_package(
     if render_report.get("status") not in {"rendered-awaiting-qa", "pass"}:
         raise ValueError("PUBLISH_RENDER_REPORT_REJECT")
     scenes = render_report.get("scenes", [])
-    if len(scenes) != len(script.get("segments", [])):
+    segments = script.get("segments", [])
+    if len(scenes) != len(segments):
         raise ValueError("PUBLISH_SCENE_COUNT_REJECT")
+    previous_end = 0.0
+    for segment, scene in zip(segments, scenes):
+        if scene.get("text") != segment.get("diacritizedText"):
+            raise ValueError("PUBLISH_SUBTITLE_SOURCE_MISMATCH")
+        start = float(scene["startSeconds"])
+        end = float(scene["endSeconds"])
+        if start < previous_end - 0.001 or not (start < end) or end > duration + 0.15:
+            raise ValueError("PUBLISH_SCENE_TIMELINE_REJECT")
+        previous_end = end
     srt = build_srt(scenes)
     output_dir.mkdir(parents=True, exist_ok=True)
     srt_path = output_dir / "subtitles-ar.srt"
@@ -301,10 +341,7 @@ def build_package(
             "height": height,
         },
         "metadata": metadata,
-        "chapters": [
-            {"startSeconds": max(0, int(float(scene["startSeconds"]))), "title": f"Scene {index:02d}"}
-            for index, scene in enumerate(scenes, start=1)
-        ],
+        "chapters": build_chapters(script, scenes),
         "subtitles": {
             "fileName": srt_path.name,
             "sha256": sha256_file(srt_path),
