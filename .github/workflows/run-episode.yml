@@ -279,10 +279,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/silma-model-cache
           key: arnob-models-f43256d0-vocos-97ec976a
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/seed-cache
-          key: arnob-seeds-${{ runner.os }}-${{ matrix.shard }}
       - name: Install CPU runtime and verify Method A references
         env:
           PYTHONIOENCODING: "ascii:backslashreplace"
@@ -367,7 +363,7 @@ jobs:
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
           SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
-          ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache
+          ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}
           HF_HOME: ${{ runner.temp }}/silma-model-cache
           HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
           HF_HUB_DISABLE_TELEMETRY: "1"
@@ -377,6 +373,7 @@ jobs:
           set -euo pipefail
           IDS=(${{ matrix.ids }})
           OUT="artifacts/${{ matrix.shard }}"
+          mkdir -p "$ARNOB_SEED_CACHE_DIR"
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
             --episode-manifest "$SHARD_INPUT_DIR/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
