@@ -60,7 +60,7 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
     if path.name != workflow_name or SCHEDULE.search(content):
         return False
     event_match = re.search(
-        r"(?ms)^on:\\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\\s*$|\\Z)",
+        r"(?ms)^on:\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\s*$|\Z)",
         content,
     )
     if event_match is None:
@@ -72,21 +72,21 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
         return False
     if workflow_name == "run-episode.yml":
         required_blocks = (
-            "permissions:\\n  actions: read\\n  contents: read\\n",
-            "      permissions:\\n        actions: read\\n        contents: write\\n",
-            "    permissions:\\n      contents: write\\n",
+            "permissions:\n  actions: read\n  contents: read\n",
+            "      permissions:\n        actions: read\n        contents: write\n",
+            "    permissions:\n      contents: write\n",
         )
         return (
             all(block in content for block in required_blocks)
             and content.count("contents: write") == 2
-            and len(re.findall(r"^\\s*permissions:\\s*$", content, re.MULTILINE)) == 3
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 3
         )
     if workflow_name == "archive-episode.yml":
-        required = "permissions:\\n  actions: read\\n  contents: write\\n"
+        required = "permissions:\n  actions: read\n  contents: write\n"
         return (
             required in content
             and content.count("contents: write") == 1
-            and len(re.findall(r"^\\s*permissions:\\s*$", content, re.MULTILINE)) == 1
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
         )
     return False
 
