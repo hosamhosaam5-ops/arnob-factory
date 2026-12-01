@@ -99,3 +99,14 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - A prior shard artifact may be resumed only as a complete three-shard set after verifying the source run identity, artifact IDs, every WAV/MP3 SHA-256 against the published CSV and original manifest, and the untouched manifest with the current validator. Any artifact download failure or validator rejection sets resume=false for the entire episode; all 24 chunks are regenerated using the unchanged auto-seed sequence and existing QA thresholds.
 - No checkpoint manifest is edited, and no validator gate is bypassed. Reuse acceptance and full regeneration are distinct, recorded paths.
 - Unified preflight runs the actual Method A reference manifests through the episode validator for both personas and executes a three-chunk synthetic merge→render→Audio/Video QA integration test without SILMA inference. The production workflow still requires the same request hash, successful main-push CI, and same-SHA preflight proof.
+
+---
+
+## Part 4.6 operational closeout and run-branch trigger rule (2026-12-02)
+
+- PR #42 was merged after Unit/Syntax and Unified passed on the same head SHA; main push CI also passed. Isolated request dry-run proofs ran on the merged main SHA and did not invoke SILMA or the renderer.
+- The one-time production permission was scoped to workflow run #15 / attempt 1. Creating `run/execute/b-mini` at its previous parent SHA immediately emitted a push event and consumed run #15 against the old SHA. A later ref update to current main emitted another push and consumed run #16. Run #15 failed with `MAIN_SHA_REJECT` before inference. Run #16 was outside authorization and remained in preflight setup at the last read.
+- **Required run-branch procedure:** read main SHA and expected run number; create the `run/<mode>/<request>` branch directly at that exact main SHA in a single branch-creation operation. Do not create at the parent and then update the ref. Each ref update can emit a separate push workflow run and consume a distinct monotonic run number.
+- After branch creation, immediately read the branch and first workflow run. Confirm exact `head_sha`, `run_number`, and `run_attempt` before any further ref mutation. If a wrong SHA or extra run is observed, stop; do not issue another push and do not attempt to make the number reusable.
+- A failed preflight is not an inference attempt, but its workflow run number is still consumed. A one-time workflow run number cannot be reclaimed or reused. Never treat a subsequent run number as a substitute for the authorized number.
+- The previous-shard validator proof is independent from production regeneration: old manifests were proven rejected, but the new production run never entered weights/shards. Keep those states distinct in reports.
