@@ -574,3 +574,15 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - verify-logs نجح، وسجل preflight المباشر job `142685754202` =0 محرف عربي. cleanup job `142686092724` نجح وأثبت حذف فرع التنفيذ بـHTTP 404. لم يُنشأ Artifact إنتاجي مكتمل؛ لا inference ولا render.
 - لا تُعاد المحاولة بسبب QA؛ لم يبدأ QA أصلًا. الإصلاح المقترح يضيف `scripts/` إلى sys.path في نقطتي الدخول المباشرتين `episode_policy.py` و`publish_package.py`، مع اختبار CLI يزيل `PYTHONPATH` عمدًا لإثبات الاستقلال. لا تغيير لعتبات أو إعدادات نموذج أو نص الكاتب.
 - بعد دمج الإصلاح ونجاح CI، يسمح هذا العطل الإعدادي بمحاولة إعداد جديدة واحدة وفق حد المالك (حتى 3 محاولات إعداد فقط). يجب أن يكون workflow run الجديد `run_attempt=1`؛ ولا يُسمح بأي إعادة لتجاوز فشل QA.
+
+
+---
+
+## استكمال الجزء 4 — مهلة CI وإعادة محاولات APT (2026-12-01)
+
+- إعادة قراءة main قبل التغيير: c54f538bcf15a1eeacf0c6016148f7268cd7f726؛ تشغيل Unit/Syntax رقم 46678763403 اكتمل success على SHA نفسه بعد 8m54s، وتشغيل Unified preflight رقم 46678763227 اكتمل success. لم يصل التشغيل الأول إلى 20 دقيقة معلّقاً؛ لم يُلغَ ولم يُعَد.
+- لا توجد PRs مفتوحة عند القراءة السابقة للتغيير. التشغيلان التجريبيان على SHA الحالي c54f538bcf15a1eeacf0c6016148f7268cd7f726: b-mini 46679209569 وshort 46679230730، وكلاهما success، attempt=1.
+- تشغيل 46673279271 (SHA 75d0f98c50f0aa35271a1df36f2efa01214bd378) فشل في وظائف shards الثلاث. سجل shard-01، job 142734978189، يحدد الخطوة السادسة Install CPU runtime and verify Method A references، والرسالة المتاحة حرفياً Process completed with exit code 100. أوامر الاستدلال وكتابة manifest كانت skipped.
+- في شجرة التشغيل، scripts/install_cpu_stack.sh يبدأ بأمر sudo apt-get update ثم sudo apt-get install؛ تثبيت pip يأتي بعدهما. stdout/stderr للسكربت كانا محوّلين إلى $RUNNER_TEMP/install.log ولم يرفع التشغيل هذا الملف؛ لذلك لا يتوفر نص apt الداخلي. تشخيص APT هو استنتاج متوافق مع رمز 100 وترتيب الأوامر، وليس سبباً فرعياً مثبتاً مثل DNS أو mirror أو package-not-found.
+- في هذا PR أضيف -o Acquire::Retries=3 إلى أمري apt-get في سكربت CPU، وأضيف timeout-minutes: 10 وإعادة المحاولة نفسها إلى خطوة Install FFmpeg في Unit/Syntax. لا يتغير مسار التوليد، أو إصدارات الاعتمادات، أو أي فحص/عتبة QA.
+- لم يُعد تشغيل فشل shard السابق ولم يُحسب نجاحاً؛ إثبات الإصلاح المطلوب هو CI على PR ثم CI على main. لم يحدث تشغيل إنتاجي جديد أو نشر أو إنفاق في هذه الخطوة.
