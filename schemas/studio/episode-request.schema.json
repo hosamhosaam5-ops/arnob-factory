@@ -162,6 +162,27 @@
           }
         }
       }
+    },
+    "resumeCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "shard"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "shard": {
+          "enum": [
+            "shard-01",
+            "shard-02",
+            "shard-03"
+          ]
+        }
+      }
     }
   },
   "allOf": [
