@@ -281,7 +281,7 @@ class EpisodePolicyTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("CPU_SETUP_LOG_ARABIC_CODEPOINTS=", workflow)
         self.assertIn("CPU_SETUP_DIAGNOSTICS=SUPPRESSED", workflow)
-        self.assertIn(r'"\\u0600" <= char <= "\\u06ff"', workflow)
+        self.assertIn(r'"\u0600" <= char <= "\u06ff"', workflow)
 
     def test_run_workflow_scans_only_completed_non_skipped_job_logs(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
