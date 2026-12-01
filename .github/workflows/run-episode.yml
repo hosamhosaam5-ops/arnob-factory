@@ -235,7 +235,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/install_cpu_stack.sh > "$RUNNER_TEMP/install.log" 2>&1
+          if bash scripts/install_cpu_stack.sh > "$RUNNER_TEMP/install.log" 2>&1; then
+            :
+          else
+            install_status=$?
+            python - "$RUNNER_TEMP/install.log" <<'PY'
+          import sys
+          from pathlib import Path
+          value=Path(sys.argv[1]).read_text(encoding="utf-8",errors="replace")
+          arabic=sum(1 for char in value if "\\u0600" <= char <= "\\u06ff")
+          print(f"CPU_SETUP_LOG_ARABIC_CODEPOINTS={arabic}")
+          if arabic:
+              print("CPU_SETUP_DIAGNOSTICS=SUPPRESSED")
+          else:
+              print("CPU_SETUP_DIAGNOSTICS=BEGIN")
+              for line in value.splitlines()[-35:]:
+                  print("CPU_SETUP_LOG " + line.encode("ascii","backslashreplace").decode("ascii"))
+              print("CPU_SETUP_DIAGNOSTICS=END")
+          PY
+            exit "$install_status"
+          fi
           python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
           mkdir -p "$RUNNER_TEMP/refs" "artifacts/${{ matrix.shard }}/logs"
           bash scripts/prepare_silma_method_a.sh "$RUNNER_TEMP/refs" > "artifacts/${{ matrix.shard }}/logs/reference.log" 2>&1
@@ -244,16 +263,18 @@ jobs:
           IDS: ${{ matrix.ids }}
           SCRIPT: ${{ needs.preflight.outputs.script_path }}
           EPISODE: ${{ needs.preflight.outputs.episode_id }}
+          INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
           OUT="artifacts/${{ matrix.shard }}"
-          python scripts/studio/script_to_chunks.py --script "$SCRIPT" --output "$OUT/full.json" > "$OUT/logs/adapter.log" 2>&1
+          mkdir -p "$INPUT_DIR"
+          python scripts/studio/script_to_chunks.py --script "$SCRIPT" --output "$INPUT_DIR/full.json" > "$OUT/logs/adapter.log" 2>&1
           python - <<'PY'
           import json,os
           from pathlib import Path
-          out=Path("artifacts/${{ matrix.shard }}")
+          out=Path(os.environ["INPUT_DIR"])
           data=json.loads((out/"full.json").read_text(encoding="ascii"))
           ids=os.environ["IDS"].split()
           selected=[c for c in data["chunks"] if c["chunkId"] in ids]
@@ -296,6 +317,7 @@ jobs:
       - name: Run one bounded SILMA attempt
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
+          SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
           ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache
           HF_HOME: ${{ runner.temp }}/silma-model-cache
           HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
@@ -312,7 +334,7 @@ jobs:
           fi
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
-            --episode-manifest "$OUT/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
+            --episode-manifest "$SHARD_INPUT_DIR/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
             --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
             2>&1 | tee "$OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$OUT" "$OUT/shard.json" > "$OUT/validation.json"
