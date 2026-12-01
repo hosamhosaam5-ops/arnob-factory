@@ -224,7 +224,7 @@ class EpisodePolicyTests(unittest.TestCase):
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / request["sourceScript"],
             actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-            expected_sha="a" * 40, run_count=0,
+            expected_sha="a" * 40, run_count=3,
         )
         self.assertEqual(reasons, [])
         self.assertEqual(script["format"], "16:9")
@@ -233,6 +233,24 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(script["segments"], full_script["segments"][:24])
         self.assertEqual(script["renderPauseSeconds"], 0.2)
         self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
+
+    def test_b_mini_one_time_run_15_accepts_exact_prior_count(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
+            expected_sha="a" * 40, run_count=3,
+        )
+        self.assertEqual(reasons, [])
+
+    def test_b_mini_one_time_run_15_rejects_any_later_execute_count(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini",
+            expected_sha="a" * 40, run_count=4,
+        )
+        self.assertIn("RUN_CAP_ONE_TIME_AUTHORIZATION_STALE", reasons)
 
     def test_b_mini_rejects_a_format_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
@@ -243,7 +261,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=0,
+                expected_sha="a" * 40, run_count=3,
             )
         self.assertIn("SCRIPT_FORMAT_MISMATCH", reasons)
 
@@ -256,7 +274,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=0,
+                expected_sha="a" * 40, run_count=3,
             )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
 
@@ -439,7 +457,7 @@ class EpisodePolicyTests(unittest.TestCase):
                 "--actor", "hosamhosaam5-ops",
                 "--branch", branch_name,
                 "--sha", "a" * 40,
-                "--run-count", "0",
+                "--run-count", "3" if request_name == "b-mini.json" else "0",
                 "--output-dir", str(output_dir),
             ],
             check=False,
@@ -656,6 +674,29 @@ class ShardMergeTests(unittest.TestCase):
             self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
             self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
 
+    def test_merges_three_synthetic_chunks_with_explicit_test_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            full_data = json.loads(full.read_text(encoding="ascii"))
+            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 4)]
+            full.write_text(json.dumps(full_data), encoding="ascii")
+            for index, shard_dir in enumerate(shards, start=1):
+                manifest_path = shard_dir / "manifest.json"
+                manifest = json.loads(manifest_path.read_text(encoding="ascii"))
+                chunk = manifest["completedChunks"][0]
+                chunk_id = f"chunk-{index:02d}"
+                chunk["chunkId"] = chunk_id
+                manifest["selectedChunkIds"] = [chunk_id]
+                manifest["completedChunks"] = [chunk]
+                manifest_path.write_text(json.dumps(manifest), encoding="ascii")
+            merged = merge_silma_shards.merge_shards(
+                shards, full, root / "merged-three", "synthetic",
+                expected_chunk_count=3, expected_chunks_per_shard=1,
+            )
+            self.assertEqual(len(merged["completedChunks"]), 3)
+            self.assertEqual(merged["mergedShardCount"], 3)
+
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -677,7 +718,7 @@ class ShardMergeTests(unittest.TestCase):
             data = json.loads(full.read_text(encoding="ascii"))
             data["chunks"] = data["chunks"][:-1]
             full.write_text(json.dumps(data), encoding="ascii")
-            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_MUST_HAVE_24_SEGMENTS"):
+            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_CHUNK_COUNT_MISMATCH"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
 
