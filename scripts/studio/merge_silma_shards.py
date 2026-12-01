@@ -25,11 +25,20 @@ def read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: Path, run_id: str) -> dict[str, Any]:
+def merge_shards(
+    shard_dirs: list[Path], full_manifest_path: Path, output_dir: Path, run_id: str,
+    *, expected_chunk_count: int = 24, expected_chunks_per_shard: int = 8,
+) -> dict[str, Any]:
+    if (
+        not isinstance(expected_chunk_count, int) or expected_chunk_count < 1
+        or not isinstance(expected_chunks_per_shard, int) or expected_chunks_per_shard < 1
+        or expected_chunk_count != len(shard_dirs) * expected_chunks_per_shard
+    ):
+        raise ValueError("MERGE_EXPECTED_COUNTS_INVALID")
     source = read_json(full_manifest_path)
     expected = source.get("chunks", [])
-    if len(expected) != 24:
-        raise ValueError("FULL_SCRIPT_MUST_HAVE_24_SEGMENTS")
+    if len(expected) != expected_chunk_count:
+        raise ValueError("FULL_SCRIPT_CHUNK_COUNT_MISMATCH")
     output_dir.mkdir(parents=True, exist_ok=True)
     target_chunks = output_dir / "chunks"
     target_mp3 = output_dir / "mp3"
@@ -76,9 +85,9 @@ def merge_shards(shard_dirs: list[Path], full_manifest_path: Path, output_dir: P
             if hashlib.sha256(pcm).hexdigest() != details.get("pcmSha256"):
                 raise ValueError("COPIED_REFERENCE_PCM_SHA_MISMATCH")
         selected = set(manifest.get("selectedChunkIds", []))
-        if len(selected) != 8:
-            raise ValueError("SHARD_MUST_SELECT_8_CHUNKS")
-        if len(manifest.get("completedChunks", [])) != 8:
+        if len(selected) != expected_chunks_per_shard:
+            raise ValueError("SHARD_SELECTED_COUNT_INVALID")
+        if len(manifest.get("completedChunks", [])) != expected_chunks_per_shard:
             raise ValueError("SHARD_COMPLETED_COUNT_INVALID")
         for item in manifest["completedChunks"]:
             chunk_id = item.get("chunkId")
