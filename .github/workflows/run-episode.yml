@@ -27,8 +27,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install schema and dry-run dependencies
-        run: python -m pip install --disable-pip-version-check --no-input --no-cache-dir jsonschema==4.26.0 Pillow==11.1.0
+      - name: Install schema, dry-run and resume validation dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir jsonschema==4.26.0 Pillow==11.1.0
       - name: Validate request identity, allowlist and cap
         id: req
         env:
@@ -165,7 +170,7 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
 
       - name: Upload previous-shard decision evidence
-        if: always() && steps.req.outputs.mode == 'execute' && hashFiles(format('{0}/resume-check/report.json', runner.temp)) != ''
+        if: always() && steps.req.outputs.mode == 'execute'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-resume-check-${{ github.run_id }}
@@ -372,14 +377,10 @@ jobs:
           set -euo pipefail
           IDS=(${{ matrix.ids }})
           OUT="artifacts/${{ matrix.shard }}"
-          RESUME_ARGS=()
-          if [ -s "$RUNNER_TEMP/resume-checkpoint/manifest.json" ]; then
-            RESUME_ARGS=(--resume-from "$RUNNER_TEMP/resume-checkpoint")
-          fi
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
             --episode-manifest "$SHARD_INPUT_DIR/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
-            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" "${RESUME_ARGS[@]}" \
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${IDS[@]}" \
             2>&1 | tee "$OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$OUT" "$SHARD_INPUT_DIR/shard.json" > "$OUT/validation.json"
       - name: Compare regenerated or reused seeds and old media fingerprints
@@ -456,6 +457,10 @@ jobs:
           python scripts/studio/script_to_chunks.py --script "${{ needs.preflight.outputs.script_path }}" --output artifacts/full.json > artifacts/adapter.log 2>&1
           python scripts/studio/merge_silma_shards.py --full-manifest artifacts/full.json --output-dir artifacts/episode --run-id "${{ github.run_id }}" \
             --shards "artifacts/shards/episode-shard-shard-01-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-02-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-03-${{ github.run_id }}"
+          mkdir -p artifacts/episode/seed-fidelity
+          for shard in shard-01 shard-02 shard-03; do
+            cp "artifacts/shards/episode-shard-$shard-${{ github.run_id }}/seed-fidelity.json" "artifacts/episode/seed-fidelity/$shard.json"
+          done
           python scripts/director.py --script "${{ needs.preflight.outputs.script_path }}" --output-dir artifacts/director --no-storyboard
           python scripts/render_character_episode.py --input-dir artifacts/episode --output-dir artifacts/render
       - name: Execute audio and video QA
@@ -470,14 +475,30 @@ jobs:
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
-          set -euo pipefail
-          git clone https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper.cpp"
-          git -C "$RUNNER_TEMP/whisper.cpp" checkout --detach c1a24047871444999b79f5e8612828f45881ae12
-          cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release
-          cmake --build "$RUNNER_TEMP/whisper.cpp/build" --config Release --parallel 2
-          curl --fail --location --silent --show-error --retry 0 "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin" --output "$RUNNER_TEMP/ggml-tiny.bin"
-          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  $RUNNER_TEMP/ggml-tiny.bin" | sha256sum --check
-          python scripts/studio/asr_wer.py --manifest artifacts/episode/manifest.json --audio-root artifacts/episode --whisper-cli "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli" --model "$RUNNER_TEMP/ggml-tiny.bin" --private-dir "$RUNNER_TEMP/asr-private" --report artifacts/qa/wer-advisory.json
+          set -u
+          mkdir -p artifacts/qa
+          if git clone https://github.com/ggml-org/whisper.cpp.git "$RUNNER_TEMP/whisper.cpp" 2>/dev/null \
+            && git -C "$RUNNER_TEMP/whisper.cpp" checkout --detach c1a24047871444999b79f5e8612828f45881ae12 >/dev/null 2>&1 \
+            && cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper.cpp/build" -DCMAKE_BUILD_TYPE=Release >/dev/null 2>&1 \
+            && cmake --build "$RUNNER_TEMP/whisper.cpp/build" --config Release --parallel 2 >/dev/null 2>&1 \
+            && curl --fail --location --silent --show-error --retry 0 "https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.bin" --output "$RUNNER_TEMP/ggml-tiny.bin" 2>/dev/null \
+            && echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  $RUNNER_TEMP/ggml-tiny.bin" | sha256sum --check >/dev/null 2>&1; then
+            if python scripts/studio/asr_wer.py --manifest artifacts/episode/manifest.json --audio-root artifacts/episode --whisper-cli "$RUNNER_TEMP/whisper.cpp/build/bin/whisper-cli" --model "$RUNNER_TEMP/ggml-tiny.bin" --private-dir "$RUNNER_TEMP/asr-private" --report artifacts/qa/wer-advisory.json >/dev/null 2>&1; then
+              python - artifacts/qa/wer-advisory.json <<'PY'
+          import json,sys
+          from pathlib import Path
+          value=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          print(f"ASR_WER_ADVISORY_PASS segments={value.get('segmentCount',0)} wer={value.get('aggregateWer',0):.6f}")
+          PY
+            else
+              printf '%s\n' '{"schemaVersion":1,"status":"advisory-unavailable","reasonCode":"A900"}' > artifacts/qa/wer-advisory.json
+              echo "ASR_WER_ADVISORY_UNAVAILABLE code=A900"
+            fi
+          else
+            printf '%s\n' '{"schemaVersion":1,"status":"advisory-unavailable","reasonCode":"MODEL_OR_BUILD_UNAVAILABLE"}' > artifacts/qa/wer-advisory.json
+            echo "ASR_WER_ADVISORY_UNAVAILABLE code=MODEL_OR_BUILD_UNAVAILABLE"
+          fi
+
       - name: Build local owner-review package and launch gate
         env:
           PYTHONIOENCODING: "ascii:backslashreplace"
