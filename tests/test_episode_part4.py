@@ -336,7 +336,7 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(report["spendUsd"], 0)
         self.assertFalse(report["externalUpload"])
         self.assertTrue(all(stage["passed"] for stage in report["stages"]))
-        self.assertEqual(len(__import__("re").findall(r"[\\u0600-\\u06ff]", result.stdout + result.stderr)), 0)
+        self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
     def test_b_mini_full_dry_run_fails_on_source_contract_without_inference(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -352,7 +352,7 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertFalse(report["rendererInvoked"])
         self.assertEqual(report["spendUsd"], 0)
         self.assertFalse(report["externalUpload"])
-        self.assertEqual(len(__import__("re").findall(r"[\\u0600-\\u06ff]", result.stdout + result.stderr)), 0)
+        self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
     def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
         request_path = ROOT / "episode-requests" / "short-template-9x16.json"
