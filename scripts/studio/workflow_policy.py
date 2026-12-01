@@ -74,12 +74,13 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
         required_blocks = (
             "permissions:\n  actions: read\n  contents: read\n",
             "    permissions:\n      actions: read\n      contents: write\n",
+            "    permissions:\n      actions: read\n      contents: read\n",
             "    permissions:\n      contents: write\n",
         )
         return (
             all(block in content for block in required_blocks)
             and content.count("contents: write") == 2
-            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 3
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 4
         )
     if workflow_name == "archive-episode.yml":
         required = "permissions:\n  actions: read\n  contents: write\n"
