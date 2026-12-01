@@ -57,23 +57,26 @@
     {
       "topic": "audience-classification",
       "url": "https://support.google.com/youtube/answer/9527654",
-      "readDate": "2026-11-30",
+      "readDate": "2026-12-01",
       "decision": "owner-review-required",
-      "reasonCode": "YOUTUBE_AUDIENCE_SELECTION_REQUIRED"
+      "reasonCode": "YOUTUBE_AUDIENCE_SELECTION_REQUIRED",
+      "summary": "Creators must set the audience for existing and future videos. Content made for children must be designated Made for Kids; the owner selects the setting in YouTube Studio."
     },
     {
       "topic": "synthetic-content-disclosure",
       "url": "https://support.google.com/youtube/answer/14328491",
-      "readDate": "2026-11-30",
+      "readDate": "2026-12-01",
       "decision": "owner-review-required",
-      "reasonCode": "YOUTUBE_AI_DISCLOSURE_OWNER_REVIEW"
+      "reasonCode": "YOUTUBE_AI_DISCLOSURE_OWNER_REVIEW",
+      "summary": "Disclosure is required for AI-generated or meaningfully altered content that appears realistic. Non-realistic animation and minor production assistance are listed as examples that do not require this disclosure by themselves."
     },
     {
       "topic": "how-content-was-made",
       "url": "https://support.google.com/youtube/answer/15447836",
-      "readDate": "2026-11-30",
+      "readDate": "2026-12-01",
       "decision": "owner-review-required",
-      "reasonCode": "YOUTUBE_CONTENT_ORIGIN_LABEL_REVIEW"
+      "reasonCode": "YOUTUBE_CONTENT_ORIGIN_LABEL_REVIEW",
+      "summary": "The Made with AI information may originate from creator disclosure, YouTube generative AI tools, or valid Content Credentials."
     }
   ],
   "audienceReview": "owner-review-required",
