@@ -197,7 +197,12 @@ async function run() {
   return report.passed ? 0 : 2;
 }
 
-run().then(code => { process.exitCode = code; }).catch(() => {
-  process.stdout.write("AUDIO_VIDEO_QA_FAIL code=Q900\n");
+run().then(code => { process.exitCode = code; }).catch(error => {
+  const detail = String(error?.message ?? error ?? "UNKNOWN")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 480);
+  const errorType = String(error?.name ?? "Error").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+  process.stdout.write("AUDIO_VIDEO_QA_FAIL code=Q900 type=" + errorType + " detail=" + detail + "\n");
   process.exitCode = 2;
 });
