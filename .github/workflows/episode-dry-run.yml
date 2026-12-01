@@ -1,0 +1,113 @@
+name: ARNOB request dry-run proof (no inference)
+on:
+  push:
+    branches:
+      - preflight/dry-run/**
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: episode-dry-run-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dry-run dependencies
+        run: python -m pip install --disable-pip-version-check --no-input --no-cache-dir jsonschema==4.26.0 Pillow==11.1.0
+      - name: Validate same-main SHA, request, owner gate and run count
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "hosamhosaam5-ops"
+          case "$BRANCH" in
+            preflight/dry-run/b-mini) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
+            preflight/dry-run/short-template-9x16) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
+            *) echo "DRY_RUN_BRANCH_REJECT" >&2; exit 2 ;;
+          esac
+          MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "DRY_RUN_MAIN_SHA_REJECT" >&2; exit 2; }
+          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
+          test -s "$REQUEST"
+          test -s "$SCRIPT"
+          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
+            jq --arg key "$KEY" \
+            '[.workflow_runs[] | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
+          python scripts/studio/episode_policy.py \
+            --request "$REQUEST" --script "$SCRIPT" --actor "$ACTOR" --branch "$BRANCH" \
+            --sha "$GITHUB_SHA" --run-count "$COUNT" --mode dry-run \
+            --report "$RUNNER_TEMP/request-policy.json"
+          HASH="$(sha256sum "$REQUEST" | cut -d' ' -f1)"
+          {
+            echo "request_path=$REQUEST"
+            echo "script_path=$SCRIPT"
+            echo "request_sha=$HASH"
+            echo "run_count=$COUNT"
+          } >> "$GITHUB_OUTPUT"
+          echo "DRY_RUN_REQUEST_READY key=$KEY request_sha256=$HASH prior_execute_runs=$COUNT"
+      - name: Run complete request dry-run without model inference or rendering
+        env:
+          REQUEST_PATH: ${{ steps.request.outputs.request_path }}
+          REQUEST_SHA: ${{ steps.request.outputs.request_sha }}
+          RUN_COUNT: ${{ steps.request.outputs.run_count }}
+          BRANCH: ${{ github.ref_name }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dry-run"
+          python scripts/studio/pipeline_dry_run.py \
+            --request "$REQUEST_PATH" --actor "hosamhosaam5-ops" --branch "$BRANCH" \
+            --sha "$GITHUB_SHA" --run-count "$RUN_COUNT" \
+            --output-dir "$RUNNER_TEMP/dry-run" \
+            2>&1 | tee "$RUNNER_TEMP/dry-run/run.log"
+          python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          report=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          request_sha=os.environ["REQUEST_SHA"]
+          if (
+              report.get("passed") is not True
+              or report.get("status") != "pass"
+              or report.get("commitSha") != os.environ["GITHUB_SHA"]
+              or report.get("requestSha256") != request_sha
+              or report.get("modelInferenceInvoked") is not False
+              or report.get("rendererInvoked") is not False
+              or report.get("spendUsd") != 0
+              or report.get("externalUpload") is not False
+          ):
+              raise SystemExit("DRY_RUN_PROOF_REJECT")
+          print(f"DRY_RUN_PROOF_PASS request_sha256={request_sha} commit_sha={report['commitSha']}")
+          PY
+          python - "$RUNNER_TEMP/dry-run/run.log" <<'PY'
+          import sys
+          from pathlib import Path
+          value=Path(sys.argv[1]).read_text(encoding="utf-8",errors="replace")
+          count=sum(1 for char in value if "\u0600" <= char <= "\u06ff")
+          print(f"DRY_RUN_LOG_ARABIC_COUNT={count}")
+          if count: raise SystemExit("DRY_RUN_LOG_PRIVACY_REJECT")
+          PY
+      - name: Upload dry-run proof regardless of result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-dry-run-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/dry-run/**
+            ${{ runner.temp }}/request-policy.json
+          if-no-files-found: warn
+          retention-days: 30
