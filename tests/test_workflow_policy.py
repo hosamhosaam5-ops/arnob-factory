@@ -154,7 +154,8 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertIn("write_permission_forbidden:.github/workflows/run-episode.yml", validate(root))
 
     def test_archive_waits_for_source_run_completion_before_creating_release(self):
-        workflow = (ROOT / ".github" / "workflows" / "archive-episode.yml").read_text(encoding="utf-8")
+        repository_root = Path(__file__).resolve().parents[1]
+        workflow = (repository_root / ".github" / "workflows" / "archive-episode.yml").read_text(encoding="utf-8")
         self.assertIn("for attempt in $(seq 1 90)", workflow)
         self.assertIn("ARCHIVE_SOURCE_RUN_WAIT_PASS", workflow)
         self.assertIn("ARCHIVE_SOURCE_RUN_TIMEOUT", workflow)
