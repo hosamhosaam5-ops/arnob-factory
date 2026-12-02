@@ -26,9 +26,9 @@ def _runtime_output_lines(logs: str) -> list[str]:
     output: list[str] = []
     for raw_line in logs.splitlines():
         line = ANSI_ESCAPE_RE.sub("", raw_line).strip()
-        line = TIMESTAMP_PREFIX_RE.sub("", line, count=1)
         if "\\t" in line:
             line = line.rsplit("\\t", 1)[-1].strip()
+        line = TIMESTAMP_PREFIX_RE.sub("", line, count=1)
         output.append(line)
     return output
 
