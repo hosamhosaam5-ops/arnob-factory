@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Request-hash execution history guard for one-time ARNOB runs."""
+from __future__ import annotations
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+IDENTITY_RE = re.compile(r"REQUEST_EXECUTION_IDENTITY request_sha256=([0-9a-f]{64})")
+INFERENCE_RE = re.compile(r"INFERENCE_STARTED request_sha256=([0-9a-f]{64})")
+CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
+ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
+
+class HistoryError(RuntimeError):
+    pass
+
+def branch_matches_request_id(branch: str, request_id: str) -> bool:
+    return branch.rsplit("/", 1)[-1] == request_id
+
+def summarize_history(runs: list[dict[str, Any]], logs_by_run: dict[str, str], *,
+                      request_sha256: str, request_id: str, current_run_id: str,
+                      max_pre_inference_failures: int) -> dict[str, Any]:
+    failures = 0
+    prior_inference_started = False
+    concurrent_ids: list[str] = []
+    matched_ids: list[str] = []
+    for run in runs:
+        run_id = str(run.get("id", ""))
+        if not run_id or run_id == str(current_run_id):
+            continue
+        branch = str(run.get("head_branch", ""))
+        status = str(run.get("status", "")).lower()
+        if status in ACTIVE_STATUSES and branch_matches_request_id(branch, request_id):
+            concurrent_ids.append(run_id)
+            continue
+        logs = logs_by_run.get(run_id)
+        if logs is None:
+            if branch_matches_request_id(branch, request_id):
+                raise HistoryError("HISTORY_LOG_UNAVAILABLE")
+            continue
+        if request_sha256 in CONCURRENCY_RE.findall(logs):
+            concurrent_ids.append(run_id)
+            failures += 1
+            matched_ids.append(run_id)
+            continue
+        if request_sha256 not in IDENTITY_RE.findall(logs):
+            continue
+        matched_ids.append(run_id)
+        if request_sha256 in INFERENCE_RE.findall(logs):
+            prior_inference_started = True
+        elif status != "completed":
+            concurrent_ids.append(run_id)
+        elif str(run.get("conclusion", "")).lower() != "success":
+            failures += 1
+        else:
+            raise HistoryError("EXECUTION_HISTORY_INCONSISTENT")
+    reasons = []
+    if concurrent_ids:
+        reasons.append("CONCURRENT_REQUEST_RUN")
+    if prior_inference_started:
+        reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
+    if failures > max_pre_inference_failures:
+        reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
+    return {
+        "schemaVersion": 1, "requestId": request_id, "requestSha256": request_sha256,
+        "currentRunId": str(current_run_id), "preInferenceFailuresBeforeRun": failures,
+        "maxPreInferenceFailures": max_pre_inference_failures,
+        "priorInferenceStarted": prior_inference_started,
+        "concurrentRunIds": sorted(set(concurrent_ids)), "matchedRunIds": sorted(set(matched_ids)),
+        "reasonCodes": reasons, "passed": not reasons,
+    }
+
+def _gh_json_pages(repository: str, endpoint: str) -> list[Any]:
+    result = subprocess.run(["gh","api","--paginate","--slurp",f"repos/{repository}/{endpoint}"],
+        capture_output=True,text=True,encoding="utf-8",errors="replace",check=False)
+    if result.returncode != 0:
+        raise HistoryError("GITHUB_HISTORY_READ_FAILED")
+    try: pages=json.loads(result.stdout)
+    except json.JSONDecodeError as exc: raise HistoryError("GITHUB_HISTORY_INVALID_JSON") from exc
+    if not isinstance(pages,list) or any(not isinstance(p,list) for p in pages):
+        raise HistoryError("GITHUB_HISTORY_PAGE_SHAPE")
+    return [row for page in pages for row in page]
+
+def _gh_json_object(repository: str, endpoint: str) -> dict[str, Any]:
+    result=subprocess.run(["gh","api",f"repos/{repository}/{endpoint}"],
+        capture_output=True,text=True,encoding="utf-8",errors="replace",check=False)
+    if result.returncode != 0: raise HistoryError("GITHUB_HISTORY_READ_FAILED")
+    try: value=json.loads(result.stdout)
+    except json.JSONDecodeError as exc: raise HistoryError("GITHUB_HISTORY_INVALID_JSON") from exc
+    if not isinstance(value,dict): raise HistoryError("GITHUB_HISTORY_OBJECT_REQUIRED")
+    return value
+
+def _run_logs(repository: str, run_id: str) -> str | None:
+    result=subprocess.run(["gh","run","view",run_id,"--log","--repo",repository],
+        capture_output=True,text=True,encoding="utf-8",errors="replace",check=False)
+    return None if result.returncode != 0 else result.stdout+"\n"+result.stderr
+
+def inspect_history(repository: str, *, request_sha256: str, request_id: str,
+                    current_run_id: str, authorization_base_sha: str,
+                    max_pre_inference_failures: int) -> dict[str, Any]:
+    base=_gh_json_object(repository,f"commits/{authorization_base_sha}")
+    base_date=base.get("commit",{}).get("committer",{}).get("date")
+    if not isinstance(base_date,str): raise HistoryError("AUTHORIZATION_BASE_DATE_UNAVAILABLE")
+    try: base_time=datetime.fromisoformat(base_date.replace("Z","+00:00"))
+    except ValueError as exc: raise HistoryError("AUTHORIZATION_BASE_DATE_INVALID") from exc
+    raw_runs=_gh_json_pages(repository,"actions/workflows/run-episode.yml/runs?per_page=100")
+    candidates=[]; logs_by_run={}
+    for run in raw_runs:
+        if not isinstance(run,dict) or not isinstance(run.get("created_at"),str): continue
+        try: created=datetime.fromisoformat(run["created_at"].replace("Z","+00:00"))
+        except ValueError: continue
+        if created < base_time or str(run.get("id","")) == str(current_run_id): continue
+        run_id=str(run.get("id",""))
+        if not run_id: continue
+        candidates.append(run)
+        if str(run.get("status","")).lower() in ACTIVE_STATUSES: continue
+        logs=_run_logs(repository,run_id)
+        if logs is not None: logs_by_run[run_id]=logs
+        elif branch_matches_request_id(str(run.get("head_branch","")),request_id):
+            raise HistoryError("HISTORY_LOG_UNAVAILABLE")
+    report=summarize_history(candidates,logs_by_run,request_sha256=request_sha256,
+        request_id=request_id,current_run_id=current_run_id,
+        max_pre_inference_failures=max_pre_inference_failures)
+    report["authorizationBaseSha"]=authorization_base_sha
+    report["authorizationBaseDate"]=base_date
+    return report
+
+def main() -> int:
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--repository",required=True)
+    parser.add_argument("--request-sha",required=True)
+    parser.add_argument("--request-id",required=True)
+    parser.add_argument("--current-run-id",required=True)
+    parser.add_argument("--authorization-base-sha",required=True)
+    parser.add_argument("--max-pre-inference-failures",type=int,default=2)
+    parser.add_argument("--report",type=Path,required=True)
+    args=parser.parse_args()
+    try:
+        if not re.fullmatch(r"[0-9a-f]{64}",args.request_sha): raise HistoryError("REQUEST_SHA_INVALID")
+        if not re.fullmatch(r"[0-9a-f]{40}",args.authorization_base_sha): raise HistoryError("AUTHORIZATION_BASE_SHA_INVALID")
+        report=inspect_history(args.repository,request_sha256=args.request_sha,request_id=args.request_id,
+            current_run_id=args.current_run_id,authorization_base_sha=args.authorization_base_sha,
+            max_pre_inference_failures=args.max_pre_inference_failures)
+        args.report.parent.mkdir(parents=True,exist_ok=True)
+        args.report.write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+        if "CONCURRENT_REQUEST_RUN" in report["reasonCodes"]:
+            print(f"REQUEST_CONCURRENCY_REJECT request_sha256={args.request_sha}",file=sys.stderr)
+        for reason in report["reasonCodes"]: print(f"EXECUTION_HISTORY_REJECT code={reason}",file=sys.stderr)
+        print(f"EXECUTION_HISTORY_SUMMARY request_sha256={args.request_sha} failed_pre_inference={report['preInferenceFailuresBeforeRun']} max={args.max_pre_inference_failures} concurrent={len(report['concurrentRunIds'])} prior_inference={str(report['priorInferenceStarted']).lower()}")
+        return 0 if report["passed"] else 2
+    except (HistoryError,OSError,ValueError,TypeError) as exc:
+        print(f"EXECUTION_HISTORY_REJECT code={str(exc) or 'HISTORY_INPUT_INVALID'}",file=sys.stderr)
+        return 2
+
+if __name__=="__main__":
+    raise SystemExit(main())

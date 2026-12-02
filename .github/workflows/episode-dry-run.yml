@@ -7,7 +7,7 @@ permissions:
   actions: read
   contents: read
 concurrency:
-  group: episode-dry-run-${{ github.ref }}
+  group: episode-dry-run-${{ github.repository }}-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   dry-run:
@@ -44,26 +44,37 @@ jobs:
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
           test -s "$REQUEST"
           test -s "$SCRIPT"
-          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
-            jq --arg key "$KEY" \
-            '[.workflow_runs[] | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
+          MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "DRY_RUN_MAIN_SHA_REJECT" >&2; exit 2; }
+          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
+          test -s "$REQUEST"
+          test -s "$SCRIPT"
+          HASH="$(python - "$REQUEST" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          print(request_digest(Path(sys.argv[1])))
+          PY
+          )"
           python scripts/studio/episode_policy.py \
             --request "$REQUEST" --script "$SCRIPT" --actor "$ACTOR" --branch "$BRANCH" \
-            --sha "$GITHUB_SHA" --run-count "$COUNT" --mode dry-run \
-            --report "$RUNNER_TEMP/request-policy.json"
-          HASH="$(sha256sum "$REQUEST" | cut -d' ' -f1)"
+            --sha "$GITHUB_SHA" --pre-inference-failures 0 --main-head-sha "$MAIN_SHA" \
+            --mode dry-run --report "$RUNNER_TEMP/request-policy.json"
           {
             echo "request_path=$REQUEST"
             echo "script_path=$SCRIPT"
             echo "request_sha=$HASH"
-            echo "run_count=$COUNT"
+            echo "main_sha=$MAIN_SHA"
+            echo "pre_inference_failures=0"
           } >> "$GITHUB_OUTPUT"
           echo "DRY_RUN_REQUEST_READY key=$KEY request_sha256=$HASH prior_execute_runs=$COUNT"
       - name: Run complete request dry-run without model inference or rendering
         env:
           REQUEST_PATH: ${{ steps.request.outputs.request_path }}
           REQUEST_SHA: ${{ steps.request.outputs.request_sha }}
-          RUN_COUNT: ${{ steps.request.outputs.run_count }}
+          MAIN_HEAD_SHA: ${{ steps.request.outputs.main_sha }}
+          PRE_INFERENCE_FAILURES: ${{ steps.request.outputs.pre_inference_failures }}
           BRANCH: ${{ github.ref_name }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
@@ -72,7 +83,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/dry-run"
           python scripts/studio/pipeline_dry_run.py \
             --request "$REQUEST_PATH" --actor "hosamhosaam5-ops" --branch "$BRANCH" \
-            --sha "$GITHUB_SHA" --run-count "$RUN_COUNT" \
+            --sha "$GITHUB_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
+            --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
             --output-dir "$RUNNER_TEMP/dry-run" \
             2>&1 | tee "$RUNNER_TEMP/dry-run/run.log"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'

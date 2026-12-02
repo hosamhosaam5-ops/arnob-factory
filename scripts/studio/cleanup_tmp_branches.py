@@ -101,30 +101,41 @@ def _gh_json(endpoint: str, *, paginate: bool = False) -> Any:
     return value
 
 
+def response_status(value: str) -> int | None:
+    matches = re.findall(r"^HTTP/[0-9.]+\s+([0-9]{3})(?:\s|$)", value, re.MULTILINE)
+    return int(matches[-1]) if matches else None
+
+
+def validate_delete_result(
+    delete_returncode: int, delete_response: str,
+    verify_returncode: int, verify_response: str,
+) -> tuple[int, int]:
+    delete_status = response_status(delete_response)
+    verify_status = response_status(verify_response)
+    if delete_status not in {200, 204, 404, 422}:
+        raise CleanupError("GH_API_DELETE_FAILED")
+    if verify_status != 404 or verify_returncode == 0:
+        raise CleanupError("GH_API_DELETE_NOT_VERIFIED_404")
+    return delete_status, verify_status
+
+
 def _gh_delete_and_verify(repository: str, branch: str) -> None:
     delete_endpoint = f"repos/{repository}/git/refs/heads/{branch}"
     deleted = subprocess.run(
-        ["gh", "api", "-X", "DELETE", delete_endpoint],
-        capture_output=True,
-        text=True,
-        check=False,
+        ["gh", "api", "--include", "-X", "DELETE", delete_endpoint],
+        capture_output=True, text=True, check=False,
     )
-    if deleted.returncode != 0:
-        raise CleanupError("GH_API_DELETE_FAILED")
-
     verify_endpoint = f"repos/{repository}/git/ref/heads/{branch}"
     verified = subprocess.run(
         ["gh", "api", "--include", verify_endpoint],
-        capture_output=True,
-        text=True,
-        check=False,
+        capture_output=True, text=True, check=False,
     )
-    response = verified.stdout + "\n" + verified.stderr
-    if verified.returncode == 0 or re.search(r"HTTP/[0-9.]+ 404(?:\s|$)", response) is None:
-        raise CleanupError("GH_API_DELETE_NOT_VERIFIED_404")
-
+    delete_status, verify_status = validate_delete_result(
+        deleted.returncode, deleted.stdout + "\n" + deleted.stderr,
+        verified.returncode, verified.stdout + "\n" + verified.stderr,
+    )
     printable = json.dumps(branch, ensure_ascii=True, separators=(",", ":"))
-    print(f"CLEANUP_BRANCH name={printable} http_status=404")
+    print(f"CLEANUP_BRANCH name={printable} delete_http={delete_status} verify_http={verify_status}")
 
 
 def run(repository: str, now: datetime | None = None) -> int:

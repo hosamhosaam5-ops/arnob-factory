@@ -6,7 +6,7 @@ permissions:
   actions: read
   contents: read
 concurrency:
-  group: run-episode-${{ github.ref }}
+  group: run-episode-${{ github.repository }}-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   preflight:
@@ -19,6 +19,10 @@ jobs:
       request_sha: ${{ steps.req.outputs.request_sha }}
       run_count: ${{ steps.req.outputs.run_count }}
       reuse_approved: ${{ steps.resume.outputs.reuse_approved }}
+      main_sha: ${{ steps.req.outputs.main_sha }}
+      pre_inference_failures: ${{ steps.req.outputs.pre_inference_failures }}
+      prior_inference_started: ${{ steps.req.outputs.prior_inference_started }}
+      request_id: ${{ steps.req.outputs.request_id }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,6 +31,81 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Record request identity and inspect prior execution attempts
+        id: history
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          ACTOR: \${{ github.actor }}
+          BRANCH: \${{ github.ref_name }}
+          RUN_ID: \${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ACTOR" = "hosamhosaam5-ops"
+          case "$BRANCH" in run/execute/*|run/dry-run/*) ;; *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
+          BRANCH_ID="$(basename "$BRANCH")"
+          case "$BRANCH_ID" in
+            b-mini|b-mini-request-01) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
+            short-template-9x16|short-template-9x16-request-01) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
+            *) echo "REQUEST_REJECT=UNKNOWN_ID" >&2; exit 2 ;;
+          esac
+          test -s "$REQUEST"
+          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
+          EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
+          REQUEST_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")"
+          HASH="$(python - "$REQUEST" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          print(request_digest(Path(sys.argv[1])))
+          PY
+          )"
+          AUTH_BASE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["authorizationBaseSha"])' "$REQUEST")"
+          MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["maxPreInferenceFailures"])' "$REQUEST")"
+          echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
+          MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
+          if [[ "$BRANCH" == run/execute/* ]]; then
+            python scripts/studio/request_run_history.py \
+              --repository "$REPOSITORY" --request-sha "$HASH" --request-id "$REQUEST_ID" \
+              --current-run-id "$RUN_ID" --authorization-base-sha "$AUTH_BASE_SHA" \
+              --max-pre-inference-failures "$MAX_PRE_FAILURES" --report "$RUNNER_TEMP/request-history.json"
+          else
+            printf '%s\n' '{"preInferenceFailuresBeforeRun":0,"priorInferenceStarted":false,"concurrentRunIds":[],"reasonCodes":[],"passed":true}' > "$RUNNER_TEMP/request-history.json"
+          fi
+          PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
+          PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
+          python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          req=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          history=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
+          auth=req["run_authorization"]
+          evidence={"schemaVersion":1,"requestId":req["id"],"episodeId":req["episodeId"],
+            "requestSha256":auth["requestSha256"],"authorizationBaseSha":auth["authorizationBaseSha"],
+            "authorizationRef":auth["authorizationRef"],"maxPreInferenceFailures":auth["maxPreInferenceFailures"],
+            "preInferenceFailuresBeforeRun":history["preInferenceFailuresBeforeRun"],
+            "priorInferenceStarted":history["priorInferenceStarted"],
+            "mainHeadSha":os.environ["GITHUB_SHA"],"githubSha":os.environ["GITHUB_SHA"],
+            "runId":int(os.environ["RUN_ID"]),"runAttempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),
+            "inferenceStarted":False,"renderCompleted":False,"ownerApproval":False,"externalUpload":False,"spendUsd":0}
+          Path(sys.argv[3]).write_text(json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          PY
+          {
+            echo "mode=$([[ "$BRANCH" == run/execute/* ]] && echo execute || echo dry-run)"
+            echo "request_path=$REQUEST"
+            echo "script_path=$SCRIPT"
+            echo "episode_id=$EPISODE"
+            echo "request_id=$REQUEST_ID"
+            echo "request_sha=$HASH"
+            echo "main_sha=$MAIN_SHA"
+            echo "pre_inference_failures=$PRE_FAILURES"
+            echo "prior_inference_started=$PRIOR_INFERENCE"
+            echo "request_key=$KEY"
+          } >> "$GITHUB_OUTPUT"
+          echo "REQUEST_READY episode=$EPISODE request_sha256=$HASH main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
       - name: Install schema, dry-run and resume validation dependencies
         shell: bash
         run: |
@@ -37,87 +116,79 @@ jobs:
       - name: Validate request identity, allowlist and cap
         id: req
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          ACTOR: ${{ github.actor }}
-          BRANCH: ${{ github.ref_name }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-          RUN_NUMBER: ${{ github.run_number }}
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          ACTOR: \${{ github.actor }}
+          BRANCH: \${{ github.ref_name }}
+          RUN_ATTEMPT: \${{ github.run_attempt }}
+          REQUEST_PATH: \${{ steps.history.outputs.request_path }}
+          SCRIPT_PATH: \${{ steps.history.outputs.script_path }}
+          REQUEST_SHA: \${{ steps.history.outputs.request_sha }}
+          MAIN_SHA: \${{ steps.history.outputs.main_sha }}
+          PRE_FAILURES: \${{ steps.history.outputs.pre_inference_failures }}
+          PRIOR_INFERENCE: \${{ steps.history.outputs.prior_inference_started }}
+          REQUEST_ID: \${{ steps.history.outputs.request_id }}
+          REQUEST_KEY: \${{ steps.history.outputs.request_key }}
         shell: bash
         run: |
           set -euo pipefail
-          test "$ACTOR" = "hosamhosaam5-ops"
-          case "$BRANCH" in
-            run/dry-run/*) MODE=dry-run ;;
-            run/execute/*) MODE=execute ;;
-            *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;;
-          esac
-          KEY="$(basename "$BRANCH")"
-          case "$KEY" in
-            b-mini) REQUEST=episode-requests/b-mini.json ;;
-            short-template-9x16) REQUEST=episode-requests/short-template-9x16.json ;;
-            *) echo "REQUEST_REJECT=UNKNOWN_ID" >&2; exit 2 ;;
-          esac
-          test -s "$REQUEST"
-          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
-          EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
-          test -s "$SCRIPT"
-          CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST")"
-          if [ "$KEY" = "b-mini" ]; then
-            test "$CAP" = "15"
-          else
-            test "$CAP" = "9"
-          fi
-          COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
-            jq --arg key "$KEY" --arg current "$RUN_ID" \
-            '[.workflow_runs[] | select(.id != ($current|tonumber)) | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
-          if [ "$MODE" = execute ]; then
-            test "$KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
+          test -s "$REQUEST_PATH"
+          test -s "$SCRIPT_PATH"
+          CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST_PATH")"
+          if [ "$REQUEST_KEY" = "b-mini" ]; then test "$CAP" = "3" || { echo "RUN_CAP_REJECT expected=3 actual=$CAP" >&2; exit 2; }
+          else test "$CAP" = "9" || { echo "RUN_CAP_REJECT expected=9 actual=$CAP" >&2; exit 2; }; fi
+          if [[ "$BRANCH" == run/execute/* ]]; then
+            test "$REQUEST_KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
             test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
-            test "$RUN_NUMBER" = "15" || { echo "RUN_NUMBER_REJECT expected=15 actual=$RUN_NUMBER" >&2; exit 2; }
-            test "$COUNT" = "3" || { echo "RUN_COUNT_REJECT expected=3 actual=$COUNT" >&2; exit 2; }
-            test "$CAP" = "15" || { echo "RUN_CAP_REJECT expected=15 actual=$CAP" >&2; exit 2; }
-            MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-            test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT" >&2; exit 2; }
+            test "$PRIOR_INFERENCE" = "false" || { echo "PRIOR_INFERENCE_ALREADY_STARTED" >&2; exit 2; }
+            test "$PRE_FAILURES" -le "2" || { echo "PRE_INFERENCE_FAILURE_LIMIT_REACHED count=$PRE_FAILURES" >&2; exit 2; }
+            LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+            test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
             for workflow in letter-card-checks.yml unified-episode-validation.yml; do
-              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | \
-                jq --arg sha "$MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
+              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | jq --arg sha "$LIVE_MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
               if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
             done
             for proof_key in b-mini short-template-9x16; do
               DRY_BRANCH="preflight/dry-run/$proof_key"
-              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?branch=$DRY_BRANCH&per_page=100" | \
-                jq --arg sha "$GITHUB_SHA" --arg dry_branch "$DRY_BRANCH" \
-                '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == $dry_branch and .event == "push" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')"
+              DRY_RUN_ID="$(gh api "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?branch=$DRY_BRANCH&per_page=100" | jq --arg sha "$GITHUB_SHA" --arg dry_branch "$DRY_BRANCH" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == $dry_branch and .event == "push" and .conclusion == "success")] | sort_by(.created_at) | last | .id // empty')"
               test -n "$DRY_RUN_ID" || { echo "PRIOR_DRY_RUN_MISSING key=$proof_key" >&2; exit 2; }
-              PROOF_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/run-episode.yml/runs?per_page=100" | \
-                jq --arg key "$proof_key" \
-                '[.workflow_runs[] | select(.head_branch | startswith("run/execute/")) | select(.head_branch | endswith("/" + $key))] | length')"
               mkdir -p "$RUNNER_TEMP/proof-$proof_key"
-              gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" \
-                --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$proof_key"
+              gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$proof_key"
               PROOF_REQUEST="episode-requests/$proof_key.json"
               PROOF_SCRIPT="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["sourceScript"])' "$PROOF_REQUEST")"
+              PROOF_FAILURES="0"
+              if [ "$proof_key" = "b-mini" ]; then PROOF_FAILURES="$PRE_FAILURES"; fi
               python scripts/studio/episode_policy.py \
-                --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" \
-                --actor "$ACTOR" --branch "run/execute/$proof_key" --sha "$GITHUB_SHA" \
-                --run-count "$PROOF_COUNT" --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
+                --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" --actor "$ACTOR" \
+                --branch "run/execute/$([ "$proof_key" = "b-mini" ] && echo b-mini-request-01 || echo short-template-9x16-request-01)" \
+                --sha "$GITHUB_SHA" --pre-inference-failures "$PROOF_FAILURES" --main-head-sha "$LIVE_MAIN_SHA" \
+                --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
                 --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
               echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
             done
-            echo "MAIN_CI_GATES_PASS sha=$MAIN_SHA"
+            echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
           fi
-          HASH="$(sha256sum "$REQUEST" | cut -d' ' -f1)"
+          HASH="$(python - "$REQUEST_PATH" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          print(request_digest(Path(sys.argv[1])))
+          PY
+          )"
+          test "$HASH" = "$REQUEST_SHA" || { echo "REQUEST_SHA256_MISMATCH" >&2; exit 2; }
           {
-            echo "mode=$MODE"
-            echo "request_path=$REQUEST"
-            echo "script_path=$SCRIPT"
-            echo "episode_id=$EPISODE"
-            echo "request_sha=$HASH"
-            echo "run_count=$COUNT"
+            echo "mode=$([[ "$BRANCH" == run/execute/* ]] && echo execute || echo dry-run)"
+            echo "request_path=$REQUEST_PATH"
+            echo "script_path=$SCRIPT_PATH"
+            echo "episode_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST_PATH")"
+            echo "request_sha=$REQUEST_SHA"
+            echo "main_sha=$MAIN_SHA"
+            echo "pre_inference_failures=$PRE_FAILURES"
+            echo "prior_inference_started=$PRIOR_INFERENCE"
+            echo "request_id=$REQUEST_ID"
           } >> "$GITHUB_OUTPUT"
-          echo "REQUEST_READY mode=$MODE episode=$EPISODE request_sha256=$HASH prior_runs=$COUNT"
+          echo "REQUEST_POLICY_PASS request_sha256=$REQUEST_SHA main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
       - name: Run all mandatory dry-run gates on this commit
         env:
           REQUEST_PATH: ${{ steps.req.outputs.request_path }}
@@ -125,7 +196,8 @@ jobs:
           ACTOR: ${{ github.actor }}
           BRANCH: ${{ github.ref_name }}
           COMMIT_SHA: ${{ github.sha }}
-          RUN_COUNT: ${{ steps.req.outputs.run_count }}
+          PRE_INFERENCE_FAILURES: ${{ steps.req.outputs.pre_inference_failures }}
+          MAIN_HEAD_SHA: ${{ steps.req.outputs.main_sha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -133,7 +205,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/dry-run"
           python scripts/studio/pipeline_dry_run.py \
             --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
-            --sha "$COMMIT_SHA" --run-count "$RUN_COUNT" \
+            --sha "$COMMIT_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
+            --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
             --output-dir "$RUNNER_TEMP/dry-run"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
           import json,os,sys
@@ -195,12 +268,32 @@ jobs:
           path: ${{ runner.temp }}/dry-run/
           if-no-files-found: warn
           retention-days: 30
+      - name: Upload request authorization and execution history evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-run-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/run-evidence.json
+            ${{ runner.temp }}/request-history.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   weights:
     needs: preflight
     if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute'
     runs-on: ubuntu-latest
     steps:
+      - name: Recheck live main head before model stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
+          echo "MAIN_HEAD_MODEL_STAGE_PASS sha=$LIVE_MAIN_SHA"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -366,6 +459,10 @@ jobs:
           ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}
           HF_HOME: ${{ runner.temp }}/silma-model-cache
           HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REQUEST_SHA: ${{ needs.preflight.outputs.request_sha }}
+          REQUEST_ID: ${{ needs.preflight.outputs.request_id }}
           HF_HUB_DISABLE_TELEMETRY: "1"
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
@@ -374,6 +471,10 @@ jobs:
           IDS=(${{ matrix.ids }})
           OUT="artifacts/${{ matrix.shard }}"
           mkdir -p "$ARNOB_SEED_CACHE_DIR"
+          LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
+          echo "MAIN_HEAD_AT_INFERENCE sha=$LIVE_MAIN_SHA github_sha=$GITHUB_SHA"
+          echo "INFERENCE_STARTED request_sha256=$REQUEST_SHA request_id=$REQUEST_ID shard=$SHARD"
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$RUNNER_TEMP/refs" --output-dir "$OUT" \
             --episode-manifest "$SHARD_INPUT_DIR/shard.json" --episode-id "${{ needs.preflight.outputs.episode_id }}" \
@@ -439,6 +540,11 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg librsvg2-bin fonts-noto-core cmake build-essential
           python -m pip install --disable-pip-version-check --no-input --no-cache-dir Pillow==11.1.0 jsonschema==4.26.0
+      - name: Download preflight execution identity evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: episode-run-evidence-${{ github.run_id }}
+          path: artifacts/run-evidence
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: episode-shard-*-${{ github.run_id }}
@@ -504,6 +610,47 @@ jobs:
           set -euo pipefail
           python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
           python scripts/launch_gate.py --package artifacts/publish/publish-package.json
+      - name: Finalize measured run evidence
+        if: always()
+        env:
+          RUN_ID: \${{ github.run_id }}
+          RUN_ATTEMPT: \${{ github.run_attempt }}
+          SOURCE_SHA: \${{ github.sha }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          path=Path("artifacts/run-evidence/run-evidence.json")
+          value=json.loads(path.read_text(encoding="ascii"))
+          def report(name):
+              p=Path("artifacts/qa")/name
+              if not p.is_file(): return {}
+              try: return json.loads(p.read_text(encoding="utf-8"))
+              except (OSError,ValueError,json.JSONDecodeError): return {}
+          video=Path("artifacts/qa/episode.mp4"); audio=Path("artifacts/qa/episode-audio-mix.mp3")
+          render=Path("artifacts/render/render-report.json")
+          rid=os.environ["RUN_ID"]
+          value.update({
+            "githubSha":os.environ["SOURCE_SHA"],
+            "runId":int(rid),"runAttempt":int(os.environ["RUN_ATTEMPT"]),
+            "inferenceStarted":True,
+            "allShardsCompleted":all(Path(f"artifacts/shards/episode-shard-{s}-{rid}").is_dir() for s in ("shard-01","shard-02","shard-03")),
+            "renderCompleted":render.is_file(),
+            "videoSha256":hashlib.sha256(video.read_bytes()).hexdigest() if video.is_file() else None,
+            "audioMixMp3Sha256":hashlib.sha256(audio.read_bytes()).hexdigest() if audio.is_file() else None,
+            "audioVideoQaPassed":report("audio-video-qa.json").get("passed"),
+            "audioMixQaPassed":report("audio-mix-qa.json").get("passed"),
+            "videoQaPassed":report("video-qa.json").get("passed"),
+            "frameVisualQaPassed":report("frame-visual-qa.json").get("passed"),
+            "werAdvisoryStatus":report("wer-advisory.json").get("status","unavailable"),
+            "publishPackageCreated":Path("artifacts/publish/publish-package.json").is_file()
+          })
+          path.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print(f"RUN_EVIDENCE_FINALIZED request_sha256={value['requestSha256']} inference_started=true render_completed={str(value['renderCompleted']).lower()}")
+          PY
       - name: Upload complete episode evidence even on QA failure
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -515,6 +662,7 @@ jobs:
             artifacts/director/
             artifacts/qa/
             artifacts/publish/
+            artifacts/run-evidence/
           if-no-files-found: ignore
           retention-days: 90
 
@@ -622,7 +770,9 @@ jobs:
         run: |
           set -euo pipefail
           case "$BRANCH_NAME" in run/*) ;; *) echo "RUN_BRANCH_REJECT=PREFIX" >&2; exit 2 ;; esac
-          gh api -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" >/dev/null
-          response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
-          if ! printf '%s\n' "$response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "RUN_BRANCH_DELETE=VERIFY_FAILED" >&2; exit 1; fi
-          echo "RUN_BRANCH_DELETE=HTTP_404"
+          delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" 2>&1 || true)"
+          delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's/^HTTP\/[0-9.]+ ([0-9]{3}).*/\1/p' | tail -n1)"
+          case "$delete_status" in 200|204|404|422) ;; *) echo "RUN_BRANCH_DELETE=DELETE_FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
+          verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
+          if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "RUN_BRANCH_DELETE=VERIFY_FAILED" >&2; exit 1; fi
+          echo "RUN_BRANCH_DELETE=HTTP_404 delete_status=$delete_status"

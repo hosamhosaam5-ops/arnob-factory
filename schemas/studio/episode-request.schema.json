@@ -112,7 +112,9 @@
         "authorized",
         "scope",
         "authorizationRef",
-        "prNumber"
+        "requestSha256",
+        "authorizationBaseSha",
+        "maxPreInferenceFailures"
       ],
       "properties": {
         "authorized": {
@@ -126,21 +128,20 @@
           "minLength": 3,
           "maxLength": 120
         },
+        "requestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "authorizationBaseSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "maxPreInferenceFailures": {
+          "const": 2
+        },
         "prNumber": {
           "type": "integer",
           "minimum": 1
-        },
-        "oneTimeRunCap": {
-          "const": 15
-        },
-        "oneTimePreviousExecuteRuns": {
-          "const": 3
-        },
-        "expectedRunNumber": {
-          "const": 15
-        },
-        "supersededFailedRunId": {
-          "const": 46733165509
         }
       }
     },
@@ -266,7 +267,7 @@
       "if": {
         "properties": {
           "maxRuns": {
-            "const": 15
+            "const": 3
           }
         },
         "required": [
@@ -283,23 +284,21 @@
           },
           "run_authorization": {
             "required": [
-              "oneTimeRunCap",
-              "oneTimePreviousExecuteRuns",
-              "expectedRunNumber",
-              "supersededFailedRunId"
+              "requestSha256",
+              "authorizationBaseSha",
+              "maxPreInferenceFailures"
             ],
             "properties": {
-              "oneTimeRunCap": {
-                "const": 15
+              "requestSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
               },
-              "oneTimePreviousExecuteRuns": {
-                "const": 3
+              "authorizationBaseSha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
               },
-              "expectedRunNumber": {
-                "const": 15
-              },
-              "supersededFailedRunId": {
-                "const": 46733165509
+              "maxPreInferenceFailures": {
+                "const": 2
               }
             }
           },
