@@ -19,8 +19,8 @@ class CleanupTmpBranchesTests(unittest.TestCase):
     def test_deleted_branch_http_404_is_idempotent_after_verified_404(self):
         self.assertEqual(
             validate_delete_result(
-                1, "HTTP/2 404 Not Found\\n",
-                1, "HTTP/2 404 Not Found\\n",
+                1, "HTTP/2 404 Not Found\n",
+                1, "HTTP/2 404 Not Found\n",
             ),
             (404, 404),
         )
@@ -28,38 +28,15 @@ class CleanupTmpBranchesTests(unittest.TestCase):
     def test_delete_http_422_is_idempotent_only_when_get_confirms_404(self):
         self.assertEqual(
             validate_delete_result(
-                1, "HTTP/2 422 Unprocessable Entity\\n",
-                1, "HTTP/2 404 Not Found\\n",
+                1, "HTTP/2 422 Unprocessable Entity\n",
+                1, "HTTP/2 404 Not Found\n",
             ),
             (422, 404),
         )
         with self.assertRaises(CleanupError):
             validate_delete_result(
-                1, "HTTP/2 422 Unprocessable Entity\\n",
-                0, "HTTP/2 200 OK\\n",
-            )
-
-    def test_deleted_branch_http_404_is_idempotent_after_verified_404(self):
-        self.assertEqual(
-            validate_delete_result(
-                1, "HTTP/2 404 Not Found\\n",
-                1, "HTTP/2 404 Not Found\\n",
-            ),
-            (404, 404),
-        )
-
-    def test_delete_http_422_is_idempotent_only_when_get_confirms_404(self):
-        self.assertEqual(
-            validate_delete_result(
-                1, "HTTP/2 422 Unprocessable Entity\\n",
-                1, "HTTP/2 404 Not Found\\n",
-            ),
-            (422, 404),
-        )
-        with self.assertRaises(CleanupError):
-            validate_delete_result(
-                1, "HTTP/2 422 Unprocessable Entity\\n",
-                0, "HTTP/2 200 OK\\n",
+                1, "HTTP/2 422 Unprocessable Entity\n",
+                0, "HTTP/2 200 OK\n",
             )
 
     def test_selects_only_old_tmp_and_run_branches_without_open_prs(self):

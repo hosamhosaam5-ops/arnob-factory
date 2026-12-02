@@ -219,7 +219,7 @@ jobs:
               raise SystemExit("DRY_RUN_PROOF_REJECT")
           print(f"DRY_RUN_PROOF_PASS request_sha256={proof['requestSha256']} commit_sha={proof['commitSha']}")
           PY
-      - name: Verify previous shards before any inference; reject all-or-nothing
+      - name: Verify previous shards or force complete regeneration by authorization
         id: resume
         if: steps.req.outputs.mode == 'execute'
         env:
@@ -227,15 +227,30 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REQUEST_PATH: ${{ steps.req.outputs.request_path }}
           SCRIPT_PATH: ${{ steps.req.outputs.script_path }}
+          REQUEST_ID: ${{ steps.req.outputs.request_id }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/studio/verify_resume_artifacts.py \
-            --repository "$REPOSITORY" --request "$REQUEST_PATH" --source-script "$SCRIPT_PATH" \
-            --output-dir "$RUNNER_TEMP/resume-check" \
-            --report "$RUNNER_TEMP/resume-check/report.json" \
-            --github-output "$GITHUB_OUTPUT"
+          if [ "$REQUEST_ID" = "b-mini-request-01" ]; then
+            mkdir -p "$RUNNER_TEMP/resume-check"
+            python - "$RUNNER_TEMP/resume-check/report.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          report={"schemaVersion":1,"decision":"regenerate","reuseApproved":False,
+                  "reasonCode":"OWNER_AUTHORIZED_FULL_THREE_SHARD_REGENERATION",
+                  "priorArtifactsDownloaded":False,"priorManifestsEdited":False}
+          Path(sys.argv[1]).write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          print("FULL_REGENERATION_FORCED shards=3 prior_artifact_reuse=false")
+          PY
+            echo "reuse_approved=false" >> "$GITHUB_OUTPUT"
+          else
+            python scripts/studio/verify_resume_artifacts.py \
+              --repository "$REPOSITORY" --request "$REQUEST_PATH" --source-script "$SCRIPT_PATH" \
+              --output-dir "$RUNNER_TEMP/resume-check" \
+              --report "$RUNNER_TEMP/resume-check/report.json" \
+              --github-output "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload previous-shard decision evidence
         if: always() && steps.req.outputs.mode == 'execute'

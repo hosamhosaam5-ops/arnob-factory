@@ -138,10 +138,6 @@
         },
         "maxPreInferenceFailures": {
           "const": 2
-        },
-        "prNumber": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     },

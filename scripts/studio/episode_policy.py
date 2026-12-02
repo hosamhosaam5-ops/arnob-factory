@@ -71,6 +71,8 @@ def validate_request(
     if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
         reasons.append("COMMIT_SHA_INVALID")
     auth = request.get("run_authorization", {})
+    if not isinstance(auth, dict):
+        auth = {}
     request_sha = request_digest(request_path)
     if not isinstance(auth, dict) or auth.get("authorized") is not True:
         reasons.append("RUN_AUTHORIZATION_MISSING")
