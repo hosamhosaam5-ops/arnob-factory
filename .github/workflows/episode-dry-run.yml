@@ -95,6 +95,7 @@ jobs:
               or report.get("status") != "pass"
               or report.get("commitSha") != os.environ["GITHUB_SHA"]
               or report.get("requestSha256") != request_sha
+              or report.get("inferenceStarted") is not False
               or report.get("modelInferenceInvoked") is not False
               or report.get("rendererInvoked") is not False
               or report.get("spendUsd") != 0
