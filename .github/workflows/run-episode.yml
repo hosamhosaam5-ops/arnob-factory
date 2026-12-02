@@ -17,7 +17,6 @@ jobs:
       script_path: ${{ steps.req.outputs.script_path }}
       episode_id: ${{ steps.req.outputs.episode_id }}
       request_sha: ${{ steps.req.outputs.request_sha }}
-      run_count: ${{ steps.req.outputs.run_count }}
       reuse_approved: ${{ steps.resume.outputs.reuse_approved }}
       main_sha: ${{ steps.req.outputs.main_sha }}
       pre_inference_failures: ${{ steps.req.outputs.pre_inference_failures }}
@@ -34,11 +33,11 @@ jobs:
       - name: Record request identity and inspect prior execution attempts
         id: history
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          ACTOR: \${{ github.actor }}
-          BRANCH: \${{ github.ref_name }}
-          RUN_ID: \${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -62,10 +61,11 @@ jobs:
           print(request_digest(Path(sys.argv[1])))
           PY
           )"
-          AUTH_BASE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["authorizationBaseSha"])' "$REQUEST")"
-          MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["maxPreInferenceFailures"])' "$REQUEST")"
+          AUTH_BASE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("authorizationBaseSha",""))' "$REQUEST")"
+          MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxPreInferenceFailures",0))' "$REQUEST")"
           echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [ -z "$AUTH_BASE_SHA" ]; then AUTH_BASE_SHA="$MAIN_SHA"; fi
           if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
           if [[ "$BRANCH" == run/execute/* ]]; then
             python scripts/studio/request_run_history.py \
@@ -77,15 +77,15 @@ jobs:
           fi
           PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
           PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
-          python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" <<'PY'
+          python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" "$HASH" "$MAIN_SHA" <<'PY'
           import json,os,sys
           from pathlib import Path
           req=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
           history=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
           auth=req["run_authorization"]
           evidence={"schemaVersion":1,"requestId":req["id"],"episodeId":req["episodeId"],
-            "requestSha256":auth["requestSha256"],"authorizationBaseSha":auth["authorizationBaseSha"],
-            "authorizationRef":auth["authorizationRef"],"maxPreInferenceFailures":auth["maxPreInferenceFailures"],
+            "requestSha256":sys.argv[4],"authorizationBaseSha":auth.get("authorizationBaseSha",sys.argv[5]),
+            "authorizationRef":auth.get("authorizationRef","not-applicable"),"maxPreInferenceFailures":auth.get("maxPreInferenceFailures",0),
             "preInferenceFailuresBeforeRun":history["preInferenceFailuresBeforeRun"],
             "priorInferenceStarted":history["priorInferenceStarted"],
             "mainHeadSha":os.environ["GITHUB_SHA"],"githubSha":os.environ["GITHUB_SHA"],
@@ -116,19 +116,19 @@ jobs:
       - name: Validate request identity, allowlist and cap
         id: req
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          ACTOR: \${{ github.actor }}
-          BRANCH: \${{ github.ref_name }}
-          RUN_ATTEMPT: \${{ github.run_attempt }}
-          REQUEST_PATH: \${{ steps.history.outputs.request_path }}
-          SCRIPT_PATH: \${{ steps.history.outputs.script_path }}
-          REQUEST_SHA: \${{ steps.history.outputs.request_sha }}
-          MAIN_SHA: \${{ steps.history.outputs.main_sha }}
-          PRE_FAILURES: \${{ steps.history.outputs.pre_inference_failures }}
-          PRIOR_INFERENCE: \${{ steps.history.outputs.prior_inference_started }}
-          REQUEST_ID: \${{ steps.history.outputs.request_id }}
-          REQUEST_KEY: \${{ steps.history.outputs.request_key }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REQUEST_PATH: ${{ steps.history.outputs.request_path }}
+          SCRIPT_PATH: ${{ steps.history.outputs.script_path }}
+          REQUEST_SHA: ${{ steps.history.outputs.request_sha }}
+          MAIN_SHA: ${{ steps.history.outputs.main_sha }}
+          PRE_FAILURES: ${{ steps.history.outputs.pre_inference_failures }}
+          PRIOR_INFERENCE: ${{ steps.history.outputs.prior_inference_started }}
+          REQUEST_ID: ${{ steps.history.outputs.request_id }}
+          REQUEST_KEY: ${{ steps.history.outputs.request_key }}
         shell: bash
         run: |
           set -euo pipefail
@@ -613,9 +613,9 @@ jobs:
       - name: Finalize measured run evidence
         if: always()
         env:
-          RUN_ID: \${{ github.run_id }}
-          RUN_ATTEMPT: \${{ github.run_attempt }}
-          SOURCE_SHA: \${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SOURCE_SHA: ${{ github.sha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |

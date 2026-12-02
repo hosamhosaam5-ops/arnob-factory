@@ -81,9 +81,17 @@ def _gh_json_pages(repository: str, endpoint: str) -> list[Any]:
         raise HistoryError("GITHUB_HISTORY_READ_FAILED")
     try: pages=json.loads(result.stdout)
     except json.JSONDecodeError as exc: raise HistoryError("GITHUB_HISTORY_INVALID_JSON") from exc
-    if not isinstance(pages,list) or any(not isinstance(p,list) for p in pages):
+    if not isinstance(pages,list):
         raise HistoryError("GITHUB_HISTORY_PAGE_SHAPE")
-    return [row for page in pages for row in page]
+    rows=[]
+    for page in pages:
+        if isinstance(page,list):
+            rows.extend(page)
+        elif isinstance(page,dict) and isinstance(page.get("workflow_runs"),list):
+            rows.extend(page["workflow_runs"])
+        else:
+            raise HistoryError("GITHUB_HISTORY_PAGE_SHAPE")
+    return rows
 
 def _gh_json_object(repository: str, endpoint: str) -> dict[str, Any]:
     result=subprocess.run(["gh","api",f"repos/{repository}/{endpoint}"],
