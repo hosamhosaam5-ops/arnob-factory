@@ -18,7 +18,7 @@ jobs:
   preflight:
     if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 15 # Bound the static validation job; QA gates remain unchanged
     steps:
       - name: Checkout feature head with two commits of history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
