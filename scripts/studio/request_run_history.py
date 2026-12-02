@@ -12,10 +12,34 @@ from pathlib import Path
 from typing import Any
 
 IDENTITY_RE = re.compile(r"REQUEST_EXECUTION_IDENTITY request_sha256=([0-9a-f]{64})")
-INFERENCE_RE = re.compile(r"INFERENCE_STARTED request_sha256=([0-9a-f]{64})")
+INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\\s|$)")
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
-RENDER_STARTED_RE = re.compile(r"RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})")
+RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\\s|$)")
+SHARD_MERGE_RE = re.compile(r"^SHARD_MERGE_PASS\\s")
+ANSI_ESCAPE_RE = re.compile(r"\\x1b\\[[0-?]*[ -/]*[@-~]")
+TIMESTAMP_PREFIX_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}T[0-9:.+-]+Z\\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
+
+
+def _runtime_output_lines(logs: str) -> list[str]:
+    """Return output payloads, excluding echoed shell commands and workflow source text."""
+    output: list[str] = []
+    for raw_line in logs.splitlines():
+        line = ANSI_ESCAPE_RE.sub("", raw_line).strip()
+        line = TIMESTAMP_PREFIX_RE.sub("", line, count=1)
+        if "\\t" in line:
+            line = line.rsplit("\\t", 1)[-1].strip()
+        output.append(line)
+    return output
+
+
+def _runtime_markers(logs: str, pattern: re.Pattern[str]) -> list[str]:
+    values: list[str] = []
+    for line in _runtime_output_lines(logs):
+        match = pattern.match(line)
+        if match:
+            values.extend(match.groups())
+    return values
 
 
 class HistoryError(RuntimeError):
@@ -76,9 +100,14 @@ def summarize_history(
             continue
 
         matched_ids.append(run_id)
-        has_inference = request_sha256 in INFERENCE_RE.findall(logs)
+        # Only count markers emitted as runtime output. The Actions log also
+        # contains the shell command text; substring matching used to treat an
+        # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
+        # while expanding an unset variable before starting the Python process.
+        has_inference = request_sha256 in _runtime_markers(logs, INFERENCE_RE)
         render_step_seen = (
-            request_sha256 in RENDER_STARTED_RE.findall(logs)
+            request_sha256 in _runtime_markers(logs, RENDER_STARTED_RE)
+            or bool(_runtime_markers(logs, SHARD_MERGE_RE))
             or "Merge shards and render episode" in logs
         )
         conclusion = str(run.get("conclusion", "")).lower()

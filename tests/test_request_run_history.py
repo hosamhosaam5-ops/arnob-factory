@@ -77,6 +77,74 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertTrue(result["priorInferenceStarted"])
         self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", result["reasonCodes"])
 
+    def test_echoed_inference_command_does_not_count_as_runtime_start(self):
+        echoed = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\\n"
+            f'echo "INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=$SHARD"\\n'
+            "line 8: SHARD: unbound variable"
+        )
+        result = summarize_history(
+            [self.record("17")],
+            {"17": echoed},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="18",
+            max_pre_inference_failures=2,
+            single_inference_only=True,
+        )
+        self.assertFalse(result["priorInferenceStarted"])
+        self.assertEqual(result["preInferenceFailuresBeforeRun"], 1)
+        self.assertTrue(result["passed"])
+
+    def test_runtime_inference_marker_is_detected_in_actions_log_formats(self):
+        logs_value = (
+            f"shards\\tGenerate\\tREQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} "
+            f"request_id={REQUEST_ID}\\n"
+            f"shards\\tGenerate\\t2026-12-02T10:27:46.0478685Z "
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01"
+        )
+        result = summarize_history(
+            [self.record("18")],
+            {"18": logs_value},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="19",
+            max_pre_inference_failures=2,
+            single_inference_only=True,
+        )
+        self.assertTrue(result["priorInferenceStarted"])
+        self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", result["reasonCodes"])
+
+    def test_authorized_resume_allows_one_pre_inference_shell_failure_and_exact_render_source(self):
+        run17 = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\\n"
+            f'echo "INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=$SHARD"\\n'
+            "line 8: SHARD: unbound variable"
+        )
+        run18 = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\\n"
+            f"2026-12-02T10:27:46.0478685Z INFERENCE_STARTED request_sha256={REQUEST_SHA} "
+            "request_id=b-mini-request-01 shard=shard-01\\n"
+            "2026-12-02T10:51:08.1805563Z SHARD_MERGE_PASS episode=letter-b-mini-20261130 "
+            "segments=24 shards=3 wav=24 mp3=24 sha256_verified=48 sizes_verified=48"
+        )
+        result = summarize_history(
+            [self.record("17"), self.record("18")],
+            {"17": run17, "18": run18},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="20",
+            max_pre_inference_failures=2,
+            single_inference_only=True,
+            reuse_shard_artifacts_from_run="18",
+            max_render_failures=1,
+        )
+        self.assertEqual(result["preInferenceFailuresBeforeRun"], 1)
+        self.assertEqual(result["priorInferenceRunIds"], ["18"])
+        self.assertEqual(result["renderFailureRunIds"], ["18"])
+        self.assertEqual(result["reasonCodes"], [])
+        self.assertTrue(result["passed"])
+
     def test_simultaneous_run_for_same_request_is_rejected(self):
         result = summarize_history(
             [self.record("11", status="in_progress", conclusion="")],
