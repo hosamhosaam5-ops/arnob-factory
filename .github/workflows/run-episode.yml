@@ -224,7 +224,7 @@ jobs:
                 --sha "$GITHUB_SHA" --pre-inference-failures "$PROOF_FAILURES" \
                 --request-run-count "$PROOF_RUN_COUNT" --new-inference-runs "$PROOF_NEW_INFERENCE_RUNS" \
                 --main-head-sha "$LIVE_MAIN_SHA" \
-                --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
+                --proof "$RUNNER_TEMP/proof-$proof_key/dry-run/dry-run-report.json" \
                 --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
               echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
             done
