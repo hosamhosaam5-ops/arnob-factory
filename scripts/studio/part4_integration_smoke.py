@@ -173,64 +173,63 @@ def validate_reference_cases(root: Path, references_dir: Path) -> None:
 def build_three_shards(root: Path, references_dir: Path) -> tuple[list[Path], Path]:
     source_sha = "a" * 64
     episode_id = "synthetic-finalize-qa"
-    chunk_specs = [
-        ("chunk-01", "pistachio", "فستق", "بَيْتٌ", 440.0),
-        ("chunk-02", "hazelnut", "بندق", "بَذْرَةٌ", 523.25),
-        ("chunk-03", "pistachio", "فستق", "بِنْتٌ", 659.25),
+    local_specs = [
+        ("pistachio", "فستق", "بَيْتٌ", 440.0),
+        ("hazelnut", "بندق", "بَذْرَةٌ", 523.25),
+        ("pistachio", "فستق", "بِنْتٌ", 659.25),
     ]
-    full_chunks = [{"chunkId": item[0]} for item in chunk_specs]
+    chunk_specs = []
+    for shard_index in range(3):
+        shard_specs = []
+        for local_index, (persona, speaker_arabic, text_value, frequency) in enumerate(local_specs, start=1):
+            global_index = shard_index * 3 + local_index
+            shard_specs.append((f"chunk-{global_index:02d}", persona, speaker_arabic, text_value,
+                                frequency + shard_index * 73.0))
+        chunk_specs.append(shard_specs)
+    full_chunks = [{"chunkId": item[0]} for group in chunk_specs for item in group]
     full_path = root / "full-episode.json"
     full_path.write_text(json.dumps({
-        "episodeId": episode_id,
-        "source": {"inputSha256": source_sha},
-        "chunks": full_chunks,
+        "episodeId": episode_id, "source": {"inputSha256": source_sha}, "chunks": full_chunks,
     }, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="ascii")
     shards: list[Path] = []
     weights = {
         "silma": {"sha256": silma_episode.EXPECTED_MODEL_SHA256},
         "vocos": {"sha256": silma_episode.EXPECTED_VOCODER_SHA256},
     }
-    for index, spec in enumerate(chunk_specs, start=1):
-        chunk_id, persona, speaker_arabic, text, frequency = spec
-        shard = root / f"shard-{index:02d}"
+    for shard_index, specs in enumerate(chunk_specs, start=1):
+        shard = root / f"shard-{shard_index:02d}"
         (shard / "chunks").mkdir(parents=True)
-        (shard / "mp3").mkdir()
+        (shard / "mp3").mkdir(parents=True)
         references = silma_episode.snapshot_method_a_references(shard, references_dir)
-        wav_path = shard / "chunks" / f"{chunk_id}.wav"
-        mp3_path = shard / "mp3" / f"{chunk_id}.mp3"
-        write_tone(wav_path, frequency=frequency)
-        write_mp3(wav_path, mp3_path)
-        chunk = {
-            "chunkId": chunk_id,
-            "speakerId": persona,
-            "speakerArabic": speaker_arabic,
-            "text": text,
-            "settings": {"method": "A", "voice": "ar+f3" if persona == "pistachio" else "ar+m3",
-                         "referenceSpeed": 160 if persona == "pistachio" else 140,
-                         "referencePitch": 68 if persona == "pistachio" else 43,
-                         "synthesisSpeed": 1.0, "nfeStep": 16, "seed": 50000 + index},
-            "timing": {"cpuSeconds": 1.0, "wallSeconds": 1.0, "audioDurationSeconds": 4.0,
-                       "rtf": 0.25, "cpuRtf": 0.25, "encodeWallSeconds": 0.01},
-            "wav": {"path": f"chunks/{wav_path.name}", "sha256": sha(wav_path), "sizeBytes": wav_path.stat().st_size},
-            "mp3": {"path": f"mp3/{mp3_path.name}", "sha256": sha(mp3_path), "sizeBytes": mp3_path.stat().st_size},
-        }
+        chunks = []
+        for local_index, (chunk_id, persona, speaker_arabic, text_value, frequency) in enumerate(specs, start=1):
+            local_stem = f"{local_index:02d}-{'pistachio' if local_index % 2 else 'hazelnut'}"
+            wav_path = shard / "chunks" / f"{local_stem}.wav"
+            mp3_path = shard / "mp3" / f"{local_stem}.mp3"
+            write_tone(wav_path, frequency=frequency)
+            write_mp3(wav_path, mp3_path)
+            chunks.append({
+                "chunkId": chunk_id, "speakerId": persona, "speakerArabic": speaker_arabic, "text": text_value,
+                "settings": {"method": "A", "voice": "ar+f3" if persona == "pistachio" else "ar+m3",
+                             "referenceSpeed": 160 if persona == "pistachio" else 140,
+                             "referencePitch": 68 if persona == "pistachio" else 43,
+                             "synthesisSpeed": 1.0, "nfeStep": 16, "seed": 50000 + int(chunk_id[-2:])},
+                "timing": {"cpuSeconds": 1.0, "wallSeconds": 1.0, "audioDurationSeconds": 4.0,
+                           "rtf": 0.25, "cpuRtf": 0.25, "encodeWallSeconds": 0.01},
+                "wav": {"path": f"chunks/{wav_path.name}", "sha256": sha(wav_path), "sizeBytes": wav_path.stat().st_size},
+                "mp3": {"path": f"mp3/{mp3_path.name}", "sha256": sha(mp3_path), "sizeBytes": mp3_path.stat().st_size},
+            })
         manifest = {
-            "episodeId": episode_id,
-            "status": "complete",
-            "dryRun": False,
-            "modelInferenceInvoked": True,
-            "sourceProvenance": {"inputSha256": source_sha},
-            "selectedChunkIds": [chunk_id],
-            "completedChunks": [chunk],
-            "autoSeedTrials": {},
-            "jobElapsedSeconds": 2.0,
-            "weights": weights,
-            "references": references,
+            "episodeId": episode_id, "status": "complete", "dryRun": False,
+            "modelInferenceInvoked": True, "sourceProvenance": {"inputSha256": source_sha},
+            "selectedChunkIds": [item["chunkId"] for item in chunks], "completedChunks": chunks,
+            "autoSeedTrials": {}, "jobElapsedSeconds": 6.0, "weights": weights, "references": references,
         }
-        (shard / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="ascii")
+        (shard / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="ascii"
+        )
         shards.append(shard)
     return shards, full_path
-
 
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="arnob-part4-integration-") as temporary:
@@ -244,12 +243,12 @@ def main() -> int:
         merged_dir = root / "merged"
         merged = merge_silma_shards.merge_shards(
             shards, full, merged_dir, "synthetic",
-            expected_chunk_count=3, expected_chunks_per_shard=1,
+            expected_chunk_count=9, expected_chunks_per_shard=3,
             model_inference_invoked=False,
         )
-        if len(merged.get("completedChunks", [])) != 3:
+        if len(merged.get("completedChunks", [])) != 9:
             raise RuntimeError("SYNTHETIC_MERGE_CHUNK_COUNT_REJECT")
-        print("PART4_SYNTHETIC_MERGE_PASS chunks=3 shards=3 inference=false")
+        print("PART4_SYNTHETIC_MERGE_PASS chunks=9 shards=3 chunks_per_shard=3 inference=false")
 
         render_dir = root / "render"
         renderer = ROOT / "scripts" / "render_character_episode.py"
@@ -261,9 +260,9 @@ def main() -> int:
         expected_frames = math.ceil(float(report.get("audioDurationSeconds", 0)) * 24)
         if (
             report.get("integrationSmoke") is not True
-            or report.get("sceneCount") != 3
+            or report.get("sceneCount") != 9
             or report.get("framesWritten") != expected_frames
-            or report.get("framesWritten", 0) <= 72
+            or report.get("framesWritten", 0) <= 216
             or report.get("picture", {}).get("durationSeconds", 0) < 9.0
             or merged.get("modelInferenceInvoked") is not False
         ):
@@ -299,7 +298,7 @@ def main() -> int:
                 or frame_report.get("contrastRatio", 0) < 4.5):
             raise RuntimeError("SYNTHETIC_FRAME_QA_REJECT")
         print(
-            f"PART4_SYNTHETIC_FINALIZE_QA_PASS chunks=3 frames={frame_report['frameCount']} "
+            f"PART4_SYNTHETIC_FINALIZE_QA_PASS chunks=9 shards=3 frames={frame_report['frameCount']} "
             f"flash={frame_report['maxFlashEventsPerSecond']} contrast={frame_report['contrastRatio']:.3f} "
             f"safe_area=PASS inference=false"
         )

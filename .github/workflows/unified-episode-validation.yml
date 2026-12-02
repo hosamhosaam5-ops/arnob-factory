@@ -122,39 +122,103 @@ jobs:
           PY
           echo "SOURCE_ARTIFACTS_AND_READY_AUDIO=PASS"
 
-      - name: Verify all three previous shard artifacts and current validator rejection
+      - name: Validate the exact authorized shard artifacts from run 46860759664
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REQUEST_PATH: episode-requests/b-mini.json
+          SOURCE_SCRIPT: studio/writer/letter-b-mini.json
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/resume-preflight"
-          python scripts/studio/verify_resume_artifacts.py \
-            --repository "${{ github.repository }}" \
-            --request episode-requests/b-mini.json \
-            --source-script studio/writer/letter-b-mini.json \
-            --output-dir "$RUNNER_TEMP/resume-preflight/data" \
-            --report "$RUNNER_TEMP/resume-preflight/report.json" \
-            --github-output "$RUNNER_TEMP/resume-preflight/github-output"
-          python - "$RUNNER_TEMP/resume-preflight/report.json" <<'PY'
+          ROOT="$RUNNER_TEMP/authorized-shards"
+          INPUT_ROOT="$ROOT/inputs"
+          OUTPUT_ROOT="$ROOT/downloaded"
+          mkdir -p "$INPUT_ROOT" "$OUTPUT_ROOT" preflight-evidence
+          SOURCE_RUN_ID="$(python -c 'import json,os; print(json.load(open(os.environ["REQUEST_PATH"]))["run_authorization"]["reuseShardArtifactsFromRun"])')"
+          REQUEST_ID="$(python -c 'import json,os; print(json.load(open(os.environ["REQUEST_PATH"]))["id"])')"
+          python scripts/studio/script_to_chunks.py \
+            --script "$SOURCE_SCRIPT" --output "$ROOT/full.json" > "$ROOT/adapter.log" 2>&1
+          python - "$ROOT/full.json" "$INPUT_ROOT" <<'PY'
           import json,sys
           from pathlib import Path
-          report=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
-          rows=report.get("manifestValidation",[])
-          if (
-              report.get("decision") != "reject"
-              or report.get("allMediaHashesMatched") is not True
-              or report.get("allSeedsMatched") is not True
-              or len(rows) != 3
-              or any(row.get("accepted") is not False for row in rows)
-              or any(row.get("reasonCode") != "REFERENCE_VERIFICATION_MODE_MISMATCH" for row in rows)
-          ):
-              raise SystemExit("RESUME_REJECTION_PROOF_REJECT")
-          print("RESUME_REJECTION_PROOF_PASS shards=3 media_sha=PASS seeds=PASS validator_rejections=3 fallback=FULL_REGENERATION")
+          full=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          root=Path(sys.argv[2])
+          chunks=full.get("chunks",[])
+          if len(chunks)!=24 or [x.get("chunkId") for x in chunks]!=[f"chunk-{i:02d}" for i in range(1,25)]:
+              raise SystemExit("RESUME_INPUT_CHUNK_SET_REJECT")
+          for shard_index in range(3):
+              ids=[f"chunk-{i:02d}" for i in range(shard_index*8+1,shard_index*8+9)]
+              selected=[item for item in chunks if item.get("chunkId") in ids]
+              if [item.get("chunkId") for item in selected]!=ids or len(selected)!=8:
+                  raise SystemExit("RESUME_INPUT_SHARD_SELECTION_REJECT")
+              target=root/f"shard-{shard_index+1:02d}"
+              target.mkdir(parents=True,exist_ok=True)
+              shard=dict(full)
+              shard["chunks"]=selected
+              (target/"shard.json").write_text(
+                  json.dumps(shard,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
+              )
+          print("RESUME_INPUT_MANIFESTS_READY shards=3 chunks=24")
+          PY
+          for SHARD in shard-01 shard-02 shard-03; do
+            TARGET="$OUTPUT_ROOT/$SHARD"
+            python scripts/studio/download_shard_artifact.py \
+              --repository "$REPOSITORY" --run-id "$SOURCE_RUN_ID" \
+              --request-id "$REQUEST_ID" --shard "$SHARD" --destination "$TARGET"
+            python scripts/validate_silma_episode.py "$TARGET" "$INPUT_ROOT/$SHARD/shard.json" \
+              > "$TARGET/validation.json"
+            echo "RESUME_SOURCE_SHARD_VALIDATOR_PASS shard=$SHARD source_run_id=$SOURCE_RUN_ID inference=false"
+          done
+          python - "$OUTPUT_ROOT" "$SOURCE_RUN_ID" "$REQUEST_ID" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          run_id=sys.argv[2]
+          request_id=sys.argv[3]
+          all_ids=[]
+          wav_count=mp3_count=0
+          names={"wav":set(),"mp3":set()}
+          for shard_name in ("shard-01","shard-02","shard-03"):
+              folder=root/shard_name
+              manifest=json.loads((folder/"manifest.json").read_text(encoding="ascii"))
+              if manifest.get("status")!="complete" or manifest.get("dryRun") is not False:
+                  raise SystemExit("RESUME_SOURCE_MANIFEST_STATE_REJECT")
+              for item in manifest.get("completedChunks",[]):
+                  all_ids.append(item["chunkId"])
+                  for key in ("wav","mp3"):
+                      meta=item[key]
+                      path=folder/meta["path"]
+                      payload=path.read_bytes()
+                      if len(payload)!=meta.get("sizeBytes") or hashlib.sha256(payload).hexdigest()!=meta.get("sha256"):
+                          raise SystemExit("RESUME_SOURCE_MEDIA_FINGERPRINT_REJECT")
+                      names[key].add(f"{shard_name}/{meta['path']}")
+                      if key=="wav": wav_count+=1
+                      else: mp3_count+=1
+          if sorted(all_ids)!=[f"chunk-{i:02d}" for i in range(1,25)] or len(set(all_ids))!=24:
+              raise SystemExit("RESUME_SOURCE_CHUNK_SET_REJECT")
+          if wav_count!=24 or mp3_count!=24 or len(names["wav"])!=24 or len(names["mp3"])!=24:
+              raise SystemExit("RESUME_SOURCE_MEDIA_COUNTS_REJECT")
+          report={
+              "schemaVersion":1,"decision":"validated","sourceRunId":run_id,
+              "requestId":request_id,"shardsValidated":3,"chunksValidated":24,
+              "wavFiles":wav_count,"mp3Files":mp3_count,
+              "uniqueWavPaths":len(names["wav"]),"uniqueMp3Paths":len(names["mp3"]),
+              "allMediaSha256AndSizesMatched":True,
+              "allThreeCurrentValidatorsPassed":True,
+              "manifestsEdited":False,"modelInferenceInvoked":False,
+          }
+          Path("preflight-evidence/authorized-shard-validation.json").write_text(
+              json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
+          )
+          print(
+              f"RESUME_SOURCE_ARTIFACTS_PASS run_id={run_id} shards=3 chunks=24 "
+              f"wav={wav_count} mp3={mp3_count} unique_paths=48 sha256=PASS sizes=PASS validator=PASS inference=false"
+          )
           PY
 
-      - name: Exercise Method A references and synthetic three-segment finalize without SILMA
+      - name: Exercise Method A references and synthetic 3-shard finalize without SILMA
         env:
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash

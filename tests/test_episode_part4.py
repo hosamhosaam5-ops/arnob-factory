@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import launch_gate  # noqa: E402
-from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package  # noqa: E402
+from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package, request_run_history  # noqa: E402
 
 
 def write_wav(path: Path) -> tuple[str, str]:
@@ -372,14 +372,17 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("sudo apt-get -o Acquire::Retries=3 update", finalize)
         self.assertIn("sudo apt-get -o Acquire::Retries=3 install", finalize)
 
-    def test_b_mini_authorization_forces_full_shard_regeneration_without_resume(self) -> None:
+    def test_b_mini_authorization_resumes_exact_prior_shards_without_inference(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         resume = workflow[workflow.index("id: resume"):workflow.index("      - name: Upload previous-shard decision evidence")]
         self.assertIn('REQUEST_ID" = "b-mini-request-01', resume)
-        self.assertIn("OWNER_AUTHORIZED_FULL_THREE_SHARD_REGENERATION", resume)
+        self.assertIn("resume_from_shard_artifacts", resume)
+        self.assertIn('"inferenceSkipped":True', resume)
+        self.assertIn('"weightsSkipped":True', resume)
+        self.assertIn('"allThreeShardsRequired":True', resume)
         self.assertIn('echo "reuse_approved=false"', resume)
-        self.assertIn("needs.preflight.outputs.reuse_approved != 'true'", workflow)
-
+        self.assertIn("needs.preflight.outputs.resume_from_shard_artifacts == ''", workflow)
+        self.assertIn("needs.preflight.outputs.resume_from_shard_artifacts != ''", workflow)
     def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("verify_resume_artifacts.py", workflow)
@@ -448,6 +451,14 @@ class EpisodePolicyTests(unittest.TestCase):
             pre_inference_failures=0,
         )
         self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
+
+    def test_preflight_validates_exact_authorized_run_shard_artifacts(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "unified-episode-validation.yml").read_text(encoding="utf-8")
+        self.assertIn("reuseShardArtifactsFromRun", workflow)
+        self.assertIn("scripts/studio/download_shard_artifact.py", workflow)
+        self.assertIn("scripts/validate_silma_episode.py", workflow)
+        self.assertIn("RESUME_SOURCE_ARTIFACTS_PASS", workflow)
+        self.assertNotIn("REFERENCE_VERIFICATION_MODE_MISMATCH", workflow)
 
     def test_preflight_dry_run_namespace_accepts_exact_owner_request(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
@@ -739,12 +750,14 @@ class ShardMergeTests(unittest.TestCase):
             chunks = []
             for offset, chunk_id in enumerate(ids, start=1):
                 chunk_dir = shard_dir / "chunks"
-                wav_path = chunk_dir / f"{chunk_id}.wav"
+                speaker_id = "pistachio" if offset % 2 else "hazelnut"
+                wav_path = chunk_dir / f"{offset:02d}-{speaker_id}.wav"
                 wav_sha, _ = write_wav(wav_path)
-                mp3_path = chunk_dir / f"{chunk_id}.mp3"
+                mp3_path = chunk_dir / f"{offset:02d}-{speaker_id}.mp3"
                 mp3_path.write_bytes((chunk_id + "-mp3").encode("ascii"))
                 chunks.append({
                     "chunkId": chunk_id,
+                    "speakerId": speaker_id,
                     "timing": {
                         "cpuSeconds": 2.0,
                         "wallSeconds": 3.0,
@@ -794,46 +807,95 @@ class ShardMergeTests(unittest.TestCase):
             self.assertEqual(merged["mergedShardCount"], 3)
             self.assertTrue(merged["modelInferenceInvoked"])
             self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
-            self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
-            self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
+            self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01-pistachio.wav")
+            self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01-pistachio.mp3")
+            self.assertEqual(len(list((output / "chunks").glob("*.wav"))), 24)
+            self.assertEqual(len(list((output / "mp3").glob("*.mp3"))), 24)
+            self.assertEqual(len({item["wav"]["path"] for item in merged["completedChunks"]}), 24)
+            self.assertEqual(len({item["mp3"]["path"] for item in merged["completedChunks"]}), 24)
 
     def test_merges_three_synthetic_chunks_with_explicit_test_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root)
             full_data = json.loads(full.read_text(encoding="ascii"))
-            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 4)]
+            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 10)]
             full.write_text(json.dumps(full_data), encoding="ascii")
-            for index, shard_dir in enumerate(shards, start=1):
+            for shard_index, shard_dir in enumerate(shards):
                 manifest_path = shard_dir / "manifest.json"
                 manifest = json.loads(manifest_path.read_text(encoding="ascii"))
-                chunk = manifest["completedChunks"][0]
-                chunk_id = f"chunk-{index:02d}"
-                chunk["chunkId"] = chunk_id
-                manifest["selectedChunkIds"] = [chunk_id]
-                manifest["completedChunks"] = [chunk]
+                unselected = manifest["completedChunks"][3:]
+                for unused in unselected:
+                    for media_key in ("wav", "mp3"):
+                        (shard_dir / unused[media_key]["path"]).unlink()
+                selected = manifest["completedChunks"][:3]
+                for offset, chunk in enumerate(selected, start=1):
+                    chunk["chunkId"] = f"chunk-{shard_index * 3 + offset:02d}"
+                manifest["selectedChunkIds"] = [item["chunkId"] for item in selected]
+                manifest["completedChunks"] = selected
                 manifest_path.write_text(json.dumps(manifest), encoding="ascii")
             merged = merge_silma_shards.merge_shards(
                 shards, full, root / "merged-three", "synthetic",
-                expected_chunk_count=3, expected_chunks_per_shard=1,
+                expected_chunk_count=9, expected_chunks_per_shard=3,
                 model_inference_invoked=False,
             )
-            self.assertEqual(len(merged["completedChunks"]), 3)
+            self.assertEqual(len(merged["completedChunks"]), 9)
+            self.assertEqual(len({item["wav"]["path"] for item in merged["completedChunks"]}), 9)
+            self.assertEqual(len({item["mp3"]["path"] for item in merged["completedChunks"]}), 9)
             self.assertEqual(merged["mergedShardCount"], 3)
             self.assertFalse(merged["modelInferenceInvoked"])
+
+    def test_merge_rejects_existing_destination_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            output = root / "merged"
+            write_wav(output / "chunks" / "chunk-01-pistachio.wav")
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M127 actual=1 expected=0"):
+                merge_silma_shards.merge_shards(shards, full, output, "12345")
+
+    def test_merge_rejects_wrong_source_size(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            manifest_path = shards[0] / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="ascii"))
+            manifest["completedChunks"][0]["wav"]["sizeBytes"] += 1
+            manifest_path.write_text(json.dumps(manifest), encoding="ascii")
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M123"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_wrong_source_sha256(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            source_file = shards[0] / "chunks" / "01-pistachio.wav"
+            payload = bytearray(source_file.read_bytes())
+            payload[-1] ^= 1
+            source_file.write_bytes(payload)
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M125"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_missing_media_file_count(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            (shards[0] / "chunks" / "01-pistachio.wav").unlink()
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M121 actual=7 expected=8"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root, mismatch_weights=True)
-            with self.assertRaisesRegex(ValueError, "SHARD_FINGERPRINTS_DIVERGE"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M106"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_duplicate_chunk_ids(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root, duplicate_second=True)
-            with self.assertRaisesRegex(ValueError, "DUPLICATE_CHUNK_ACROSS_SHARDS"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M109"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_wrong_full_episode_size(self) -> None:
@@ -843,9 +905,138 @@ class ShardMergeTests(unittest.TestCase):
             data = json.loads(full.read_text(encoding="ascii"))
             data["chunks"] = data["chunks"][:-1]
             full.write_text(json.dumps(data), encoding="ascii")
-            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_CHUNK_COUNT_MISMATCH"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M101 actual=23 expected=24"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
+
+class RequestRunHistoryTests(unittest.TestCase):
+    def test_authorized_failed_inference_source_is_allowed_for_resume(self) -> None:
+        request_sha = "a" * 64
+        source_id = "46860759664"
+        runs = [{
+            "id": source_id, "head_branch": "run/execute/b-mini-request-01",
+            "status": "completed", "conclusion": "failure",
+        }]
+        logs = {
+            source_id: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha} request_id=b-mini-request-01\n"
+                f"INFERENCE_STARTED request_sha256={request_sha} shard=shard-01\n"
+                "Merge shards and render episode\nProcess completed with exit code 1\n"
+            )
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run=source_id,
+            max_render_failures=1,
+        )
+        self.assertTrue(result["passed"], result["reasonCodes"])
+        self.assertEqual(result["priorInferenceRunIds"], [source_id])
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+
+    def test_other_prior_inference_run_is_rejected(self) -> None:
+        request_sha = "b" * 64
+        runs = [{
+            "id": "46860000000", "head_branch": "run/execute/b-mini-request-01",
+            "status": "completed", "conclusion": "failure",
+        }]
+        logs = {
+            "46860000000": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
+            )
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", result["reasonCodes"])
+        self.assertFalse(result["passed"])
+
+    def test_second_render_failure_exceeds_authorized_budget(self) -> None:
+        request_sha = "c" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000000", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+        ]
+        logs = {
+            run["id"]: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
+            ) for run in runs
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+
+
+    def test_resume_render_run_cannot_be_replayed_after_qa_failure(self) -> None:
+        request_sha = "d" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000000", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+        ]
+        logs = {
+            "46860759664": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
+                "Merge shards and render episode\\n"
+            ),
+            "46870000000": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+            ),
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+        self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
+
+    def test_successful_resume_render_cannot_be_replayed(self) -> None:
+        request_sha = "e" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000001", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "success"},
+        ]
+        logs = {
+            "46860759664": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
+                "Merge shards and render episode\\n"
+            ),
+            "46870000001": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+                f"RENDER_PIPELINE_COMPLETED request_sha256={request_sha}\\n"
+            ),
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
 
 if __name__ == "__main__":
     unittest.main()

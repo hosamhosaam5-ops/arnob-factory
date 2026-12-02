@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
-"""Merge three independently validated SILMA shard manifests without altering media."""
+"""Merge validated SILMA shards with globally unique, content-verified media paths."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import re
 import shutil
+import wave
 from pathlib import Path
 from typing import Any
+
+
+class MergeRejected(ValueError):
+    def __init__(self, code: str, actual: int, expected: int, detail: str = "") -> None:
+        self.code, self.actual, self.expected = code, actual, expected
+        self.detail = detail
+        super().__init__(f"{code} actual={actual} expected={expected}")
+
+
+def reject(code: str, actual: int, expected: int, detail: str = "") -> None:
+    raise MergeRejected(code, actual, expected, detail)
 
 
 def sha256(path: Path) -> str:
@@ -21,8 +34,39 @@ def sha256(path: Path) -> str:
 def read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError("MANIFEST_OBJECT_REQUIRED")
+        reject("M001", 0, 1, "manifest_object")
     return value
+
+
+def media_inventory(shard_dir: Path) -> tuple[list[Path], list[Path]]:
+    wavs: list[Path] = []
+    mp3s: list[Path] = []
+    for directory_name in ("chunks", "mp3"):
+        directory = shard_dir / directory_name
+        if directory.exists():
+            for path in directory.rglob("*"):
+                if path.is_file() and path.suffix.lower() == ".wav":
+                    wavs.append(path)
+                elif path.is_file() and path.suffix.lower() == ".mp3":
+                    mp3s.append(path)
+    return wavs, mp3s
+
+
+def safe_relative(value: Any) -> Path:
+    raw = str(value or "")
+    relative = Path(raw)
+    if not raw or "\\" in raw or relative.is_absolute() or ".." in relative.parts:
+        reject("M110", 1, 0, "unsafe_media_path")
+    return relative
+
+
+def target_stem(item: dict[str, Any]) -> str:
+    chunk_id, speaker = str(item.get("chunkId") or ""), str(item.get("speakerId") or "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", chunk_id):
+        reject("M111", 0, 1, "chunk_id_invalid")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", speaker):
+        reject("M112", 0, 1, "speaker_id_invalid")
+    return f"{chunk_id}-{speaker}"
 
 
 def merge_shards(
@@ -31,134 +75,202 @@ def merge_shards(
     model_inference_invoked: bool = True,
 ) -> dict[str, Any]:
     if (
-        not isinstance(expected_chunk_count, int) or expected_chunk_count < 1
-        or not isinstance(expected_chunks_per_shard, int) or expected_chunks_per_shard < 1
+        not isinstance(expected_chunk_count, int) or isinstance(expected_chunk_count, bool)
+        or expected_chunk_count < 1
+        or not isinstance(expected_chunks_per_shard, int) or isinstance(expected_chunks_per_shard, bool)
+        or expected_chunks_per_shard < 1
         or expected_chunk_count != len(shard_dirs) * expected_chunks_per_shard
+        or len(shard_dirs) != 3
     ):
-        raise ValueError("MERGE_EXPECTED_COUNTS_INVALID")
+        reject("M100", len(shard_dirs), 3, "shard_or_chunk_contract")
+
     source = read_json(full_manifest_path)
     expected = source.get("chunks", [])
-    if len(expected) != expected_chunk_count:
-        raise ValueError("FULL_SCRIPT_CHUNK_COUNT_MISMATCH")
+    if not isinstance(expected, list) or len(expected) != expected_chunk_count:
+        reject("M101", len(expected) if isinstance(expected, list) else 0, expected_chunk_count, "full_script_chunks")
+    order = [str(item.get("chunkId") or "") for item in expected]
+    if len(set(order)) != expected_chunk_count or any(not value for value in order):
+        reject("M102", len(set(order)), expected_chunk_count, "full_script_duplicate_ids")
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    target_chunks = output_dir / "chunks"
-    target_mp3 = output_dir / "mp3"
-    target_references = output_dir / "references"
+    target_chunks, target_mp3, target_references = (
+        output_dir / "chunks", output_dir / "mp3", output_dir / "references"
+    )
     target_chunks.mkdir(parents=True, exist_ok=True)
     target_mp3.mkdir(parents=True, exist_ok=True)
     target_references.mkdir(parents=True, exist_ok=True)
 
-    base = None
+    base: dict[str, Any] | None = None
     completed_by_id: dict[str, dict[str, Any]] = {}
-    trial_by_id: dict[str, list[dict[str, Any]]] = {}
-    shard_wall = []
-    for shard_dir in shard_dirs:
-        manifest_path = shard_dir / "manifest.json"
-        manifest = read_json(manifest_path)
+    trial_by_id: dict[str, Any] = {}
+    shard_wall: list[float] = []
+    planned_media: list[tuple[Path, Path, dict[str, Any], str]] = []
+    reference_sources: dict[str, tuple[Path, dict[str, Any]]] = {}
+    planned_names: set[str] = set()
+
+    for shard_index, shard_dir in enumerate(shard_dirs, start=1):
+        manifest = read_json(shard_dir / "manifest.json")
         if manifest.get("status") != "complete" or manifest.get("dryRun") is not False:
-            raise ValueError("SHARD_MANIFEST_NOT_COMPLETE")
+            reject("M103", shard_index, len(shard_dirs), "shard_not_complete")
         if manifest.get("episodeId") != source.get("episodeId"):
-            raise ValueError("SHARD_EPISODE_ID_MISMATCH")
+            reject("M104", shard_index, len(shard_dirs), "episode_id_mismatch")
         if manifest.get("sourceProvenance", {}).get("inputSha256") != source.get("source", {}).get("inputSha256"):
-            raise ValueError("SHARD_SOURCE_SHA_MISMATCH")
+            reject("M105", shard_index, len(shard_dirs), "source_sha_mismatch")
         if base is None:
             base = manifest
         else:
             for key in ("weights", "references"):
                 if manifest.get(key) != base.get(key):
-                    raise ValueError("SHARD_FINGERPRINTS_DIVERGE")
-        references = manifest.get("references", {})
-        for persona, details in references.items():
-            relative = Path(details["path"])
-            if relative.is_absolute() or ".." in relative.parts:
-                raise ValueError("UNSAFE_REFERENCE_PATH")
+                    reject("M106", shard_index, len(shard_dirs), f"{key}_fingerprints_diverge")
+
+        chunks = manifest.get("completedChunks", [])
+        if not isinstance(chunks, list) or len(chunks) != expected_chunks_per_shard:
+            reject("M107", len(chunks) if isinstance(chunks, list) else 0, expected_chunks_per_shard, "completed_chunk_count")
+        selected = manifest.get("selectedChunkIds", [])
+        chunk_ids = [str(item.get("chunkId") or "") for item in chunks]
+        if (
+            not isinstance(selected, list) or len(selected) != expected_chunks_per_shard
+            or len(set(selected)) != expected_chunks_per_shard or set(selected) != set(chunk_ids)
+        ):
+            reject("M108", len(set(selected)) if isinstance(selected, list) else 0, expected_chunks_per_shard, "selected_chunk_ids")
+
+        actual_wavs, actual_mp3s = media_inventory(shard_dir)
+        if len(actual_wavs) != len(chunks):
+            reject("M121", len(actual_wavs), len(chunks), f"shard_{shard_index}_wav_files")
+        if len(actual_mp3s) != len(chunks):
+            reject("M124", len(actual_mp3s), len(chunks), f"shard_{shard_index}_mp3_files")
+
+        for details in manifest.get("references", {}).values():
+            relative = safe_relative(details.get("path"))
             source_reference = shard_dir / "references" / relative
-            if not source_reference.is_file() or sha256(source_reference) != details.get("sha256"):
-                raise ValueError("REFERENCE_FILE_SHA_MISMATCH")
-            reference_destination = target_references / relative
-            reference_destination.parent.mkdir(parents=True, exist_ok=True)
-            if not reference_destination.exists():
-                shutil.copy2(source_reference, reference_destination)
-            if sha256(reference_destination) != details.get("sha256"):
-                raise ValueError("COPIED_REFERENCE_FILE_SHA_MISMATCH")
-            with __import__("wave").open(str(reference_destination), "rb") as stream:
-                pcm = stream.readframes(stream.getnframes())
-            if hashlib.sha256(pcm).hexdigest() != details.get("pcmSha256"):
-                raise ValueError("COPIED_REFERENCE_PCM_SHA_MISMATCH")
-        selected = set(manifest.get("selectedChunkIds", []))
-        if len(selected) != expected_chunks_per_shard:
-            raise ValueError("SHARD_SELECTED_COUNT_INVALID")
-        if len(manifest.get("completedChunks", [])) != expected_chunks_per_shard:
-            raise ValueError("SHARD_COMPLETED_COUNT_INVALID")
-        for item in manifest["completedChunks"]:
-            chunk_id = item.get("chunkId")
+            if not source_reference.is_file():
+                reject("M130", 0, 1, "reference_file_missing")
+            expected_size = details.get("sizeBytes")
+            if isinstance(expected_size, int) and source_reference.stat().st_size != expected_size:
+                reject("M131", source_reference.stat().st_size, expected_size, "reference_size")
+            if sha256(source_reference) != details.get("sha256"):
+                reject("M132", 0, 1, "reference_sha256")
+            reference_sources[relative.name] = (source_reference, details)
+
+        for item in chunks:
+            chunk_id = str(item.get("chunkId") or "")
             if chunk_id in completed_by_id:
-                raise ValueError("DUPLICATE_CHUNK_ACROSS_SHARDS")
+                reject("M109", len(completed_by_id) + 1, expected_chunk_count, "duplicate_chunk_id")
+            stem = target_stem(item)
             copied = dict(item)
-            for media_key in ("wav", "mp3"):
-                relative = Path(copied[media_key]["path"])
-                if relative.is_absolute() or ".." in relative.parts:
-                    raise ValueError("UNSAFE_SHARD_MEDIA_PATH")
+            for media_key, extension, destination_dir in (
+                ("wav", ".wav", target_chunks), ("mp3", ".mp3", target_mp3)
+            ):
+                metadata = copied.get(media_key, {})
+                relative = safe_relative(metadata.get("path"))
                 source_file = shard_dir / relative
-                if not source_file.is_file() or sha256(source_file) != copied[media_key]["sha256"]:
-                    raise ValueError("SHARD_MEDIA_FINGERPRINT_MISMATCH")
-                destination_dir = target_chunks if media_key == "wav" else target_mp3
-                destination = destination_dir / source_file.name
-                shutil.copy2(source_file, destination)
-                if sha256(destination) != copied[media_key]["sha256"]:
-                    raise ValueError("COPIED_MEDIA_FINGERPRINT_MISMATCH")
-                copied[media_key] = {
-                    **copied[media_key],
-                    "path": f"{destination_dir.name}/{destination.name}",
-                    "sizeBytes": destination.stat().st_size,
-                }
+                if not source_file.is_file():
+                    reject("M122", 0, 1, f"{chunk_id}_{media_key}_missing")
+                recorded_size = metadata.get("sizeBytes")
+                actual_size = source_file.stat().st_size
+                if not isinstance(recorded_size, int) or isinstance(recorded_size, bool) or actual_size != recorded_size:
+                    reject("M123", actual_size, recorded_size if isinstance(recorded_size, int) else -1, f"{chunk_id}_{media_key}_source_size")
+                expected_sha = metadata.get("sha256")
+                if not isinstance(expected_sha, str) or sha256(source_file) != expected_sha:
+                    reject("M125", 0, 1, f"{chunk_id}_{media_key}_source_sha256")
+                destination_name = f"{stem}{extension}"
+                uniqueness_key = f"{destination_dir.name}/{destination_name}"
+                if uniqueness_key in planned_names:
+                    reject("M126", len(planned_names) + 1, len(planned_names), f"{uniqueness_key}_collision")
+                planned_names.add(uniqueness_key)
+                destination = destination_dir / destination_name
+                if destination.exists():
+                    reject("M127", 1, 0, f"{uniqueness_key}_already_exists")
+                planned_media.append((source_file, destination, metadata, f"{chunk_id}_{media_key}"))
+                copied[media_key] = {**metadata, "path": f"{destination_dir.name}/{destination_name}"}
             completed_by_id[chunk_id] = copied
-        trial_by_id.update(manifest.get("autoSeedTrials", {}))
+
+        trials = manifest.get("autoSeedTrials", {})
+        if isinstance(trials, dict):
+            trial_by_id.update(trials)
         shard_wall.append(float(manifest.get("jobElapsedSeconds") or 0))
 
-    order = [item["chunkId"] for item in expected]
     if set(order) != set(completed_by_id) or len(order) != len(completed_by_id):
-        raise ValueError("FULL_EPISODE_CHUNK_SET_MISMATCH")
+        reject("M140", len(completed_by_id), expected_chunk_count, "full_episode_chunk_set")
+
+    for _, destination, _, label in planned_media:
+        if destination.exists():
+            reject("M127", 1, 0, f"{label}_destination_exists")
+    for source_file, destination, metadata, label in planned_media:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source_file, destination)
+        actual_size = destination.stat().st_size
+        if actual_size != metadata["sizeBytes"]:
+            reject("M150", actual_size, metadata["sizeBytes"], f"{label}_copied_size")
+        if sha256(destination) != metadata["sha256"]:
+            reject("M151", 0, 1, f"{label}_copied_sha256")
+
+    wav_count = sum(1 for path in target_chunks.rglob("*.wav") if path.is_file())
+    mp3_count = sum(1 for path in target_mp3.rglob("*.mp3") if path.is_file())
+    if wav_count != expected_chunk_count:
+        reject("M160", wav_count, expected_chunk_count, "merged_wav_count")
+    if mp3_count != expected_chunk_count:
+        reject("M161", mp3_count, expected_chunk_count, "merged_mp3_count")
+    if len(planned_media) != expected_chunk_count * 2:
+        reject("M162", len(planned_media), expected_chunk_count * 2, "verified_media_count")
+
+    for name, (source_reference, details) in reference_sources.items():
+        destination = target_references / name
+        if destination.exists():
+            if sha256(destination) != details.get("sha256"):
+                reject("M170", 0, 1, "reference_destination_collision")
+        else:
+            shutil.copy2(source_reference, destination)
+        if sha256(destination) != details.get("sha256"):
+            reject("M171", 0, 1, "copied_reference_sha256")
+        with wave.open(str(destination), "rb") as stream:
+            pcm = stream.readframes(stream.getnframes())
+        if hashlib.sha256(pcm).hexdigest() != details.get("pcmSha256"):
+            reject("M172", 0, 1, "copied_reference_pcm_sha256")
+
     completed = [completed_by_id[chunk_id] for chunk_id in order]
     timing = [item["timing"] for item in completed]
     total_cpu = round(sum(float(item["cpuSeconds"]) for item in timing), 6)
     total_wall = round(sum(float(item["wallSeconds"]) for item in timing), 6)
     total_audio = round(sum(float(item["audioDurationSeconds"]) for item in timing), 6)
+    if total_audio <= 0:
+        reject("M180", 0, 1, "audio_duration")
+
+    for item in completed:
+        for media_key in ("wav", "mp3"):
+            metadata = item[media_key]
+            path = output_dir / metadata["path"]
+            if not path.is_file() or path.stat().st_size != metadata["sizeBytes"]:
+                reject("M181", path.stat().st_size if path.exists() else 0, metadata["sizeBytes"], f"{item['chunkId']}_{media_key}_final_size")
+            if sha256(path) != metadata["sha256"]:
+                reject("M182", 0, 1, f"{item['chunkId']}_{media_key}_final_sha256")
 
     merged = dict(base or {})
     merged.update({
-        "status": "complete",
-        "dryRun": False,
+        "status": "complete", "dryRun": False,
         "modelInferenceInvoked": bool(model_inference_invoked),
         "episodeId": source["episodeId"],
         "episodeScriptSha256": source["source"]["inputSha256"],
-        "selectedChunkId": None,
-        "selectedChunkIds": None,
-        "chunksPlanned": len(order),
-        "totalChunksInScript": len(order),
-        "completedChunks": completed,
-        "autoSeedTrials": trial_by_id,
-        "sourceManifest": source,
-        "sourceRunId": run_id,
-        "mergedShardCount": len(shard_dirs),
-        "shardWallSeconds": shard_wall,
+        "selectedChunkId": None, "selectedChunkIds": None,
+        "chunksPlanned": len(order), "totalChunksInScript": len(order),
+        "completedChunks": completed, "autoSeedTrials": trial_by_id,
+        "sourceManifest": source, "sourceRunId": run_id,
+        "mergedShardCount": len(shard_dirs), "shardWallSeconds": shard_wall,
         "references": base.get("references", {}) if base else {},
         "measurementSummary": {
-            "scope": "full-episode",
-            "totalInferenceCpuSeconds": total_cpu,
-            "totalInferenceWallSeconds": total_wall,
-            "totalSpeechAudioSeconds": total_audio,
+            "scope": "full-episode", "totalInferenceCpuSeconds": total_cpu,
+            "totalInferenceWallSeconds": total_wall, "totalSpeechAudioSeconds": total_audio,
             "aggregateWallRtf": round(total_wall / total_audio, 6),
             "aggregateCpuRtf": round(total_cpu / total_audio, 6),
         },
     })
     (output_dir / "manifest.json").write_text(
-        json.dumps(merged, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
-        encoding="ascii",
+        json.dumps(merged, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="ascii"
     )
     print(
-        f"SHARD_MERGE_PASS episode={source['episodeId']} "
-        f"segments={len(completed)} shards={len(shard_dirs)} "
+        f"SHARD_MERGE_PASS episode={source['episodeId']} segments={len(completed)} "
+        f"shards={len(shard_dirs)} wav={wav_count} mp3={mp3_count} "
+        f"sha256_verified={len(planned_media)} sizes_verified={len(planned_media)} "
         f"inference_wall_seconds={total_wall:.6f}"
     )
     return merged
@@ -174,8 +286,11 @@ def main() -> int:
     try:
         merge_shards(args.shards, args.full_manifest, args.output_dir, args.run_id)
         return 0
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, shutil.Error):
-        print("SHARD_MERGE_FAIL code=M900")
+    except MergeRejected as exc:
+        print(f"SHARD_MERGE_FAIL code={exc.code} actual={exc.actual} expected={exc.expected}")
+        return 2
+    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, shutil.Error, wave.Error):
+        print("SHARD_MERGE_FAIL code=M900 actual=1 expected=0")
         return 2
 
 

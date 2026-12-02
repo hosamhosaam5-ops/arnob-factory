@@ -41,7 +41,7 @@ jobs:
             out.write(f"{key}={v[key]}\n")
           print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
-      - name: Verify source workflow run and immutable commit
+      - name: Wait for source workflow run and verify immutable commit
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -50,14 +50,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" | jq --arg sha "$SOURCE_SHA" '
+          source_json=""
+          source_status=""
+          for attempt in $(seq 1 90); do
+            source_json="$(gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+            source_status="$(printf '%s' "$source_json" | jq -r '.status')"
+            if [ "$source_status" = "completed" ]; then
+              break
+            fi
+            echo "ARCHIVE_SOURCE_RUN_WAIT attempt=$attempt status=$source_status"
+            sleep 5
+          done
+          if [ "$source_status" != "completed" ]; then
+            echo "ARCHIVE_SOURCE_RUN_TIMEOUT status=$source_status" >&2
+            exit 2
+          fi
+          if ! printf '%s' "$source_json" | jq --arg sha "$SOURCE_SHA" '
             select(.status=="completed" and .conclusion=="success") |
             select(.head_sha==$sha) |
             select(.event=="push") |
             select(.path==".github/workflows/run-episode.yml") |
             select(.head_branch | startswith("run/execute/"))
-          ' >/dev/null
-          echo "ARCHIVE_SOURCE_RUN_VERIFIED run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
+          ' >/dev/null; then
+            echo "ARCHIVE_SOURCE_RUN_REJECT" >&2
+            exit 2
+          fi
+          echo "ARCHIVE_SOURCE_RUN_WAIT_PASS run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
 
       - name: Download completed episode artifact
         env:

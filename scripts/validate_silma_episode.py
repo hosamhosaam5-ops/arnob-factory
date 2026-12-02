@@ -145,6 +145,9 @@ def main() -> int:
             media_path = output_dir / relative_path
             if not media_path.is_file() or media_path.stat().st_size == 0:
                 fail(f"Missing {media_key.upper()}: {actual['chunkId']}")
+            actual_size = media_path.stat().st_size
+            if metadata.get("sizeBytes") != actual_size:
+                fail(f"{media_key.upper()} size mismatch: {actual['chunkId']} expected={metadata.get('sizeBytes')} actual={actual_size}")
             if sha256_file(media_path) != metadata.get("sha256"):
                 fail(f"{media_key.upper()} SHA-256 mismatch: {actual['chunkId']}")
 
