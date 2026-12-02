@@ -36,7 +36,11 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def request_digest(path: Path) -> str:
-    return sha256_bytes(path.read_bytes())
+    request = read_json(path)
+    identity = dict(request)
+    identity.pop("run_authorization", None)
+    payload = json.dumps(identity, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return sha256_bytes(payload)
 
 
 def validate_request(
@@ -46,7 +50,10 @@ def validate_request(
     actor: str,
     branch: str,
     expected_sha: str,
-    run_count: int,
+    pre_inference_failures: int = 0,
+    prior_inference_started: bool = False,
+    main_head_sha: str | None = None,
+    request_run_count: int = 0,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     from studio.validate_contracts import validate_document
     from studio.validate_script import validate_script_document
@@ -65,12 +72,13 @@ def validate_request(
     if not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
         reasons.append("COMMIT_SHA_INVALID")
     auth = request.get("run_authorization", {})
+    if not isinstance(auth, dict):
+        auth = {}
+    request_sha = request_digest(request_path)
     if not isinstance(auth, dict) or auth.get("authorized") is not True:
         reasons.append("RUN_AUTHORIZATION_MISSING")
     if (
         not isinstance(auth, dict)
-        or not isinstance(auth.get("prNumber"), int)
-        or auth.get("prNumber", 0) < 1
         or not isinstance(auth.get("authorizationRef"), str)
         or not auth.get("authorizationRef", "").strip()
         or auth.get("scope") != "one-time-run"
@@ -82,29 +90,46 @@ def validate_request(
         reasons.append("COST_OR_UPLOAD_POLICY_INVALID")
     if request.get("deliveryMode") != "local-only":
         reasons.append("DELIVERY_MODE_INVALID")
+    if main_head_sha is not None and (
+        not re.fullmatch(r"[0-9a-f]{40}", main_head_sha) or main_head_sha != expected_sha
+    ):
+        reasons.append("MAIN_SHA_REJECT")
+
     cap = request.get("maxRuns")
-    one_time_auth = (
-        request.get("episodeId") == "letter-b-mini-20261130"
-        and request.get("id") == "b-mini-request-01"
-        and cap == 15
-        and isinstance(auth, dict)
-        and auth.get("authorizationRef") == "explicit-owner-instruction-2026-12-01-b-mini-run-15"
-        and auth.get("oneTimeRunCap") == 15
-        and auth.get("oneTimePreviousExecuteRuns") == 3
-        and auth.get("expectedRunNumber") == 15
-        and auth.get("supersededFailedRunId") == 46733165509
-        and auth.get("prNumber") == 42
-    )
-    if cap == 9:
-        pass
-    elif not one_time_auth:
-        reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
-    elif run_count != 3:
-        reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_STALE")
-    if not isinstance(cap, int) or cap < 1:
+    if request.get("episodeId") == "letter-b-mini-20261130":
+        legacy_fields = {"expectedRunNumber", "oneTimePreviousExecuteRuns", "oneTimeRunCap", "prNumber", "supersededFailedRunId"}
+        if any(field in auth for field in legacy_fields):
+            reasons.append("RUN_AUTHORIZATION_LEGACY_FIELDS_REJECT")
+        if request.get("id") != "b-mini-request-01" or cap != 3:
+            reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
+        if auth.get("authorizationRef") != "explicit-owner-instruction-2026-12-02-b-mini-run-once":
+            reasons.append("RUN_AUTHORIZATION_REFERENCE_INVALID")
+        if auth.get("requestSha256") != request_sha:
+            reasons.append("REQUEST_SHA256_MISMATCH")
+        if not re.fullmatch(r"[0-9a-f]{40}", str(auth.get("authorizationBaseSha", ""))):
+            reasons.append("AUTHORIZATION_BASE_SHA_INVALID")
+        if auth.get("maxPreInferenceFailures") != 2:
+            reasons.append("MAX_PRE_INFERENCE_FAILURES_INVALID")
+        if not isinstance(pre_inference_failures, int) or pre_inference_failures < 0:
+            reasons.append("PRE_INFERENCE_FAILURE_COUNT_INVALID")
+        elif pre_inference_failures > auth.get("maxPreInferenceFailures", 2):
+            reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
+        if prior_inference_started:
+            reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
+    else:
+        if cap != 9:
+            reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
+        if (
+            not isinstance(request_run_count, int)
+            or isinstance(request_run_count, bool)
+            or request_run_count < 0
+        ):
+            reasons.append("REQUEST_RUN_COUNT_INVALID")
+        elif isinstance(cap, int) and request_run_count >= cap:
+            reasons.append("RUN_CAP_REACHED")
+
+    if not isinstance(cap, int) or isinstance(cap, bool) or cap < 1:
         reasons.append("RUN_CAP_INVALID")
-    elif run_count >= cap:
-        reasons.append("RUN_CAP_REACHED")
 
     if script.get("episodeId") != request.get("episodeId"):
         reasons.append("SCRIPT_EPISODE_ID_MISMATCH")
@@ -152,7 +177,10 @@ def main() -> int:
     parser.add_argument("--actor", required=True)
     parser.add_argument("--branch", required=True)
     parser.add_argument("--sha", required=True)
-    parser.add_argument("--run-count", type=int, required=True)
+    parser.add_argument("--pre-inference-failures", type=int, default=0)
+    parser.add_argument("--request-run-count", type=int, default=0)
+    parser.add_argument("--prior-inference-started", action="store_true")
+    parser.add_argument("--main-head-sha", required=True)
     parser.add_argument("--proof", type=Path)
     parser.add_argument("--mode", choices=("dry-run", "execute"), default="dry-run")
     parser.add_argument("--report", type=Path, required=True)
@@ -165,7 +193,10 @@ def main() -> int:
             actor=args.actor,
             branch=args.branch,
             expected_sha=args.sha,
-            run_count=args.run_count,
+            pre_inference_failures=args.pre_inference_failures,
+            prior_inference_started=args.prior_inference_started,
+            main_head_sha=args.main_head_sha,
+            request_run_count=args.request_run_count,
         )
         digest = request_digest(args.request)
         if args.mode == "execute":
@@ -181,8 +212,13 @@ def main() -> int:
             "mode": args.mode,
             "requestSha256": digest,
             "commitSha": args.sha,
+            "mainHeadSha": args.main_head_sha,
+            "authorizationBaseSha": request.get("run_authorization", {}).get("authorizationBaseSha"),
             "actorAllowed": args.actor in OWNER_ALLOWLIST,
-            "runCountBeforeThisRun": args.run_count,
+            "preInferenceFailuresBeforeRun": args.pre_inference_failures,
+            "requestRunCountBeforeRun": args.request_run_count,
+            "maxPreInferenceFailures": request.get("run_authorization", {}).get("maxPreInferenceFailures"),
+            "priorInferenceStarted": args.prior_inference_started,
             "runCap": request.get("maxRuns"),
             "scriptSegmentCount": len(script.get("segments", [])),
             "scriptFormat": script.get("format"),

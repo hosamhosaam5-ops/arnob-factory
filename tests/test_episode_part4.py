@@ -157,6 +157,41 @@ class PublishMetadataTests(unittest.TestCase):
 
 
 class EpisodePolicyTests(unittest.TestCase):
+    def test_request_digest_ignores_authorization_block_but_tracks_other_fields(self) -> None:
+        request_path = ROOT / "episode-requests/b-mini.json"
+        before = episode_policy.request_digest(request_path)
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        request["run_authorization"]["authorizationRef"] = "different-audit-reference"
+        request["run_authorization"]["requestSha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "request.json"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            after_auth_change = episode_policy.request_digest(changed)
+            request["topic"] = "content change"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            after_content_change = episode_policy.request_digest(changed)
+        self.assertEqual(before, after_auth_change)
+        self.assertNotEqual(before, after_content_change)
+
+    def test_episode_policy_rejects_branch_sha_not_equal_to_live_main(self) -> None:
+        request_path = ROOT / "episode-requests/b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, main_head_sha="b" * 40,
+        )
+        self.assertIn("MAIN_SHA_REJECT", reasons)
+
+    def test_b_mini_rejects_prior_inference_start(self) -> None:
+        request_path = ROOT / "episode-requests/b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, pre_inference_failures=0,
+            prior_inference_started=True,
+        )
+        self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", reasons)
+
     def test_episode_policy_cli_bootstraps_studio_package_without_pythonpath(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "policy-report.json"
@@ -169,9 +204,10 @@ class EpisodePolicyTests(unittest.TestCase):
                     "--request", str(ROOT / "episode-requests/b-mini.json"),
                     "--script", str(ROOT / "studio/writer/letter-b-mini.json"),
                     "--actor", "hosamhosaam5-ops",
-                    "--branch", "run/dry-run/b-mini",
+                    "--branch", "preflight/dry-run/b-mini",
                     "--sha", "a" * 40,
-                    "--run-count", "3",
+                    "--pre-inference-failures", "0",
+                    "--main-head-sha", "a" * 40,
                     "--mode", "dry-run",
                     "--report", str(report),
                 ],
@@ -213,7 +249,7 @@ class EpisodePolicyTests(unittest.TestCase):
             actor="hosamhosaam5-ops",
             branch="run/dry-run/short-template-9x16",
             expected_sha="a" * 40,
-            run_count=0,
+            pre_inference_failures=0,
         )
         self.assertEqual(reasons, [])
 
@@ -224,7 +260,7 @@ class EpisodePolicyTests(unittest.TestCase):
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / request["sourceScript"],
             actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-            expected_sha="a" * 40, run_count=3,
+            expected_sha="a" * 40, pre_inference_failures=0,
         )
         self.assertEqual(reasons, [])
         self.assertEqual(script["format"], "16:9")
@@ -234,23 +270,36 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(script["renderPauseSeconds"], 0.2)
         self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
 
-    def test_b_mini_one_time_run_15_accepts_exact_prior_count(self) -> None:
+    def test_b_mini_allows_two_failed_pre_inference_attempts(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
-            actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-            expected_sha="a" * 40, run_count=3,
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, pre_inference_failures=2,
         )
         self.assertEqual(reasons, [])
 
-    def test_b_mini_one_time_run_15_rejects_any_later_execute_count(self) -> None:
+    def test_b_mini_rejects_third_failed_pre_inference_attempt(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
-            actor="hosamhosaam5-ops", branch="run/execute/b-mini",
-            expected_sha="a" * 40, run_count=4,
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, pre_inference_failures=3,
         )
-        self.assertIn("RUN_CAP_ONE_TIME_AUTHORIZATION_STALE", reasons)
+        self.assertIn("PRE_INFERENCE_FAILURE_LIMIT_REACHED", reasons)
+
+    def test_b_mini_rejects_modified_request_hash(self) -> None:
+        request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
+        request["topic"] = "altered after authorization"
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "request.json"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed, ROOT / request["sourceScript"],
+                actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+                expected_sha="a" * 40, pre_inference_failures=0,
+            )
+        self.assertIn("REQUEST_SHA256_MISMATCH", reasons)
 
     def test_b_mini_rejects_a_format_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
@@ -261,7 +310,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=3,
+                expected_sha="a" * 40, pre_inference_failures=0,
             )
         self.assertIn("SCRIPT_FORMAT_MISMATCH", reasons)
 
@@ -274,7 +323,7 @@ class EpisodePolicyTests(unittest.TestCase):
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
                 actor="hosamhosaam5-ops", branch="run/dry-run/b-mini",
-                expected_sha="a" * 40, run_count=3,
+                expected_sha="a" * 40, pre_inference_failures=0,
             )
         self.assertIn("SCRIPT_DURATION_MISMATCH", reasons)
 
@@ -291,17 +340,20 @@ class EpisodePolicyTests(unittest.TestCase):
             workflow,
         )
 
-    def test_run_workflow_uses_run_number_15_and_separate_dry_run_proofs(self) -> None:
+    def test_run_workflow_uses_request_hash_history_and_no_run_number_guard(self) -> None:
         workflow_dir = ROOT / ".github" / "workflows"
         run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
         dry_workflow = (workflow_dir / "episode-dry-run.yml").read_text(encoding="utf-8")
-        self.assertIn('test "$RUN_NUMBER" = "15"', run_workflow)
+        self.assertIn("request_run_history.py", run_workflow)
+        self.assertIn("REQUEST_EXECUTION_IDENTITY request_sha256=", run_workflow)
+        self.assertIn("INFERENCE_STARTED request_sha256=$REQUEST_SHA", run_workflow)
+        self.assertIn("run-episode-${{ github.repository }}-${{ github.ref_name }}", run_workflow)
         self.assertIn('test "$RUN_ATTEMPT" = "1"', run_workflow)
-        self.assertIn('test "$COUNT" = "3"', run_workflow)
+        self.assertNotIn("RUN_NUMBER", run_workflow)
+        self.assertNotIn("run_number", run_workflow)
         self.assertIn("episode-dry-run.yml", run_workflow)
         self.assertIn("preflight/dry-run/", dry_workflow)
-        self.assertNotIn("branches: [run/**]", dry_workflow)
-
+        self.assertNotIn("--run-count", dry_workflow)
     def test_audio_video_qa_reads_the_verified_voice_track_path_from_render_report(self) -> None:
         source = (ROOT / "scripts/studio/episode_media_qa.mjs").read_text(encoding="utf-8")
         self.assertIn("renderReport.audioProcessing?.voiceTrackPath", source)
@@ -314,6 +366,14 @@ class EpisodePolicyTests(unittest.TestCase):
         finalize = workflow[workflow.index("  finalize:"):]
         self.assertIn("sudo apt-get -o Acquire::Retries=3 update", finalize)
         self.assertIn("sudo apt-get -o Acquire::Retries=3 install", finalize)
+
+    def test_b_mini_authorization_forces_full_shard_regeneration_without_resume(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        resume = workflow[workflow.index("id: resume"):workflow.index("      - name: Upload previous-shard decision evidence")]
+        self.assertIn('REQUEST_ID" = "b-mini-request-01', resume)
+        self.assertIn("OWNER_AUTHORIZED_FULL_THREE_SHARD_REGENERATION", resume)
+        self.assertIn('echo "reuse_approved=false"', resume)
+        self.assertIn("needs.preflight.outputs.reuse_approved != 'true'", workflow)
 
     def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
@@ -380,7 +440,7 @@ class EpisodePolicyTests(unittest.TestCase):
             actor="external-contributor",
             branch="run/dry-run/short-template-9x16",
             expected_sha="a" * 40,
-            run_count=0,
+            pre_inference_failures=0,
         )
         self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
 
@@ -389,7 +449,7 @@ class EpisodePolicyTests(unittest.TestCase):
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
             actor="hosamhosaam5-ops", branch="preflight/dry-run/b-mini",
-            expected_sha="a" * 40, run_count=3,
+            expected_sha="a" * 40, pre_inference_failures=0,
         )
         self.assertEqual(reasons, [])
 
@@ -402,7 +462,7 @@ class EpisodePolicyTests(unittest.TestCase):
             actor="hosamhosaam5-ops",
             branch="feature/short-template",
             expected_sha="a" * 40,
-            run_count=0,
+            pre_inference_failures=0,
         )
         self.assertIn("BRANCH_NOT_RUN_PREFIX", reasons)
 
@@ -415,7 +475,8 @@ class EpisodePolicyTests(unittest.TestCase):
             actor="hosamhosaam5-ops",
             branch="run/execute/short-template-9x16",
             expected_sha="a" * 40,
-            run_count=9,
+            pre_inference_failures=0,
+            request_run_count=9,
         )
         self.assertIn("RUN_CAP_REACHED", reasons)
 
@@ -432,7 +493,7 @@ class EpisodePolicyTests(unittest.TestCase):
                 actor="hosamhosaam5-ops",
                 branch="run/dry-run/short-template-9x16",
                 expected_sha="a" * 40,
-                run_count=0,
+                pre_inference_failures=0,
             )
         self.assertIn("OWNER_APPROVAL_MUST_REMAIN_FALSE", reasons)
 
@@ -511,7 +572,9 @@ class EpisodePolicyTests(unittest.TestCase):
                 "--actor", "hosamhosaam5-ops",
                 "--branch", branch_name,
                 "--sha", "a" * 40,
-                "--run-count", "3" if request_name == "b-mini.json" else "0",
+                "--pre-inference-failures", "0",
+                "--request-run-count", "0",
+                "--main-head-sha", "a" * 40,
                 "--output-dir", str(output_dir),
             ],
             check=False,

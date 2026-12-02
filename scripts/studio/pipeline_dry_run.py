@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import subprocess
@@ -13,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from studio.episode_policy import validate_request  # noqa: E402
+from studio.episode_policy import request_digest, validate_request  # noqa: E402
 from duration_estimator import estimate_render_duration, fit, load_samples  # noqa: E402
 
 EXPECTED_WEIGHTS = {
@@ -21,10 +20,6 @@ EXPECTED_WEIGHTS = {
     "vocos": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a",
 }
 ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
-
-
-def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def run_capture(command: list[str], label: str, cwd: Path = ROOT) -> dict[str, Any]:
@@ -48,14 +43,19 @@ def main() -> int:
     parser.add_argument("--actor", required=True)
     parser.add_argument("--branch", required=True)
     parser.add_argument("--sha", required=True)
-    parser.add_argument("--run-count", type=int, default=0)
+    parser.add_argument("--pre-inference-failures", type=int, default=0)
+    parser.add_argument("--request-run-count", type=int, default=0)
+    parser.add_argument("--prior-inference-started", action="store_true")
+    parser.add_argument("--main-head-sha", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
 
     report: dict[str, Any] = {
         "schemaVersion": 1,
-        "requestSha256": digest(args.request),
+        "requestSha256": request_digest(args.request),
         "commitSha": args.sha,
+        "mainHeadSha": args.main_head_sha,
+        "requestRunCountBeforeRun": args.request_run_count,
         "stages": [],
         "reasonCodes": [],
     }
@@ -64,7 +64,11 @@ def main() -> int:
         script_path = (ROOT / request["sourceScript"]).resolve(strict=True)
         request_obj, script, policy_reasons = validate_request(
             args.request, script_path, actor=args.actor, branch=args.branch,
-            expected_sha=args.sha, run_count=args.run_count,
+            expected_sha=args.sha,
+            pre_inference_failures=args.pre_inference_failures,
+            prior_inference_started=args.prior_inference_started,
+            main_head_sha=args.main_head_sha,
+            request_run_count=args.request_run_count,
         )
         if policy_reasons:
             report["reasonCodes"].extend(policy_reasons)
