@@ -238,7 +238,7 @@ class RequestRunHistoryTests(unittest.TestCase):
         records = [self.record(str(i)) for i in (31, 32)]
         history = {
             str(i): (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
                 f"RENDER_PIPELINE_STARTED request_sha256={REQUEST_SHA} run={i}"
             )
             for i in (31, 32)
