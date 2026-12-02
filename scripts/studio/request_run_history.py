@@ -15,7 +15,7 @@ IDENTITY_RE = re.compile(r"REQUEST_EXECUTION_IDENTITY request_sha256=([0-9a-f]{6
 INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
 RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\\s|$)")
-SHARD_MERGE_RE = re.compile(r"^SHARD_MERGE_PASS\s")
+SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
