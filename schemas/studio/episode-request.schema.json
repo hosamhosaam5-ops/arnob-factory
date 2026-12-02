@@ -134,24 +134,32 @@
           "pattern": "^[0-9a-f]{40}$"
         },
         "maxPreInferenceFailures": {
-          "const": 5
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         },
         "reuseShardArtifactsFromRun": {
           "type": "string",
           "pattern": "^[0-9]{6,}$"
         },
         "maxRenderFailures": {
-          "const": 1
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         },
         "prNumber": {
           "type": "integer",
           "minimum": 1
         },
         "maxRuns": {
-          "const": 7
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         },
         "maxNewInferenceRuns": {
-          "const": 0
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
         }
       }
     },
