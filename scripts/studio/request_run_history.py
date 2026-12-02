@@ -14,7 +14,7 @@ from typing import Any
 IDENTITY_RE = re.compile(r"REQUEST_EXECUTION_IDENTITY request_sha256=([0-9a-f]{64})")
 INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
-RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\\s|$)")
+RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
@@ -27,7 +27,7 @@ def _runtime_output_lines(logs: str) -> list[str]:
     for raw_line in logs.splitlines():
         line = ANSI_ESCAPE_RE.sub("", raw_line).strip()
         if "\t" in line:
-            line = line.rsplit("\\t", 1)[-1].strip()
+            line = line.rsplit("\t", 1)[-1].strip()
         line = TIMESTAMP_PREFIX_RE.sub("", line, count=1)
         output.append(line)
     return output
