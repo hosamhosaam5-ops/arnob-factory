@@ -61,6 +61,8 @@ def summarize_history(
     single_inference_only: bool = False,
     reuse_shard_artifacts_from_run: str | None = None,
     max_render_failures: int | None = None,
+    max_runs: int | None = None,
+    max_new_inference_runs: int | None = None,
 ) -> dict[str, Any]:
     failures = 0
     render_failures = 0
@@ -150,6 +152,14 @@ def summarize_history(
             reasons.append("RESUME_EXECUTION_ALREADY_ATTEMPTED")
 
     unique_matched = sorted(set(matched_ids))
+    unique_prior_inference = sorted(set(prior_inference_run_ids))
+    allowed_resume_ids = {reuse_shard_artifacts_from_run} if reuse_shard_artifacts_from_run else set()
+    new_inference_run_ids = sorted(set(unique_prior_inference) - allowed_resume_ids)
+    new_inference_count = len(new_inference_run_ids)
+    if max_runs is not None and len(unique_matched) >= max_runs:
+        reasons.append("REQUEST_RUN_LIMIT_REACHED")
+    if max_new_inference_runs is not None and new_inference_count > max_new_inference_runs:
+        reasons.append("NEW_INFERENCE_RUN_LIMIT_REACHED")
     return {
         "schemaVersion": 1,
         "requestId": request_id,
@@ -161,6 +171,10 @@ def summarize_history(
         "priorInferenceRunIds": sorted(set(prior_inference_run_ids)),
         "renderFailuresBeforeRun": render_failures,
         "maxRenderFailures": max_render_failures,
+        "maxRuns": max_runs,
+        "maxNewInferenceRuns": max_new_inference_runs,
+        "newInferenceRunCountBeforeRun": new_inference_count,
+        "newInferenceRunIds": new_inference_run_ids,
         "renderAttemptRunIds": sorted(set(render_attempt_run_ids)),
         "renderFailureRunIds": sorted(set(render_failure_run_ids)),
         "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
@@ -250,6 +264,8 @@ def inspect_history(
     single_inference_only: bool = False,
     reuse_shard_artifacts_from_run: str | None = None,
     max_render_failures: int | None = None,
+    max_runs: int | None = None,
+    max_new_inference_runs: int | None = None,
 ) -> dict[str, Any]:
     if authorization_base_sha:
         base = _gh_json_object(repository, f"commits/{authorization_base_sha}")
@@ -303,6 +319,8 @@ def inspect_history(
         single_inference_only=single_inference_only,
         reuse_shard_artifacts_from_run=reuse_shard_artifacts_from_run,
         max_render_failures=max_render_failures,
+        max_runs=max_runs,
+        max_new_inference_runs=max_new_inference_runs,
     )
     report["authorizationBaseSha"] = authorization_base_sha
     report["authorizationBaseDate"] = base_date
@@ -320,6 +338,8 @@ def main() -> int:
     parser.add_argument("--single-inference-only", action="store_true")
     parser.add_argument("--reuse-shard-artifacts-from-run")
     parser.add_argument("--max-render-failures", type=int)
+    parser.add_argument("--max-runs", type=int)
+    parser.add_argument("--max-new-inference-runs", type=int)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -341,6 +361,8 @@ def main() -> int:
             single_inference_only=args.single_inference_only,
             reuse_shard_artifacts_from_run=args.reuse_shard_artifacts_from_run,
             max_render_failures=args.max_render_failures,
+            max_runs=args.max_runs,
+            max_new_inference_runs=args.max_new_inference_runs,
         )
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(
@@ -363,6 +385,9 @@ def main() -> int:
             f"max_pre_inference={args.max_pre_inference_failures} "
             f"render_failures={report['renderFailuresBeforeRun']} "
             f"max_render_failures={args.max_render_failures} "
+            f"request_run_count={report['matchedRunCount']} max_runs={args.max_runs} "
+            f"new_inference_runs={report['newInferenceRunCountBeforeRun']} "
+            f"max_new_inference_runs={args.max_new_inference_runs} "
             f"concurrent={len(report['concurrentRunIds'])} "
             f"prior_inference={str(report['priorInferenceStarted']).lower()}"
         )
