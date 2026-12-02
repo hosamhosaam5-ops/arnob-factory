@@ -991,13 +991,13 @@ class RequestRunHistoryTests(unittest.TestCase):
         ]
         logs = {
             "46860759664": (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
-                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
-                "Merge shards and render episode\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
             ),
             "46870000000": (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
-                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\n"
             ),
         }
         result = request_run_history.summarize_history(
@@ -1020,14 +1020,14 @@ class RequestRunHistoryTests(unittest.TestCase):
         ]
         logs = {
             "46860759664": (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
-                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
-                "Merge shards and render episode\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
             ),
             "46870000001": (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
-                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
-                f"RENDER_PIPELINE_COMPLETED request_sha256={request_sha}\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\n"
+                f"RENDER_PIPELINE_COMPLETED request_sha256={request_sha}\n"
             ),
         }
         result = request_run_history.summarize_history(
