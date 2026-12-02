@@ -134,7 +134,7 @@
           "pattern": "^[0-9a-f]{40}$"
         },
         "maxPreInferenceFailures": {
-          "const": 2
+          "const": 5
         },
         "reuseShardArtifactsFromRun": {
           "type": "string",
@@ -146,6 +146,12 @@
         "prNumber": {
           "type": "integer",
           "minimum": 1
+        },
+        "maxRuns": {
+          "const": 7
+        },
+        "maxNewInferenceRuns": {
+          "const": 0
         }
       }
     },
@@ -290,7 +296,11 @@
             "required": [
               "requestSha256",
               "authorizationBaseSha",
-              "maxPreInferenceFailures"
+              "maxPreInferenceFailures",
+              "maxRuns",
+              "maxNewInferenceRuns",
+              "maxRenderFailures",
+              "reuseShardArtifactsFromRun"
             ],
             "properties": {
               "requestSha256": {
@@ -302,7 +312,16 @@
                 "pattern": "^[0-9a-f]{40}$"
               },
               "maxPreInferenceFailures": {
-                "const": 2
+                "const": 5
+              },
+              "maxRuns": {
+                "const": 7
+              },
+              "maxNewInferenceRuns": {
+                "const": 0
+              },
+              "maxRenderFailures": {
+                "const": 1
               }
             },
             "not": {
