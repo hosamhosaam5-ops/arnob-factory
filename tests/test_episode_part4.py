@@ -204,7 +204,7 @@ class EpisodePolicyTests(unittest.TestCase):
                     "--request", str(ROOT / "episode-requests/b-mini.json"),
                     "--script", str(ROOT / "studio/writer/letter-b-mini.json"),
                     "--actor", "hosamhosaam5-ops",
-                    "--branch", "run/dry-run/b-mini",
+                    "--branch", "preflight/dry-run/b-mini",
                     "--sha", "a" * 40,
                     "--pre-inference-failures", "0",
                     "--main-head-sha", "a" * 40,

@@ -42,11 +42,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$ACTOR" = "hosamhosaam5-ops"
-          case "$BRANCH" in run/execute/*|run/dry-run/*) ;; *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
+          case "$BRANCH" in run/execute/*) ;; *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
           BRANCH_ID="$(basename "$BRANCH")"
           case "$BRANCH_ID" in
-            b-mini|b-mini-request-01) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
-            short-template-9x16|short-template-9x16-request-01) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
+            b-mini-request-01) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
+            short-template-9x16-request-01) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
             *) echo "REQUEST_REJECT=UNKNOWN_ID" >&2; exit 2 ;;
           esac
           test -s "$REQUEST"
@@ -63,22 +63,14 @@ jobs:
           )"
           AUTH_BASE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("authorizationBaseSha",""))' "$REQUEST")"
           MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxPreInferenceFailures",0))' "$REQUEST")"
-          if [[ "$BRANCH" == run/execute/* ]]; then
-            echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
-          else
-            echo "REQUEST_DRY_RUN_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
-          fi
+          echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           if [ -z "$AUTH_BASE_SHA" ]; then AUTH_BASE_SHA="$MAIN_SHA"; fi
           if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
-          if [[ "$BRANCH" == run/execute/* ]]; then
-            python scripts/studio/request_run_history.py \
-              --repository "$REPOSITORY" --request-sha "$HASH" --request-id "$REQUEST_ID" \
-              --current-run-id "$RUN_ID" --authorization-base-sha "$AUTH_BASE_SHA" \
-              --max-pre-inference-failures "$MAX_PRE_FAILURES" --report "$RUNNER_TEMP/request-history.json"
-          else
-            printf '%s\n' '{"preInferenceFailuresBeforeRun":0,"priorInferenceStarted":false,"concurrentRunIds":[],"reasonCodes":[],"passed":true}' > "$RUNNER_TEMP/request-history.json"
-          fi
+          python scripts/studio/request_run_history.py \
+            --repository "$REPOSITORY" --request-sha "$HASH" --request-id "$REQUEST_ID" \
+            --current-run-id "$RUN_ID" --authorization-base-sha "$AUTH_BASE_SHA" \
+            --max-pre-inference-failures "$MAX_PRE_FAILURES" --report "$RUNNER_TEMP/request-history.json"
           PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
           PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
           python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" "$HASH" "$MAIN_SHA" <<'PY'
@@ -98,7 +90,7 @@ jobs:
           Path(sys.argv[3]).write_text(json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           PY
           {
-            echo "mode=$([[ "$BRANCH" == run/execute/* ]] && echo execute || echo dry-run)"
+            echo "mode=execute"
             echo "request_path=$REQUEST"
             echo "script_path=$SCRIPT"
             echo "episode_id=$EPISODE"
@@ -141,7 +133,6 @@ jobs:
           CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST_PATH")"
           if [ "$REQUEST_KEY" = "b-mini" ]; then test "$CAP" = "3" || { echo "RUN_CAP_REJECT expected=3 actual=$CAP" >&2; exit 2; }
           else test "$CAP" = "9" || { echo "RUN_CAP_REJECT expected=9 actual=$CAP" >&2; exit 2; }; fi
-          if [[ "$BRANCH" == run/execute/* ]]; then
             test "$REQUEST_KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
             test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
             test "$PRIOR_INFERENCE" = "false" || { echo "PRIOR_INFERENCE_ALREADY_STARTED" >&2; exit 2; }
@@ -171,7 +162,7 @@ jobs:
               echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
             done
             echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
-          fi
+
           HASH="$(python - "$REQUEST_PATH" <<'PY'
           import sys
           from pathlib import Path
@@ -182,7 +173,7 @@ jobs:
           )"
           test "$HASH" = "$REQUEST_SHA" || { echo "REQUEST_SHA256_MISMATCH" >&2; exit 2; }
           {
-            echo "mode=$([[ "$BRANCH" == run/execute/* ]] && echo execute || echo dry-run)"
+            echo "mode=execute"
             echo "request_path=$REQUEST_PATH"
             echo "script_path=$SCRIPT_PATH"
             echo "episode_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST_PATH")"

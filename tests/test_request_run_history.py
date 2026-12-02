@@ -53,6 +53,16 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertIn("CONCURRENT_REQUEST_RUN",result["reasonCodes"])
         self.assertEqual(result["preInferenceFailuresBeforeRun"],1)
 
+    def test_same_request_branch_without_identity_marker_fails_closed(self):
+        from scripts.studio.request_run_history import HistoryError
+        with self.assertRaisesRegex(HistoryError, "REQUEST_IDENTITY_MISSING"):
+            summarize_history(
+                [self.record("15")],
+                {"15": "checkout failed before request identity was logged"},
+                request_sha256=REQUEST_SHA, request_id=REQUEST_ID,
+                current_run_id="16", max_pre_inference_failures=2,
+            )
+
     def test_history_guard_does_not_use_run_number(self):
         from scripts.studio import request_run_history
         self.assertNotIn("run_number",inspect.getsource(request_run_history))

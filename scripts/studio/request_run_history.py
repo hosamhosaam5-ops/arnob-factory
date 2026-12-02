@@ -47,7 +47,10 @@ def summarize_history(runs: list[dict[str, Any]], logs_by_run: dict[str, str], *
             failures += 1
             matched_ids.append(run_id)
             continue
-        if request_sha256 not in IDENTITY_RE.findall(logs):
+        identities = IDENTITY_RE.findall(logs)
+        if request_sha256 not in identities:
+            if branch_matches_request_id(branch, request_id) and not identities:
+                raise HistoryError("REQUEST_IDENTITY_MISSING")
             continue
         matched_ids.append(run_id)
         if request_sha256 in INFERENCE_RE.findall(logs):
