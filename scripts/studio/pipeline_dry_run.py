@@ -44,6 +44,7 @@ def main() -> int:
     parser.add_argument("--branch", required=True)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--pre-inference-failures", type=int, default=0)
+    parser.add_argument("--request-run-count", type=int, default=0)
     parser.add_argument("--prior-inference-started", action="store_true")
     parser.add_argument("--main-head-sha", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -54,6 +55,7 @@ def main() -> int:
         "requestSha256": request_digest(args.request),
         "commitSha": args.sha,
         "mainHeadSha": args.main_head_sha,
+        "requestRunCountBeforeRun": args.request_run_count,
         "stages": [],
         "reasonCodes": [],
     }
@@ -66,6 +68,7 @@ def main() -> int:
             pre_inference_failures=args.pre_inference_failures,
             prior_inference_started=args.prior_inference_started,
             main_head_sha=args.main_head_sha,
+            request_run_count=args.request_run_count,
         )
         if policy_reasons:
             report["reasonCodes"].extend(policy_reasons)

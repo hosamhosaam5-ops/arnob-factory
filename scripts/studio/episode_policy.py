@@ -53,6 +53,7 @@ def validate_request(
     pre_inference_failures: int = 0,
     prior_inference_started: bool = False,
     main_head_sha: str | None = None,
+    request_run_count: int = 0,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     from studio.validate_contracts import validate_document
     from studio.validate_script import validate_script_document
@@ -115,8 +116,18 @@ def validate_request(
             reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
         if prior_inference_started:
             reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
-    elif cap != 9:
-        reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
+    else:
+        if cap != 9:
+            reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
+        if (
+            not isinstance(request_run_count, int)
+            or isinstance(request_run_count, bool)
+            or request_run_count < 0
+        ):
+            reasons.append("REQUEST_RUN_COUNT_INVALID")
+        elif isinstance(cap, int) and request_run_count >= cap:
+            reasons.append("RUN_CAP_REACHED")
+
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 1:
         reasons.append("RUN_CAP_INVALID")
 
@@ -167,6 +178,7 @@ def main() -> int:
     parser.add_argument("--branch", required=True)
     parser.add_argument("--sha", required=True)
     parser.add_argument("--pre-inference-failures", type=int, default=0)
+    parser.add_argument("--request-run-count", type=int, default=0)
     parser.add_argument("--prior-inference-started", action="store_true")
     parser.add_argument("--main-head-sha", required=True)
     parser.add_argument("--proof", type=Path)
@@ -184,6 +196,7 @@ def main() -> int:
             pre_inference_failures=args.pre_inference_failures,
             prior_inference_started=args.prior_inference_started,
             main_head_sha=args.main_head_sha,
+            request_run_count=args.request_run_count,
         )
         digest = request_digest(args.request)
         if args.mode == "execute":
@@ -203,6 +216,7 @@ def main() -> int:
             "authorizationBaseSha": request.get("run_authorization", {}).get("authorizationBaseSha"),
             "actorAllowed": args.actor in OWNER_ALLOWLIST,
             "preInferenceFailuresBeforeRun": args.pre_inference_failures,
+            "requestRunCountBeforeRun": args.request_run_count,
             "maxPreInferenceFailures": request.get("run_authorization", {}).get("maxPreInferenceFailures"),
             "priorInferenceStarted": args.prior_inference_started,
             "runCap": request.get("maxRuns"),

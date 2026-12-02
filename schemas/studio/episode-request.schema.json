@@ -111,10 +111,7 @@
       "required": [
         "authorized",
         "scope",
-        "authorizationRef",
-        "requestSha256",
-        "authorizationBaseSha",
-        "maxPreInferenceFailures"
+        "authorizationRef"
       ],
       "properties": {
         "authorized": {
@@ -138,6 +135,10 @@
         },
         "maxPreInferenceFailures": {
           "const": 2
+        },
+        "prNumber": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -296,6 +297,11 @@
               "maxPreInferenceFailures": {
                 "const": 2
               }
+            },
+            "not": {
+              "required": [
+                "prNumber"
+              ]
             }
           },
           "resumeCheckpoint": {
@@ -305,6 +311,15 @@
               "artifactIds",
               "chunksCsv",
               "metricsJson"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "run_authorization": {
+            "required": [
+              "prNumber"
             ]
           }
         }
