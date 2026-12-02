@@ -18,7 +18,7 @@ jobs:
   preflight:
     if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15 # Bound the static validation job; QA gates remain unchanged
     steps:
       - name: Checkout feature head with two commits of history
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install --no-install-recommends -y ffmpeg librsvg2-bin fonts-noto-core
-          python3 -m pip install --disable-pip-version-check --no-input "ruff==0.14.10" Pillow -r scripts/requirements-studio.txt
+          python3 -m pip install --disable-pip-version-check --no-input --retries 5 "ruff==0.14.10" Pillow -r scripts/requirements-studio.txt
           set +e
           ruff check --output-format=json . > "$RUNNER_TEMP/ruff-report.json"
           ruff_status=$?
