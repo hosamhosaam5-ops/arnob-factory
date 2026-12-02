@@ -206,7 +206,8 @@ class EpisodePolicyTests(unittest.TestCase):
                     "--actor", "hosamhosaam5-ops",
                     "--branch", "run/dry-run/b-mini",
                     "--sha", "a" * 40,
-                    "--pre-inference-failures", "3",
+                    "--pre-inference-failures", "0",
+                    "--main-head-sha", "a" * 40,
                     "--mode", "dry-run",
                     "--report", str(report),
                 ],
@@ -339,17 +340,20 @@ class EpisodePolicyTests(unittest.TestCase):
             workflow,
         )
 
-    def test_run_workflow_uses_run_number_15_and_separate_dry_run_proofs(self) -> None:
+    def test_run_workflow_uses_request_hash_history_and_no_run_number_guard(self) -> None:
         workflow_dir = ROOT / ".github" / "workflows"
         run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
         dry_workflow = (workflow_dir / "episode-dry-run.yml").read_text(encoding="utf-8")
-        self.assertIn('test "$RUN_NUMBER" = "15"', run_workflow)
+        self.assertIn("request_run_history.py", run_workflow)
+        self.assertIn("REQUEST_EXECUTION_IDENTITY request_sha256=", run_workflow)
+        self.assertIn("INFERENCE_STARTED request_sha256=$REQUEST_SHA", run_workflow)
+        self.assertIn("run-episode-${{ github.repository }}-${{ github.ref_name }}", run_workflow)
         self.assertIn('test "$RUN_ATTEMPT" = "1"', run_workflow)
-        self.assertIn('test "$COUNT" = "3"', run_workflow)
+        self.assertNotIn("RUN_NUMBER", run_workflow)
+        self.assertNotIn("run_number", run_workflow)
         self.assertIn("episode-dry-run.yml", run_workflow)
         self.assertIn("preflight/dry-run/", dry_workflow)
-        self.assertNotIn("branches: [run/**]", dry_workflow)
-
+        self.assertNotIn("--run-count", dry_workflow)
     def test_audio_video_qa_reads_the_verified_voice_track_path_from_render_report(self) -> None:
         source = (ROOT / "scripts/studio/episode_media_qa.mjs").read_text(encoding="utf-8")
         self.assertIn("renderReport.audioProcessing?.voiceTrackPath", source)

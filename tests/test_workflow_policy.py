@@ -153,16 +153,6 @@ class WorkflowPolicyTests(unittest.TestCase):
         root = self.make_root(workflow, "run-episode.yml")
         self.assertIn("write_permission_forbidden:.github/workflows/run-episode.yml", validate(root))
 
-    def test_run_episode_uses_request_id_concurrency_and_never_run_number(self):
-        root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/run-episode.yml").read_text(encoding="utf-8")
-        self.assertIn("run-episode-${{ github.repository }}-${{ github.ref_name }}", workflow)
-        self.assertIn("REQUEST_EXECUTION_IDENTITY request_sha256=", workflow)
-        self.assertIn("INFERENCE_STARTED request_sha256=$REQUEST_SHA", workflow)
-        self.assertNotIn("github.run_number", workflow)
-        self.assertNotIn("run_number", workflow)
-        self.assertNotIn("RUN_NUMBER", workflow)
-
     def test_archive_episode_write_exception_is_scoped_to_archive_branches(self):
         workflow = (
             "name: archive\n"
