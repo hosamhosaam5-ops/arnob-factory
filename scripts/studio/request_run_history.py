@@ -14,6 +14,7 @@ from typing import Any
 IDENTITY_RE = re.compile(r"REQUEST_EXECUTION_IDENTITY request_sha256=([0-9a-f]{64})")
 INFERENCE_RE = re.compile(r"INFERENCE_STARTED request_sha256=([0-9a-f]{64})")
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
+RENDER_STARTED_RE = re.compile(r"RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
 
 
@@ -34,9 +35,14 @@ def summarize_history(
     current_run_id: str,
     max_pre_inference_failures: int | None = None,
     single_inference_only: bool = False,
+    reuse_shard_artifacts_from_run: str | None = None,
+    max_render_failures: int | None = None,
 ) -> dict[str, Any]:
     failures = 0
+    render_failures = 0
     prior_inference_started = False
+    prior_inference_run_ids: list[str] = []
+    render_failure_run_ids: list[str] = []
     concurrent_ids: list[str] = []
     matched_ids: list[str] = []
 
@@ -71,6 +77,16 @@ def summarize_history(
         matched_ids.append(run_id)
         if request_sha256 in INFERENCE_RE.findall(logs):
             prior_inference_started = True
+            prior_inference_run_ids.append(run_id)
+            render_step_seen = (
+                request_sha256 in RENDER_STARTED_RE.findall(logs)
+                or "Merge shards and render episode" in logs
+            )
+            if status == "completed" and str(run.get("conclusion", "")).lower() == "failure" and render_step_seen:
+                render_failures += 1
+                render_failure_run_ids.append(run_id)
+            elif status != "completed":
+                concurrent_ids.append(run_id)
         elif status != "completed":
             concurrent_ids.append(run_id)
         elif str(run.get("conclusion", "")).lower() != "success":
@@ -82,12 +98,20 @@ def summarize_history(
     if concurrent_ids:
         reasons.append("CONCURRENT_REQUEST_RUN")
     if single_inference_only and prior_inference_started:
-        reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
+        allowed_ids = {reuse_shard_artifacts_from_run} if reuse_shard_artifacts_from_run else set()
+        if not allowed_ids or set(prior_inference_run_ids) != allowed_ids:
+            reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
+        if reuse_shard_artifacts_from_run and reuse_shard_artifacts_from_run not in render_failure_run_ids:
+            reasons.append("AUTHORIZED_RESUME_SOURCE_NOT_RENDER_FAILURE")
     if (
         max_pre_inference_failures is not None
         and failures > max_pre_inference_failures
     ):
         reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
+    if max_render_failures is not None and render_failures > max_render_failures:
+        reasons.append("RENDER_FAILURE_LIMIT_REACHED")
+    if reuse_shard_artifacts_from_run and reuse_shard_artifacts_from_run not in prior_inference_run_ids:
+        reasons.append("AUTHORIZED_RESUME_SOURCE_NOT_FOUND")
 
     unique_matched = sorted(set(matched_ids))
     return {
@@ -98,6 +122,11 @@ def summarize_history(
         "preInferenceFailuresBeforeRun": failures,
         "maxPreInferenceFailures": max_pre_inference_failures,
         "priorInferenceStarted": prior_inference_started,
+        "priorInferenceRunIds": sorted(set(prior_inference_run_ids)),
+        "renderFailuresBeforeRun": render_failures,
+        "maxRenderFailures": max_render_failures,
+        "renderFailureRunIds": sorted(set(render_failure_run_ids)),
+        "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
         "concurrentRunIds": sorted(set(concurrent_ids)),
         "matchedRunIds": unique_matched,
         "matchedRunCount": len(unique_matched),
@@ -182,6 +211,8 @@ def inspect_history(
     authorization_base_sha: str | None = None,
     max_pre_inference_failures: int | None = None,
     single_inference_only: bool = False,
+    reuse_shard_artifacts_from_run: str | None = None,
+    max_render_failures: int | None = None,
 ) -> dict[str, Any]:
     if authorization_base_sha:
         base = _gh_json_object(repository, f"commits/{authorization_base_sha}")
@@ -233,6 +264,8 @@ def inspect_history(
         current_run_id=current_run_id,
         max_pre_inference_failures=max_pre_inference_failures,
         single_inference_only=single_inference_only,
+        reuse_shard_artifacts_from_run=reuse_shard_artifacts_from_run,
+        max_render_failures=max_render_failures,
     )
     report["authorizationBaseSha"] = authorization_base_sha
     report["authorizationBaseDate"] = base_date
@@ -248,6 +281,8 @@ def main() -> int:
     parser.add_argument("--authorization-base-sha")
     parser.add_argument("--max-pre-inference-failures", type=int)
     parser.add_argument("--single-inference-only", action="store_true")
+    parser.add_argument("--reuse-shard-artifacts-from-run")
+    parser.add_argument("--max-render-failures", type=int)
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -267,6 +302,8 @@ def main() -> int:
             authorization_base_sha=args.authorization_base_sha,
             max_pre_inference_failures=args.max_pre_inference_failures,
             single_inference_only=args.single_inference_only,
+            reuse_shard_artifacts_from_run=args.reuse_shard_artifacts_from_run,
+            max_render_failures=args.max_render_failures,
         )
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(
@@ -287,6 +324,8 @@ def main() -> int:
             f"failed_pre_inference={report['preInferenceFailuresBeforeRun']} "
             f"request_runs={report['matchedRunCount']} "
             f"max_pre_inference={args.max_pre_inference_failures} "
+            f"render_failures={report['renderFailuresBeforeRun']} "
+            f"max_render_failures={args.max_render_failures} "
             f"concurrent={len(report['concurrentRunIds'])} "
             f"prior_inference={str(report['priorInferenceStarted']).lower()}"
         )

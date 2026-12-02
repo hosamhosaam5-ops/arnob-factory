@@ -110,6 +110,10 @@ def validate_request(
             reasons.append("AUTHORIZATION_BASE_SHA_INVALID")
         if auth.get("maxPreInferenceFailures") != 2:
             reasons.append("MAX_PRE_INFERENCE_FAILURES_INVALID")
+        if not re.fullmatch(r"[0-9]{6,}", str(auth.get("reuseShardArtifactsFromRun", ""))):
+            reasons.append("REUSE_SHARD_ARTIFACT_RUN_INVALID")
+        if auth.get("maxRenderFailures") != 1:
+            reasons.append("MAX_RENDER_FAILURES_INVALID")
         if not isinstance(pre_inference_failures, int) or pre_inference_failures < 0:
             reasons.append("PRE_INFERENCE_FAILURE_COUNT_INVALID")
         elif pre_inference_failures > auth.get("maxPreInferenceFailures", 2):
@@ -218,6 +222,8 @@ def main() -> int:
             "preInferenceFailuresBeforeRun": args.pre_inference_failures,
             "requestRunCountBeforeRun": args.request_run_count,
             "maxPreInferenceFailures": request.get("run_authorization", {}).get("maxPreInferenceFailures"),
+            "reuseShardArtifactsFromRun": request.get("run_authorization", {}).get("reuseShardArtifactsFromRun"),
+            "maxRenderFailures": request.get("run_authorization", {}).get("maxRenderFailures"),
             "priorInferenceStarted": args.prior_inference_started,
             "runCap": request.get("maxRuns"),
             "scriptSegmentCount": len(script.get("segments", [])),

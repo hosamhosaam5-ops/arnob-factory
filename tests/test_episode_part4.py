@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import launch_gate  # noqa: E402
-from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package  # noqa: E402
+from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package, request_run_history  # noqa: E402
 
 
 def write_wav(path: Path) -> tuple[str, str]:
@@ -813,6 +813,10 @@ class ShardMergeTests(unittest.TestCase):
             for shard_index, shard_dir in enumerate(shards):
                 manifest_path = shard_dir / "manifest.json"
                 manifest = json.loads(manifest_path.read_text(encoding="ascii"))
+                unselected = manifest["completedChunks"][3:]
+                for unused in unselected:
+                    for media_key in ("wav", "mp3"):
+                        (shard_dir / unused[media_key]["path"]).unlink()
                 selected = manifest["completedChunks"][:3]
                 for offset, chunk in enumerate(selected, start=1):
                     chunk["chunkId"] = f"chunk-{shard_index * 3 + offset:02d}"
@@ -873,14 +877,14 @@ class ShardMergeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root, mismatch_weights=True)
-            with self.assertRaisesRegex(ValueError, "SHARD_FINGERPRINTS_DIVERGE"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M106"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_duplicate_chunk_ids(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root, duplicate_second=True)
-            with self.assertRaisesRegex(ValueError, "DUPLICATE_CHUNK_ACROSS_SHARDS"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M109"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_wrong_full_episode_size(self) -> None:
@@ -890,8 +894,80 @@ class ShardMergeTests(unittest.TestCase):
             data = json.loads(full.read_text(encoding="ascii"))
             data["chunks"] = data["chunks"][:-1]
             full.write_text(json.dumps(data), encoding="ascii")
-            with self.assertRaisesRegex(ValueError, "FULL_SCRIPT_CHUNK_COUNT_MISMATCH"):
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M101 actual=23 expected=24"):
                 merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+
+class RequestRunHistoryTests(unittest.TestCase):
+    def test_authorized_failed_inference_source_is_allowed_for_resume(self) -> None:
+        request_sha = "a" * 64
+        source_id = "46860759664"
+        runs = [{
+            "id": source_id, "head_branch": "run/execute/b-mini-request-01",
+            "status": "completed", "conclusion": "failure",
+        }]
+        logs = {
+            source_id: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha} request_id=b-mini-request-01\n"
+                f"INFERENCE_STARTED request_sha256={request_sha} shard=shard-01\n"
+                "Merge shards and render episode\nProcess completed with exit code 1\n"
+            )
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run=source_id,
+            max_render_failures=1,
+        )
+        self.assertTrue(result["passed"], result["reasonCodes"])
+        self.assertEqual(result["priorInferenceRunIds"], [source_id])
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+
+    def test_other_prior_inference_run_is_rejected(self) -> None:
+        request_sha = "b" * 64
+        runs = [{
+            "id": "46860000000", "head_branch": "run/execute/b-mini-request-01",
+            "status": "completed", "conclusion": "failure",
+        }]
+        logs = {
+            "46860000000": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
+            )
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", result["reasonCodes"])
+        self.assertFalse(result["passed"])
+
+    def test_second_render_failure_exceeds_authorized_budget(self) -> None:
+        request_sha = "c" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000000", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+        ]
+        logs = {
+            run["id"]: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "Merge shards and render episode\n"
+            ) for run in runs
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
 
 
 if __name__ == "__main__":

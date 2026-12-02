@@ -136,6 +136,13 @@
         "maxPreInferenceFailures": {
           "const": 2
         },
+        "reuseShardArtifactsFromRun": {
+          "type": "string",
+          "pattern": "^[0-9]{6,}$"
+        },
+        "maxRenderFailures": {
+          "const": 1
+        },
         "prNumber": {
           "type": "integer",
           "minimum": 1
