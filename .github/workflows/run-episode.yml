@@ -248,6 +248,7 @@ jobs:
             echo "main_sha=$MAIN_SHA"
             echo "pre_inference_failures=$PRE_FAILURES"
             echo "request_run_count=$REQUEST_RUN_COUNT"
+            echo "new_inference_runs=$NEW_INFERENCE_RUNS"
             echo "prior_inference_started=$PRIOR_INFERENCE"
             echo "prior_inference_run_ids=$PRIOR_INFERENCE_RUN_IDS"
             echo "render_failures=$RENDER_FAILURES"
