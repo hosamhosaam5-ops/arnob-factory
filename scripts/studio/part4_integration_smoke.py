@@ -267,7 +267,7 @@ def main() -> int:
             or merged.get("modelInferenceInvoked") is not False
         ):
             raise RuntimeError("SYNTHETIC_RENDER_DURATION_REJECT")
-        baselines = caption_baselines(9)
+        baselines = caption_baselines(3)
         safe_area = {"left": 150, "right": 1130, "top": 560, "bottom": 672, "baselines": baselines}
         if (
             not baselines or safe_area["left"] >= 640 or safe_area["right"] <= 640

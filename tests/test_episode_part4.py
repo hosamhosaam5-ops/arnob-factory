@@ -452,6 +452,14 @@ class EpisodePolicyTests(unittest.TestCase):
         )
         self.assertIn("ACTOR_NOT_ALLOWLISTED", reasons)
 
+    def test_preflight_validates_exact_authorized_run_shard_artifacts(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "unified-episode-validation.yml").read_text(encoding="utf-8")
+        self.assertIn("reuseShardArtifactsFromRun", workflow)
+        self.assertIn("scripts/studio/download_shard_artifact.py", workflow)
+        self.assertIn("scripts/validate_silma_episode.py", workflow)
+        self.assertIn("RESUME_SOURCE_ARTIFACTS_PASS", workflow)
+        self.assertNotIn("REFERENCE_VERIFICATION_MODE_MISMATCH", workflow)
+
     def test_preflight_dry_run_namespace_accepts_exact_owner_request(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         _, _, reasons = episode_policy.validate_request(
