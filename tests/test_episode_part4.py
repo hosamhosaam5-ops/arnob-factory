@@ -581,6 +581,11 @@ class EpisodePolicyTests(unittest.TestCase):
                 "passed": True,
                 "requestSha256": "a" * 64,
                 "commitSha": "b" * 40,
+                "inferenceStarted": False,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
             }), encoding="ascii")
             self.assertIn(
                 "DRY_RUN_COMMIT_SHA_MISMATCH",
