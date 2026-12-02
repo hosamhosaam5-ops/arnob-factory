@@ -54,6 +54,7 @@ def validate_request(
     prior_inference_started: bool = False,
     main_head_sha: str | None = None,
     request_run_count: int = 0,
+    new_inference_runs: int = 0,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     from studio.validate_contracts import validate_document
     from studio.validate_script import validate_script_document
@@ -108,17 +109,40 @@ def validate_request(
             reasons.append("REQUEST_SHA256_MISMATCH")
         if not re.fullmatch(r"[0-9a-f]{40}", str(auth.get("authorizationBaseSha", ""))):
             reasons.append("AUTHORIZATION_BASE_SHA_INVALID")
-        if auth.get("maxPreInferenceFailures") != 2:
+        if auth.get("maxPreInferenceFailures") != 5:
             reasons.append("MAX_PRE_INFERENCE_FAILURES_INVALID")
+        if auth.get("maxRuns") != 7:
+            reasons.append("MAX_RUNS_INVALID")
+        if auth.get("maxNewInferenceRuns") != 0:
+            reasons.append("MAX_NEW_INFERENCE_RUNS_INVALID")
         if not re.fullmatch(r"[0-9]{6,}", str(auth.get("reuseShardArtifactsFromRun", ""))):
             reasons.append("REUSE_SHARD_ARTIFACT_RUN_INVALID")
         if auth.get("maxRenderFailures") != 1:
             reasons.append("MAX_RENDER_FAILURES_INVALID")
-        if not isinstance(pre_inference_failures, int) or pre_inference_failures < 0:
+        if not isinstance(pre_inference_failures, int) or isinstance(pre_inference_failures, bool) or pre_inference_failures < 0:
             reasons.append("PRE_INFERENCE_FAILURE_COUNT_INVALID")
-        elif pre_inference_failures > auth.get("maxPreInferenceFailures", 2):
+        elif pre_inference_failures > auth.get("maxPreInferenceFailures", 5):
             reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
-        if prior_inference_started:
+        if (
+            not isinstance(request_run_count, int)
+            or isinstance(request_run_count, bool)
+            or request_run_count < 0
+        ):
+            reasons.append("REQUEST_RUN_COUNT_INVALID")
+        elif request_run_count >= auth.get("maxRuns", 7):
+            reasons.append("REQUEST_RUN_LIMIT_REACHED")
+        if (
+            not isinstance(new_inference_runs, int)
+            or isinstance(new_inference_runs, bool)
+            or new_inference_runs < 0
+        ):
+            reasons.append("NEW_INFERENCE_RUN_COUNT_INVALID")
+        elif new_inference_runs > auth.get("maxNewInferenceRuns", 0):
+            reasons.append("NEW_INFERENCE_RUN_LIMIT_REACHED")
+        if prior_inference_started and (
+            new_inference_runs != 0
+            or not auth.get("reuseShardArtifactsFromRun")
+        ):
             reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
     else:
         if cap != 9:
@@ -171,6 +195,16 @@ def validate_dry_run_proof(
         reasons.append("DRY_RUN_REQUEST_HASH_MISMATCH")
     if proof.get("commitSha") != commit_sha:
         reasons.append("DRY_RUN_COMMIT_SHA_MISMATCH")
+    if proof.get("inferenceStarted") is not False:
+        reasons.append("DRY_RUN_INFERENCE_STARTED")
+    if proof.get("modelInferenceInvoked") is not False:
+        reasons.append("DRY_RUN_MODEL_INFERENCE_INVOKED")
+    if proof.get("rendererInvoked") is not False:
+        reasons.append("DRY_RUN_RENDERER_INVOKED")
+    if proof.get("spendUsd") != 0:
+        reasons.append("DRY_RUN_SPEND_NOT_ZERO")
+    if proof.get("externalUpload") is not False:
+        reasons.append("DRY_RUN_EXTERNAL_UPLOAD_ENABLED")
     return reasons
 
 
@@ -183,6 +217,7 @@ def main() -> int:
     parser.add_argument("--sha", required=True)
     parser.add_argument("--pre-inference-failures", type=int, default=0)
     parser.add_argument("--request-run-count", type=int, default=0)
+    parser.add_argument("--new-inference-runs", type=int, default=0)
     parser.add_argument("--prior-inference-started", action="store_true")
     parser.add_argument("--main-head-sha", required=True)
     parser.add_argument("--proof", type=Path)
@@ -201,6 +236,7 @@ def main() -> int:
             prior_inference_started=args.prior_inference_started,
             main_head_sha=args.main_head_sha,
             request_run_count=args.request_run_count,
+            new_inference_runs=args.new_inference_runs,
         )
         digest = request_digest(args.request)
         if args.mode == "execute":
@@ -222,6 +258,9 @@ def main() -> int:
             "preInferenceFailuresBeforeRun": args.pre_inference_failures,
             "requestRunCountBeforeRun": args.request_run_count,
             "maxPreInferenceFailures": request.get("run_authorization", {}).get("maxPreInferenceFailures"),
+            "maxRuns": request.get("run_authorization", {}).get("maxRuns", request.get("maxRuns")),
+            "maxNewInferenceRuns": request.get("run_authorization", {}).get("maxNewInferenceRuns"),
+            "newInferenceRunsBeforeRun": args.new_inference_runs,
             "reuseShardArtifactsFromRun": request.get("run_authorization", {}).get("reuseShardArtifactsFromRun"),
             "maxRenderFailures": request.get("run_authorization", {}).get("maxRenderFailures"),
             "priorInferenceStarted": args.prior_inference_started,

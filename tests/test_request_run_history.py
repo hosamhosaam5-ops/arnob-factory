@@ -181,6 +181,82 @@ class RequestRunHistoryTests(unittest.TestCase):
                 max_pre_inference_failures=2,
             )
 
+    def test_authorized_resume_source_counts_as_zero_new_inference_runs(self):
+        source_logs = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "SHARD_MERGE_PASS episode=letter-b-mini-20261130 segments=24"
+        )
+        result = summarize_history(
+            [self.record("46860759664")],
+            {"46860759664": source_logs},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="70000000000",
+            max_pre_inference_failures=5,
+            single_inference_only=True,
+            reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+        self.assertEqual(result["reasonCodes"], [])
+
+    def test_any_unapproved_inference_run_exceeds_zero_cap(self):
+        result = summarize_history(
+            [self.record("21")],
+            {"21": logs(REQUEST_SHA, inference=True)},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="22",
+            max_pre_inference_failures=5,
+            single_inference_only=True,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 1)
+        self.assertIn("NEW_INFERENCE_RUN_LIMIT_REACHED", result["reasonCodes"])
+
+    def test_eighth_request_run_is_rejected_by_seven_run_cap(self):
+        records = [self.record(str(i), conclusion="success") for i in range(1, 8)]
+        history = {str(i): logs(REQUEST_SHA) for i in range(1, 8)}
+        result = summarize_history(
+            records,
+            history,
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="8",
+            max_pre_inference_failures=5,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["matchedRunCount"], 7)
+        self.assertIn("REQUEST_RUN_LIMIT_REACHED", result["reasonCodes"])
+
+    def test_second_render_failure_is_rejected_by_one_failure_cap(self):
+        records = [self.record(str(i)) for i in (31, 32)]
+        history = {
+            str(i): (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={REQUEST_SHA} run={i}"
+            )
+            for i in (31, 32)
+        }
+        result = summarize_history(
+            records,
+            history,
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="33",
+            max_pre_inference_failures=5,
+            max_render_failures=1,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+
     def test_history_guard_does_not_use_run_number(self):
         from scripts.studio import request_run_history
 

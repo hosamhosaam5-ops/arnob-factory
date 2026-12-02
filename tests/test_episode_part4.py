@@ -182,14 +182,28 @@ class EpisodePolicyTests(unittest.TestCase):
         )
         self.assertIn("MAIN_SHA_REJECT", reasons)
 
-    def test_b_mini_rejects_prior_inference_start(self) -> None:
+    def test_b_mini_allows_only_the_authorized_prior_inference_resume(self) -> None:
         request_path = ROOT / "episode-requests/b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
             actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
-            expected_sha="a" * 40, pre_inference_failures=0,
-            prior_inference_started=True,
+            expected_sha="a" * 40, pre_inference_failures=2,
+            prior_inference_started=True, new_inference_runs=0,
         )
+        self.assertEqual(reasons, [])
+
+    def test_b_mini_rejects_prior_inference_without_resume_source(self) -> None:
+        request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
+        request["run_authorization"].pop("reuseShardArtifactsFromRun")
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "request.json"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed, ROOT / "studio/writer/letter-b-mini.json",
+                actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+                expected_sha="a" * 40, pre_inference_failures=2,
+                prior_inference_started=True, new_inference_runs=0,
+            )
         self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", reasons)
 
     def test_episode_policy_cli_bootstraps_studio_package_without_pythonpath(self) -> None:
@@ -270,23 +284,41 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertEqual(script["renderPauseSeconds"], 0.2)
         self.assertAlmostEqual(script["targetDurationSeconds"], 64.17158, places=5)
 
-    def test_b_mini_allows_two_failed_pre_inference_attempts(self) -> None:
+    def test_b_mini_allows_five_failed_pre_inference_attempts(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
             actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
-            expected_sha="a" * 40, pre_inference_failures=2,
+            expected_sha="a" * 40, pre_inference_failures=5,
         )
         self.assertEqual(reasons, [])
 
-    def test_b_mini_rejects_third_failed_pre_inference_attempt(self) -> None:
+    def test_b_mini_rejects_sixth_failed_pre_inference_attempt(self) -> None:
         request_path = ROOT / "episode-requests" / "b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
             actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
-            expected_sha="a" * 40, pre_inference_failures=3,
+            expected_sha="a" * 40, pre_inference_failures=6,
         )
         self.assertIn("PRE_INFERENCE_FAILURE_LIMIT_REACHED", reasons)
+
+    def test_b_mini_rejects_eighth_request_run(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, request_run_count=7,
+        )
+        self.assertIn("REQUEST_RUN_LIMIT_REACHED", reasons)
+
+    def test_b_mini_rejects_any_new_inference_run(self) -> None:
+        request_path = ROOT / "episode-requests" / "b-mini.json"
+        _, _, reasons = episode_policy.validate_request(
+            request_path, ROOT / "studio/writer/letter-b-mini.json",
+            actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+            expected_sha="a" * 40, new_inference_runs=1,
+        )
+        self.assertIn("NEW_INFERENCE_RUN_LIMIT_REACHED", reasons)
 
     def test_b_mini_rejects_modified_request_hash(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
@@ -521,6 +553,11 @@ class EpisodePolicyTests(unittest.TestCase):
                 "passed": True,
                 "requestSha256": "a" * 64,
                 "commitSha": "b" * 40,
+                "inferenceStarted": False,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
             }), encoding="ascii")
             self.assertEqual(
                 episode_policy.validate_dry_run_proof(
@@ -537,6 +574,11 @@ class EpisodePolicyTests(unittest.TestCase):
                 "passed": True,
                 "requestSha256": "a" * 64,
                 "commitSha": "b" * 40,
+                "inferenceStarted": False,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
             }), encoding="ascii")
             self.assertIn(
                 "DRY_RUN_REQUEST_HASH_MISMATCH",
@@ -553,6 +595,11 @@ class EpisodePolicyTests(unittest.TestCase):
                 "passed": True,
                 "requestSha256": "a" * 64,
                 "commitSha": "b" * 40,
+                "inferenceStarted": False,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
             }), encoding="ascii")
             self.assertIn(
                 "DRY_RUN_COMMIT_SHA_MISMATCH",
@@ -560,6 +607,43 @@ class EpisodePolicyTests(unittest.TestCase):
                     proof, request_sha256="a" * 64, commit_sha="d" * 40
                 ),
             )
+
+    def test_dry_run_proof_rejects_inference_started(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+                "inferenceStarted": True,
+                "modelInferenceInvoked": True,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
+            }), encoding="ascii")
+            reasons = episode_policy.validate_dry_run_proof(
+                proof, request_sha256="a" * 64, commit_sha="b" * 40
+            )
+        self.assertIn("DRY_RUN_INFERENCE_STARTED", reasons)
+
+    def test_dry_run_proof_rejects_missing_inference_started_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            proof = Path(directory) / "proof.json"
+            proof.write_text(json.dumps({
+                "status": "pass",
+                "passed": True,
+                "requestSha256": "a" * 64,
+                "commitSha": "b" * 40,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
+            }), encoding="ascii")
+            reasons = episode_policy.validate_dry_run_proof(
+                proof, request_sha256="a" * 64, commit_sha="b" * 40
+            )
+        self.assertIn("DRY_RUN_INFERENCE_STARTED", reasons)
 
     def test_dry_run_proof_rejects_failed_status(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -569,6 +653,11 @@ class EpisodePolicyTests(unittest.TestCase):
                 "passed": False,
                 "requestSha256": "a" * 64,
                 "commitSha": "b" * 40,
+                "inferenceStarted": False,
+                "modelInferenceInvoked": False,
+                "rendererInvoked": False,
+                "spendUsd": 0,
+                "externalUpload": False,
             }), encoding="ascii")
             self.assertIn(
                 "DRY_RUN_PROOF_NOT_PASSING",
