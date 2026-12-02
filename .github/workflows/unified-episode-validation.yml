@@ -158,7 +158,7 @@ jobs:
               shard=dict(full)
               shard["chunks"]=selected
               (target/"shard.json").write_text(
-                  json.dumps(shard,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii"
+                  json.dumps(shard,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
               )
           print("RESUME_INPUT_MANIFESTS_READY shards=3 chunks=24")
           PY
@@ -193,7 +193,7 @@ jobs:
                       payload=path.read_bytes()
                       if len(payload)!=meta.get("sizeBytes") or hashlib.sha256(payload).hexdigest()!=meta.get("sha256"):
                           raise SystemExit("RESUME_SOURCE_MEDIA_FINGERPRINT_REJECT")
-                      names[key].add(meta["path"])
+                      names[key].add(f"{shard_name}/{meta['path']}")
                       if key=="wav": wav_count+=1
                       else: mp3_count+=1
           if sorted(all_ids)!=[f"chunk-{i:02d}" for i in range(1,25)] or len(set(all_ids))!=24:
@@ -210,7 +210,7 @@ jobs:
               "manifestsEdited":False,"modelInferenceInvoked":False,
           }
           Path("preflight-evidence/authorized-shard-validation.json").write_text(
-              json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii"
+              json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
           )
           print(
               f"RESUME_SOURCE_ARTIFACTS_PASS run_id={run_id} shards=3 chunks=24 "
@@ -218,7 +218,7 @@ jobs:
           )
           PY
 
-      - name: Exercise Method A references and synthetic three-segment finalize without SILMA
+      - name: Exercise Method A references and synthetic 3-shard finalize without SILMA
         env:
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
