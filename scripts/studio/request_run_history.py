@@ -42,6 +42,7 @@ def summarize_history(
     render_failures = 0
     prior_inference_started = False
     prior_inference_run_ids: list[str] = []
+    render_attempt_run_ids: list[str] = []
     render_failure_run_ids: list[str] = []
     concurrent_ids: list[str] = []
     matched_ids: list[str] = []
@@ -75,24 +76,26 @@ def summarize_history(
             continue
 
         matched_ids.append(run_id)
-        if request_sha256 in INFERENCE_RE.findall(logs):
+        has_inference = request_sha256 in INFERENCE_RE.findall(logs)
+        render_step_seen = (
+            request_sha256 in RENDER_STARTED_RE.findall(logs)
+            or "Merge shards and render episode" in logs
+        )
+        conclusion = str(run.get("conclusion", "")).lower()
+        if has_inference:
             prior_inference_started = True
             prior_inference_run_ids.append(run_id)
-            render_step_seen = (
-                request_sha256 in RENDER_STARTED_RE.findall(logs)
-                or "Merge shards and render episode" in logs
-            )
-            if status == "completed" and str(run.get("conclusion", "")).lower() == "failure" and render_step_seen:
-                render_failures += 1
-                render_failure_run_ids.append(run_id)
-            elif status != "completed":
-                concurrent_ids.append(run_id)
-        elif status != "completed":
+        if render_step_seen:
+            render_attempt_run_ids.append(run_id)
+        if status != "completed":
             concurrent_ids.append(run_id)
-        elif str(run.get("conclusion", "")).lower() != "success":
-            failures += 1
-        else:
+        elif conclusion == "failure" and render_step_seen:
+            render_failures += 1
+            render_failure_run_ids.append(run_id)
+        elif has_inference and conclusion == "success":
             raise HistoryError("EXECUTION_HISTORY_INCONSISTENT")
+        elif not render_step_seen and conclusion != "success":
+            failures += 1
 
     reasons: list[str] = []
     if concurrent_ids:
@@ -112,6 +115,10 @@ def summarize_history(
         reasons.append("RENDER_FAILURE_LIMIT_REACHED")
     if reuse_shard_artifacts_from_run and reuse_shard_artifacts_from_run not in prior_inference_run_ids:
         reasons.append("AUTHORIZED_RESUME_SOURCE_NOT_FOUND")
+    if reuse_shard_artifacts_from_run:
+        unexpected_render_runs = set(render_attempt_run_ids) - {reuse_shard_artifacts_from_run}
+        if unexpected_render_runs:
+            reasons.append("RESUME_EXECUTION_ALREADY_ATTEMPTED")
 
     unique_matched = sorted(set(matched_ids))
     return {
@@ -125,6 +132,7 @@ def summarize_history(
         "priorInferenceRunIds": sorted(set(prior_inference_run_ids)),
         "renderFailuresBeforeRun": render_failures,
         "maxRenderFailures": max_render_failures,
+        "renderAttemptRunIds": sorted(set(render_attempt_run_ids)),
         "renderFailureRunIds": sorted(set(render_failure_run_ids)),
         "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
         "concurrentRunIds": sorted(set(concurrent_ids)),

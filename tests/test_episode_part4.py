@@ -970,5 +970,62 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
 
 
+    def test_resume_render_run_cannot_be_replayed_after_qa_failure(self) -> None:
+        request_sha = "d" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000000", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+        ]
+        logs = {
+            "46860759664": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
+                "Merge shards and render episode\\n"
+            ),
+            "46870000000": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+            ),
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+        self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
+
+    def test_successful_resume_render_cannot_be_replayed(self) -> None:
+        request_sha = "e" * 64
+        runs = [
+            {"id": "46860759664", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "failure"},
+            {"id": "46870000001", "head_branch": "run/execute/b-mini-request-01",
+             "status": "completed", "conclusion": "success"},
+        ]
+        logs = {
+            "46860759664": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"INFERENCE_STARTED request_sha256={request_sha}\\n"
+                "Merge shards and render episode\\n"
+            ),
+            "46870000001": (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={request_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+                f"RENDER_PIPELINE_COMPLETED request_sha256={request_sha}\\n"
+            ),
+        }
+        result = request_run_history.summarize_history(
+            runs, logs, request_sha256=request_sha, request_id="b-mini-request-01",
+            current_run_id="99999999999", max_pre_inference_failures=2,
+            single_inference_only=True, reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+        )
+        self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
+
 if __name__ == "__main__":
     unittest.main()
