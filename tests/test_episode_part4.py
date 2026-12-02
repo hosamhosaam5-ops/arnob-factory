@@ -739,12 +739,14 @@ class ShardMergeTests(unittest.TestCase):
             chunks = []
             for offset, chunk_id in enumerate(ids, start=1):
                 chunk_dir = shard_dir / "chunks"
-                wav_path = chunk_dir / f"{chunk_id}.wav"
+                speaker_id = "pistachio" if offset % 2 else "hazelnut"
+                wav_path = chunk_dir / f"{offset:02d}-{speaker_id}.wav"
                 wav_sha, _ = write_wav(wav_path)
-                mp3_path = chunk_dir / f"{chunk_id}.mp3"
+                mp3_path = chunk_dir / f"{offset:02d}-{speaker_id}.mp3"
                 mp3_path.write_bytes((chunk_id + "-mp3").encode("ascii"))
                 chunks.append({
                     "chunkId": chunk_id,
+                    "speakerId": speaker_id,
                     "timing": {
                         "cpuSeconds": 2.0,
                         "wallSeconds": 3.0,
@@ -794,33 +796,78 @@ class ShardMergeTests(unittest.TestCase):
             self.assertEqual(merged["mergedShardCount"], 3)
             self.assertTrue(merged["modelInferenceInvoked"])
             self.assertTrue((output / "references" / "pistachio-reference.wav").is_file())
-            self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01.wav")
-            self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01.mp3")
+            self.assertEqual(merged["completedChunks"][0]["wav"]["path"], "chunks/chunk-01-pistachio.wav")
+            self.assertEqual(merged["completedChunks"][0]["mp3"]["path"], "mp3/chunk-01-pistachio.mp3")
+            self.assertEqual(len(list((output / "chunks").glob("*.wav"))), 24)
+            self.assertEqual(len(list((output / "mp3").glob("*.mp3"))), 24)
+            self.assertEqual(len({item["wav"]["path"] for item in merged["completedChunks"]}), 24)
+            self.assertEqual(len({item["mp3"]["path"] for item in merged["completedChunks"]}), 24)
 
     def test_merges_three_synthetic_chunks_with_explicit_test_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shards, full = self.build_fixture(root)
             full_data = json.loads(full.read_text(encoding="ascii"))
-            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 4)]
+            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 10)]
             full.write_text(json.dumps(full_data), encoding="ascii")
-            for index, shard_dir in enumerate(shards, start=1):
+            for shard_index, shard_dir in enumerate(shards):
                 manifest_path = shard_dir / "manifest.json"
                 manifest = json.loads(manifest_path.read_text(encoding="ascii"))
-                chunk = manifest["completedChunks"][0]
-                chunk_id = f"chunk-{index:02d}"
-                chunk["chunkId"] = chunk_id
-                manifest["selectedChunkIds"] = [chunk_id]
-                manifest["completedChunks"] = [chunk]
+                selected = manifest["completedChunks"][:3]
+                for offset, chunk in enumerate(selected, start=1):
+                    chunk["chunkId"] = f"chunk-{shard_index * 3 + offset:02d}"
+                manifest["selectedChunkIds"] = [item["chunkId"] for item in selected]
+                manifest["completedChunks"] = selected
                 manifest_path.write_text(json.dumps(manifest), encoding="ascii")
             merged = merge_silma_shards.merge_shards(
                 shards, full, root / "merged-three", "synthetic",
-                expected_chunk_count=3, expected_chunks_per_shard=1,
+                expected_chunk_count=9, expected_chunks_per_shard=3,
                 model_inference_invoked=False,
             )
-            self.assertEqual(len(merged["completedChunks"]), 3)
+            self.assertEqual(len(merged["completedChunks"]), 9)
+            self.assertEqual(len({item["wav"]["path"] for item in merged["completedChunks"]}), 9)
+            self.assertEqual(len({item["mp3"]["path"] for item in merged["completedChunks"]}), 9)
             self.assertEqual(merged["mergedShardCount"], 3)
             self.assertFalse(merged["modelInferenceInvoked"])
+
+    def test_merge_rejects_existing_destination_collision(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            output = root / "merged"
+            write_wav(output / "chunks" / "chunk-01-pistachio.wav")
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M127 actual=1 expected=0"):
+                merge_silma_shards.merge_shards(shards, full, output, "12345")
+
+    def test_merge_rejects_wrong_source_size(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            manifest_path = shards[0] / "manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="ascii"))
+            manifest["completedChunks"][0]["wav"]["sizeBytes"] += 1
+            manifest_path.write_text(json.dumps(manifest), encoding="ascii")
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M123"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_wrong_source_sha256(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            source_file = shards[0] / "chunks" / "01-pistachio.wav"
+            payload = bytearray(source_file.read_bytes())
+            payload[-1] ^= 1
+            source_file.write_bytes(payload)
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M125"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
+
+    def test_merge_rejects_missing_media_file_count(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shards, full = self.build_fixture(root)
+            (shards[0] / "chunks" / "01-pistachio.wav").unlink()
+            with self.assertRaisesRegex(merge_silma_shards.MergeRejected, "M121 actual=7 expected=8"):
+                merge_silma_shards.merge_shards(shards, full, root / "merged", "12345")
 
     def test_merge_rejects_divergent_weight_fingerprints(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
