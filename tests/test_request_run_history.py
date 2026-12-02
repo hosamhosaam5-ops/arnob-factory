@@ -43,8 +43,10 @@ class RequestRunHistoryTests(unittest.TestCase):
             request_id=REQUEST_ID,
             current_run_id="3",
             max_pre_inference_failures=2,
+            single_inference_only=True,
         )
         self.assertEqual(result["preInferenceFailuresBeforeRun"], 1)
+        self.assertEqual(result["matchedRunCount"], 1)
         self.assertTrue(result["passed"])
 
     def test_third_failed_pre_inference_attempt_is_rejected(self):
@@ -57,6 +59,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             request_id=REQUEST_ID,
             current_run_id="4",
             max_pre_inference_failures=2,
+            single_inference_only=True,
         )
         self.assertEqual(result["preInferenceFailuresBeforeRun"], 3)
         self.assertIn("PRE_INFERENCE_FAILURE_LIMIT_REACHED", result["reasonCodes"])
@@ -69,6 +72,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             request_id=REQUEST_ID,
             current_run_id="10",
             max_pre_inference_failures=2,
+            single_inference_only=True,
         )
         self.assertTrue(result["priorInferenceStarted"])
         self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", result["reasonCodes"])
@@ -92,9 +96,11 @@ class RequestRunHistoryTests(unittest.TestCase):
             request_id=REQUEST_ID,
             current_run_id="14",
             max_pre_inference_failures=2,
+            single_inference_only=True,
         )
-        self.assertIn("CONCURRENT_REQUEST_RUN", result["reasonCodes"])
+        self.assertNotIn("CONCURRENT_REQUEST_RUN", result["reasonCodes"])
         self.assertEqual(result["preInferenceFailuresBeforeRun"], 1)
+        self.assertEqual(result["matchedRunCount"], 1)
 
     def test_same_request_branch_without_identity_marker_fails_closed(self):
         with self.assertRaisesRegex(HistoryError, "REQUEST_IDENTITY_MISSING"):

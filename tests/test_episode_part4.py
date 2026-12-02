@@ -476,6 +476,7 @@ class EpisodePolicyTests(unittest.TestCase):
             branch="run/execute/short-template-9x16",
             expected_sha="a" * 40,
             pre_inference_failures=0,
+            request_run_count=9,
         )
         self.assertIn("RUN_CAP_REACHED", reasons)
 
@@ -572,6 +573,7 @@ class EpisodePolicyTests(unittest.TestCase):
                 "--branch", branch_name,
                 "--sha", "a" * 40,
                 "--pre-inference-failures", "0",
+                "--request-run-count", "0",
                 "--main-head-sha", "a" * 40,
                 "--output-dir", str(output_dir),
             ],

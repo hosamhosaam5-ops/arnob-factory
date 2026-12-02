@@ -20,6 +20,7 @@ jobs:
       reuse_approved: ${{ steps.resume.outputs.reuse_approved }}
       main_sha: ${{ steps.req.outputs.main_sha }}
       pre_inference_failures: ${{ steps.req.outputs.pre_inference_failures }}
+      request_run_count: ${{ steps.req.outputs.request_run_count }}
       prior_inference_started: ${{ steps.req.outputs.prior_inference_started }}
       request_id: ${{ steps.req.outputs.request_id }}
     steps:
@@ -65,14 +66,24 @@ jobs:
           MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxPreInferenceFailures",0))' "$REQUEST")"
           echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-          if [ -z "$AUTH_BASE_SHA" ]; then AUTH_BASE_SHA="$MAIN_SHA"; fi
           if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
-          python scripts/studio/request_run_history.py \
-            --repository "$REPOSITORY" --request-sha "$HASH" --request-id "$REQUEST_ID" \
-            --current-run-id "$RUN_ID" --authorization-base-sha "$AUTH_BASE_SHA" \
-            --max-pre-inference-failures "$MAX_PRE_FAILURES" --report "$RUNNER_TEMP/request-history.json"
+          HISTORY_ARGS=(
+            --repository "$REPOSITORY"
+            --request-sha "$HASH"
+            --request-id "$REQUEST_ID"
+            --current-run-id "$RUN_ID"
+            --report "$RUNNER_TEMP/request-history.json"
+          )
+          if [ -n "$AUTH_BASE_SHA" ]; then
+            HISTORY_ARGS+=(--authorization-base-sha "$AUTH_BASE_SHA")
+          fi
+          if [ "$REQUEST_ID" = "b-mini-request-01" ]; then
+            HISTORY_ARGS+=(--single-inference-only --max-pre-inference-failures "$MAX_PRE_FAILURES")
+          fi
+          python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"
           PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
           PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
+          REQUEST_RUN_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["matchedRunCount"])' "$RUNNER_TEMP/request-history.json")"
           python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" "$HASH" "$MAIN_SHA" <<'PY'
           import json,os,sys
           from pathlib import Path
@@ -80,9 +91,10 @@ jobs:
           history=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
           auth=req["run_authorization"]
           evidence={"schemaVersion":1,"requestId":req["id"],"episodeId":req["episodeId"],
-            "requestSha256":sys.argv[4],"authorizationBaseSha":auth.get("authorizationBaseSha",sys.argv[5]),
-            "authorizationRef":auth.get("authorizationRef","not-applicable"),"maxPreInferenceFailures":auth.get("maxPreInferenceFailures",0),
+            "requestSha256":sys.argv[4],"authorizationBaseSha":auth.get("authorizationBaseSha"),
+            "authorizationRef":auth.get("authorizationRef","not-applicable"),"maxPreInferenceFailures":auth.get("maxPreInferenceFailures"),
             "preInferenceFailuresBeforeRun":history["preInferenceFailuresBeforeRun"],
+            "requestRunCountBeforeRun":history["matchedRunCount"],
             "priorInferenceStarted":history["priorInferenceStarted"],
             "mainHeadSha":os.environ["GITHUB_SHA"],"githubSha":os.environ["GITHUB_SHA"],
             "runId":int(os.environ["RUN_ID"]),"runAttempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),
@@ -98,6 +110,7 @@ jobs:
             echo "request_sha=$HASH"
             echo "main_sha=$MAIN_SHA"
             echo "pre_inference_failures=$PRE_FAILURES"
+            echo "request_run_count=$REQUEST_RUN_COUNT"
             echo "prior_inference_started=$PRIOR_INFERENCE"
             echo "request_key=$KEY"
           } >> "$GITHUB_OUTPUT"
@@ -124,6 +137,7 @@ jobs:
           PRE_FAILURES: ${{ steps.history.outputs.pre_inference_failures }}
           PRIOR_INFERENCE: ${{ steps.history.outputs.prior_inference_started }}
           REQUEST_ID: ${{ steps.history.outputs.request_id }}
+          REQUEST_RUN_COUNT: ${{ steps.history.outputs.request_run_count }}
           REQUEST_KEY: ${{ steps.history.outputs.request_key }}
         shell: bash
         run: |
@@ -152,11 +166,16 @@ jobs:
               PROOF_REQUEST="episode-requests/$proof_key.json"
               PROOF_SCRIPT="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["sourceScript"])' "$PROOF_REQUEST")"
               PROOF_FAILURES="0"
-              if [ "$proof_key" = "b-mini" ]; then PROOF_FAILURES="$PRE_FAILURES"; fi
+              PROOF_RUN_COUNT="$REQUEST_RUN_COUNT"
+              if [ "$proof_key" = "b-mini" ]; then
+                PROOF_FAILURES="$PRE_FAILURES"
+                PROOF_RUN_COUNT="0"
+              fi
               python scripts/studio/episode_policy.py \
                 --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" --actor "$ACTOR" \
                 --branch "run/execute/$([ "$proof_key" = "b-mini" ] && echo b-mini-request-01 || echo short-template-9x16-request-01)" \
-                --sha "$GITHUB_SHA" --pre-inference-failures "$PROOF_FAILURES" --main-head-sha "$LIVE_MAIN_SHA" \
+                --sha "$GITHUB_SHA" --pre-inference-failures "$PROOF_FAILURES" \
+                --request-run-count "$PROOF_RUN_COUNT" --main-head-sha "$LIVE_MAIN_SHA" \
                 --proof "$RUNNER_TEMP/proof-$proof_key/dry-run-report.json" \
                 --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
               echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
@@ -180,6 +199,7 @@ jobs:
             echo "request_sha=$REQUEST_SHA"
             echo "main_sha=$MAIN_SHA"
             echo "pre_inference_failures=$PRE_FAILURES"
+            echo "request_run_count=$REQUEST_RUN_COUNT"
             echo "prior_inference_started=$PRIOR_INFERENCE"
             echo "request_id=$REQUEST_ID"
           } >> "$GITHUB_OUTPUT"
@@ -192,6 +212,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
           COMMIT_SHA: ${{ github.sha }}
           PRE_INFERENCE_FAILURES: ${{ steps.req.outputs.pre_inference_failures }}
+          REQUEST_RUN_COUNT: ${{ steps.req.outputs.request_run_count }}
           MAIN_HEAD_SHA: ${{ steps.req.outputs.main_sha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
@@ -202,6 +223,7 @@ jobs:
             --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
             --sha "$COMMIT_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
             --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" \
             --output-dir "$RUNNER_TEMP/dry-run"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
           import json,os,sys

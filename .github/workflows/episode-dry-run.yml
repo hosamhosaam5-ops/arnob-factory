@@ -44,11 +44,6 @@ jobs:
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
           test -s "$REQUEST"
           test -s "$SCRIPT"
-          MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-          test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "DRY_RUN_MAIN_SHA_REJECT" >&2; exit 2; }
-          SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
-          test -s "$REQUEST"
-          test -s "$SCRIPT"
           HASH="$(python - "$REQUEST" <<'PY'
           import sys
           from pathlib import Path
@@ -59,7 +54,7 @@ jobs:
           )"
           python scripts/studio/episode_policy.py \
             --request "$REQUEST" --script "$SCRIPT" --actor "$ACTOR" --branch "$BRANCH" \
-            --sha "$GITHUB_SHA" --pre-inference-failures 0 --main-head-sha "$MAIN_SHA" \
+            --sha "$GITHUB_SHA" --pre-inference-failures 0 --request-run-count 0 --main-head-sha "$MAIN_SHA" \
             --mode dry-run --report "$RUNNER_TEMP/request-policy.json"
           {
             echo "request_path=$REQUEST"
@@ -67,14 +62,16 @@ jobs:
             echo "request_sha=$HASH"
             echo "main_sha=$MAIN_SHA"
             echo "pre_inference_failures=0"
+            echo "request_run_count=0"
           } >> "$GITHUB_OUTPUT"
-          echo "DRY_RUN_REQUEST_READY key=$KEY request_sha256=$HASH prior_execute_runs=$COUNT"
+          echo "DRY_RUN_REQUEST_READY key=$KEY request_sha256=$HASH prior_execute_runs=not_applicable"
       - name: Run complete request dry-run without model inference or rendering
         env:
           REQUEST_PATH: ${{ steps.request.outputs.request_path }}
           REQUEST_SHA: ${{ steps.request.outputs.request_sha }}
           MAIN_HEAD_SHA: ${{ steps.request.outputs.main_sha }}
           PRE_INFERENCE_FAILURES: ${{ steps.request.outputs.pre_inference_failures }}
+          REQUEST_RUN_COUNT: ${{ steps.request.outputs.request_run_count }}
           BRANCH: ${{ github.ref_name }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
@@ -85,6 +82,7 @@ jobs:
             --request "$REQUEST_PATH" --actor "hosamhosaam5-ops" --branch "$BRANCH" \
             --sha "$GITHUB_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
             --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" \
             --output-dir "$RUNNER_TEMP/dry-run" \
             2>&1 | tee "$RUNNER_TEMP/dry-run/run.log"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
