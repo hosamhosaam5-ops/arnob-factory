@@ -182,14 +182,28 @@ class EpisodePolicyTests(unittest.TestCase):
         )
         self.assertIn("MAIN_SHA_REJECT", reasons)
 
-    def test_b_mini_rejects_prior_inference_start(self) -> None:
+    def test_b_mini_allows_only_the_authorized_prior_inference_resume(self) -> None:
         request_path = ROOT / "episode-requests/b-mini.json"
         _, _, reasons = episode_policy.validate_request(
             request_path, ROOT / "studio/writer/letter-b-mini.json",
             actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
-            expected_sha="a" * 40, pre_inference_failures=0,
-            prior_inference_started=True,
+            expected_sha="a" * 40, pre_inference_failures=2,
+            prior_inference_started=True, new_inference_runs=0,
         )
+        self.assertEqual(reasons, [])
+
+    def test_b_mini_rejects_prior_inference_without_resume_source(self) -> None:
+        request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
+        request["run_authorization"].pop("reuseShardArtifactsFromRun")
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "request.json"
+            changed.write_text(json.dumps(request), encoding="utf-8")
+            _, _, reasons = episode_policy.validate_request(
+                changed, ROOT / "studio/writer/letter-b-mini.json",
+                actor="hosamhosaam5-ops", branch="run/execute/b-mini-request-01",
+                expected_sha="a" * 40, pre_inference_failures=2,
+                prior_inference_started=True, new_inference_runs=0,
+            )
         self.assertIn("PRIOR_INFERENCE_ALREADY_STARTED", reasons)
 
     def test_episode_policy_cli_bootstraps_studio_package_without_pythonpath(self) -> None:
