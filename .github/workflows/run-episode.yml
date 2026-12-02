@@ -487,6 +487,7 @@ jobs:
         if: needs.preflight.outputs.reuse_approved != 'true'
         env:
           ARNOB_RUN_REQUEST_PATH: trial/request.json
+          SHARD: ${{ matrix.shard }}
           SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
           ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}
           HF_HOME: ${{ runner.temp }}/silma-model-cache

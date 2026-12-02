@@ -347,6 +347,11 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("request_run_history.py", run_workflow)
         self.assertIn("REQUEST_EXECUTION_IDENTITY request_sha256=", run_workflow)
         self.assertIn("INFERENCE_STARTED request_sha256=$REQUEST_SHA", run_workflow)
+        generate_start = run_workflow.index("name: Run one bounded SILMA attempt")
+        generate_end = run_workflow.index("name: Compare regenerated or reused seeds", generate_start)
+        generate_step = run_workflow[generate_start:generate_end]
+        self.assertIn("SHARD: ${{ matrix.shard }}", generate_step)
+        self.assertIn("shard=$SHARD", generate_step)
         self.assertIn("run-episode-${{ github.repository }}-${{ github.ref_name }}", run_workflow)
         self.assertIn('test "$RUN_ATTEMPT" = "1"', run_workflow)
         self.assertNotIn("RUN_NUMBER", run_workflow)
