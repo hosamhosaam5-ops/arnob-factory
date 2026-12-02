@@ -372,14 +372,17 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertIn("sudo apt-get -o Acquire::Retries=3 update", finalize)
         self.assertIn("sudo apt-get -o Acquire::Retries=3 install", finalize)
 
-    def test_b_mini_authorization_forces_full_shard_regeneration_without_resume(self) -> None:
+    def test_b_mini_authorization_resumes_exact_prior_shards_without_inference(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         resume = workflow[workflow.index("id: resume"):workflow.index("      - name: Upload previous-shard decision evidence")]
         self.assertIn('REQUEST_ID" = "b-mini-request-01', resume)
-        self.assertIn("OWNER_AUTHORIZED_FULL_THREE_SHARD_REGENERATION", resume)
+        self.assertIn("resume_from_shard_artifacts", resume)
+        self.assertIn('"inferenceSkipped":True', resume)
+        self.assertIn('"weightsSkipped":True', resume)
+        self.assertIn('"allThreeShardsRequired":True', resume)
         self.assertIn('echo "reuse_approved=false"', resume)
-        self.assertIn("needs.preflight.outputs.reuse_approved != 'true'", workflow)
-
+        self.assertIn("needs.preflight.outputs.resume_from_shard_artifacts == ''", workflow)
+        self.assertIn("needs.preflight.outputs.resume_from_shard_artifacts != ''", workflow)
     def test_run_workflow_records_resume_and_old_seed_comparison(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("verify_resume_artifacts.py", workflow)
