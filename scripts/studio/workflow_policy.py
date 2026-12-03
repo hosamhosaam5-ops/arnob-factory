@@ -96,7 +96,7 @@ def _archive_workflow_write_exception_is_valid(path: Path, content: str) -> bool
     if path.name != "archive-episode.yml" or SCHEDULE.search(content):
         return False
     event_match = re.search(
-        r"(?ms)^on:\\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\\s*$|\\Z)",
+        r"(?ms)^on:\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\s*$|\Z)",
         content,
     )
     if event_match is None:
@@ -108,11 +108,11 @@ def _archive_workflow_write_exception_is_valid(path: Path, content: str) -> bool
         return False
     if "types: [completed]" not in event_block or "branches: [finalize/**]" not in event_block:
         return False
-    required = "permissions:\\n  actions: read\\n  contents: write\\n"
+    required = "permissions:\n  actions: read\n  contents: write\n"
     return (
         required in content
         and content.count("contents: write") == 1
-        and len(re.findall(r"^\\s*permissions:\\s*$", content, re.MULTILINE)) == 1
+        and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
     )
 
 
