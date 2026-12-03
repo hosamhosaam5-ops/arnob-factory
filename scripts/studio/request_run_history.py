@@ -105,7 +105,6 @@ def summarize_history(
             continue
 
         matched_ids.append(run_id)
-        matched_hash = sorted(matched_identities)[0]
         # Only count markers emitted as runtime output. The Actions log also
         # contains the shell command text; substring matching used to treat an
         # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
