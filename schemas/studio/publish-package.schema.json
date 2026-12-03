@@ -451,10 +451,7 @@
       "additionalProperties": false,
       "required": [
         "measuredBy",
-        "sourceRunId",
-        "sourceArtifactId",
-        "sourceArtifactSha256",
-        "videoSha256"
+        "measuredSeconds"
       ],
       "properties": {
         "measuredBy": {
@@ -475,6 +472,11 @@
         "videoSha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "measuredSeconds": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 420
         }
       }
     }
