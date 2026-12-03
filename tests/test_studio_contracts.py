@@ -172,6 +172,11 @@ class StudioContractTests(unittest.TestCase):
         package["episodeType"] = "mini"
         package["video"]["durationSeconds"] = 63.291667
         package["audio"]["durationSeconds"] = 63.291
+        package["chapters"] = [
+            {"startSeconds": 0, "title": "Opening"},
+            {"startSeconds": 20, "title": "Practice"},
+            {"startSeconds": 45, "title": "Review"},
+        ]
         self.assertEqual(validate_document("publish-package", package), [])
 
     def test_mini_publish_package_rejects_300_seconds(self) -> None:
