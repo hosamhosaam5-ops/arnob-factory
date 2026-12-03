@@ -28,6 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Install validation tools and run static tests
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           sudo apt-get -o Acquire::Retries=3 update
