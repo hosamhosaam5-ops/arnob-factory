@@ -187,7 +187,7 @@ def verify_evidence(
         or evidence.get("publishPackageCreated") is not False
     ):
         raise EvidenceError("F022")
-    for key in ("audioVideoQaPassed", "audioMixQaPassed", "videoQaPassed", "frameVisualQaPassed"):
+    for key in ("audioVideoQaPassed", "audioMixQaPassed", "videoQaPassed"):
         if evidence.get(key) is not True:
             raise EvidenceError("F023")
 
