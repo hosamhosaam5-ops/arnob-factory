@@ -160,6 +160,10 @@ jobs:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
           SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
           SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          SOURCE_EVIDENCE_RUN_ID: ${{ steps.request.outputs.sourceEvidenceRunId }}
+          SOURCE_EVIDENCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceEvidenceArtifactSha256 }}
+          SOURCE_EVIDENCE_COMMIT_SHA: ${{ steps.request.outputs.sourceEvidenceCommitSha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -175,10 +179,26 @@ jobs:
           evidence=json.loads((root/"run-evidence/run-evidence.json").read_text(encoding="ascii"))
           assert evidence.get("requestSha256") and len(evidence["requestSha256"])==64
           assert evidence.get("authorizationBaseSha") and len(evidence["authorizationBaseSha"])==40
-          assert evidence.get("githubSha")==evidence.get("mainHeadSha")==os.environ["SOURCE_SHA"]
-          assert evidence.get("runId")==int(os.environ["SOURCE_RUN_ID"])
+          mode=os.environ["SOURCE_MODE"]
           assert evidence.get("inferenceStarted") is True and evidence.get("allShardsCompleted") is True
-          assert evidence.get("renderCompleted") is True and evidence.get("publishPackageCreated") is True
+          assert evidence.get("renderCompleted") is True
+          if mode=="finalize_from_evidence":
+           assert evidence.get("githubSha")==evidence.get("mainHeadSha")==os.environ["SOURCE_EVIDENCE_COMMIT_SHA"]
+           assert evidence.get("runId")==int(os.environ["SOURCE_EVIDENCE_RUN_ID"])
+           assert evidence.get("inferenceThisRun") is False
+           assert evidence.get("publishPackageCreated") is False
+           seal=json.loads((root/"finalize/finalize-evidence.json").read_text(encoding="ascii"))
+           assert seal.get("verified") is True and seal.get("finalizerRunId")==int(os.environ["SOURCE_RUN_ID"])
+           assert seal.get("sourceRunId")==int(os.environ["SOURCE_EVIDENCE_RUN_ID"])
+           assert seal.get("sourceArtifactSha256")==os.environ["SOURCE_EVIDENCE_ARTIFACT_SHA"]
+           assert seal.get("publishPackageCreated") is True
+           assert seal.get("audioVideoQaPassed") is True and seal.get("frameVisualQaPassedFromReport") is True
+           assert seal.get("originalRunEvidenceModified") is False
+           assert evidence.get("frameVisualQaPassed") is None
+          else:
+           assert evidence.get("githubSha")==evidence.get("mainHeadSha")==os.environ["SOURCE_SHA"]
+           assert evidence.get("runId")==int(os.environ["SOURCE_RUN_ID"])
+           assert evidence.get("publishPackageCreated") is True
           assert manifest.get("status")=="complete" and len(manifest.get("completedChunks",[]))==24
           assert avqa.get("passed") is True
           assert avqa.get("video",{}).get("sha256")==sha(root/"qa/episode.mp4")
@@ -188,8 +208,16 @@ jobs:
           assert package.get("approved_by_owner") is False and package.get("externalUpload") is False
           assert package.get("status")=="ready-for-owner-review"
           assert package["video"]["sha256"]==sha(root/"qa/episode.mp4")
+          assert package["audioMix"]["sha256"]==sha(root/"qa/episode-audio-mix.mp3")
+          assert package["audioMix"]["videoDurationDifferenceSeconds"]<=0.15
+          assert package["durationSource"]=="rendered-video-ffprobe"
+          assert package["episodeType"]=="mini"
+          assert package["video"]["durationSeconds"]>=30 and package["video"]["durationSeconds"]<=120
           assert package["thumbnail"]["sha256"]==sha(root/"publish/thumbnail.jpg")
           assert package["subtitles"]["sha256"]==sha(root/"publish/subtitles-ar.srt")
+          frameqa=json.loads((root/"qa/frame-visual-qa.json").read_text(encoding="utf-8"))
+          assert frameqa.get("status")=="pass" and frameqa.get("frameCount")==1519
+          assert frameqa.get("maxFlashEventsPerSecond")==0 and frameqa.get("contrastRatio",0)>=frameqa.get("contrastMinimum",0)
           rows=[]
           reference_root=root/"episode/references"
           for persona,reference in manifest.get("references",{}).items():
