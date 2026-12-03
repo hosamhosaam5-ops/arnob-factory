@@ -47,7 +47,10 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
            values=("episodeId","sourceRunId","sourceCommitSha","artifactName","sourceMode","finalizeRunId","finalizeCommitSha","finalizeArtifactName","sourceArtifactId","sourceArtifactSha256","releaseTargetSha")
            for key in values:
-            out.write(f"{key}={v.get(key, '')}\n")
+            value=v.get(key, "")
+            if key=="sourceMode" and not value: value="execute"
+            if key=="releaseTargetSha" and not value: value=v["sourceCommitSha"]
+            out.write(f"{key}={value}\n")
           print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
       - name: Verify source workflow and evidence-finalizer run
