@@ -513,8 +513,26 @@ def main() -> int:
         )
         print(f"PUBLISH_PACKAGE_FAIL code={exc.code}" + (f" {metrics}" if metrics else ""))
         return 2
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, subprocess.SubprocessError):
-        print("PUBLISH_PACKAGE_FAIL code=P900")
+    except subprocess.TimeoutExpired as exc:
+        print(f"PUBLISH_PACKAGE_FAIL code=P906 timeout_seconds={int(exc.timeout or 0)}")
+        return 2
+    except subprocess.CalledProcessError as exc:
+        print(f"PUBLISH_PACKAGE_FAIL code=P907 exit_code={int(exc.returncode)}")
+        return 2
+    except OSError:
+        print("PUBLISH_PACKAGE_FAIL code=P901")
+        return 2
+    except json.JSONDecodeError as exc:
+        print(f"PUBLISH_PACKAGE_FAIL code=P905 line={int(exc.lineno)} column={int(exc.colno)}")
+        return 2
+    except KeyError:
+        print("PUBLISH_PACKAGE_FAIL code=P903")
+        return 2
+    except TypeError:
+        print("PUBLISH_PACKAGE_FAIL code=P904")
+        return 2
+    except ValueError:
+        print("PUBLISH_PACKAGE_FAIL code=P902")
         return 2
 
 
