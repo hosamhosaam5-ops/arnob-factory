@@ -267,15 +267,15 @@ class RequestRunHistoryTests(unittest.TestCase):
     def test_historical_request_digest_alias_and_post_qa_package_failure_are_classified_separately(self):
         old_sha = "c" * 64
         source = (
-            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
-            f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\\n"
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+            f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\n"
             "SHARD_MERGE_PASS episode=letter-b-mini-20261130 segments=24 shards=3"
         )
         sealed_attempt = (
-            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
-            f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run=46860759664\\n"
-            "AUDIO_VIDEO_QA_PASS episode=letter-b-mini-20261130 segments=24 frames=1519\\n"
-            "FRAME_VISUAL_QA_PASS frames=1519 flash_events_per_second=0 contrast_ratio=9.531\\n"
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+            f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run=46860759664\n"
+            "AUDIO_VIDEO_QA_PASS episode=letter-b-mini-20261130 segments=24 frames=1519\n"
+            "FRAME_VISUAL_QA_PASS frames=1519 flash_events_per_second=0 contrast_ratio=9.531\n"
             "PUBLISH_PACKAGE_FAIL code=P900"
         )
         result = summarize_history(
