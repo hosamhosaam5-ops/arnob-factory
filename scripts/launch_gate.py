@@ -27,7 +27,8 @@ def inspect_dry_run(request_path: Path, script_path: Path, report_path: Path) ->
         reasons.append("DRY_RUN_NOT_PASSING")
     if request.get("format") != script.get("format"):
         reasons.append("FORMAT_MISMATCH")
-    if abs(float(request.get("targetDurationSeconds", 0)) - float(script.get("targetDurationSeconds", 0))) > 0.25:
+    planned_duration = request.get("planningTargetDurationSeconds", request.get("targetDurationSeconds", 0))
+    if abs(float(planned_duration) - float(script.get("targetDurationSeconds", 0))) > 0.25:
         reasons.append("DURATION_MISMATCH")
     reasons = sorted(set(reasons))
     if reasons:
