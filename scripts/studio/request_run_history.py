@@ -63,7 +63,9 @@ def summarize_history(
     max_render_failures: int | None = None,
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
+    prior_request_sha256s: list[str] | None = None,
 ) -> dict[str, Any]:
+    accepted_request_hashes = {request_sha256, *(prior_request_sha256s or [])}
     failures = 0
     render_failures = 0
     prior_inference_started = False
@@ -90,25 +92,27 @@ def summarize_history(
                 raise HistoryError("HISTORY_LOG_UNAVAILABLE")
             continue
 
-        if request_sha256 in CONCURRENCY_RE.findall(logs):
+        if accepted_request_hashes.intersection(CONCURRENCY_RE.findall(logs)):
             failures += 1
             matched_ids.append(run_id)
             continue
 
         identities = IDENTITY_RE.findall(logs)
-        if request_sha256 not in identities:
+        matched_identities = accepted_request_hashes.intersection(identities)
+        if not matched_identities:
             if branch_matches_request_id(branch, request_id) and not identities:
                 raise HistoryError("REQUEST_IDENTITY_MISSING")
             continue
 
         matched_ids.append(run_id)
+        matched_hash = sorted(matched_identities)[0]
         # Only count markers emitted as runtime output. The Actions log also
         # contains the shell command text; substring matching used to treat an
         # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
         # while expanding an unset variable before starting the Python process.
-        has_inference = request_sha256 in _runtime_markers(logs, INFERENCE_RE)
+        has_inference = bool(matched_identities.intersection(_runtime_markers(logs, INFERENCE_RE)))
         render_step_seen = (
-            request_sha256 in _runtime_markers(logs, RENDER_STARTED_RE)
+            bool(matched_identities.intersection(_runtime_markers(logs, RENDER_STARTED_RE)))
             or bool(_runtime_markers(logs, SHARD_MERGE_RE))
             or "Merge shards and render episode" in logs
         )
@@ -321,6 +325,7 @@ def inspect_history(
         max_render_failures=max_render_failures,
         max_runs=max_runs,
         max_new_inference_runs=max_new_inference_runs,
+        prior_request_sha256s=prior_request_sha256s,
     )
     report["authorizationBaseSha"] = authorization_base_sha
     report["authorizationBaseDate"] = base_date
@@ -340,6 +345,7 @@ def main() -> int:
     parser.add_argument("--max-render-failures", type=int)
     parser.add_argument("--max-runs", type=int)
     parser.add_argument("--max-new-inference-runs", type=int)
+    parser.add_argument("--prior-request-sha256", action="append", default=[])
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -363,6 +369,7 @@ def main() -> int:
             max_render_failures=args.max_render_failures,
             max_runs=args.max_runs,
             max_new_inference_runs=args.max_new_inference_runs,
+            prior_request_sha256s=args.prior_request_sha256,
         )
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(
