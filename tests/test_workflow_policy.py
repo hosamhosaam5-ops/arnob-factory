@@ -156,10 +156,13 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_archive_waits_for_source_run_completion_before_creating_release(self):
         repository_root = Path(__file__).resolve().parents[1]
         workflow = (repository_root / ".github" / "workflows" / "archive-episode.yml").read_text(encoding="utf-8")
-        self.assertIn("for attempt in $(seq 1 90)", workflow)
+        self.assertGreaterEqual(workflow.count("for attempt in $(seq 1 90)"), 2)
         self.assertIn("ARCHIVE_SOURCE_RUN_WAIT_PASS", workflow)
         self.assertIn("ARCHIVE_SOURCE_RUN_TIMEOUT", workflow)
-        self.assertIn('select(.status=="completed" and .conclusion=="success")', workflow)
+        self.assertIn("ARCHIVE_FINALIZE_RUN_WAIT", workflow)
+        self.assertIn("ARCHIVE_FINALIZE_RUN_TIMEOUT", workflow)
+        self.assertIn('assert source.get("conclusion")=="success"', workflow)
+        self.assertIn('assert final.get("conclusion")=="success"', workflow)
 
     def test_archive_episode_write_exception_is_scoped_to_archive_branches(self):
         workflow = (
