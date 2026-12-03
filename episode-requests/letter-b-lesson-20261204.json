@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-lesson-20261204",
+  "series": "arabic-letters",
+  "topic": "Arabic letter B lesson",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 53.779483,
+  "maxRuns": 4,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-12-04T00:00:00Z",
+  "approved_by_owner": false,
+  "id": "letter-b-lesson-20261204",
+  "sourceScript": "studio/writer/letter-b-lesson-20261204.json",
+  "episodeType": "mini",
+  "planningTargetDurationSeconds": 53.779483,
+  "metadataDraft": {
+    "title": "حرف الباء مع فستق وبندق",
+    "description": "نتعلم صوت حرف الباء وكلماته مع فستق وبندق في حوار قصير.",
+    "tags": [
+      "حرف الباء",
+      "الحروف العربية",
+      "فستق وبندق",
+      "تعليم الأطفال"
+    ]
+  },
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "owner-instruction-2026-12-04-letter-b-lesson-20261204",
+    "requestSha256": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508",
+    "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
+    "maxPreInferenceFailures": 3,
+    "maxRuns": 4,
+    "maxNewInferenceRuns": 1,
+    "maxRenderFailures": 1,
+    "prNumber": 1
+  }
+}

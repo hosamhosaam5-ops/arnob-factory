@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourcePolicy": "Pilot entries copy existing diacritized forms from the immutable approved episode-pilot-1 manifest; new letter examples cite their Wikidata Lexeme forms. No independent human phonetics review is claimed.",
+  "sourcePolicy": "Existing cited forms retain their recorded sources. The owner-approved 2026-12-04 examples use the owner's exact vocalizations. Tokens without a read, licensed lexical source are recorded as unverified and are not assigned invented vocalization.",
   "entries": [
     {
       "word": "ابرة",
@@ -468,15 +468,17 @@
     },
     {
       "word": "بندق",
-      "diacritizedForm": "بُنْدُقُ",
+      "diacritizedForm": "بُنْدُق",
       "sourceIds": [
-        "pilot-manifest"
+        "owner-approved 2026-12-04"
       ],
-      "sourcePath": "assets/audio/manifest.json",
+      "sourcePath": "owner-approved 2026-12-04",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
-      ]
+      ],
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "بها",
@@ -505,13 +507,15 @@
     },
     {
       "word": "بيت",
-      "diacritizedForm": "بَيت",
+      "diacritizedForm": "بَيْت",
       "sourceIds": [
-        "wd-lexeme-l1551422"
+        "owner-approved 2026-12-04"
       ],
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
       "license": "CC0-1.0",
-      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "sourcePath": "owner-approved 2026-12-04",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "تربته",
@@ -876,16 +880,18 @@
     },
     {
       "word": "فستق",
-      "diacritizedForm": "فُسْتُقُ",
+      "diacritizedForm": "فُسْتُق",
       "sourceIds": [
-        "pilot-manifest"
+        "owner-approved 2026-12-04"
       ],
-      "sourcePath": "assets/audio/manifest.json",
+      "sourcePath": "owner-approved 2026-12-04",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02",
         "chunk-06"
-      ]
+      ],
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "فكرة",
@@ -1429,6 +1435,371 @@
         "chunk-05",
         "chunk-07"
       ]
+    },
+    {
+      "word": "بطة",
+      "diacritizedForm": "بَطَّة",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بحر",
+      "diacritizedForm": "بَحْر",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "باب",
+      "diacritizedForm": "بَاب",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بالون",
+      "diacritizedForm": "بَالُون",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "ب",
+      "diacritizedForm": "بَ",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "اصدقاء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يبدا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "بحرف",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ما",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "هذا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الحرف",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "باء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمع",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وفي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تسبح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "البحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وبحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلاهما",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يبدان",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "بالباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وبيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كبير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وجميل",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "قولوا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "معي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ومن",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يفتح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الباب",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تسمعون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "طبقك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "احمر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يطير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "فوق",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "البيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ولماذا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "نعد",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمات",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "خامسها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ههه",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "صحيح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ايضا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تعرفون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمة",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اخري",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "قولوها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "مع",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "جديد",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     }
   ]
 }

@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-lesson-20261204",
+  "title": "Letter B lesson — Fistak and Bandoq",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "episodeType": "mini",
+  "targetDurationSeconds": 53.779483,
+  "sourceResearchBrief": "studio/research/letter-b.json",
+  "targetLetter": "ب",
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "أهلاً يا أصدقاء! أنا فستق!",
+      "diacritizedText": "أَهْلًا يَا أصدقاء! أَنَا فُسْتُق!",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "segmentRole": "introduction"
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bondoq",
+      "rawText": "وأنا بندق! اسمي يبدأ بحرف الباء.",
+      "diacritizedText": "وَأَنَا بُنْدُق! اسمي يبدأ بحرف الباء.",
+      "emotion": "happy",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "listen",
+      "segmentRole": "introduction",
+      "exampleWords": [
+        "بندق"
+      ]
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "بندق، ما هذا الحرف؟",
+      "diacritizedText": "بُنْدُق، ما هذا الحرف؟",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "distinguish",
+      "segmentRole": "sound-drill",
+      "exampleWords": [
+        "بندق"
+      ]
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "باء! بَ، بَ، بَ!",
+      "diacritizedText": "باء! بَ، بَ، بَ!",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "pronounce",
+      "segmentRole": "sound-drill"
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "بَ، بَ، بَ! أسمع الباء في اسمك!",
+      "diacritizedText": "بَ، بَ، بَ! أسمع الباء فِي اسمك!",
+      "emotion": "happy",
+      "durationSeconds": 3.533903,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-01",
+      "learningStage": "pronounce",
+      "segmentRole": "sound-drill"
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bondoq",
+      "rawText": "وفي بطة! بطة تسبح في البحر.",
+      "diacritizedText": "وفي بَطَّة! بَطَّة تسبح فِي البحر.",
+      "emotion": "curious",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بطة",
+        "بحر"
+      ]
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "بطة وبحر! كلاهما يبدآن بالباء!",
+      "diacritizedText": "بَطَّة وبحر! كلاهما يبدآن بالباء!",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بطة",
+        "بحر"
+      ]
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "وبيت! بيت كبير وجميل.",
+      "diacritizedText": "وبيت! بَيْت كبير وجميل.",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بيت"
+      ],
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fistak",
+      "rawText": "بَيت! يا أصدقاء، قولوا معي: بَيت!",
+      "diacritizedText": "بَيْت! يَا أصدقاء، قولوا معي: بَيْت!",
+      "emotion": "happy",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "pronounce",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بيت"
+      ],
+      "interaction": {
+        "kind": "visual",
+        "cue": "show-repeat-b-cue"
+      }
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bondoq",
+      "rawText": "ومن يفتح الباب؟ باب!",
+      "diacritizedText": "ومن يفتح الباب؟ بَاب!",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-02",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "باب"
+      ]
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fistak",
+      "rawText": "باب! تسمعون؟ بَ، باب!",
+      "diacritizedText": "بَاب! تسمعون؟ بَ، بَاب!",
+      "emotion": "happy",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "pronounce",
+      "segmentRole": "sound-drill",
+      "exampleWords": [
+        "باب"
+      ]
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "هل في طبقك بالون؟ بالون أحمر!",
+      "diacritizedText": "هَلْ فِي طبقك بَالُون؟ بَالُون أحمر!",
+      "emotion": "curious",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بالون"
+      ]
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "بالون! يطير فوق البيت!",
+      "diacritizedText": "بَالُون! يطير فوق البيت!",
+      "emotion": "happy",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "listen",
+      "segmentRole": "example-word",
+      "exampleWords": [
+        "بالون"
+      ]
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "ولماذا لا نعدّ كلمات الباء؟",
+      "diacritizedText": "ولماذا لَا نعدّ كلمات الباء؟",
+      "emotion": "thinking",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "compose",
+      "segmentRole": "counting"
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "بطة، بيت، باب، بالون!",
+      "diacritizedText": "بَطَّة، بَيْت، بَاب، بَالُون!",
+      "emotion": "encouraging",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-03",
+      "learningStage": "compose",
+      "segmentRole": "recap",
+      "exampleWords": [
+        "بطة",
+        "بيت",
+        "باب",
+        "بالون"
+      ],
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "bondoq",
+      "rawText": "وأنا بندق! هذا خامسها!",
+      "diacritizedText": "وَأَنَا بُنْدُق! هذا خامسها!",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose",
+      "segmentRole": "recap",
+      "exampleWords": [
+        "بندق"
+      ]
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "fistak",
+      "rawText": "ههه! صحيح! بندق أيضاً بالباء!",
+      "diacritizedText": "ههه! صحيح! بُنْدُق أيضاً بالباء!",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose",
+      "segmentRole": "recap",
+      "exampleWords": [
+        "بندق"
+      ]
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "bondoq",
+      "rawText": "هل تعرفون كلمة أخرى بالباء؟",
+      "diacritizedText": "هَلْ تعرفون كلمة أخرى بالباء؟",
+      "emotion": "curious",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose",
+      "segmentRole": "sound-drill"
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "قولوها معنا: بَ، بَ، بَ!",
+      "diacritizedText": "قولوها مَعَنا: بَ، بَ، بَ!",
+      "emotion": "encouraging",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "pronounce",
+      "segmentRole": "sound-drill",
+      "interaction": {
+        "kind": "visual",
+        "cue": "show-repeat-b-cue"
+      }
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "bondoq",
+      "rawText": "أحسنتم! إلى اللقاء مع حرف جديد!",
+      "diacritizedText": "أَحْسَنْتُمْ! إِلَى اللِّقاءِ مع حَرْفَ جديد!",
+      "emotion": "encouraging",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "compose",
+      "segmentRole": "closing"
+    }
+  ],
+  "renderPauseSeconds": 0.2
+}

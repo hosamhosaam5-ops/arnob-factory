@@ -126,7 +126,8 @@
     "جاهزة للنشر",
     "نُشرت يدوياً من المالك",
     "نُفِّذت",
-    "جاهزة للنشر – بانتظار المالك"
+    "جاهزة للنشر – بانتظار المالك",
+    "superseded"
   ],
   "episodes": [
     {
@@ -156,7 +157,7 @@
       "series": "arabic-letters",
       "topic": "ب",
       "order": 2,
-      "status": "جاهزة للنشر – بانتظار المالك",
+      "status": "superseded",
       "runIds": [
         47043375547,
         47166292045,
@@ -200,7 +201,8 @@
           "digest": "sha256:282d4569721cc2858525d84e944f565200b51609039e3ff6d19e0ce6dc5d39f9",
           "expiresAt": "2027-03-03T18:07:09Z"
         }
-      }
+      },
+      "supersededByEpisodeId": "letter-b-lesson-20261204"
     },
     {
       "episodeId": "arabic-letters-03",
@@ -867,6 +869,17 @@
       "status": "مخططة",
       "runIds": [],
       "assetPaths": []
+    },
+    {
+      "episodeId": "letter-b-lesson-20261204",
+      "productionEpisodeId": "letter-b-lesson-20261204",
+      "series": "arabic-letters",
+      "topic": "ب",
+      "order": 2,
+      "status": "مخططة",
+      "runIds": [],
+      "assetPaths": [],
+      "supersedesEpisodeId": "letter-b-mini-20261130"
     }
   ]
 }
