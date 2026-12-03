@@ -16,6 +16,9 @@ INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
 RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
+AUDIO_VIDEO_QA_RE = re.compile(r"^AUDIO_VIDEO_QA_PASS\b")
+FRAME_VISUAL_QA_RE = re.compile(r"^FRAME_VISUAL_QA_PASS\b")
+PUBLISH_PACKAGE_FAIL_RE = re.compile(r"^PUBLISH_PACKAGE_FAIL code=P[0-9]{3}\b")
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
@@ -57,6 +60,7 @@ def summarize_history(
     request_sha256: str,
     request_id: str,
     current_run_id: str,
+    historical_request_sha256s: list[str] | None = None,
     max_pre_inference_failures: int | None = None,
     single_inference_only: bool = False,
     reuse_shard_artifacts_from_run: str | None = None,
@@ -72,6 +76,9 @@ def summarize_history(
     render_failure_run_ids: list[str] = []
     concurrent_ids: list[str] = []
     matched_ids: list[str] = []
+    render_success_run_ids: list[str] = []
+    post_qa_package_failure_run_ids: list[str] = []
+    accepted_hashes = {request_sha256, *(historical_request_sha256s or [])}
 
     for run in runs:
         run_id = str(run.get("id", ""))
@@ -90,29 +97,36 @@ def summarize_history(
                 raise HistoryError("HISTORY_LOG_UNAVAILABLE")
             continue
 
-        if request_sha256 in CONCURRENCY_RE.findall(logs):
+        matching_concurrency = accepted_hashes.intersection(CONCURRENCY_RE.findall(logs))
+        if matching_concurrency:
             failures += 1
             matched_ids.append(run_id)
             continue
 
         identities = IDENTITY_RE.findall(logs)
-        if request_sha256 not in identities:
+        matching_identities = accepted_hashes.intersection(identities)
+        if not matching_identities:
             if branch_matches_request_id(branch, request_id) and not identities:
                 raise HistoryError("REQUEST_IDENTITY_MISSING")
             continue
-
         matched_ids.append(run_id)
         # Only count markers emitted as runtime output. The Actions log also
         # contains the shell command text; substring matching used to treat an
         # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
         # while expanding an unset variable before starting the Python process.
-        has_inference = request_sha256 in _runtime_markers(logs, INFERENCE_RE)
+        has_inference = bool(accepted_hashes.intersection(_runtime_markers(logs, INFERENCE_RE)))
         render_step_seen = (
-            request_sha256 in _runtime_markers(logs, RENDER_STARTED_RE)
+            bool(accepted_hashes.intersection(_runtime_markers(logs, RENDER_STARTED_RE)))
             or bool(_runtime_markers(logs, SHARD_MERGE_RE))
             or "Merge shards and render episode" in logs
         )
         conclusion = str(run.get("conclusion", "")).lower()
+        post_qa_package_failure = (
+            conclusion == "failure" and render_step_seen
+            and bool(_runtime_markers(logs, AUDIO_VIDEO_QA_RE))
+            and bool(_runtime_markers(logs, FRAME_VISUAL_QA_RE))
+            and bool(_runtime_markers(logs, PUBLISH_PACKAGE_FAIL_RE))
+        )
         if has_inference:
             prior_inference_started = True
             prior_inference_run_ids.append(run_id)
@@ -120,9 +134,14 @@ def summarize_history(
             render_attempt_run_ids.append(run_id)
         if status != "completed":
             concurrent_ids.append(run_id)
+        elif post_qa_package_failure:
+            post_qa_package_failure_run_ids.append(run_id)
+            render_success_run_ids.append(run_id)
         elif conclusion == "failure" and render_step_seen:
             render_failures += 1
             render_failure_run_ids.append(run_id)
+        elif render_step_seen and conclusion == "success":
+            render_success_run_ids.append(run_id)
         elif has_inference and conclusion == "success":
             raise HistoryError("EXECUTION_HISTORY_INCONSISTENT")
         elif not render_step_seen and conclusion != "success":
@@ -177,6 +196,9 @@ def summarize_history(
         "newInferenceRunIds": new_inference_run_ids,
         "renderAttemptRunIds": sorted(set(render_attempt_run_ids)),
         "renderFailureRunIds": sorted(set(render_failure_run_ids)),
+        "renderSuccessRunIds": sorted(set(render_success_run_ids)),
+        "postQaPackageFailureRunIds": sorted(set(post_qa_package_failure_run_ids)),
+        "historicalRequestSha256s": sorted(accepted_hashes - {request_sha256}),
         "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
         "concurrentRunIds": sorted(set(concurrent_ids)),
         "matchedRunIds": unique_matched,
@@ -259,6 +281,7 @@ def inspect_history(
     request_sha256: str,
     request_id: str,
     current_run_id: str,
+    historical_request_sha256s: list[str] | None = None,
     authorization_base_sha: str | None = None,
     max_pre_inference_failures: int | None = None,
     single_inference_only: bool = False,
@@ -315,6 +338,7 @@ def inspect_history(
         request_sha256=request_sha256,
         request_id=request_id,
         current_run_id=current_run_id,
+        historical_request_sha256s=historical_request_sha256s,
         max_pre_inference_failures=max_pre_inference_failures,
         single_inference_only=single_inference_only,
         reuse_shard_artifacts_from_run=reuse_shard_artifacts_from_run,
@@ -331,6 +355,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", required=True)
     parser.add_argument("--request-sha", required=True)
+    parser.add_argument("--historical-request-sha", action="append", default=[])
     parser.add_argument("--request-id", required=True)
     parser.add_argument("--current-run-id", required=True)
     parser.add_argument("--authorization-base-sha")
@@ -356,6 +381,7 @@ def main() -> int:
             request_sha256=args.request_sha,
             request_id=args.request_id,
             current_run_id=args.current_run_id,
+            historical_request_sha256s=args.historical_request_sha,
             authorization_base_sha=args.authorization_base_sha,
             max_pre_inference_failures=args.max_pre_inference_failures,
             single_inference_only=args.single_inference_only,
