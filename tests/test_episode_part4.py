@@ -1345,6 +1345,18 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
         workflow=(root/".github"/"workflows"/"run-episode.yml").read_text(encoding="utf-8")
         self.assertIn('"frameVisualQaPassed":report("frame-visual-qa.json").get("status") == "pass"',workflow)
 
+    def test_evidence_dry_run_installs_ffprobe_before_calling_verifier(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "dry-run-finalize-from-evidence.yml").read_text(
+            encoding="utf-8"
+        )
+        install_marker = "name: Install ffprobe for measured-duration verification"
+        verify_marker = "python scripts/studio/finalize_from_evidence.py verify"
+        self.assertLess(workflow.index(install_marker), workflow.index(verify_marker))
+        self.assertIn(
+            "sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg",
+            workflow,
+        )
+        self.assertIn("command -v ffprobe >/dev/null", workflow)
     def test_artifact_zip_digest_mismatch_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             request, source = self.make_evidence_fixture(Path(directory))

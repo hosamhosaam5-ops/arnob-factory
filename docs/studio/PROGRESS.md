@@ -650,3 +650,11 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - New `finalize_from_evidence` verifier downloads only artifact `15689042617`, verifies the source ZIP digest, all 24 WAV/24 MP3 fingerprints, all 1,519 frame fingerprints against both QA reports, the MP4/MP3 digests, measured durations, and QA PASS reports. It contains no SILMA, shard-generation, FFmpeg render, or video-encode step.
 - Archive is a separate branch-triggered workflow. It retains original `run-evidence.json` unchanged and adds `finalization-evidence.json` independently. Release and `artifacts/letter-b-mini-20261130` are only created after evidence verification and a valid owner-review package. `approved_by_owner=false`; `externalUpload=false`.
 - This section records the implementation on branch `fix/b-mini-finalize-from-evidence-20261203`; PR, CI, main merge, dry-run, finalizer run, release, and artifact-branch round-trip remain pending until each has direct evidence.
+
+## متابعة b-mini — تشخيص تجفيف finalizer (2026-12-03)
+
+- بعد دمج PR #54، فشل تجفيف finalizer الأول `47076931687` عند `FINALIZE_EVIDENCE_FAIL code=F023`. السبب المثبت كان غياب علم Frame Visual QA القديم من run-evidence رغم نجاح التقرير المرجعي؛ صححه PR #55 عبر الاعتماد على `status=pass` مع إبقاء رفض التقرير الفاشل.
+- تجفيف finalizer الثاني `47080002963` على SHA `ab71a1e1cbbe310e2703c9beb901f145370668a7` تحقق من بيانات المصدر، ونزّل Artifact `15689042617`، وطابق SHA-256 للـZIP، وتحقق من request digest. ثم فشل عند `FINALIZE_EVIDENCE_FAIL code=F900`. سجل الوظيفة احتوى 0 محارف عربية.
+- التشخيص الحالي لـF900 **استنتاج تقني قوي وليس رسالة خطأ مباشرة**: finalizer يستدعي `ffprobe` لقياس MP4/MP3؛ Workflow التجفيف كان يثبت `jsonschema` فقط ولا يثبت `ffmpeg` الذي يوفر `ffprobe`. الاستثناء العام في finalizer يحجب تفاصيل الاستثناء.
+- الإصلاح المحدود: تثبيت `ffmpeg` والتحقق من وجود `ffprobe` في Workflow التجفيف قبل التحقق من الأدلة، مع اختبار regression يثبت ترتيب الخطوة. لا تغيير في request أو manifest أو الملفات الصوتية/المرئية أو الاعتماد/التفويض أو أي بوابة/عتبة QA.
+- لم يُعد تشغيل التجفيف بعد؛ لم يبدأ إنشاء publish package أو finalization artifact أو archive/Release. لا استدلال SILMA جديد ولا رندر جديد ولا نشر. الخطوة التالية هي PR مستقل وفحص CI، ثم تجفيف أدلة فقط على SHA مطابق؛ النتيجة تبقى غير مثبتة حتى ينجح التشغيل كاملاً.
