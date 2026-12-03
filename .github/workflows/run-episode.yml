@@ -84,6 +84,16 @@ jobs:
             HISTORY_ARGS+=(--authorization-base-sha "$AUTH_BASE_SHA")
           fi
           if [ "$REQUEST_ID" = "b-mini-request-01" ]; then
+            while IFS= read -r HISTORICAL_SHA; do
+              [ -z "$HISTORICAL_SHA" ] || HISTORY_ARGS+=(--historical-request-sha "$HISTORICAL_SHA")
+            done < <(python - "$REQUEST" <<'PY'
+          import json,sys
+          from pathlib import Path
+          request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          for value in request["run_authorization"].get("historicalRequestSha256s", []):
+              print(value)
+          PY
+          )
             HISTORY_ARGS+=(
               --single-inference-only
               --max-pre-inference-failures "$MAX_PRE_FAILURES"
@@ -739,7 +749,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
+          python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --audio-mix artifacts/qa/episode-audio-mix.mp3 --output-dir artifacts/publish
           python scripts/launch_gate.py --package artifacts/publish/publish-package.json
       - name: Finalize measured run evidence
         if: always()
