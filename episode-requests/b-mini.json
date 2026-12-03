@@ -5,7 +5,7 @@
   "ageGroup": "3-5",
   "contentType": "educational",
   "format": "16:9",
-  "targetDurationSeconds": 64.17158,
+  "targetDurationSeconds": 63.291667,
   "maxRuns": 3,
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
@@ -16,13 +16,14 @@
     "authorized": true,
     "scope": "one-time-run",
     "authorizationRef": "explicit-owner-instruction-2026-12-02-b-mini-run-once",
-    "requestSha256": "fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189",
+    "requestSha256": "495418160d15b622c16502346a633e1a0fa99dd3117f345e43165298f1e9ef4c",
     "authorizationBaseSha": "e65a648063aab0d9976adeafc9a886adcc2529af",
     "maxPreInferenceFailures": 5,
     "reuseShardArtifactsFromRun": "46860759664",
     "maxRenderFailures": 1,
     "maxRuns": 7,
-    "maxNewInferenceRuns": 0
+    "maxNewInferenceRuns": 0,
+    "maxFinalizeRuns": 2
   },
   "metadataDraft": {
     "title": "حرف الباء: بيت وبذرة مع فستق وبندق",
@@ -47,5 +48,15 @@
     },
     "chunksCsv": "docs/studio/evidence/b-mini-run-46733165509-chunks.csv",
     "metricsJson": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
-  }
+  },
+  "episodeType": "mini",
+  "planningTargetDurationSeconds": 64.17158,
+  "durationSource": {
+    "kind": "rendered-video",
+    "runId": 47043375547,
+    "artifactId": 15689042617,
+    "artifactZipSha256": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+    "videoSha256": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+  },
+  "notes": "The authoritative episode duration is measured from rendered MP4 in run 47043375547; planningTargetDurationSeconds retains the writer estimate only."
 }
