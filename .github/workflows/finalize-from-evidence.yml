@@ -255,44 +255,6 @@ jobs:
             ${{ runner.temp }}/finalize-output/finalization-evidence.json
           if-no-files-found: error
           retention-days: 90
-      - name: Create archive request branch from verified finalization
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          PYTHONIOENCODING: "ascii:backslashreplace"
-        shell: bash
-        run: |
-          set -euo pipefail
-          branch="archive/letter-b-mini-20261130-$GITHUB_RUN_ID"
-          python - "$RUNNER_TEMP/finalize-output/finalization-evidence.json" "$RUNNER_TEMP/archive-request.json" <<'PY'
-          import json,os,sys
-          from pathlib import Path
-          evidence=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
-          value={
-              "schemaVersion":1,
-              "sourceMode":"finalize_from_evidence",
-              "episodeId":"letter-b-mini-20261130",
-              "sourceRunId":47043375547,
-              "sourceCommitSha":"3192c8b9eed257c8b62709669655dc832f130921",
-              "sourceArtifactId":15689042617,
-              "sourceArtifactSha256":"b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
-              "artifactName":"episode-complete-letter-b-mini-20261130-47043375547",
-              "finalizeRunId":int(os.environ["GITHUB_RUN_ID"]),
-              "finalizeCommitSha":os.environ["GITHUB_SHA"],
-              "finalizeArtifactName":f"episode-finalization-letter-b-mini-20261130-{os.environ['GITHUB_RUN_ID']}",
-              "releaseTargetSha":os.environ["GITHUB_SHA"],
-              "artifactBranch":"artifacts/letter-b-mini-20261130",
-              "publishPackageSha256":evidence["publishPackageSha256"]
-          }
-          Path(sys.argv[2]).write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
-          print(f"ARCHIVE_REQUEST_READY finalize_run={value['finalizeRunId']}")
-          PY
-          encoded="$(base64 -w0 "$RUNNER_TEMP/archive-request.json")"
-          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$GITHUB_SHA" >/dev/null
-          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
-            -f message="archive: request evidence-only finalization for letter b mini" \
-            -f content="$encoded" -f branch="$branch" >/dev/null
-          echo "ARCHIVE_REQUEST_BRANCH_CREATED branch=$branch"
       - name: Delete finalize branch and verify HTTP 404
         if: always()
         env:
