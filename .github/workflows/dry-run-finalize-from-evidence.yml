@@ -1,0 +1,127 @@
+name: Dry run b-mini finalization from immutable evidence
+on:
+  push:
+    branches: [preflight/finalize-from-evidence/**]
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: finalize-evidence-dry-run-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: \${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
+      - name: Verify original run and artifact metadata
+        id: source
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "\${GITHUB_ACTOR}" = "hosamhosaam5-ops"
+          case "\${GITHUB_REF_NAME}" in preflight/finalize-from-evidence/b-mini-request-01) ;; *) echo "FINALIZE_BRANCH_REJECT" >&2; exit 2 ;; esac
+          gh api "repos/$REPOSITORY/actions/runs/47043375547" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$REPOSITORY/actions/artifacts/15689042617" > "$RUNNER_TEMP/source-artifact.json"
+          python - "$RUNNER_TEMP/source-run.json" "$RUNNER_TEMP/source-artifact.json" <<'PY'
+          import json,sys,os
+          from pathlib import Path
+          run=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          artifact=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          assert run.get("id")==47043375547
+          assert run.get("status")=="completed" and run.get("conclusion")=="failure"
+          assert run.get("event")=="push"
+          assert run.get("path")==".github/workflows/run-episode.yml"
+          assert run.get("head_branch")=="run/execute/b-mini-request-01"
+          assert run.get("head_sha")=="3192c8b9eed257c8b62709669655dc832f130921"
+          assert artifact.get("id")==15689042617
+          assert artifact.get("name")=="episode-complete-letter-b-mini-20261130-47043375547"
+          assert artifact.get("expired") is False
+          assert artifact.get("digest")=="sha256:b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+          assert artifact.get("workflow_run",{}).get("id")==47043375547
+          print("FINALIZE_SOURCE_METADATA_PASS run_id=47043375547 artifact_id=15689042617")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
+              out.write("artifact_digest="+artifact["digest"]+"\n")
+          PY
+      - name: Download immutable source artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: \${{ github.token }}
+          repository: \${{ github.repository }}
+          run-id: "47043375547"
+          artifact-ids: "15689042617"
+          path: \${{ runner.temp }}/source-evidence
+      - name: Validate request identity and immutable media evidence
+        id: verify
+        env:
+          ARTIFACT_DIGEST: \${{ steps.source.outputs.artifact_digest }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/validate_contracts.py --type episode-request --file episode-requests/b-mini.json
+          python scripts/studio/finalize_from_evidence.py verify \
+            --request episode-requests/b-mini.json \
+            --source-dir "$RUNNER_TEMP/source-evidence" \
+            --artifact-digest "$ARTIFACT_DIGEST" \
+            --report "$RUNNER_TEMP/finalize-verification.json"
+      - name: Inspect package dry run without building package
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/publish_package.py \
+            --request episode-requests/b-mini.json \
+            --script studio/writer/letter-b-mini.json \
+            --dry-run --output-dir "$RUNNER_TEMP/publish-dry-run"
+          python scripts/launch_gate.py --inspection-only \
+            --request episode-requests/b-mini.json \
+            --script studio/writer/letter-b-mini.json \
+            --dry-run-report "$RUNNER_TEMP/publish-dry-run/publish-dry-run.json"
+      - name: Record dry-run proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$RUNNER_TEMP/finalize-verification.json" "$RUNNER_TEMP/publish-dry-run/publish-dry-run.json" "$RUNNER_TEMP/finalize-dry-run-proof.json" <<'PY'
+          import json,sys,os
+          from pathlib import Path
+          verified=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          published=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
+          assert published.get("passed") is True and published.get("status")=="pass"
+          proof={
+            "schemaVersion":1,"mode":"finalize_from_evidence","passed":True,
+            "sourceRunId":47043375547,"sourceArtifactId":15689042617,
+            "sourceArtifactSha256":verified["sourceArtifactSha256"],
+            "requestSha256":verified["requestSha256"],"commitSha":os.environ["GITHUB_SHA"],
+            "inferenceStarted":False,"modelInferenceInvoked":False,"rendererInvoked":False,
+            "spendUsd":0,"externalUpload":False,"approved_by_owner":False,
+            "publishPackageBuilt":False,"archiveCreated":False,
+            "verifiedSegments":verified["segmentCount"],"verifiedFrames":verified["frameCount"],
+            "videoSha256":verified["videoSha256"],"audioMixMp3Sha256":verified["audioMixMp3Sha256"]
+          }
+          Path(sys.argv[3]).write_text(json.dumps(proof,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print("FINALIZE_DRY_RUN_PASS inference=false render=false spend_usd=0 external_upload=false")
+          PY
+      - name: Upload dry-run proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-finalize-dry-run-\${{ github.run_id }}
+          path: \${{ runner.temp }}/finalize-dry-run-proof.json
+          if-no-files-found: ignore
+          retention-days: 30
