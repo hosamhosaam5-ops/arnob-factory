@@ -341,6 +341,10 @@ def write_seal_evidence(
     finalize_runs_before: int,
     max_finalize_runs: int,
 ) -> dict[str, Any]:
+    if verification.get("verified") is not True or verification.get("mode") != "finalize_from_evidence":
+        raise EvidenceError("F175")
+    if verification.get("dryRun") is not True:
+        raise EvidenceError("F176")
     package = read_json(package_path)
     if package.get("status") != "ready-for-owner-review":
         raise EvidenceError("F170")
