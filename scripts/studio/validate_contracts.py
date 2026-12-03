@@ -113,6 +113,12 @@ def semantic_errors(contract_type: str, data: dict[str, Any]) -> list[str]:
 
     elif contract_type == "publish-package":
         duration = data["video"]["durationSeconds"]
+        audio_duration = data["audioMix"]["durationSeconds"]
+        audio_video_diff = abs(duration - audio_duration)
+        if audio_video_diff > 0.15:
+            errors.append(
+                f"/audioMix/durationSeconds: audio/video duration difference {audio_video_diff:.6f}s exceeds 0.150000s"
+            )
         starts = [item["startSeconds"] for item in data["chapters"]]
         if starts and starts[0] != 0:
             errors.append("/chapters/0/startSeconds: first chapter must start at 0")
