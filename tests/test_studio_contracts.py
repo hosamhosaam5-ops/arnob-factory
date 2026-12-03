@@ -167,6 +167,29 @@ class StudioContractTests(unittest.TestCase):
 
 
 
+    def test_mini_publish_package_accepts_measured_duration_63_29(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["episodeType"] = "mini"
+        package["video"]["durationSeconds"] = 63.291667
+        package["audio"]["durationSeconds"] = 63.291
+        self.assertEqual(validate_document("publish-package", package), [])
+
+    def test_mini_publish_package_rejects_300_seconds(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["episodeType"] = "mini"
+        package["video"]["durationSeconds"] = 300
+        package["audio"]["durationSeconds"] = 300
+        errors = validate_document("publish-package", package)
+        self.assertTrue(any("durationSeconds" in error for error in errors))
+
+    def test_full_publish_package_rejects_duration_below_240_seconds(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["episodeType"] = "full"
+        package["video"]["durationSeconds"] = 180
+        package["audio"]["durationSeconds"] = 180
+        errors = validate_document("publish-package", package)
+        self.assertTrue(any("durationSeconds" in error for error in errors))
+
     def test_publish_package_rejects_audio_video_duration_delta_above_015(self) -> None:
         package = self.load_example("publish-package", "valid")
         package["audio"]["durationSeconds"] = package["video"]["durationSeconds"] + 0.151
