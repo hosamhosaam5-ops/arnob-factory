@@ -217,6 +217,9 @@ def verify_evidence(
         raise EvidenceError("F043", video_seconds=video_seconds, expected_seconds=MEASURED_DURATION_SECONDS)
     if av_delta > MAX_AV_DIFFERENCE_SECONDS:
         raise EvidenceError("F044", video_seconds=video_seconds, audio_seconds=audio_seconds, delta_seconds=av_delta)
+    reported_av_delta = avqa.get("avDurationDifferenceSeconds")
+    if not isinstance(reported_av_delta, (int, float)) or abs(float(reported_av_delta) - av_delta) > 0.001:
+        raise EvidenceError("F046", measured_delta_seconds=av_delta)
 
     measured_render_duration = render_report.get("picture", {}).get("durationSeconds")
     if not isinstance(measured_render_duration, (int, float)) or abs(float(measured_render_duration) - MEASURED_DURATION_SECONDS) > 0.001:
@@ -259,10 +262,17 @@ def verify_evidence(
         "videoDurationSeconds": round(video_seconds, 6),
         "audioDurationSeconds": round(audio_seconds, 6),
         "avDurationDifferenceSeconds": round(av_delta, 6),
-        "videoSha256": mp4_hash,
-        "audioMixMp3Sha256": mp3_hash,
+        "lufsBefore": avqa.get("lufs", {}).get("before"),
+        "lufsAfter": avqa.get("lufs", {}).get("after"),
+        "rawSilenceSeconds": avqa.get("audioMeasurements", {}).get("rawVoiceTrack", {}).get("maxSilenceSegmentSeconds"),
+        "mixedSilenceSeconds": avqa.get("audioMeasurements", {}).get("finalMixedTrack", {}).get("maxSilenceSegmentSeconds"),
+        "rawPeak": avqa.get("audioMeasurements", {}).get("rawVoiceTrack", {}).get("peakAmplitude"),
+        "mixedPeak": avqa.get("audioMeasurements", {}).get("finalMixedTrack", {}).get("peakAmplitude"),
         "flashEventsPerSecond": frame_qa.get("maxFlashEventsPerSecond"),
         "contrastRatio": frame_qa.get("contrastRatio"),
+        "frameFps": frame_qa.get("fps"),
+        "videoSha256": mp4_hash,
+        "audioMixMp3Sha256": mp3_hash,
         "arabicCodepointsInLogs": arabic_codepoints,
         "logFileCount": len(log_files),
         "publishPackageCreated": False,
