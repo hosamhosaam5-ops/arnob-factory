@@ -1357,6 +1357,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             workflow,
         )
         self.assertIn("command -v ffprobe >/dev/null", workflow)
+
     def test_artifact_zip_digest_mismatch_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             request, source = self.make_evidence_fixture(Path(directory))
