@@ -61,13 +61,10 @@ jobs:
               "sourceCommitSha":"3192c8b9eed257c8b62709669655dc832f130921",
               "artifactName":"episode-complete-letter-b-mini-20261130-47043375547",
               "sourceMode":"finalize_from_evidence",
-              "finalizeRunId":sys.argv[3] if False else "",
           }
           with open(sys.argv[3],"a",encoding="ascii") as out:
               for key,value in values.items():
-                  if key=="finalizeRunId":
-                      continue
-                  out.write(f"{key}={value}\\n")
+                  out.write(f"{key}={value}\n")
           print(f"FINALIZER_ARTIFACT_PASS artifact_id={row['id']}")
           PY
           echo "finalizeRunId=$FINALIZE_RUN_ID" >> "$GITHUB_OUTPUT"
