@@ -128,11 +128,16 @@ jobs:
           else
             test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
           fi
-      - name: Verify manifest, references, media and publish fingerprints
+      - name: Verify source execution, QA, media and owner package
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
           SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
           SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          SOURCE_ARTIFACT_ID: ${{ steps.request.outputs.sourceArtifactId }}
+          SOURCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceArtifactSha256 }}
+          FINALIZE_RUN_ID: ${{ steps.request.outputs.finalizeRunId }}
+          FINALIZE_SHA: ${{ steps.request.outputs.finalizeCommitSha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -141,28 +146,64 @@ jobs:
           import hashlib,json,os
           from pathlib import Path
           root=Path(os.environ["SOURCE_DIR"])
+          mode=os.environ.get("SOURCE_MODE") or "execute"
           def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
           manifest=json.loads((root/"episode/manifest.json").read_text(encoding="utf-8"))
-          package=json.loads((root/"publish/publish-package.json").read_text(encoding="utf-8"))
+          package=json.loads((root/"publish/publish-package.json").read_text(encoding="ascii"))
           avqa=json.loads((root/"qa/audio-video-qa.json").read_text(encoding="utf-8"))
+          audio_mix=json.loads((root/"qa/audio-mix-qa.json").read_text(encoding="utf-8"))
+          video_qa=json.loads((root/"qa/video-qa.json").read_text(encoding="utf-8"))
+          frame_qa=json.loads((root/"qa/frame-visual-qa.json").read_text(encoding="utf-8"))
           evidence=json.loads((root/"run-evidence/run-evidence.json").read_text(encoding="ascii"))
+          mp4=root/"qa/episode.mp4"
+          mp3=root/"qa/episode-audio-mix.mp3"
+          package_video_sha=sha(mp4)
+          package_audio_sha=sha(mp3)
           assert evidence.get("requestSha256") and len(evidence["requestSha256"])==64
           assert evidence.get("authorizationBaseSha") and len(evidence["authorizationBaseSha"])==40
           assert evidence.get("githubSha")==evidence.get("mainHeadSha")==os.environ["SOURCE_SHA"]
           assert evidence.get("runId")==int(os.environ["SOURCE_RUN_ID"])
           assert evidence.get("inferenceStarted") is True and evidence.get("allShardsCompleted") is True
-          assert evidence.get("renderCompleted") is True and evidence.get("publishPackageCreated") is True
+          assert evidence.get("renderCompleted") is True
           assert manifest.get("status")=="complete" and len(manifest.get("completedChunks",[]))==24
-          assert avqa.get("passed") is True
-          assert avqa.get("video",{}).get("sha256")==sha(root/"qa/episode.mp4")
-          assert avqa.get("finalMixedAudioMp3",{}).get("sha256")==sha(root/"qa/episode-audio-mix.mp3")
+          assert avqa.get("passed") is True and avqa.get("status")=="pass"
+          assert audio_mix.get("passed") is True
+          assert video_qa.get("passed") is True
+          assert frame_qa.get("status")=="pass"
+          assert avqa.get("video",{}).get("sha256")==package_video_sha
+          assert avqa.get("finalMixedAudioMp3",{}).get("sha256")==package_audio_sha
           assert manifest.get("weights",{}).get("silma",{}).get("sha256")=="f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
           assert manifest.get("weights",{}).get("vocos",{}).get("sha256")=="97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a"
           assert package.get("approved_by_owner") is False and package.get("externalUpload") is False
           assert package.get("status")=="ready-for-owner-review"
-          assert package["video"]["sha256"]==sha(root/"qa/episode.mp4")
-          assert package["thumbnail"]["sha256"]==sha(root/"publish/thumbnail.jpg")
-          assert package["subtitles"]["sha256"]==sha(root/"publish/subtitles-ar.srt")
+          assert package.get("video",{}).get("sha256")==package_video_sha
+          assert package.get("audio",{}).get("sha256")==package_audio_sha
+          assert package.get("thumbnail",{}).get("sha256")==sha(root/"publish/thumbnail.jpg")
+          assert package.get("subtitles",{}).get("sha256")==sha(root/"publish/subtitles-ar.srt")
+          assert package.get("ownerReviewStatus")=="awaiting-owner"
+          assert package.get("durationBasis")=="measured-render"
+          assert abs(float(package["video"]["durationSeconds"])-float(package["audio"]["durationSeconds"]))<=0.15
+          if mode=="finalize_from_evidence":
+              assert evidence.get("publishPackageCreated") is False
+              final=json.loads((root/"run-evidence/finalization-evidence.json").read_text(encoding="ascii"))
+              assert final.get("sourceRunId")==int(os.environ["SOURCE_RUN_ID"])
+              assert final.get("sourceCommitSha")==os.environ["SOURCE_SHA"]
+              assert final.get("sourceArtifactId")==int(os.environ["SOURCE_ARTIFACT_ID"])
+              assert final.get("sourceArtifactSha256")==os.environ["SOURCE_ARTIFACT_SHA"]
+              assert final.get("finalizeRunId")==int(os.environ["FINALIZE_RUN_ID"])
+              assert final.get("finalizeCommitSha")==os.environ["FINALIZE_SHA"]
+              assert final.get("newInferenceInvoked") is False and final.get("newRenderInvoked") is False
+              assert final.get("publishPackageCreated") is True
+              assert final.get("qa")=={"audioVideo":"pass","audioMix":"pass","video":"pass","frameVisual":"pass"}
+              assert final.get("videoSha256")==package_video_sha and final.get("audioMixMp3Sha256")==package_audio_sha
+              assert final.get("publishPackageSha256")==sha(root/"publish/publish-package.json")
+              assert final.get("approved_by_owner") is False and final.get("externalUpload") is False
+              assert package.get("durationSource",{}).get("runId")==47043375547
+              assert package.get("durationSource",{}).get("artifactId")==15689042617
+              assert package.get("durationSource",{}).get("artifactZipSha256")==os.environ["SOURCE_ARTIFACT_SHA"]
+              print(f"ARCHIVE_FINALIZE_EVIDENCE_PASS finalize_run={final['finalizeRunId']} source_run={final['sourceRunId']}")
+          else:
+              assert evidence.get("publishPackageCreated") is True
           rows=[]
           reference_root=root/"episode/references"
           for persona,reference in manifest.get("references",{}).items():
@@ -180,7 +221,7 @@ jobs:
             if root.resolve() not in path.parents or not path.is_file() or sha(path)!=item[key]["sha256"]:
              raise SystemExit("ARCHIVE_MEDIA_FINGERPRINT_REJECT")
             rows.append((sha(path),str(path.relative_to(root))))
-          print(f"ARCHIVE_MEDIA_VERIFIED segments=24 files={len(rows)}")
+          print(f"ARCHIVE_MEDIA_VERIFIED segments=24 files={len(rows)} mode={mode}")
           PY
       - name: Prepare release bundle and small branch assets
         env:
