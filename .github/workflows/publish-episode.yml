@@ -74,7 +74,7 @@ jobs:
               "finalizeArtifactName":archive.get("finalizationArtifact",{}).get("name",""),
               "manifestArtifactName":archive.get("checksumArtifact",{}).get("name",""),
           }
-          with open(sys.argv[3],"a",encoding="ascii") as out:
+          with open(sys.argv[2],"a",encoding="ascii") as out:
               for key,value in values.items():
                   out.write(f"{key}={value}\n")
           print(f"PUBLISH_ARCHIVE_METADATA_PASS episode={sys.argv[2]} mode={archive['mode']}")
