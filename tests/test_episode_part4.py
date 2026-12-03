@@ -1264,7 +1264,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             "inferenceStarted":True,"inferenceThisRun":False,"inferenceSourceRunId":46860759664,
             "allShardsCompleted":True,"renderCompleted":True,"publishPackageCreated":False,
             "videoSha256":mp4_sha,"audioMixMp3Sha256":mp3_sha,
-            "audioVideoQaPassed":True,"audioMixQaPassed":True,"videoQaPassed":True,"frameVisualQaPassed":True,
+            "audioVideoQaPassed":True,"audioMixQaPassed":True,"videoQaPassed":True,"frameVisualQaPassed":None,
         }),encoding="utf-8")
         (render / "render-report.json").write_text(json.dumps({
             "picture":{"durationSeconds":63.291667},
@@ -1296,27 +1296,54 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
         }
         return request, source
 
+    def verify_fixture(self, request: dict, source: Path) -> dict:
+        with (
+            patch.object(finalize_from_evidence,"SOURCE_RUN_ID",47043375547),
+            patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_ID",15689042617),
+            patch.object(finalize_from_evidence,"SOURCE_COMMIT_SHA","3"*40),
+            patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_SHA256","b"*64),
+            patch.object(finalize_from_evidence,"SOURCE_REQUEST_SHA256","f"*64),
+            patch.object(finalize_from_evidence,"SOURCE_MP4_SHA256",hashlib.sha256((source/"qa/episode.mp4").read_bytes()).hexdigest()),
+            patch.object(finalize_from_evidence,"SOURCE_SHARD_RUN_ID",46860759664),
+            patch.object(finalize_from_evidence,"EXPECTED_SEGMENTS",1),
+            patch.object(finalize_from_evidence,"EXPECTED_FRAMES",2),
+            patch.object(finalize_from_evidence,"ffprobe_stream_duration",side_effect=[63.291667,63.291]),
+        ):
+            return finalize_from_evidence.verify_evidence(source,artifact_digest="sha256:"+"b"*64,request=request)
+
     def test_source_artifact_and_all_media_fingerprints_are_verified_without_render(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             request, source = self.make_evidence_fixture(Path(directory))
-            with (
-                patch.object(finalize_from_evidence,"SOURCE_RUN_ID",47043375547),
-                patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_ID",15689042617),
-                patch.object(finalize_from_evidence,"SOURCE_COMMIT_SHA","3"*40),
-                patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_SHA256","b"*64),
-                patch.object(finalize_from_evidence,"SOURCE_REQUEST_SHA256","f"*64),
-                patch.object(finalize_from_evidence,"SOURCE_MP4_SHA256",hashlib.sha256((source/"qa/episode.mp4").read_bytes()).hexdigest()),
-                patch.object(finalize_from_evidence,"SOURCE_SHARD_RUN_ID",46860759664),
-                patch.object(finalize_from_evidence,"EXPECTED_SEGMENTS",1),
-                patch.object(finalize_from_evidence,"EXPECTED_FRAMES",2),
-                patch.object(finalize_from_evidence,"ffprobe_stream_duration",side_effect=[63.291667,63.291]),
-            ):
-                report=finalize_from_evidence.verify_evidence(source,artifact_digest="sha256:"+"b"*64,request=request)
+            report=self.verify_fixture(request,source)
             self.assertEqual(report["segmentCount"],1)
             self.assertEqual(report["frameCount"],2)
             self.assertFalse(report["newInferenceInvoked"])
             self.assertFalse(report["newRenderInvoked"])
             self.assertEqual(report["qa"]["audioVideo"],"pass")
+
+    def test_frame_visual_pass_is_read_from_canonical_report_when_legacy_flag_is_null(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            request, source = self.make_evidence_fixture(Path(directory))
+            run_evidence_path=source/"run-evidence"/"run-evidence.json"
+            run_evidence=json.loads(run_evidence_path.read_text(encoding="utf-8"))
+            self.assertIsNone(run_evidence.get("frameVisualQaPassed"))
+            report=self.verify_fixture(request,source)
+            self.assertEqual(report["qa"]["frameVisual"],"pass")
+
+    def test_frame_visual_failure_is_rejected_even_when_run_evidence_flags_are_otherwise_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            request, source = self.make_evidence_fixture(Path(directory))
+            frame_report_path=source/"qa"/"frame-visual-qa.json"
+            frame_report=json.loads(frame_report_path.read_text(encoding="utf-8"))
+            frame_report["status"]="fail"
+            frame_report_path.write_text(json.dumps(frame_report),encoding="utf-8")
+            with self.assertRaisesRegex(finalize_from_evidence.EvidenceError,"F033"):
+                self.verify_fixture(request,source)
+
+    def test_run_evidence_maps_frame_visual_status_to_boolean(self) -> None:
+        root=Path(__file__).resolve().parents[1]
+        workflow=(root/".github"/"workflows"/"run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn('"frameVisualQaPassed":report("frame-visual-qa.json").get("status") == "pass"',workflow)
 
     def test_artifact_zip_digest_mismatch_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
