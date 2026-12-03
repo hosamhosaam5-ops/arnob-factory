@@ -270,6 +270,7 @@ def inspect_history(
     max_render_failures: int | None = None,
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
+    prior_request_sha256s: list[str] | None = None,
 ) -> dict[str, Any]:
     if authorization_base_sha:
         base = _gh_json_object(repository, f"commits/{authorization_base_sha}")
