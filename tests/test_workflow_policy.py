@@ -210,32 +210,32 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_finalize_from_evidence_write_exception_is_scoped_to_finalize_branches(self):
         workflow = (
-            "name: finalize evidence\\n"
-            "on:\\n"
-            "  push:\\n"
-            "    branches: [finalize/**]\\n"
-            "permissions:\\n"
-            "  actions: read\\n"
-            "  contents: write\\n"
-            "jobs:\\n"
-            "  finalize:\\n"
-            "    runs-on: ubuntu-latest\\n"
+            "name: finalize evidence\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [finalize/**]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    runs-on: ubuntu-latest\n"
         )
         root = self.make_root(workflow, "finalize-from-evidence.yml")
         self.assertEqual(validate(root), [])
 
     def test_finalize_from_evidence_write_exception_rejects_other_push_branches(self):
         workflow = (
-            "name: finalize evidence\\n"
-            "on:\\n"
-            "  push:\\n"
-            "    branches: [main]\\n"
-            "permissions:\\n"
-            "  actions: read\\n"
-            "  contents: write\\n"
-            "jobs:\\n"
-            "  finalize:\\n"
-            "    runs-on: ubuntu-latest\\n"
+            "name: finalize evidence\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [main]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    runs-on: ubuntu-latest\n"
         )
         root = self.make_root(workflow, "finalize-from-evidence.yml")
         self.assertIn(
