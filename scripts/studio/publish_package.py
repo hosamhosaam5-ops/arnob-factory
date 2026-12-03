@@ -531,8 +531,10 @@ def main() -> int:
     except TypeError:
         print("PUBLISH_PACKAGE_FAIL code=P904")
         return 2
-    except ValueError:
-        print("PUBLISH_PACKAGE_FAIL code=P902")
+    except ValueError as exc:
+        reason = str(exc)
+        code = reason if len(reason) == 4 and reason.startswith("P") and reason[1:].isdigit() else "P902"
+        print(f"PUBLISH_PACKAGE_FAIL code={code}")
         return 2
 
 
