@@ -2,8 +2,14 @@ name: Archive owner-ready ARNOB episode
 on:
   push:
     branches: [archive/**]
+  workflow_dispatch:
+    inputs:
+      archive_request_branch:
+        description: Existing archive-only request branch
+        required: true
+        type: string
 permissions:
-  actions: read
+  actions: write
   contents: write
 concurrency:
   group: archive-episode-${{ github.ref }}
@@ -15,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.archive_request_branch || github.sha }}
           persist-credentials: false
       - name: Read archive request and validate source run
         id: request
@@ -23,6 +29,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
+          REQUEST_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.archive_request_branch || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -35,11 +42,24 @@ jobs:
           assert v.get("schemaVersion")==1
           assert v.get("episodeId") and v.get("sourceRunId")
           assert len(v.get("sourceCommitSha",""))==40
-          assert v.get("artifactName")==f"episode-complete-{v['episodeId']}-{v['sourceRunId']}"
+          mode=v.get("sourceMode","run-episode")
+          if mode=="finalize_from_evidence":
+           assert v.get("artifactName")==f"episode-seal-{v['episodeId']}-{v['sourceRunId']}"
+           assert v.get("sourceEvidenceRunId") and v.get("sourceEvidenceArtifactId")
+           assert len(v.get("sourceEvidenceArtifactSha256",""))==64
+           assert v.get("sourceEvidenceArtifactName")==f"episode-complete-{v['episodeId']}-{v['sourceEvidenceRunId']}"
+           assert len(v.get("sourceEvidenceCommitSha",""))==40
+          else:
+           assert mode=="run-episode"
+           assert v.get("artifactName")==f"episode-complete-{v['episodeId']}-{v['sourceRunId']}"
           with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
-           for key in ("episodeId","sourceRunId","sourceCommitSha","artifactName"):
-            out.write(f"{key}={v[key]}\n")
-          print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
+           for key in ("episodeId","sourceRunId","sourceCommitSha","artifactName","sourceMode",
+                       "sourceEvidenceRunId","sourceEvidenceArtifactId","sourceEvidenceArtifactSha256",
+                       "sourceEvidenceArtifactName","sourceEvidenceCommitSha","sourceRequestSha256"):
+            if v.get(key) is not None:
+             out.write(f"{key}={v[key]}\n")
+           out.write(f"requestBranch={os.environ['REQUEST_BRANCH']}\n")
+          print(f"ARCHIVE_REQUEST_PASS mode={mode} episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
       - name: Wait for source workflow run and verify immutable commit
         env:
