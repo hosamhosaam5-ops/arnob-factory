@@ -345,8 +345,12 @@ jobs:
             exit 0
           fi
           default_branch="$(printf '%s' "$private_meta" | jq -r '.default_branch')"
-          gh auth setup-git
-          git clone --depth 1 --branch "$default_branch" "https://github.com/$PRIVATE_REPOSITORY.git" "$RUNNER_TEMP/private-repo"
+          if ! gh auth setup-git || ! git clone --depth 1 --branch "$default_branch" "https://github.com/$PRIVATE_REPOSITORY.git" "$RUNNER_TEMP/private-repo"; then
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_REPOSITORY_CLONE_UNAVAILABLE" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=CLONE_UNAVAILABLE"
+            exit 0
+          fi
           target="$RUNNER_TEMP/private-repo/episodes/$EPISODE_ID"
           if [ -e "$target" ]; then
             if cmp "$target/SHA256SUMS" "$archive_root/SHA256SUMS" >/dev/null 2>&1 && (cd "$target" && sha256sum --check SHA256SUMS >/dev/null); then
@@ -367,7 +371,12 @@ jobs:
           git config user.email "actions@github.com"
           git add "episodes/$EPISODE_ID"
           git commit -m "archive: store verified episode $EPISODE_ID"
-          git push origin "HEAD:$default_branch"
+          if ! git push origin "HEAD:$default_branch"; then
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_REPOSITORY_PUSH_REJECTED" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=PUSH_REJECTED"
+            exit 0
+          fi
           git fetch --depth 1 origin "$default_branch"
           git checkout --detach FETCH_HEAD
           (cd "episodes/$EPISODE_ID" && sha256sum --check SHA256SUMS >/dev/null)
