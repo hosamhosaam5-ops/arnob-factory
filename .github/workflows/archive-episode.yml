@@ -227,6 +227,7 @@ jobs:
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -249,12 +250,18 @@ jobs:
           cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
           cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
           cp "$SOURCE_DIR/qa/wer-advisory.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            cp "$SOURCE_DIR/run-evidence/finalization-evidence.json" "$RUNNER_TEMP/release/"
+          fi
           cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/run-evidence/run-evidence.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/branch-assets/"
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            cp "$SOURCE_DIR/run-evidence/finalization-evidence.json" "$RUNNER_TEMP/branch-assets/"
+          fi
           find "$RUNNER_TEMP/release" -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/release/SHA256SUMS"
           cd "$RUNNER_TEMP"
           tar -czf "episode-$EPISODE_ID-release.tar.gz" release
@@ -264,7 +271,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
-          SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+          RELEASE_TARGET_SHA: ${{ steps.request.outputs.releaseTargetSha }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
         shell: bash
         run: |
           set -euo pipefail
@@ -276,12 +284,14 @@ jobs:
           gh release create "$tag" \
             "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz" \
             "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz.sha256" \
-            --repo "$REPOSITORY" --target "$SOURCE_SHA" \
+            --repo "$REPOSITORY" --target "$RELEASE_TARGET_SHA" \
             --title "$EPISODE_ID" \
-            --notes "Owner-review package and verified local media archive. No publication or owner approval."
+            --notes "Owner-review package and verified local media archive. No publication or owner approval. Source mode: $SOURCE_MODE."
           branch="artifacts/$EPISODE_ID"
-          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
-          for file in manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$RELEASE_TARGET_SHA" >/dev/null
+          files=(manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3)
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then files+=(finalization-evidence.json); fi
+          for file in "${files[@]}"; do
             data="$RUNNER_TEMP/branch-assets/$file"
             encoded="$(base64 -w0 "$data")"
             gh api -X PUT "repos/$REPOSITORY/contents/$file" \
@@ -310,10 +320,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
         shell: bash
         run: |
           set -euo pipefail
-          for file in manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
+          files=(manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3)
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then files+=(finalization-evidence.json); fi
+          for file in "${files[@]}"; do
             curl --fail --location --silent --show-error \
               -H "Authorization: Bearer $GH_TOKEN" \
               "https://raw.githubusercontent.com/$REPOSITORY/artifacts/$EPISODE_ID/$file" \
@@ -325,6 +338,7 @@ jobs:
               subtitles-ar.srt) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/subtitles-ar.srt" ;;
               thumbnail.jpg) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/thumbnail.jpg" ;;
               episode-audio-mix.mp3) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3" ;;
+              finalization-evidence.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/run-evidence/finalization-evidence.json" ;;
             esac
           done
           echo "ARCHIVE_BRANCH_ROUNDTRIP=PASS"
