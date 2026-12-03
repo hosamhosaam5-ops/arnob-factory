@@ -1127,5 +1127,24 @@ class RequestRunHistoryTests(unittest.TestCase):
         )
         self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
 
+
+class ResumeShardWorkflowDependencyTests(unittest.TestCase):
+    def test_resume_shards_install_schema_dependency_before_adapter(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        install_name = "      - name: Install schema dependency for verified shard resume"
+        adapter_name = "      - name: Create exact shard manifest and request"
+        self.assertIn(install_name, workflow)
+        self.assertLess(workflow.index(install_name), workflow.index(adapter_name))
+        install_step = workflow[workflow.index(install_name):workflow.index(adapter_name)]
+        self.assertIn("if: needs.preflight.outputs.resume_from_shard_artifacts != ''", install_step)
+        self.assertIn(
+            "pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt",
+            install_step,
+        )
+
+    def test_resume_check_report_ends_with_json_newline_not_literal_backslash_n(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn('indent=2)+"\\n",encoding="ascii")', workflow)
+
 if __name__ == "__main__":
     unittest.main()
