@@ -287,7 +287,7 @@ jobs:
           cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$archive_root/qa/"
           cp "$SOURCE_DIR/qa/video-qa.json" "$archive_root/qa/"
           cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$archive_root/qa/"
-          cp "$SOURCE_DIR/qa/wer-advisory.json" "$archive_root/qa/"
+          if [ -s "$SOURCE_DIR/qa/wer-advisory.json" ]; then cp "$SOURCE_DIR/qa/wer-advisory.json" "$archive_root/qa/"; fi
           cp "$SOURCE_DIR/publish/publish-package.json" "$archive_root/publish/"
           cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$archive_root/publish/"
           cp "$SOURCE_DIR/publish/thumbnail.jpg" "$archive_root/publish/"
