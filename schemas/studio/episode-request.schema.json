@@ -69,8 +69,8 @@
     },
     "targetDurationSeconds": {
       "type": "number",
-      "minimum": 60,
-      "maximum": 300
+      "minimum": 30,
+      "maximum": 420
     },
     "maxRuns": {
       "type": "integer",
@@ -160,6 +160,11 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "maxFinalizeRuns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         }
       }
     },
@@ -238,25 +243,64 @@
           "const": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
         }
       }
+    },
+    "episodeType": {
+      "enum": [
+        "mini",
+        "full"
+      ]
+    },
+    "planningTargetDurationSeconds": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 420
+    },
+    "durationSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "runId",
+        "artifactId",
+        "artifactZipSha256",
+        "videoSha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rendered-video"
+        },
+        "runId": {
+          "const": 47043375547
+        },
+        "artifactId": {
+          "const": 15689042617
+        },
+        "artifactZipSha256": {
+          "const": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+        },
+        "videoSha256": {
+          "const": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+        }
+      }
     }
   },
   "allOf": [
     {
       "if": {
         "properties": {
-          "format": {
-            "const": "16:9"
+          "episodeType": {
+            "const": "mini"
           }
         },
         "required": [
-          "format"
+          "episodeType"
         ]
       },
       "then": {
         "properties": {
           "targetDurationSeconds": {
-            "minimum": 60,
-            "maximum": 300
+            "minimum": 30,
+            "maximum": 120
           }
         }
       }
@@ -264,19 +308,19 @@
     {
       "if": {
         "properties": {
-          "format": {
-            "const": "9:16"
+          "episodeType": {
+            "const": "full"
           }
         },
         "required": [
-          "format"
+          "episodeType"
         ]
       },
       "then": {
         "properties": {
           "targetDurationSeconds": {
-            "minimum": 60,
-            "maximum": 180
+            "minimum": 240,
+            "maximum": 420
           }
         }
       }
@@ -308,7 +352,8 @@
               "maxRuns",
               "maxNewInferenceRuns",
               "maxRenderFailures",
-              "reuseShardArtifactsFromRun"
+              "reuseShardArtifactsFromRun",
+              "maxFinalizeRuns"
             ],
             "properties": {
               "requestSha256": {
@@ -330,6 +375,9 @@
               },
               "maxRenderFailures": {
                 "const": 1
+              },
+              "maxFinalizeRuns": {
+                "const": 2
               }
             },
             "not": {
@@ -346,8 +394,48 @@
               "chunksCsv",
               "metricsJson"
             ]
+          },
+          "episodeType": {
+            "const": "mini"
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120
+          },
+          "durationSource": {
+            "type": "object",
+            "required": [
+              "kind",
+              "runId",
+              "artifactId",
+              "artifactZipSha256",
+              "videoSha256"
+            ],
+            "properties": {
+              "kind": {
+                "const": "rendered-video"
+              },
+              "runId": {
+                "const": 47043375547
+              },
+              "artifactId": {
+                "const": 15689042617
+              },
+              "artifactZipSha256": {
+                "const": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+              },
+              "videoSha256": {
+                "const": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+              }
+            }
           }
-        }
+        },
+        "required": [
+          "episodeType",
+          "planningTargetDurationSeconds",
+          "durationSource"
+        ]
       },
       "else": {
         "properties": {
