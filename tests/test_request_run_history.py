@@ -275,19 +275,19 @@ class RequestRunHistoryTests(unittest.TestCase):
         ]
         run_logs = {
             source_id: (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
-                f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\\n"
-                "Merge shards and render episode\\n"
-                "Process completed with exit code 1\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+                f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\n"
+                "Merge shards and render episode\n"
+                "Process completed with exit code 1\n"
             ),
             render_id: (
-                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
-                f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run={source_id}\\n"
-                "SHARD_MERGE_PASS episode=letter-b-mini-20261130\\n"
-                "AUDIO_VIDEO_QA_PASS segments=24 frames=1519\\n"
-                "FRAME_VISUAL_QA_PASS frames=1519\\n"
-                "PUBLISH_PACKAGE_FAIL code=P900\\n"
-                "Process completed with exit code 2\\n"
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run={source_id}\n"
+                "SHARD_MERGE_PASS episode=letter-b-mini-20261130\n"
+                "AUDIO_VIDEO_QA_PASS segments=24 frames=1519\n"
+                "FRAME_VISUAL_QA_PASS frames=1519\n"
+                "PUBLISH_PACKAGE_FAIL code=P900\n"
+                "Process completed with exit code 2\n"
             ),
         }
         result = summarize_history(
