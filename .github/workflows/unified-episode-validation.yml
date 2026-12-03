@@ -27,11 +27,6 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - name: Cache pip downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-preflight-pip-${{ hashFiles('scripts/requirements-studio.txt') }}-ruff-0.14.10
       - name: Update apt package indexes
         timeout-minutes: 8
         shell: bash
