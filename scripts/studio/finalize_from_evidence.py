@@ -317,8 +317,8 @@ def main() -> int:
         )
         print(f"FINALIZE_EVIDENCE_FAIL code={exc.code}" + (f" {metrics}" if metrics else ""))
         return 2
-    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError):
-        print("FINALIZE_EVIDENCE_FAIL code=F900")
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+        print(f"FINALIZE_EVIDENCE_FAIL code=F900 exception={type(exc).__name__}")
         return 2
 
 
