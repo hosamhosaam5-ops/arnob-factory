@@ -263,6 +263,10 @@ jobs:
           cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
           cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
           cp "$SOURCE_DIR/qa/wer-advisory.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
+          if [ -s "$SOURCE_DIR/finalize/finalize-evidence.json" ]; then
+            cp "$SOURCE_DIR/finalize/finalize-evidence.json" "$RUNNER_TEMP/release/"
+            cp "$SOURCE_DIR/finalize/finalize-evidence.json" "$RUNNER_TEMP/branch-assets/"
+          fi
           cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/run-evidence/run-evidence.json" "$RUNNER_TEMP/branch-assets/"
           cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/branch-assets/"
@@ -295,7 +299,11 @@ jobs:
             --notes "Owner-review package and verified local media archive. No publication or owner approval."
           branch="artifacts/$EPISODE_ID"
           gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
-          for file in manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
+          files="manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3"
+          if [ -s "$RUNNER_TEMP/branch-assets/finalize-evidence.json" ]; then
+            files="$files finalize-evidence.json"
+          fi
+          for file in $files; do
             data="$RUNNER_TEMP/branch-assets/$file"
             encoded="$(base64 -w0 "$data")"
             gh api -X PUT "repos/$REPOSITORY/contents/$file" \
@@ -324,10 +332,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
         shell: bash
         run: |
           set -euo pipefail
-          for file in manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3; do
+          files="manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3"
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            files="$files finalize-evidence.json"
+          fi
+          for file in $files; do
             curl --fail --location --silent --show-error \
               -H "Authorization: Bearer $GH_TOKEN" \
               "https://raw.githubusercontent.com/$REPOSITORY/artifacts/$EPISODE_ID/$file" \
@@ -339,6 +352,7 @@ jobs:
               subtitles-ar.srt) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/subtitles-ar.srt" ;;
               thumbnail.jpg) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/thumbnail.jpg" ;;
               episode-audio-mix.mp3) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3" ;;
+              finalize-evidence.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/finalize/finalize-evidence.json" ;;
             esac
           done
           echo "ARCHIVE_BRANCH_ROUNDTRIP=PASS"
@@ -347,7 +361,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          BRANCH_NAME: ${{ github.ref_name }}
+          BRANCH_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.archive_request_branch || github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
