@@ -328,6 +328,25 @@
     {
       "if": {
         "properties": {
+          "format": {
+            "const": "9:16"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "maximum": 180
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
           "maxRuns": {
             "const": 3
           }
