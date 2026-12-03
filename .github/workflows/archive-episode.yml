@@ -120,17 +120,36 @@ jobs:
           fi
           echo "ARCHIVE_SOURCE_RUN_WAIT_PASS mode=$SOURCE_MODE run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
 
-      - name: Download completed episode artifact
+      - name: Download source media evidence and finalize seal
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_ARTIFACT_NAME: ${{ steps.request.outputs.artifactName }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          SOURCE_EVIDENCE_RUN_ID: ${{ steps.request.outputs.sourceEvidenceRunId }}
+          SOURCE_EVIDENCE_ARTIFACT_ID: ${{ steps.request.outputs.sourceEvidenceArtifactId }}
+          SOURCE_EVIDENCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceEvidenceArtifactSha256 }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/archive-source"
-          gh run download "${{ steps.request.outputs.sourceRunId }}" \
-            --repo "${{ github.repository }}" \
-            --name "${{ steps.request.outputs.artifactName }}" \
-            --dir "$RUNNER_TEMP/archive-source"
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            mkdir -p "$RUNNER_TEMP/finalize-seal"
+            gh run download "$SOURCE_RUN_ID" --repo "$REPOSITORY" --name "$SOURCE_ARTIFACT_NAME" --dir "$RUNNER_TEMP/finalize-seal"
+            curl --fail --location --silent --show-error --retry 2 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPOSITORY/actions/artifacts/$SOURCE_EVIDENCE_ARTIFACT_ID/zip" \
+              --output "$RUNNER_TEMP/original-evidence.zip"
+            echo "$SOURCE_EVIDENCE_ARTIFACT_SHA  $RUNNER_TEMP/original-evidence.zip" | sha256sum --check --status
+            unzip -q "$RUNNER_TEMP/original-evidence.zip" -d "$RUNNER_TEMP/archive-source"
+            cp -a "$RUNNER_TEMP/finalize-seal/finalize" "$RUNNER_TEMP/archive-source/"
+            cp -a "$RUNNER_TEMP/finalize-seal/publish" "$RUNNER_TEMP/archive-source/"
+            echo "ARCHIVE_FINALIZE_SEAL_DOWNLOAD_PASS source_run_id=$SOURCE_EVIDENCE_RUN_ID finalize_run_id=$SOURCE_RUN_ID"
+          else
+            gh run download "$SOURCE_RUN_ID" --repo "$REPOSITORY" --name "$SOURCE_ARTIFACT_NAME" --dir "$RUNNER_TEMP/archive-source"
+          fi
           test -s "$RUNNER_TEMP/archive-source/episode/manifest.json"
           test -s "$RUNNER_TEMP/archive-source/run-evidence/run-evidence.json"
           test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
