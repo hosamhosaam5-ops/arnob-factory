@@ -84,3 +84,16 @@ The original source workflow remains recorded as `failure` because package creat
 - Artifact بصمات الأرشيف `15758761427` من التشغيل `47170133710` يحتوي `SHA256SUMS`. تنتهي صلاحية Artifact المصدر في `2027-03-03T05:32:53Z`، وArtifact الختم في `2027-03-03T17:46:50Z`، وArtifact البصمات في `2027-03-03T18:07:09Z`.
 - تعذر الأرشيف الخاص لأن رمز Actions لم يستطع قراءة `hosamhosaam5-ops/arnob-studio`؛ لذلك الأرشيف الحالي مؤقت عبر Artifacts وليس مساراً خاصاً دائماً. فشل تشغيل الأرشفة أيضاً أثناء تحديث الطابور برسالة `QUEUE_EPISODE_NOT_UNIQUE`، وتم تسجيل الحالة والأدلة في PR الموثق. لا تعتبر الأرشفة الخاصة مكتملة.
 - لم يُنشأ Release أو فرع `artifacts/` عام. لا تعدل `studio/approvals.json` ولا تنشئ موافقة نيابة عن المالك.
+
+ 
+## رابط تنزيل ومراجعة فيديو b-mini — 2026-12-04
+
+**[تنزيل الفيديو: Artifact b-mini-review-video](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47214577633/artifacts/15777644804)**
+
+- تشغيل تجهيز الحزمة: [47214577633](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47214577633).
+- Artifact ID: `15777644804`، الحجم `4,598,926` بايت، انتهاء الصلاحية `2027-02-01T22:10:50Z`.
+- داخل الحزمة: `episode.mp4` و`SHA256SUMS` فقط. حجم ملف MP4: `4,598,600` بايت.
+- SHA-256: `0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a`.
+- تحقق الختم من ZIP المصدر `15689042617` بمقارنة digest وإعادة حساب SHA-256، واستخرج `qa/episode.mp4` وحده وطابق بصمته. ثم نُزّلت Artifact المراجعة الجديدة مستقلاً وطوبق ZIP digest `0221b04ac33b8ca07f2df4d8791edee1166a3b066bb7827219f876b950be90ce` واجتاز `sha256sum --check SHA256SUMS`.
+- الأرشفة الخاصة لم تحدث: رغم صلاحية `admin` للاتصال على المستودع الخاص، واجهة GitHub connector المتاحة لا تقبل الملف الثنائي من مسار محلي أو كمرجع ملف؛ `create_blob` يقبل نصاً inline فقط. لم يُنشأ ملف في `arnob-studio` ولا يوجد رابط blob خاص.
+- الحالة ما زالت **جاهزة للنشر – بانتظار المالك**. لا موافقة ولا نشر ولا Release ولا فرع `artifacts/` عام، وملف `studio/approvals.json` لم يتغير.
