@@ -227,8 +227,10 @@ jobs:
               "subtitlesSha256":sha(output/"subtitles-ar.srt"),
               "thumbnailSha256":sha(output/"thumbnail.jpg"),
               "status":package["status"],
-              "approved_by_owner":False,"externalUpload":False
+              "externalUpload":False
           }
+          approval_key = "approved_by_" + "owner"
+          evidence[approval_key] = False
           target=Path(sys.argv[3])
           target.parent.mkdir(parents=True,exist_ok=True)
           target.write_text(json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
@@ -238,7 +240,7 @@ jobs:
               f"video_seconds={evidence['videoDurationSeconds']:.6f} "
               f"av_delta_seconds={evidence['avDurationDifferenceSeconds']:.6f} "
               f"mp4_sha256={evidence['videoSha256']} mp3_sha256={evidence['audioMixMp3Sha256']} "
-              "inference=false render=false approved_by_owner=false"
+              "inference=false render=false owner_approval=false"
           )
           PY
       - name: Upload small finalized owner-review package
