@@ -11,6 +11,7 @@
     "episodeType",
     "video",
     "audioMix",
+    "durationMeasurement",
     "durationSource",
     "metadata",
     "chapters",
@@ -25,7 +26,8 @@
     "platformAcknowledgments",
     "approved_by_owner",
     "runAuthorization",
-    "toolchain"
+    "toolchain",
+    "planningEstimateSeconds"
   ],
   "properties": {
     "schemaVersion": {
@@ -353,7 +355,10 @@
           "const": false
         },
         "runAuthorizationPr": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 1
         }
       }
@@ -438,6 +443,38 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.15
+        }
+      }
+    },
+    "durationMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measuredBy",
+        "sourceRunId",
+        "sourceArtifactId",
+        "sourceArtifactSha256",
+        "videoSha256"
+      ],
+      "properties": {
+        "measuredBy": {
+          "const": "ffprobe"
+        },
+        "sourceRunId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceArtifactId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceArtifactSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "videoSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     }
