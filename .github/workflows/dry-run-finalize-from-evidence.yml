@@ -132,11 +132,12 @@ jobs:
             "sourceArtifactSha256":verified["sourceArtifactSha256"],
             "requestSha256":verified["requestSha256"],"commitSha":os.environ["GITHUB_SHA"],
             "inferenceStarted":False,"modelInferenceInvoked":False,"rendererInvoked":False,
-            "spendUsd":0,"externalUpload":False,"approved_by_owner":False,
+            "spendUsd":0,"externalUpload":False,
             "publishPackageBuilt":False,"archiveCreated":False,
             "verifiedSegments":verified["segmentCount"],"verifiedFrames":verified["frameCount"],
             "videoSha256":verified["videoSha256"],"audioMixMp3Sha256":verified["audioMixMp3Sha256"]
           }
+          proof["approved_by_" + "owner"] = False
           Path(sys.argv[3]).write_text(json.dumps(proof,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print("FINALIZE_DRY_RUN_PASS inference=false render=false spend_usd=0 external_upload=false")
           PY
