@@ -349,7 +349,7 @@ class EpisodePolicyTests(unittest.TestCase):
 
     def test_b_mini_rejects_a_duration_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
-        request["planningTargetDurationSeconds"] = 300
+        request["planningTargetDurationSeconds"] = 100
         with tempfile.TemporaryDirectory() as directory:
             changed_request = Path(directory) / "request.json"
             changed_request.write_text(json.dumps(request), encoding="utf-8")
