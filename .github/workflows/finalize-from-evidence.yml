@@ -20,11 +20,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install validation dependencies
+      - name: Install measured-media inspection and thumbnail dependencies
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt Pillow==11.1.0
       - name: Verify branch, owner, main head and separate finalize budget
         id: authorization
         env:
