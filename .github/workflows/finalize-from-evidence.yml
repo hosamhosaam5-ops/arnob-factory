@@ -1,5 +1,5 @@
 name: Finalize ARNOB episode from verified evidence
-run-name: finalize-from-evidence-\${{ inputs.mode }}-\${{ inputs.source_run_id }}
+run-name: finalize-from-evidence-${{ inputs.mode }}-${{ inputs.source_run_id }}
 
 on:
   workflow_dispatch:
@@ -19,23 +19,23 @@ on:
         default: "47043375547"
 
 permissions:
-  actions: read
+  actions: write
   contents: write
 
 concurrency:
-  group: finalize-from-evidence-b-mini-\${{ inputs.source_run_id }}
+  group: finalize-from-evidence-b-mini-${{ inputs.source_run_id }}
   cancel-in-progress: false
 
 jobs:
   finalize:
-    if: \${{ github.ref == 'refs/heads/main' && github.actor == 'hosamhosaam5-ops' }}
+    if: ${{ github.ref == 'refs/heads/main' && github.actor == 'hosamhosaam5-ops' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      GH_TOKEN: \${{ github.token }}
-      REPOSITORY: \${{ github.repository }}
-      SOURCE_RUN_ID: \${{ inputs.source_run_id }}
-      MODE: \${{ inputs.mode }}
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      MODE: ${{ inputs.mode }}
       REQUEST_PATH: episode-requests/b-mini.json
       SCRIPT_PATH: studio/writer/letter-b-mini.json
       PYTHONIOENCODING: "ascii:backslashreplace"
@@ -43,7 +43,7 @@ jobs:
       - name: Checkout main at dispatch SHA
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Install evidence verification and package dependencies only
@@ -133,7 +133,7 @@ jobs:
           echo "FINALIZE_EVIDENCE_VERIFY=PASS"
 
       - name: Verify-only dry run of the local package policy
-        if: \${{ inputs.mode == 'dry_run' }}
+        if: ${{ inputs.mode == 'dry_run' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -152,16 +152,16 @@ jobs:
           PY
 
       - name: Upload dry-run verification evidence
-        if: \${{ inputs.mode == 'dry_run' }}
+        if: ${{ inputs.mode == 'dry_run' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: finalize-dry-run-letter-b-mini-\${{ github.run_id }}
-          path: \${{ runner.temp }}/finalize/evidence-verification.json
+          name: finalize-dry-run-letter-b-mini-${{ github.run_id }}
+          path: ${{ runner.temp }}/finalize/evidence-verification.json
           retention-days: 14
           if-no-files-found: error
 
       - name: Count prior evidence finalizations within the separate cap
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         id: finalize-history
         shell: bash
         run: |
@@ -178,7 +178,7 @@ jobs:
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
 
       - name: Record authorized finalize identity (separate from render history)
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -188,7 +188,7 @@ jobs:
           echo "FINALIZE_OPERATION_STARTED mode=finalize_from_evidence inference=false render=false"
 
       - name: Create owner-review package from verified existing media
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -203,7 +203,7 @@ jobs:
             --package "$RUNNER_TEMP/finalize/evidence/publish/publish-package.json"
 
       - name: Write supplemental finalize evidence without altering original run evidence
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -212,7 +212,7 @@ jobs:
             --report "$RUNNER_TEMP/finalize/evidence-verification.json" \
             --package "$RUNNER_TEMP/finalize/evidence/publish/publish-package.json" \
             --finalizer-run-id "$GITHUB_RUN_ID" \
-            --finalize-runs-before "\${{ steps.finalize-history.outputs.count }}" \
+            --finalize-runs-before "${{ steps.finalize-history.outputs.count }}" \
             --seal-report "$RUNNER_TEMP/finalize/evidence/finalize/finalize-evidence.json"
           mkdir -p "$RUNNER_TEMP/finalize/seal/finalize" "$RUNNER_TEMP/finalize/seal/publish"
           cp "$RUNNER_TEMP/finalize/evidence/finalize/finalize-evidence.json" "$RUNNER_TEMP/finalize/seal/finalize/"
@@ -222,7 +222,7 @@ jobs:
           cp "$RUNNER_TEMP/finalize/evidence/publish/thumbnail.jpg" "$RUNNER_TEMP/finalize/seal/publish/"
 
       - name: Create archive trigger request for the verified evidence package
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -253,16 +253,16 @@ jobs:
           PY
 
       - name: Upload small owner-review seal package
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: episode-seal-letter-b-mini-20261130-\${{ github.run_id }}
-          path: \${{ runner.temp }}/finalize/seal/**
+          name: episode-seal-letter-b-mini-20261130-${{ github.run_id }}
+          path: ${{ runner.temp }}/finalize/seal/**
           retention-days: 90
           if-no-files-found: error
 
       - name: Push archive-only trigger branch
-        if: \${{ inputs.mode == 'execute' }}
+        if: ${{ inputs.mode == 'execute' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -273,3 +273,5 @@ jobs:
             -f message="archive: request owner-review release from verified evidence" \
             -f content="$encoded" -f branch="$branch" >/dev/null
           echo "FINALIZE_ARCHIVE_TRIGGER_CREATED branch=$branch"
+          gh workflow run archive-episode.yml --repo "$REPOSITORY" --ref main -f archive_request_branch="$branch"
+          echo "FINALIZE_ARCHIVE_DISPATCHED branch=$branch"
