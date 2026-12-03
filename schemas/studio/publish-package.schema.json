@@ -8,7 +8,10 @@
     "schemaVersion",
     "episodeId",
     "status",
+    "episodeType",
     "video",
+    "audioMix",
+    "durationSource",
     "metadata",
     "chapters",
     "subtitles",
@@ -57,8 +60,8 @@
         },
         "durationSeconds": {
           "type": "number",
-          "minimum": 60,
-          "maximum": 300
+          "minimum": 30,
+          "maximum": 420
         },
         "format": {
           "enum": [
@@ -392,25 +395,63 @@
           }
         }
       }
+    },
+    "episodeType": {
+      "type": "string",
+      "enum": [
+        "mini",
+        "full"
+      ]
+    },
+    "durationSource": {
+      "const": "rendered-video-ffprobe"
+    },
+    "planningEstimateSeconds": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 420
+    },
+    "audioMix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileName",
+        "sha256",
+        "durationSeconds",
+        "videoDurationDifferenceSeconds"
+      ],
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]+\\.mp3$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 420
+        },
+        "videoDurationDifferenceSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.15
+        }
+      }
     }
   },
   "allOf": [
     {
       "if": {
         "properties": {
-          "video": {
-            "properties": {
-              "format": {
-                "const": "16:9"
-              }
-            },
-            "required": [
-              "format"
-            ]
+          "episodeType": {
+            "const": "mini"
           }
         },
         "required": [
-          "video"
+          "episodeType"
         ]
       },
       "then": {
@@ -418,7 +459,16 @@
           "video": {
             "properties": {
               "durationSeconds": {
-                "const": 300
+                "minimum": 30,
+                "maximum": 120
+              }
+            }
+          },
+          "audioMix": {
+            "properties": {
+              "durationSeconds": {
+                "minimum": 30,
+                "maximum": 120
               }
             }
           }
@@ -428,19 +478,12 @@
     {
       "if": {
         "properties": {
-          "video": {
-            "properties": {
-              "format": {
-                "const": "9:16"
-              }
-            },
-            "required": [
-              "format"
-            ]
+          "episodeType": {
+            "const": "full"
           }
         },
         "required": [
-          "video"
+          "episodeType"
         ]
       },
       "then": {
@@ -448,8 +491,16 @@
           "video": {
             "properties": {
               "durationSeconds": {
-                "minimum": 60,
-                "maximum": 180
+                "minimum": 240,
+                "maximum": 420
+              }
+            }
+          },
+          "audioMix": {
+            "properties": {
+              "durationSeconds": {
+                "minimum": 240,
+                "maximum": 420
               }
             }
           }
