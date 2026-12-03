@@ -394,6 +394,22 @@ def build_package(
     attributions = [row for row in attribution_or_errors if not row.get("code")]
     if attribution_errors:
         raise ValueError("PUBLISH_LICENSE_REJECT")
+    requested_measurement = request.get("durationMeasurement") or {}
+    measured_seconds = float(requested_measurement.get("measuredSeconds", duration))
+    if abs(measured_seconds - duration) > 0.001:
+        raise PublishPackageError("P116", video_seconds=round(duration, 6), request_measured_seconds=round(measured_seconds, 6))
+    video_sha256 = sha256_file(video_path)
+    expected_video_sha = requested_measurement.get("videoSha256")
+    if expected_video_sha and expected_video_sha != video_sha256:
+        raise PublishPackageError("P117")
+    duration_measurement = {
+        "measuredBy": "ffprobe",
+        "measuredSeconds": duration,
+    }
+    for key in ("sourceRunId", "sourceArtifactId", "sourceArtifactSha256", "videoSha256"):
+        if key in requested_measurement:
+            duration_measurement[key] = requested_measurement[key]
+
     package = {
         "schemaVersion": 1,
         "episodeId": request["episodeId"],
@@ -401,10 +417,10 @@ def build_package(
         "status": "ready-for-owner-review",
         "durationSource": "rendered-video-ffprobe",
         "planningEstimateSeconds": float(request.get("planningEstimateSeconds", request["targetDurationSeconds"])),
-        "durationMeasurement": request.get("durationMeasurement"),
+        "durationMeasurement": duration_measurement,
         "video": {
             "fileName": video_path.name,
-            "sha256": sha256_file(video_path),
+            "sha256": video_sha256,
             "durationSeconds": duration,
             "format": request["format"],
             "width": width,
