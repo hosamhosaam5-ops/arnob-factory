@@ -120,3 +120,11 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - **Public archive workflow**: a separate `publish/**` workflow. It reads `studio/approvals.json` from `main` immediately before public writes and requires exactly one matching owner record with `approved_by_owner=true` and a timezone-aware `approvedAt`. Only after that gate may it create a public Release and `artifacts/<episode-id>` branch. It is not triggered by the private archive workflow.
 - **Owner**: retains all approval, audience classification, synthetic-content disclosure, and actual YouTube publication decisions. No workflow or script writes `studio/approvals.json`; the finalizer and private archive keep approval false/pending.
 - **Budget separation**: ordinary request-run counters and the evidence-finalization counter are separate. `maxFinalizeRuns=2` does not increase or reset the request's inference/render allowances. A finalizer run is never counted as a new inference or render run.
+
+
+## b-mini — current archival disposition (2026-12-04)
+
+- Evidence finalizer `47166292045` passed without invoking inference or rendering. The package is owner-review-ready only; `approved_by_owner=false`.
+- The archive workflow's Actions token could not read the private `arnob-studio` repository. It stored the checksum manifest as temporary Artifact `15758761427`; source and finalization artifacts remain the authoritative temporary archive. Do not describe this as a private-repository archive or as permanent storage.
+- Owner review location: download source Artifact `15689042617` from run `47043375547`; open `qa/episode.mp4`. Verify its SHA-256 against the queue record. The finalization Artifact `15757766509` contains package metadata, subtitles, thumbnail and finalization evidence only.
+- No public Release, public `artifacts/` branch, external upload or automatic owner approval is permitted.

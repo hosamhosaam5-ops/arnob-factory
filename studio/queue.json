@@ -156,9 +156,51 @@
       "series": "arabic-letters",
       "topic": "ب",
       "order": 2,
-      "status": "مخططة",
-      "runIds": [],
-      "assetPaths": []
+      "status": "جاهزة للنشر – بانتظار المالك",
+      "runIds": [
+        47043375547,
+        47166292045,
+        47170133710
+      ],
+      "assetPaths": [
+        "Actions run 47043375547 artifact 15689042617: qa/episode.mp4 and qa/episode-audio-mix.mp3",
+        "Actions run 47166292045 artifact 15757766509: publish/publish-package.json, publish/subtitles-ar.srt, publish/thumbnail.jpg and finalization-evidence.json",
+        "Actions run 47170133710 artifact 15758761427: SHA256SUMS"
+      ],
+      "productionEpisodeId": "letter-b-mini-20261130",
+      "approvalState": "awaiting-owner",
+      "archive": {
+        "mode": "temporary-actions-artifacts",
+        "repository": "hosamhosaam5-ops/arnob-studio",
+        "privatePath": null,
+        "reason": "PRIVATE_REPOSITORY_NOT_VISIBLE_TO_RUNNER_TOKEN;QUEUE_EPISODE_NOT_UNIQUE",
+        "archiveRunId": 47170133710,
+        "sourceArtifact": {
+          "runId": 47043375547,
+          "artifactId": 15689042617,
+          "name": "episode-complete-letter-b-mini-20261130-47043375547",
+          "sha256": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+          "digest": "sha256:b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+          "expiresAt": "2027-03-03T05:32:53Z"
+        },
+        "finalizationArtifact": {
+          "runId": 47166292045,
+          "artifactId": 15757766509,
+          "name": "episode-finalization-letter-b-mini-20261130-47166292045",
+          "digest": "sha256:6fbc05f26c5668debd9a8db85201780f0558ac0e40f03718f873f76aa3214d3a",
+          "expiresAt": "2027-03-03T17:46:50Z"
+        },
+        "checksumManifestSha256": "1e86c9271d3b2e144f72708301909435ba8f4f4fdce8bb6409dc7b5e79648f7b",
+        "mp4Sha256": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a",
+        "mp3Sha256": "16d49686ddbbd2f10f8074f236301fd2a42cc365e7373145c8a7229dc001f514",
+        "checksumArtifact": {
+          "runId": 47170133710,
+          "artifactId": 15758761427,
+          "name": "episode-archive-manifest-letter-b-mini-20261130-47170133710",
+          "digest": "sha256:282d4569721cc2858525d84e944f565200b51609039e3ff6d19e0ce6dc5d39f9",
+          "expiresAt": "2027-03-03T18:07:09Z"
+        }
+      }
     },
     {
       "episodeId": "arabic-letters-03",
