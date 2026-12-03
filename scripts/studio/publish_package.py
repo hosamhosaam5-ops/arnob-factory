@@ -373,7 +373,7 @@ def build_package(
     duration, width, height = ffprobe_duration(video_path)
     audio_duration = ffprobe_audio_duration(audio_path)
     episode_type = request.get("episodeType")
-    av_delta = validate_episode_durations(
+    validate_episode_durations(
         episode_type, duration, audio_duration,
         expected_video_seconds=measured_request_duration,
     )
