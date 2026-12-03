@@ -1241,9 +1241,14 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             "picture":{"durationSeconds":63.291667},
         }),encoding="utf-8")
         (qa / "audio-video-qa.json").write_text(json.dumps({
-            "status":"pass","passed":True,
+            "status":"pass","passed":True,"avDurationDifferenceSeconds":0.000667,
             "video":{"sha256":mp4_sha},
             "finalMixedAudioMp3":{"sha256":mp3_sha},
+            "lufs":{"before":-19.90,"after":-19.50},
+            "audioMeasurements":{
+                "rawVoiceTrack":{"maxSilenceSegmentSeconds":0.2595,"peakAmplitude":0.936522},
+                "finalMixedTrack":{"maxSilenceSegmentSeconds":0.263771,"peakAmplitude":0.697073},
+            },
             "frameFingerprints":frame_rows,
         }),encoding="utf-8")
         (qa / "audio-mix-qa.json").write_text(json.dumps({"passed":True}),encoding="utf-8")
