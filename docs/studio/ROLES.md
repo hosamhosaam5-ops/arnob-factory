@@ -110,3 +110,11 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - After branch creation, immediately read the branch and first workflow run. Confirm exact `head_sha`, `run_number`, and `run_attempt` before any further ref mutation. If a wrong SHA or extra run is observed, stop; do not issue another push and do not attempt to make the number reusable.
 - A failed preflight is not an inference attempt, but its workflow run number is still consumed. A one-time workflow run number cannot be reclaimed or reused. Never treat a subsequent run number as a substitute for the authorized number.
 - The previous-shard validator proof is independent from production regeneration: old manifests were proven rejected, but the new production run never entered weights/shards. Keep those states distinct in reports.
+
+## Evidence-only episode finalization
+
+- The finalize-from-evidence operator verifies a fixed, previously completed Actions artifact and its original run log; this role does not trigger TTS, download SILMA/Vocos model weights, run shard generation, or invoke the renderer.
+- The operator must preserve the original run evidence and logs. A prior run with successful render and QA but failed package creation remains recorded as such; a supplemental finalize report may attest that the package was later created from the same verified artifacts.
+- Finalize executions have a separate request-scoped counter (`maxFinalizeRuns`, maximum two). Dry-run verifications do not count. Render/pre-inference history remains independent and must not be rewritten to make room for finalization.
+- The package role derives duration from the measured rendered MP4, stores the planning estimate separately, and checks the merged MP3 against the MP4 with the fixed 0.15-second maximum absolute difference. It cannot change QA thresholds.
+- Archive creation produces an owner-review Release and artifact branch only. It must preserve `approved_by_owner=false`, `publishAuthorized=false`, and `externalUpload=false`. No upload to YouTube or external platform is authorized by this role.
