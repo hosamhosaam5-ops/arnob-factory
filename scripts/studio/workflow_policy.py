@@ -82,13 +82,6 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
             and content.count("contents: write") == 2
             and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 4
         )
-    if workflow_name == "archive-episode.yml":
-        required = "permissions:\n  actions: read\n  contents: write\n"
-        return (
-            required in content
-            and content.count("contents: write") == 1
-            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
-        )
     if workflow_name == "finalize-from-evidence.yml":
         required = "permissions:\n  actions: read\n  contents: write\n"
         return (
@@ -99,14 +92,39 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
     return False
 
 
+def _archive_workflow_write_exception_is_valid(path: Path, content: str) -> bool:
+    if path.name != "archive-episode.yml" or SCHEDULE.search(content):
+        return False
+    event_match = re.search(
+        r"(?ms)^on:\\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\\s*$|\\Z)",
+        content,
+    )
+    if event_match is None:
+        return False
+    event_block = event_match.group(1)
+    if re.findall(r"^  ([A-Za-z_][A-Za-z0-9_-]*):", event_block, re.MULTILINE) != ["workflow_run"]:
+        return False
+    if 'workflows: ["Finalize b-mini from verified render evidence"]' not in event_block:
+        return False
+    if "types: [completed]" not in event_block or "branches: [finalize/**]" not in event_block:
+        return False
+    required = "permissions:\\n  actions: read\\n  contents: write\\n"
+    return (
+        required in content
+        and content.count("contents: write") == 1
+        and len(re.findall(r"^\\s*permissions:\\s*$", content, re.MULTILINE)) == 1
+    )
+
+
 def _write_permission_exception_is_valid(path: Path, content: str) -> bool:
     return (
         _cleanup_write_exception_is_valid(path, content)
         or _push_write_exception_is_valid(
             path, content, workflow_name="run-episode.yml", branch_glob="run/**"
         )
+        or _archive_workflow_write_exception_is_valid(path, content)
         or _push_write_exception_is_valid(
-            path, content, workflow_name="archive-episode.yml", branch_glob="archive/**"
+            path, content, workflow_name="publish-episode.yml", branch_glob="publish/**"
         )
         or _push_write_exception_is_valid(
             path, content, workflow_name="finalize-from-evidence.yml", branch_glob="finalize/**"
