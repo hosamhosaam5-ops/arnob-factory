@@ -121,8 +121,9 @@ def main() -> int:
         render_estimate = estimate_render_duration(script, calibration["seconds_per_word"])
         script_target = float(script.get("targetDurationSeconds", 0))
         request_target = float(request_obj.get("targetDurationSeconds", 0))
+        planning_target = float(request_obj.get("planningTargetDurationSeconds", request_target))
         script_delta = abs(script_target - render_estimate["render_seconds"])
-        request_delta = abs(request_target - render_estimate["render_seconds"])
+        request_delta = abs(planning_target - render_estimate["render_seconds"])
         duration_errors = []
         if script_delta > 0.25:
             duration_errors.append("SCRIPT_RENDER_ESTIMATE_MISMATCH")
@@ -141,6 +142,7 @@ def main() -> int:
             "renderEstimateSeconds": round(render_estimate["render_seconds"], 6),
             "scriptTargetSeconds": script_target,
             "requestTargetSeconds": request_target,
+            "planningTargetSeconds": planning_target,
             "scriptDeltaSeconds": round(script_delta, 6),
             "requestDeltaSeconds": round(request_delta, 6),
         }
