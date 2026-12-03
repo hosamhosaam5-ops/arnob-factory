@@ -50,6 +50,10 @@ def summarize_finalize_history(
         run_id = str(run.get("id", ""))
         if not run_id or run_id == str(current_run_id):
             continue
+        status = str(run.get("status", "")).lower()
+        if status in ACTIVE_STATUSES:
+            concurrent.append(run_id)
+            continue
         logs = logs_by_run.get(run_id)
         if logs is None:
             continue
