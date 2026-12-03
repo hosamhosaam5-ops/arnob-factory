@@ -22,10 +22,12 @@ jobs:
         env:
           REPOSITORY: ${{ github.repository }}
           BRANCH_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
         shell: bash
         run: |
           set -euo pipefail
           case "$BRANCH_NAME" in publish/*) ;; *) echo "PUBLISH_REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
+          test "$ACTOR" = "hosamhosaam5-ops"
           test -s publish-request.json
           python - "$GITHUB_OUTPUT" <<'PY'
           import json,re,sys
@@ -74,7 +76,7 @@ jobs:
               "finalizeArtifactName":archive.get("finalizationArtifact",{}).get("name",""),
               "manifestArtifactName":archive.get("checksumArtifact",{}).get("name",""),
           }
-          with open(sys.argv[2],"a",encoding="ascii") as out:
+          with open(sys.argv[3],"a",encoding="ascii") as out:
               for key,value in values.items():
                   out.write(f"{key}={value}\n")
           print(f"PUBLISH_ARCHIVE_METADATA_PASS episode={sys.argv[2]} mode={archive['mode']}")
