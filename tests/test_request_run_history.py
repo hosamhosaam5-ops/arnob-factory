@@ -263,5 +263,46 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertNotIn("run_number", inspect.getsource(request_run_history))
 
 
+
+    def test_prior_request_hash_alias_preserves_execution_history_counters(self) -> None:
+        old_sha = "f" * 64
+        new_sha = "e" * 64
+        run_id = "47043375547"
+        runs = [{
+            "id": run_id,
+            "head_branch": "run/execute/b-mini-request-01",
+            "status": "completed",
+            "conclusion": "failure",
+        }]
+        run_logs = {
+            run_id: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
+                f"INFERENCE_STARTED request_sha256={old_sha} source=46860759664\\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+                "SHARD_MERGE_PASS episode=letter-b-mini-20261130\\n"
+                "Process completed with exit code 2\\n"
+            )
+        }
+        result = summarize_history(
+            runs,
+            run_logs,
+            request_sha256=new_sha,
+            prior_request_sha256s=[old_sha],
+            request_id=REQUEST_ID,
+            current_run_id="47049999999",
+            max_pre_inference_failures=5,
+            single_inference_only=True,
+            reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["matchedRunCount"], 1)
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+        self.assertEqual(result["priorInferenceRunIds"], [run_id])
+        self.assertFalse(result["passed"])
+        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+
+
 if __name__ == "__main__":
     unittest.main()
