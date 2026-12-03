@@ -169,7 +169,8 @@ def validate_request(
     if script.get("format") != request.get("format"):
         reasons.append("SCRIPT_FORMAT_MISMATCH")
     try:
-        delta = abs(float(script.get("targetDurationSeconds")) - float(request.get("targetDurationSeconds")))
+        planning_duration = float(request.get("planningEstimateSeconds", request.get("targetDurationSeconds")))
+        delta = abs(float(script.get("targetDurationSeconds")) - planning_duration)
         if delta > 0.25:
             reasons.append("SCRIPT_DURATION_MISMATCH")
     except (TypeError, ValueError):
@@ -270,6 +271,7 @@ def main() -> int:
             "requestFormat": request.get("format"),
             "scriptTargetDurationSeconds": script.get("targetDurationSeconds"),
             "requestTargetDurationSeconds": request.get("targetDurationSeconds"),
+            "requestPlanningEstimateSeconds": request.get("planningEstimateSeconds", request.get("targetDurationSeconds")),
             "ownerApproval": request.get("approved_by_owner"),
             "externalUpload": request.get("externalUpload"),
             "passed": not reasons,
