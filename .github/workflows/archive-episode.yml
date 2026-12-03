@@ -67,6 +67,11 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
           SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          SOURCE_EVIDENCE_RUN_ID: ${{ steps.request.outputs.sourceEvidenceRunId }}
+          SOURCE_EVIDENCE_ARTIFACT_ID: ${{ steps.request.outputs.sourceEvidenceArtifactId }}
+          SOURCE_EVIDENCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceEvidenceArtifactSha256 }}
+          SOURCE_EVIDENCE_COMMIT_SHA: ${{ steps.request.outputs.sourceEvidenceCommitSha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -85,17 +90,35 @@ jobs:
             echo "ARCHIVE_SOURCE_RUN_TIMEOUT status=$source_status" >&2
             exit 2
           fi
-          if ! printf '%s' "$source_json" | jq --arg sha "$SOURCE_SHA" '
-            select(.status=="completed" and .conclusion=="success") |
-            select(.head_sha==$sha) |
-            select(.event=="push") |
-            select(.path==".github/workflows/run-episode.yml") |
-            select(.head_branch | startswith("run/execute/"))
-          ' >/dev/null; then
-            echo "ARCHIVE_SOURCE_RUN_REJECT" >&2
-            exit 2
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            printf '%s' "$source_json" | jq -e --arg sha "$SOURCE_SHA" '
+              .status=="completed" and .conclusion=="success" and .head_sha==$sha and
+              .event=="workflow_dispatch" and .path==".github/workflows/finalize-from-evidence.yml" and .head_branch=="main"
+            ' >/dev/null
+            original="$(gh api "repos/$REPOSITORY/actions/runs/$SOURCE_EVIDENCE_RUN_ID")"
+            printf '%s' "$original" | jq -e --arg sha "$SOURCE_EVIDENCE_COMMIT_SHA" '
+              .status=="completed" and .conclusion=="failure" and .head_sha==$sha and
+              .event=="push" and .path==".github/workflows/run-episode.yml" and
+              (.head_branch|startswith("run/execute/"))
+            ' >/dev/null
+            artifact="$(gh api "repos/$REPOSITORY/actions/artifacts/$SOURCE_EVIDENCE_ARTIFACT_ID")"
+            printf '%s' "$artifact" | jq -e \
+              --arg sha "sha256:$SOURCE_EVIDENCE_ARTIFACT_SHA" \
+              --arg run "$SOURCE_EVIDENCE_RUN_ID" \
+              '.expired==false and .digest==$sha and (.workflow_run.id|tostring)==$run and .name==("episode-complete-letter-b-mini-20261130-"+$run)' >/dev/null
+          else
+            if ! printf '%s' "$source_json" | jq --arg sha "$SOURCE_SHA" '
+              select(.status=="completed" and .conclusion=="success") |
+              select(.head_sha==$sha) |
+              select(.event=="push") |
+              select(.path==".github/workflows/run-episode.yml") |
+              select(.head_branch | startswith("run/execute/"))
+            ' >/dev/null; then
+              echo "ARCHIVE_SOURCE_RUN_REJECT" >&2
+              exit 2
+            fi
           fi
-          echo "ARCHIVE_SOURCE_RUN_WAIT_PASS run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
+          echo "ARCHIVE_SOURCE_RUN_WAIT_PASS mode=$SOURCE_MODE run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
 
       - name: Download completed episode artifact
         env:
