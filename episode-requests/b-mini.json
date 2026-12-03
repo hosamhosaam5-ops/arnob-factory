@@ -16,7 +16,7 @@
     "authorized": true,
     "scope": "one-time-run",
     "authorizationRef": "explicit-owner-instruction-2026-12-02-b-mini-run-once",
-    "requestSha256": "fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189",
+    "requestSha256": "e2512bcd03e4835cbd565ec6955ea872651ca3a6518cf2f7456e06d147bf918e",
     "authorizationBaseSha": "e65a648063aab0d9976adeafc9a886adcc2529af",
     "maxPreInferenceFailures": 5,
     "reuseShardArtifactsFromRun": "46860759664",
