@@ -349,9 +349,11 @@ class EpisodePolicyTests(unittest.TestCase):
 
     def test_b_mini_rejects_a_duration_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
-        request["targetDurationSeconds"] = 300
+        request["planningTargetDurationSeconds"] = 300
         with tempfile.TemporaryDirectory() as directory:
             changed_request = Path(directory) / "request.json"
+            changed_request.write_text(json.dumps(request), encoding="utf-8")
+            request["run_authorization"]["requestSha256"] = episode_policy.request_digest(changed_request)
             changed_request.write_text(json.dumps(request), encoding="utf-8")
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
@@ -719,7 +721,8 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertAlmostEqual(report["durationEstimate"]["renderEstimateSeconds"], 64.17158, places=5)
         self.assertAlmostEqual(report["durationEstimate"]["plannedSpeechSeconds"], 59.57158, places=5)
         self.assertAlmostEqual(report["durationEstimate"]["wordCalibrationSpeechSeconds"], 59.571509, places=5)
-        self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 64.17158, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 63.291667, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["planningTargetSeconds"], 64.17158, places=5)
         self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
     def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
@@ -1183,7 +1186,14 @@ class MeasuredEpisodeDurationTests(unittest.TestCase):
         }
         script = {"format":"16:9","targetDurationSeconds":64.17158}
         report = {"passed":True,"status":"pass","reasonCodes":[]}
-        self.assertEqual(launch_gate.inspect_dry_run(request,script,report),0)
+        with tempfile.TemporaryDirectory() as directory:
+            request_path = Path(directory) / "request.json"
+            script_path = Path(directory) / "script.json"
+            report_path = Path(directory) / "dry-run.json"
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+            script_path.write_text(json.dumps(script), encoding="utf-8")
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(launch_gate.inspect_dry_run(request_path,script_path,report_path),0)
 
     def test_mini_measured_duration_63_29_is_accepted(self) -> None:
         self.assertAlmostEqual(
