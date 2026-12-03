@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-content.json"
           jq -r '.content' "$RUNNER_TEMP/queue-content.json" | tr -d '\n' | base64 -d > "$RUNNER_TEMP/queue.json"
-          python - "$RUNNER_TEMP/queue.json" "$GITHUB_OUTPUT" <<'PY'
+          python - "$RUNNER_TEMP/queue.json" "$EPISODE_ID" "$GITHUB_OUTPUT" <<'PY'
           import json,sys
           from pathlib import Path
           queue=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
