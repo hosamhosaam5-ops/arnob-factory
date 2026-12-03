@@ -1163,5 +1163,34 @@ class ResumeFinalizeConditionTests(unittest.TestCase):
             workflow[workflow.index("  weights:"):start],
         )
 
+
+class MeasuredEpisodeDurationTests(unittest.TestCase):
+    def test_mini_measured_duration_63_29_is_accepted(self) -> None:
+        self.assertAlmostEqual(
+            publish_package.validate_episode_durations("mini", 63.291667, 63.291),
+            0.000667,
+            places=6,
+        )
+
+    def test_300_seconds_is_rejected_for_mini(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P206"):
+            publish_package.validate_episode_durations("mini", 300.0, 300.0)
+
+    def test_full_outside_range_is_rejected(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P206"):
+            publish_package.validate_episode_durations("full", 180.0, 180.0)
+
+    def test_audio_video_difference_above_015_is_rejected(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P207"):
+            publish_package.validate_episode_durations("mini", 63.291667, 63.442)
+
+    def test_exactly_015_seconds_audio_video_difference_is_accepted(self) -> None:
+        self.assertAlmostEqual(
+            publish_package.validate_episode_durations("mini", 63.0, 63.15),
+            0.15,
+            places=6,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
