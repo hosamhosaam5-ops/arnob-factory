@@ -354,6 +354,8 @@ def write_seal_evidence(
         raise EvidenceError("F174", finalize_runs_before=finalize_runs_before, max_finalize_runs=max_finalize_runs)
     result = dict(verification)
     result.update({
+        "dryRun": False,
+        "mode": "finalize_from_evidence",
         "finalizerRunId": finalizer_run_id,
         "finalizeRunsBefore": finalize_runs_before,
         "maxFinalizeRuns": max_finalize_runs,
