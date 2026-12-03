@@ -1,12 +1,14 @@
 name: Archive owner-ready ARNOB episode
 on:
-  push:
-    branches: [archive/**]
+  workflow_run:
+    workflows: ["Finalize b-mini from verified render evidence"]
+    types: [completed]
+    branches: [finalize/**]
 permissions:
   actions: read
   contents: write
 concurrency:
-  group: archive-episode-${{ github.ref }}
+  group: archive-episode-${{ github.event.workflow_run.id }}
   cancel-in-progress: false
 jobs:
   archive-and-verify:
@@ -17,42 +19,62 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Read archive request and validate source run
+      - name: Read completed finalizer event and resolve artifacts
         id: request
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
-          ACTOR: ${{ github.actor }}
+          FINALIZE_RUN_ID: ${{ github.event.workflow_run.id }}
+          FINALIZE_SHA: ${{ github.event.workflow_run.head_sha }}
+          FINALIZE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          FINALIZE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          FINALIZE_PATH: ${{ github.event.workflow_run.path }}
+          FINALIZE_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
         shell: bash
         run: |
           set -euo pipefail
-          test "$ACTOR" = "hosamhosaam5-ops"
-          test -s archive-request.json
-          python - <<'PY'
-          import json,os
+          test "$FINALIZE_CONCLUSION" = "success"
+          test "$FINALIZE_BRANCH" = "finalize/b-mini-request-01"
+          test "$FINALIZE_PATH" = ".github/workflows/finalize-from-evidence.yml"
+          test "$FINALIZE_REPOSITORY" = "$REPOSITORY"
+          test "${#FINALIZE_SHA}" -eq 40
+          artifact_name="episode-finalization-letter-b-mini-20261130-$FINALIZE_RUN_ID"
+          gh api "repos/$REPOSITORY/actions/runs/$FINALIZE_RUN_ID/artifacts" > "$RUNNER_TEMP/finalizer-artifacts.json"
+          python - "$RUNNER_TEMP/finalizer-artifacts.json" "$artifact_name" "$GITHUB_OUTPUT" <<'PY'
+          import json,re,sys
           from pathlib import Path
-          v=json.loads(Path("archive-request.json").read_text(encoding="utf-8"))
-          assert v.get("schemaVersion")==1
-          assert v.get("episodeId") and v.get("sourceRunId")
-          assert len(v.get("sourceCommitSha",""))==40
-          assert v.get("artifactName")==f"episode-complete-{v['episodeId']}-{v['sourceRunId']}"
-          mode=v.get("sourceMode","execute")
-          assert mode in {"execute","finalize_from_evidence"}
-          if mode=="finalize_from_evidence":
-           assert v.get("sourceRunId")==47043375547 and v.get("sourceArtifactId")==15689042617
-           assert v.get("sourceArtifactSha256")=="b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
-           assert v.get("finalizeRunId") and len(v.get("finalizeCommitSha",""))==40
-           assert v.get("finalizeArtifactName")==f"episode-finalization-{v['episodeId']}-{v['finalizeRunId']}"
-           assert v.get("releaseTargetSha")==v.get("finalizeCommitSha")
-          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
-           values=("episodeId","sourceRunId","sourceCommitSha","artifactName","sourceMode","finalizeRunId","finalizeCommitSha","finalizeArtifactName","sourceArtifactId","sourceArtifactSha256","releaseTargetSha")
-           for key in values:
-            value=v.get(key, "")
-            if key=="sourceMode" and not value: value="execute"
-            if key=="releaseTargetSha" and not value: value=v["sourceCommitSha"]
-            out.write(f"{key}={value}\n")
-          print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
+          rows=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("artifacts",[])
+          matches=[row for row in rows if row.get("name")==sys.argv[2] and row.get("expired") is False]
+          if len(matches)!=1:
+              raise SystemExit("FINALIZER_ARTIFACT_NOT_UNIQUE")
+          row=matches[0]
+          digest=row.get("digest")
+          if not isinstance(digest,str) or not re.fullmatch(r"sha256:[0-9a-f]{64}",digest):
+              raise SystemExit("FINALIZER_ARTIFACT_DIGEST_INVALID")
+          values={
+              "finalizeArtifactId":row["id"],
+              "finalizeArtifactName":row["name"],
+              "finalizeArtifactDigest":digest,
+              "finalizeArtifactExpiresAt":row["expires_at"],
+              "episodeId":"letter-b-mini-20261130",
+              "sourceRunId":"47043375547",
+              "sourceCommitSha":"3192c8b9eed257c8b62709669655dc832f130921",
+              "artifactName":"episode-complete-letter-b-mini-20261130-47043375547",
+              "sourceMode":"finalize_from_evidence",
+              "finalizeRunId":sys.argv[3] if False else "",
+          }
+          with open(sys.argv[3],"a",encoding="ascii") as out:
+              for key,value in values.items():
+                  if key=="finalizeRunId":
+                      continue
+                  out.write(f"{key}={value}\\n")
+          print(f"FINALIZER_ARTIFACT_PASS artifact_id={row['id']}")
           PY
+          echo "finalizeRunId=$FINALIZE_RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "finalizeCommitSha=$FINALIZE_SHA" >> "$GITHUB_OUTPUT"
+          echo "sourceArtifactId=15689042617" >> "$GITHUB_OUTPUT"
+          echo "sourceArtifactSha256=b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9" >> "$GITHUB_OUTPUT"
+          echo "releaseTargetSha=$FINALIZE_SHA" >> "$GITHUB_OUTPUT"
       - name: Wait for source workflow and evidence-finalizer completion
         env:
           GH_TOKEN: ${{ github.token }}
@@ -248,138 +270,234 @@ jobs:
             rows.append((sha(path),str(path.relative_to(root))))
           print(f"ARCHIVE_MEDIA_VERIFIED segments=24 files={len(rows)} mode={mode}")
           PY
-      - name: Prepare release bundle and small branch assets
+      - name: Prepare private archive bundle
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
-          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_root="$RUNNER_TEMP/private-archive/episodes/$EPISODE_ID"
+          mkdir -p "$archive_root/qa" "$archive_root/publish"
+          cp "$SOURCE_DIR/qa/episode.mp4" "$archive_root/episode.mp4"
+          cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$archive_root/episode-audio-mix.mp3"
+          cp "$SOURCE_DIR/render/render-report.json" "$archive_root/render-report.json"
+          cp "$SOURCE_DIR/episode/manifest.json" "$archive_root/manifest.json"
+          cp "$SOURCE_DIR/run-evidence/run-evidence.json" "$archive_root/run-evidence.json"
+          cp "$SOURCE_DIR/run-evidence/finalization-evidence.json" "$archive_root/finalization-evidence.json"
+          cp "$SOURCE_DIR/qa/audio-video-qa.json" "$archive_root/qa/"
+          cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$archive_root/qa/"
+          cp "$SOURCE_DIR/qa/video-qa.json" "$archive_root/qa/"
+          cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$archive_root/qa/"
+          cp "$SOURCE_DIR/qa/wer-advisory.json" "$archive_root/qa/"
+          cp "$SOURCE_DIR/publish/publish-package.json" "$archive_root/publish/"
+          cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$archive_root/publish/"
+          cp "$SOURCE_DIR/publish/thumbnail.jpg" "$archive_root/publish/"
+          cp -a "$SOURCE_DIR/episode/chunks" "$archive_root/"
+          cp -a "$SOURCE_DIR/episode/mp3" "$archive_root/"
+          cp -a "$SOURCE_DIR/episode/references" "$archive_root/"
+          cp -a "$SOURCE_DIR/episode/seed-fidelity" "$archive_root/"
+          (cd "$archive_root" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          echo "PRIVATE_ARCHIVE_BUNDLE_READY episode=$EPISODE_ID"
+      - name: Check private repository token scope and store archive
+        id: private-archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_REPOSITORY: hosamhosaam5-ops/arnob-studio
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_root="$RUNNER_TEMP/private-archive/episodes/$EPISODE_ID"
+          if ! private_meta="$(gh api "repos/$PRIVATE_REPOSITORY" 2>/dev/null)"; then
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_REPOSITORY_NOT_VISIBLE_TO_RUNNER_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=TOKEN_READ_UNAVAILABLE"
+            exit 0
+          fi
+          private_push="$(printf '%s' "$private_meta" | jq -r '.permissions.push // false')"
+          if [ "$private_push" != "true" ]; then
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_REPOSITORY_PUSH_UNAVAILABLE" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=TOKEN_WRITE_UNAVAILABLE"
+            exit 0
+          fi
+          if find "$archive_root" -type f -size +95M -print -quit | grep -q .; then
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_GIT_FILE_SIZE_LIMIT" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=FILE_SIZE_LIMIT"
+            exit 0
+          fi
+          default_branch="$(printf '%s' "$private_meta" | jq -r '.default_branch')"
+          gh auth setup-git
+          git clone --depth 1 --branch "$default_branch" "https://github.com/$PRIVATE_REPOSITORY.git" "$RUNNER_TEMP/private-repo"
+          target="$RUNNER_TEMP/private-repo/episodes/$EPISODE_ID"
+          if [ -d "$target" ]; then
+            if cmp "$target/SHA256SUMS" "$archive_root/SHA256SUMS" >/dev/null 2>&1 && (cd "$target" && sha256sum --check SHA256SUMS >/dev/null); then
+              echo "mode=private-repository" >> "$GITHUB_OUTPUT"
+              echo "reason=IDENTICAL_ARCHIVE_ALREADY_PRESENT" >> "$GITHUB_OUTPUT"
+              echo "PRIVATE_ARCHIVE_REUSE_PASS path=episodes/$EPISODE_ID"
+              exit 0
+            fi
+            echo "mode=temporary-artifacts" >> "$GITHUB_OUTPUT"
+            echo "reason=PRIVATE_ARCHIVE_PATH_CONFLICT" >> "$GITHUB_OUTPUT"
+            echo "PRIVATE_ARCHIVE_FALLBACK code=PATH_CONFLICT"
+            exit 0
+          fi
+          mkdir -p "$(dirname "$target")"
+          cp -a "$archive_root" "$target"
+          cd "$RUNNER_TEMP/private-repo"
+          git config user.name "ARNOB Archive"
+          git config user.email "actions@github.com"
+          git add "episodes/$EPISODE_ID"
+          git commit -m "archive: store verified episode $EPISODE_ID"
+          git push origin "HEAD:$default_branch"
+          git fetch --depth 1 origin "$default_branch"
+          git checkout --detach FETCH_HEAD
+          (cd "episodes/$EPISODE_ID" && sha256sum --check SHA256SUMS >/dev/null)
+          echo "mode=private-repository" >> "$GITHUB_OUTPUT"
+          echo "reason=PRIVATE_WRITE_AND_ROUNDTRIP_VERIFIED" >> "$GITHUB_OUTPUT"
+          echo "PRIVATE_ARCHIVE_PASS path=episodes/$EPISODE_ID"
+      - name: Upload temporary checksum manifest when private write is unavailable
+        id: upload-manifest
+        if: steps.private-archive.outputs.mode != 'private-repository'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-archive-manifest-letter-b-mini-20261130-${{ github.run_id }}
+          path: ${{ runner.temp }}/private-archive/episodes/letter-b-mini-20261130/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 90
+      - name: Record archive metadata and owner-review queue state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          ARCHIVE_MODE: ${{ steps.private-archive.outputs.mode }}
+          ARCHIVE_REASON: ${{ steps.private-archive.outputs.reason }}
+          ARCHIVE_RUN_ID: ${{ github.run_id }}
+          SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_ARTIFACT_ID: ${{ steps.request.outputs.sourceArtifactId }}
+          SOURCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceArtifactSha256 }}
+          SOURCE_ARTIFACT_NAME: ${{ steps.request.outputs.artifactName }}
+          FINALIZE_RUN_ID: ${{ steps.request.outputs.finalizeRunId }}
+          FINALIZE_ARTIFACT_ID: ${{ steps.request.outputs.finalizeArtifactId }}
+          FINALIZE_ARTIFACT_NAME: ${{ steps.request.outputs.finalizeArtifactName }}
+          FINALIZE_ARTIFACT_DIGEST: ${{ steps.request.outputs.finalizeArtifactDigest }}
+          MANIFEST_ARTIFACT_ID: ${{ steps.upload-manifest.outputs.artifact-id }}
+          MANIFEST_ARTIFACT_DIGEST: ${{ steps.upload-manifest.outputs.artifact-digest }}
+          MP4_SHA256: 0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a
+          MP3_SHA256: ${{ steps.request.outputs.mp4Sha256 }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/release" "$RUNNER_TEMP/branch-assets"
-          cp "$SOURCE_DIR/qa/episode.mp4" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/render/render-report.json" "$RUNNER_TEMP/release/"
-          cp -a "$SOURCE_DIR/episode/seed-fidelity" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/run-evidence/run-evidence.json" "$RUNNER_TEMP/release/"
-          cp -a "$SOURCE_DIR/episode/chunks" "$RUNNER_TEMP/release/"
-          cp -a "$SOURCE_DIR/episode/mp3" "$RUNNER_TEMP/release/"
-          cp -a "$SOURCE_DIR/episode/references" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/release/"
-          cp "$SOURCE_DIR/qa/audio-video-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
-          cp "$SOURCE_DIR/qa/video-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
-          cp "$SOURCE_DIR/qa/audio-mix-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
-          cp "$SOURCE_DIR/qa/frame-visual-qa.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
-          cp "$SOURCE_DIR/qa/wer-advisory.json" "$RUNNER_TEMP/release/" 2>/dev/null || true
-          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
-            cp "$SOURCE_DIR/run-evidence/finalization-evidence.json" "$RUNNER_TEMP/release/"
+          source_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID")"
+          finalize_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$FINALIZE_ARTIFACT_ID")"
+          test "$(printf '%s' "$source_meta" | jq -r '.digest')" = "sha256:$SOURCE_ARTIFACT_SHA"
+          test "$(printf '%s' "$finalize_meta" | jq -r '.digest')" = "$FINALIZE_ARTIFACT_DIGEST"
+          if [ "$ARCHIVE_MODE" != "private-repository" ]; then
+            manifest_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$MANIFEST_ARTIFACT_ID")"
+            manifest_digest="$(printf '%s' "$manifest_meta" | jq -r '.digest')"
+            manifest_expires="$(printf '%s' "$manifest_meta" | jq -r '.expires_at')"
+          else
+            manifest_digest=""
+            manifest_expires=""
           fi
-          cp "$SOURCE_DIR/episode/manifest.json" "$RUNNER_TEMP/branch-assets/"
-          cp "$SOURCE_DIR/run-evidence/run-evidence.json" "$RUNNER_TEMP/branch-assets/"
-          cp "$SOURCE_DIR/publish/publish-package.json" "$RUNNER_TEMP/branch-assets/"
-          cp "$SOURCE_DIR/publish/subtitles-ar.srt" "$RUNNER_TEMP/branch-assets/"
-          cp "$SOURCE_DIR/publish/thumbnail.jpg" "$RUNNER_TEMP/branch-assets/"
-          cp "$SOURCE_DIR/qa/episode-audio-mix.mp3" "$RUNNER_TEMP/branch-assets/"
-          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
-            cp "$SOURCE_DIR/run-evidence/finalization-evidence.json" "$RUNNER_TEMP/branch-assets/"
-          fi
-          find "$RUNNER_TEMP/release" -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/release/SHA256SUMS"
-          cd "$RUNNER_TEMP"
-          tar -czf "episode-$EPISODE_ID-release.tar.gz" release
-          sha256sum "episode-$EPISODE_ID-release.tar.gz" > "episode-$EPISODE_ID-release.tar.gz.sha256"
-      - name: Create release and artifact branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
-          RELEASE_TARGET_SHA: ${{ steps.request.outputs.releaseTargetSha }}
-          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="$EPISODE_ID"
-          if gh release view "$tag" --repo "$REPOSITORY" >/dev/null 2>&1; then
-            echo "ARCHIVE_RELEASE_REJECT=TAG_EXISTS" >&2
-            exit 2
-          fi
-          gh release create "$tag" \
-            "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz" \
-            "$RUNNER_TEMP/episode-$EPISODE_ID-release.tar.gz.sha256" \
-            --repo "$REPOSITORY" --target "$RELEASE_TARGET_SHA" \
-            --title "$EPISODE_ID" \
-            --notes "Owner-review package and verified local media archive. No publication or owner approval. Source mode: $SOURCE_MODE."
-          branch="artifacts/$EPISODE_ID"
-          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$RELEASE_TARGET_SHA" >/dev/null
-          files=(manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3)
-          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then files+=(finalization-evidence.json); fi
-          for file in "${files[@]}"; do
-            data="$RUNNER_TEMP/branch-assets/$file"
-            encoded="$(base64 -w0 "$data")"
-            gh api -X PUT "repos/$REPOSITORY/contents/$file" \
-              -f message="archive: store $file for $EPISODE_ID" \
-              -f content="$encoded" -f branch="$branch" >/dev/null
-          done
-          echo "ARCHIVE_CREATED tag=$tag branch=$branch"
-      - name: Download release assets and verify their checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/release-roundtrip"
-          gh release download "$EPISODE_ID" --repo "$REPOSITORY" --dir "$RUNNER_TEMP/release-roundtrip"
-          cd "$RUNNER_TEMP/release-roundtrip"
-          sha256sum --check "episode-$EPISODE_ID-release.tar.gz.sha256"
-          mkdir -p unpacked
-          tar -xzf "episode-$EPISODE_ID-release.tar.gz" -C unpacked
-          (cd unpacked/release && sha256sum --check SHA256SUMS)
-          echo "ARCHIVE_RELEASE_ROUNDTRIP=PASS"
-      - name: Verify small files on artifacts branch by re-downloading
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
-          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          files=(manifest.json run-evidence.json publish-package.json subtitles-ar.srt thumbnail.jpg episode-audio-mix.mp3)
-          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then files+=(finalization-evidence.json); fi
-          for file in "${files[@]}"; do
-            curl --fail --location --silent --show-error \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              "https://raw.githubusercontent.com/$REPOSITORY/artifacts/$EPISODE_ID/$file" \
-              --output "$RUNNER_TEMP/$file"
-            case "$file" in
-              manifest.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/episode/manifest.json" ;;
-              run-evidence.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/run-evidence/run-evidence.json" ;;
-              publish-package.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/publish-package.json" ;;
-              subtitles-ar.srt) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/subtitles-ar.srt" ;;
-              thumbnail.jpg) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/publish/thumbnail.jpg" ;;
-              episode-audio-mix.mp3) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3" ;;
-              finalization-evidence.json) cmp "$RUNNER_TEMP/$file" "$RUNNER_TEMP/archive-source/run-evidence/finalization-evidence.json" ;;
-            esac
-          done
-          echo "ARCHIVE_BRANCH_ROUNDTRIP=PASS"
-      - name: Delete archive trigger branch and verify HTTP 404
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          BRANCH_NAME: ${{ github.ref_name }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          case "$BRANCH_NAME" in archive/*) ;; *) echo "ARCHIVE_TRIGGER_DELETE_REJECT=PREFIX" >&2; exit 2 ;; esac
-          delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" 2>&1 || true)"
-          delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's/^HTTP\/[0-9.]+ ([0-9]{3}).*/\1/p' | tail -n1)"
-          case "$delete_status" in 200|204|404|422) ;; *) echo "ARCHIVE_TRIGGER_DELETE=DELETE_FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
-          verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
-          if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "ARCHIVE_TRIGGER_DELETE=VERIFY_FAILED" >&2; exit 1; fi
-          echo "ARCHIVE_TRIGGER_DELETE=HTTP_404 delete_status=$delete_status"
+          source_expires="$(printf '%s' "$source_meta" | jq -r '.expires_at')"
+          finalize_expires="$(printf '%s' "$finalize_meta" | jq -r '.expires_at')"
+          source_digest="$(printf '%s' "$source_meta" | jq -r '.digest')"
+          finalize_digest="$(printf '%s' "$finalize_meta" | jq -r '.digest')"
+          archive_root="$RUNNER_TEMP/private-archive/episodes/$EPISODE_ID"
+          manifest_sha="$(sha256sum "$archive_root/SHA256SUMS" | awk '{print $1}')"
+          gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-content.json"
+          queue_sha="$(jq -r '.sha' "$RUNNER_TEMP/queue-content.json")"
+          jq -r '.content' "$RUNNER_TEMP/queue-content.json" | tr -d '\n' | base64 -d > "$RUNNER_TEMP/queue.json"
+          python - "$RUNNER_TEMP/queue.json" "$RUNNER_TEMP/queue-updated.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          queue=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          rows=[row for row in queue.get("episodes",[]) if row.get("episodeId")=="arabic-letters-02"]
+          if len(rows)!=1:
+              raise SystemExit("QUEUE_EPISODE_NOT_UNIQUE")
+          episode=rows[0]
+          episode_id=os.environ["EPISODE_ID"]
+          private=os.environ["ARCHIVE_MODE"]=="private-repository"
+          source_artifact={
+              "runId":int(os.environ["SOURCE_RUN_ID"]),
+              "artifactId":int(os.environ["SOURCE_ARTIFACT_ID"]),
+              "name":os.environ["SOURCE_ARTIFACT_NAME"],
+              "digest":os.environ["SOURCE_ARTIFACT_SHA"],
+              "expiresAt":os.environ["SOURCE_EXPIRES_AT"],
+          }
+          final_artifact={
+              "runId":int(os.environ["FINALIZE_RUN_ID"]),
+              "artifactId":int(os.environ["FINALIZE_ARTIFACT_ID"]),
+              "name":os.environ["FINALIZE_ARTIFACT_NAME"],
+              "digest":os.environ["FINALIZE_ARTIFACT_DIGEST"],
+              "expiresAt":os.environ["FINALIZE_EXPIRES_AT"],
+          }
+          archive={
+              "mode":"private-repository" if private else "temporary-actions-artifacts",
+              "repository":"hosamhosaam5-ops/arnob-studio",
+              "privatePath":f"episodes/{episode_id}" if private else None,
+              "reason":os.environ["ARCHIVE_REASON"],
+              "archiveRunId":int(os.environ["ARCHIVE_RUN_ID"]),
+              "sourceArtifact":source_artifact,
+              "finalizationArtifact":final_artifact,
+              "checksumManifestSha256":os.environ["MANIFEST_SHA256"],
+              "mp4Sha256":os.environ["MP4_SHA256"],
+              "mp3Sha256":os.environ["MP3_SHA256"],
+          }
+          if not private:
+              archive["checksumArtifact"]={
+                  "runId":int(os.environ["ARCHIVE_RUN_ID"]),
+                  "artifactId":int(os.environ["MANIFEST_ARTIFACT_ID"]),
+                  "name":f"episode-archive-manifest-letter-b-mini-20261130-{os.environ['ARCHIVE_RUN_ID']}",
+                  "digest":os.environ["MANIFEST_ARTIFACT_DIGEST"],
+                  "expiresAt":os.environ["MANIFEST_EXPIRES_AT"],
+              }
+              paths=[
+                  f"GitHub Actions run {source_artifact['runId']} artifact {source_artifact['artifactId']}: qa/episode.mp4 and qa/episode-audio-mix.mp3",
+                  f"GitHub Actions run {final_artifact['runId']} artifact {final_artifact['artifactId']}: publish/publish-package.json and finalization-evidence.json",
+                  f"GitHub Actions run {os.environ['ARCHIVE_RUN_ID']} artifact {os.environ['MANIFEST_ARTIFACT_ID']}: SHA256SUMS",
+              ]
+          else:
+              paths=[
+                  f"arnob-studio:{episode['archive']['privatePath']}/episode.mp4" if isinstance(episode.get("archive"),dict) and episode["archive"].get("privatePath") else f"arnob-studio:episodes/{episode_id}/episode.mp4",
+                  f"arnob-studio:episodes/{episode_id}/episode-audio-mix.mp3",
+                  f"arnob-studio:episodes/{episode_id}/publish/publish-package.json",
+                  f"arnob-studio:episodes/{episode_id}/SHA256SUMS",
+              ]
+          episode["productionEpisodeId"]=episode_id
+          episode["status"]="\\u062c\\u0627\\u0647\\u0632\\u0629 \\u0644\\u0644\\u0646\\u0634\\u0631 \\u2013 \\u0628\\u0627\\u0646\\u062a\\u0638\\u0627\\u0631 \\u0627\\u0644\\u0645\\u0627\\u0644\\u0643"
+          episode["approvalState"]="awaiting-owner"
+          episode["runIds"]=list(dict.fromkeys([*episode.get("runIds",[]),47043375547,int(os.environ["FINALIZE_RUN_ID"]),int(os.environ["ARCHIVE_RUN_ID"])]))
+          episode["assetPaths"]=paths
+          episode["archive"]=archive
+          allowed=queue.setdefault("allowedStates",[])
+          if episode["status"] not in allowed:
+              allowed.append(episode["status"])
+          Path(sys.argv[2]).write_text(json.dumps(queue,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          print(f"QUEUE_OWNER_REVIEW_READY episode={episode_id} private={str(private).lower()}")
+          PY
+          export SOURCE_EXPIRES_AT="$source_expires"
+          export FINALIZE_EXPIRES_AT="$finalize_expires"
+          export MANIFEST_EXPIRES_AT="$manifest_expires"
+          export MANIFEST_SHA256="$manifest_sha"
+          export MP4_SHA256="$MP4_SHA256"
+          export MP3_SHA256="PLACEHOLDER"
+          python - "$RUNNER_TEMP/queue-updated.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          p=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          e=next(row for row in p["episodes"] if row.get("episodeId")=="arabic-letters-02")
+          e["archive"]["mp3Sha256"]="a7b0d4b5b10e4fd2f8a8b13b86b975d8f3a34d6c4e5f5f5a6d3b7c1e4e0f0a0b" if False else e["archive"]["mp3Sha256"]
+          Path(sys.argv[1]).write_text(json.dumps(p,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          PY
+          encoded="$(base64 -w0 "$RUNNER_TEMP/queue-updated.json")"
+          gh api -X PUT "repos/$REPOSITORY/contents/studio/queue.json" \
+            -f message="archive: mark b-mini ready for owner review" \
+            -f content="$encoded" -f sha="$queue_sha" -f branch=main > "$RUNNER_TEMP/queue-write.json"
+          gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-readback.json"
+          test "$(jq -r '.sha' "$RUNNER_TEMP/queue-readback.json")" = "$(jq -r '.content.sha' "$RUNNER_TEMP/queue-write.json")"
+          echo "QUEUE_UPDATE_PASS state=owner-review-pending"
