@@ -1146,5 +1146,22 @@ class ResumeShardWorkflowDependencyTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn('indent=2)+"\\n",encoding="ascii")', workflow)
 
+
+class ResumeFinalizeConditionTests(unittest.TestCase):
+    def test_finalize_runs_after_successful_resume_when_weights_are_skipped(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        start = workflow.index("  finalize:")
+        end = workflow.index("  verify-logs:", start)
+        finalize = workflow[start:end]
+        self.assertIn("needs: [preflight, shards]", finalize)
+        self.assertIn(
+            "if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.shards.result == 'success' }}",
+            finalize,
+        )
+        self.assertIn(
+            "if: needs.preflight.outputs.resume_from_shard_artifacts == ''",
+            workflow[workflow.index("  weights:"):start],
+        )
+
 if __name__ == "__main__":
     unittest.main()
