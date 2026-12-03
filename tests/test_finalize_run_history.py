@@ -75,5 +75,22 @@ class FinalizeHistoryTests(unittest.TestCase):
         self.assertEqual(report["finalizeRunsBeforeRun"], 0)
 
 
+    def test_active_finalize_run_rejects_concurrent_execution(self) -> None:
+        marker = (
+            f"FINALIZE_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} "
+            f"source_run_id={SOURCE_RUN} artifact_id={ARTIFACT}"
+        )
+        report = summarize_finalize_history(
+            [{"id": "21", "status": "in_progress"}],
+            {"21": marker},
+            request_sha256=REQUEST_SHA,
+            source_run_id=SOURCE_RUN,
+            artifact_id=ARTIFACT,
+            current_run_id="22",
+            max_finalize_runs=2,
+        )
+        self.assertIn("FINALIZE_ALREADY_RUNNING", report["reasonCodes"])
+        self.assertFalse(report["passed"])
+
 if __name__ == "__main__":
     unittest.main()
