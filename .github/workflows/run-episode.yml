@@ -317,7 +317,7 @@ jobs:
                   "inferenceSkipped":True,"weightsSkipped":True,
                   "allThreeShardsRequired":True,"priorManifestsEdited":False}
           target=Path(sys.argv[1]); target.parent.mkdir(parents=True,exist_ok=True)
-          target.write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          target.write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"EPISODE_MODE=resume_from_shard_artifacts source_run_id={sys.argv[2]} shards=3 inference=false weights=false")
           PY
             echo "reuse_approved=false" >> "$GITHUB_OUTPUT"
@@ -460,6 +460,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/silma-model-cache
           key: arnob-models-f43256d0-vocos-97ec976a
+      - name: Install schema dependency for verified shard resume
+        if: needs.preflight.outputs.resume_from_shard_artifacts != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
       - name: Install ffprobe for verified shard resume
         if: needs.preflight.outputs.resume_from_shard_artifacts != ''
         shell: bash
