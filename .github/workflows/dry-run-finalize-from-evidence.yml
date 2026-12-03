@@ -6,7 +6,7 @@ permissions:
   actions: read
   contents: read
 concurrency:
-  group: finalize-evidence-dry-run-\${{ github.ref }}
+  group: finalize-evidence-dry-run-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -28,13 +28,13 @@ jobs:
       - name: Verify original run and artifact metadata
         id: source
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          test "\${GITHUB_ACTOR}" = "hosamhosaam5-ops"
-          case "\${GITHUB_REF_NAME}" in preflight/finalize-from-evidence/b-mini-request-01) ;; *) echo "FINALIZE_BRANCH_REJECT" >&2; exit 2 ;; esac
+          test "${GITHUB_ACTOR}" = "hosamhosaam5-ops"
+          case "${GITHUB_REF_NAME}" in preflight/finalize-from-evidence/b-mini-request-01) ;; *) echo "FINALIZE_BRANCH_REJECT" >&2; exit 2 ;; esac
           gh api "repos/$REPOSITORY/actions/runs/47043375547" > "$RUNNER_TEMP/source-run.json"
           gh api "repos/$REPOSITORY/actions/artifacts/15689042617" > "$RUNNER_TEMP/source-artifact.json"
           python - "$RUNNER_TEMP/source-run.json" "$RUNNER_TEMP/source-artifact.json" <<'PY'
@@ -57,22 +57,45 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
               out.write("artifact_digest="+artifact["digest"]+"\n")
           PY
-      - name: Download immutable source artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
-          run-id: "47043375547"
-          artifact-ids: "15689042617"
-          path: \${{ runner.temp }}/source-evidence
+      - name: Download ZIP and verify its SHA-256 before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact_digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-evidence"
+          curl --fail --location --silent --show-error --retry 0 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/artifacts/15689042617/zip" \
+            --output "$RUNNER_TEMP/source-artifact.zip"
+          expected="${ARTIFACT_DIGEST#sha256:}"
+          printf '%s  %s\n' "$expected" "$RUNNER_TEMP/source-artifact.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/source-artifact.zip" -d "$RUNNER_TEMP/source-evidence"
+          echo "FINALIZE_ZIP_SHA256_VERIFIED sha256=$expected"
       - name: Validate request identity and immutable media evidence
         id: verify
         env:
-          ARTIFACT_DIGEST: \${{ steps.source.outputs.artifact_digest }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact_digest }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
+          python - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          request=json.loads(Path("episode-requests/b-mini.json").read_text(encoding="utf-8"))
+          digest=request_digest(Path("episode-requests/b-mini.json"))
+          auth=request["run_authorization"]
+          assert digest=="495418160d15b622c16502346a633e1a0fa99dd3117f345e43165298f1e9ef4c"
+          assert auth.get("requestSha256")==digest
+          assert auth.get("previousRequestSha256")=="fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189"
+          print("FINALIZE_REQUEST_IDENTITY_PASS")
+          PY
           python scripts/studio/validate_contracts.py --type episode-request --file episode-requests/b-mini.json
           python scripts/studio/finalize_from_evidence.py verify \
             --request episode-requests/b-mini.json \
@@ -121,7 +144,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: episode-finalize-dry-run-\${{ github.run_id }}
-          path: \${{ runner.temp }}/finalize-dry-run-proof.json
+          name: episode-finalize-dry-run-${{ github.run_id }}
+          path: ${{ runner.temp }}/finalize-dry-run-proof.json
           if-no-files-found: ignore
           retention-days: 30
