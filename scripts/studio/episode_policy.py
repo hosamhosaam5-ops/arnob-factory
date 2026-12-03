@@ -119,6 +119,20 @@ def validate_request(
             reasons.append("REUSE_SHARD_ARTIFACT_RUN_INVALID")
         if auth.get("maxRenderFailures") != 1:
             reasons.append("MAX_RENDER_FAILURES_INVALID")
+        if auth.get("maxFinalizeRuns") != 2:
+            reasons.append("MAX_FINALIZE_RUNS_INVALID")
+        if request.get("episodeType") != "mini":
+            reasons.append("EPISODE_TYPE_INVALID")
+        duration_source = request.get("durationSource", {})
+        if (
+            not isinstance(duration_source, dict)
+            or duration_source.get("kind") != "rendered-video"
+            or duration_source.get("runId") != 47043375547
+            or duration_source.get("artifactId") != 15689042617
+            or duration_source.get("artifactZipSha256") != "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+            or duration_source.get("videoSha256") != "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+        ):
+            reasons.append("DURATION_EVIDENCE_INVALID")
         if not isinstance(pre_inference_failures, int) or isinstance(pre_inference_failures, bool) or pre_inference_failures < 0:
             reasons.append("PRE_INFERENCE_FAILURE_COUNT_INVALID")
         elif pre_inference_failures > auth.get("maxPreInferenceFailures", 5):
@@ -169,7 +183,8 @@ def validate_request(
     if script.get("format") != request.get("format"):
         reasons.append("SCRIPT_FORMAT_MISMATCH")
     try:
-        delta = abs(float(script.get("targetDurationSeconds")) - float(request.get("targetDurationSeconds")))
+        planned_duration = float(request.get("planningTargetDurationSeconds", request.get("targetDurationSeconds")))
+        delta = abs(float(script.get("targetDurationSeconds")) - planned_duration)
         if delta > 0.25:
             reasons.append("SCRIPT_DURATION_MISMATCH")
     except (TypeError, ValueError):

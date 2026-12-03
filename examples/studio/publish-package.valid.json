@@ -87,7 +87,7 @@
   "runAuthorization": {
     "runAuthorized": true,
     "publishAuthorized": false,
-    "runAuthorizationPr": 35
+    "runAuthorizationRef": "example-owner-run-authorization"
   },
   "toolchain": [
     {
@@ -118,5 +118,19 @@
       "separateExecutable": true,
       "readDate": "2026-11-29"
     }
-  ]
+  ],
+  "episodeType": "full",
+  "durationBasis": "measured-render",
+  "durationSource": {
+    "runId": 47043375547,
+    "artifactId": 15689042617,
+    "artifactZipSha256": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+    "videoSha256": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+  },
+  "audio": {
+    "fileName": "b-letter-001.mp3",
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "durationSeconds": 300,
+    "format": "mp3"
+  }
 }

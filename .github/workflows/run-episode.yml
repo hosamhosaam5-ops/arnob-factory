@@ -70,6 +70,7 @@ jobs:
           MAX_NEW_INFERENCE_RUNS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxNewInferenceRuns",0))' "$REQUEST")"
           MAX_RENDER_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxRenderFailures",0))' "$REQUEST")"
           RESUME_RUN_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("reuseShardArtifactsFromRun",""))' "$REQUEST")"
+          PREVIOUS_REQUEST_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("previousRequestSha256",""))' "$REQUEST")"
           echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
@@ -82,6 +83,9 @@ jobs:
           )
           if [ -n "$AUTH_BASE_SHA" ]; then
             HISTORY_ARGS+=(--authorization-base-sha "$AUTH_BASE_SHA")
+          fi
+          if [ -n "$PREVIOUS_REQUEST_SHA" ]; then
+            HISTORY_ARGS+=(--prior-request-sha256 "$PREVIOUS_REQUEST_SHA")
           fi
           if [ "$REQUEST_ID" = "b-mini-request-01" ]; then
             HISTORY_ARGS+=(
@@ -739,7 +743,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --output-dir artifacts/publish
+          python scripts/studio/publish_package.py --request "${{ needs.preflight.outputs.request_path }}" --script "${{ needs.preflight.outputs.script_path }}" --render-report artifacts/render/render-report.json --video artifacts/qa/episode.mp4 --audio artifacts/qa/episode-audio-mix.mp3 --output-dir artifacts/publish
           python scripts/launch_gate.py --package artifacts/publish/publish-package.json
       - name: Finalize measured run evidence
         if: always()

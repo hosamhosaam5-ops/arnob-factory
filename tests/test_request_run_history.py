@@ -263,5 +263,56 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertNotIn("run_number", inspect.getsource(request_run_history))
 
 
+
+    def test_prior_request_hash_alias_preserves_execution_history_counters(self) -> None:
+        old_sha = "f" * 64
+        new_sha = "e" * 64
+        source_id = "46860759664"
+        render_id = "47043375547"
+        runs = [
+            self.record(source_id),
+            self.record(render_id),
+        ]
+        run_logs = {
+            source_id: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+                f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\n"
+                "Merge shards and render episode\n"
+                "Process completed with exit code 1\n"
+            ),
+            render_id: (
+                f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
+                f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run={source_id}\n"
+                "SHARD_MERGE_PASS episode=letter-b-mini-20261130\n"
+                "AUDIO_VIDEO_QA_PASS segments=24 frames=1519\n"
+                "FRAME_VISUAL_QA_PASS frames=1519\n"
+                "PUBLISH_PACKAGE_FAIL code=P900\n"
+                "Process completed with exit code 2\n"
+            ),
+        }
+        result = summarize_history(
+            runs,
+            run_logs,
+            request_sha256=new_sha,
+            prior_request_sha256s=[old_sha],
+            request_id=REQUEST_ID,
+            current_run_id="47049999999",
+            max_pre_inference_failures=5,
+            single_inference_only=True,
+            reuse_shard_artifacts_from_run=source_id,
+            max_render_failures=1,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["matchedRunCount"], 2)
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+        self.assertEqual(result["publishFailuresBeforeRun"], 1)
+        self.assertEqual(result["publishFailureRunIds"], [render_id])
+        self.assertEqual(result["renderFailureRunIds"], [source_id])
+        self.assertEqual(result["priorInferenceRunIds"], [source_id])
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+        self.assertNotIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+        self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
+
 if __name__ == "__main__":
     unittest.main()

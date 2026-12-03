@@ -39,3 +39,15 @@
 **تحذير مدة لم يُحسم:** محاكاة trim للصوت القديم تشير إلى مدة نهائية متوقعة نحو 63.292s مقابل هدف 64.17158s، أي فرق يقارب 0.88s؛ لم يُنتج MP4 جديد للتحقق. لا تُغيّر سماحية الحزمة ±0.15s أو trim أو الفواصل قبل مراجعة المالك واعتماد أي اختلاف عن المعايير الحالية.
 
 **إجراء التشغيل مستقبلاً:** أنشئ فرع `run/...` مباشرةً عند SHA الحالي لـmain بعملية واحدة. لا تنشئه عند parent SHA ثم تحدث المرجع؛ كل عملية push قد تستهلك رقماً مستقلاً.
+
+## Finalize a previously rendered episode without rerendering
+
+For b-mini, the approved evidence source is run `47043375547`, Artifact `15689042617`, ZIP SHA-256 `b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9`. The finalizer must reject a different run, artifact, digest, request provenance, media fingerprint, or QA report.
+
+The authoritative duration is the measured duration of the rendered MP4. For b-mini this is 63.291667 seconds. The writer's 64.17158-second value is retained only as `planningTargetDurationSeconds`. Mini episodes must be 30–120 seconds; full episodes must be 240–420 seconds. The measured audio and video durations must remain within 0.15 seconds of one another.
+
+The evidence-only path may verify an existing artifact and create a local `ready-for-owner-review` package. It must not run SILMA, download model weights, regenerate shards, render frames, encode video, or upload to a publishing platform. The archive path may then create the requested GitHub Release and artifact branch after all evidence checks pass.
+
+A successful finalizer does **not** approve the episode. The package must retain `approved_by_owner=false`, `externalUpload=false`, `ownerReviewStatus=awaiting-owner`, and owner-controlled audience / AI-disclosure review fields. The owner still reviews the video, metadata, Made for Kids classification, AI disclosure, and the Release assets before any separate publishing action.
+
+The original source workflow remains recorded as `failure` because package creation failed after QA passed. Keep its `run-evidence.json` untouched; store finalization outcome in the separate `finalization-evidence.json`. Count that historical run as a publish failure after QA, not as a render failure. The evidence-finalization workflow has its own maximum of two runs and does not change the original request's inference or render counters.

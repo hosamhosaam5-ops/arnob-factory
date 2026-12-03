@@ -10,13 +10,14 @@ import sys
 import tempfile
 import unittest
 import wave
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import launch_gate  # noqa: E402
-from studio import asr_wer, episode_policy, frame_visual_qa, log_privacy, merge_silma_shards, publish_package, request_run_history  # noqa: E402
+from studio import asr_wer, episode_policy, finalize_from_evidence, frame_visual_qa, log_privacy, merge_silma_shards, publish_package, request_run_history  # noqa: E402
 
 
 def write_wav(path: Path) -> tuple[str, str]:
@@ -348,9 +349,11 @@ class EpisodePolicyTests(unittest.TestCase):
 
     def test_b_mini_rejects_a_duration_override(self) -> None:
         request = json.loads((ROOT / "episode-requests/b-mini.json").read_text(encoding="utf-8"))
-        request["targetDurationSeconds"] = 300
+        request["planningTargetDurationSeconds"] = 100
         with tempfile.TemporaryDirectory() as directory:
             changed_request = Path(directory) / "request.json"
+            changed_request.write_text(json.dumps(request), encoding="utf-8")
+            request["run_authorization"]["requestSha256"] = episode_policy.request_digest(changed_request)
             changed_request.write_text(json.dumps(request), encoding="utf-8")
             _, _, reasons = episode_policy.validate_request(
                 changed_request, ROOT / request["sourceScript"],
@@ -718,7 +721,8 @@ class EpisodePolicyTests(unittest.TestCase):
         self.assertAlmostEqual(report["durationEstimate"]["renderEstimateSeconds"], 64.17158, places=5)
         self.assertAlmostEqual(report["durationEstimate"]["plannedSpeechSeconds"], 59.57158, places=5)
         self.assertAlmostEqual(report["durationEstimate"]["wordCalibrationSpeechSeconds"], 59.571509, places=5)
-        self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 64.17158, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["requestTargetSeconds"], 63.291667, places=5)
+        self.assertAlmostEqual(report["durationEstimate"]["planningTargetSeconds"], 64.17158, places=5)
         self.assertEqual(sum(1 for char in result.stdout + result.stderr if "\u0600" <= char <= "\u06ff"), 0)
 
     def test_launch_gate_inspection_accepts_valid_short_dry_run(self) -> None:
@@ -1162,6 +1166,164 @@ class ResumeFinalizeConditionTests(unittest.TestCase):
             "if: needs.preflight.outputs.resume_from_shard_artifacts == ''",
             workflow[workflow.index("  weights:"):start],
         )
+
+
+class MeasuredEpisodeDurationTests(unittest.TestCase):
+    def test_bmini_request_digest_uses_measured_video_duration_and_planning_target(self) -> None:
+        request = ROOT / "episode-requests" / "b-mini.json"
+        self.assertEqual(
+            episode_policy.request_digest(request),
+            "495418160d15b622c16502346a633e1a0fa99dd3117f345e43165298f1e9ef4c",
+        )
+
+    def test_launch_gate_dry_run_compares_writer_to_planning_target(self) -> None:
+        request = {
+            "approved_by_owner": False,
+            "externalUpload": False,
+            "format": "16:9",
+            "targetDurationSeconds": 63.291667,
+            "planningTargetDurationSeconds": 64.17158,
+        }
+        script = {"format":"16:9","targetDurationSeconds":64.17158}
+        report = {"passed":True,"status":"pass","reasonCodes":[]}
+        with tempfile.TemporaryDirectory() as directory:
+            request_path = Path(directory) / "request.json"
+            script_path = Path(directory) / "script.json"
+            report_path = Path(directory) / "dry-run.json"
+            request_path.write_text(json.dumps(request), encoding="utf-8")
+            script_path.write_text(json.dumps(script), encoding="utf-8")
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(launch_gate.inspect_dry_run(request_path,script_path,report_path),0)
+
+    def test_mini_measured_duration_63_29_is_accepted(self) -> None:
+        self.assertAlmostEqual(
+            publish_package.validate_episode_durations("mini", 63.291667, 63.291),
+            0.000667,
+            places=6,
+        )
+
+    def test_300_seconds_is_rejected_for_mini(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P206"):
+            publish_package.validate_episode_durations("mini", 300.0, 300.0)
+
+    def test_full_outside_range_is_rejected(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P206"):
+            publish_package.validate_episode_durations("full", 180.0, 180.0)
+
+    def test_audio_video_difference_above_015_is_rejected(self) -> None:
+        with self.assertRaisesRegex(publish_package.PublishPackageError, "P207"):
+            publish_package.validate_episode_durations("mini", 63.291667, 63.442)
+
+    def test_exactly_015_seconds_audio_video_difference_is_accepted(self) -> None:
+        self.assertAlmostEqual(
+            publish_package.validate_episode_durations("mini", 63.0, 63.15),
+            0.15,
+            places=6,
+        )
+
+
+
+class FinalizeFromEvidenceTests(unittest.TestCase):
+    def make_evidence_fixture(self, root: Path) -> tuple[dict, Path]:
+        source = root / "source"
+        episode = source / "episode"
+        render = source / "render"
+        qa = source / "qa"
+        (episode / "chunks").mkdir(parents=True)
+        (episode / "mp3").mkdir()
+        (render / "frames").mkdir(parents=True)
+        qa.mkdir()
+        wav = episode / "chunks" / "chunk-01.wav"
+        mp3_chunk = episode / "mp3" / "chunk-01.mp3"
+        wav.write_bytes(b"wav-fixture")
+        mp3_chunk.write_bytes(b"mp3-fixture")
+        frame_rows = []
+        for index in (1, 2):
+            frame = render / "frames" / f"frame_{index:04d}.png"
+            frame.write_bytes(f"frame-{index}".encode("ascii"))
+            frame_rows.append({"file":frame.name,"sha256":hashlib.sha256(frame.read_bytes()).hexdigest()})
+        mp4 = qa / "episode.mp4"
+        mp3 = qa / "episode-audio-mix.mp3"
+        mp4.write_bytes(b"measured-video")
+        mp3.write_bytes(b"measured-audio")
+        mp4_sha=hashlib.sha256(mp4.read_bytes()).hexdigest()
+        mp3_sha=hashlib.sha256(mp3.read_bytes()).hexdigest()
+        wav_sha=hashlib.sha256(wav.read_bytes()).hexdigest()
+        chunk_mp3_sha=hashlib.sha256(mp3_chunk.read_bytes()).hexdigest()
+        (episode / "manifest.json").write_text(json.dumps({
+            "status":"complete","episodeId":"letter-b-mini-20261130",
+            "completedChunks":[{
+                "chunkId":"chunk-01",
+                "wav":{"path":"chunks/chunk-01.wav","sha256":wav_sha,"sizeBytes":wav.stat().st_size},
+                "mp3":{"path":"mp3/chunk-01.mp3","sha256":chunk_mp3_sha,"sizeBytes":mp3_chunk.stat().st_size},
+            }],
+        }),encoding="utf-8")
+        (source / "run-evidence").mkdir()
+        (source / "run-evidence" / "run-evidence.json").write_text(json.dumps({
+            "runId":47043375547,"githubSha":"3"*40,"requestSha256":"f"*64,
+            "inferenceStarted":True,"inferenceThisRun":False,"inferenceSourceRunId":46860759664,
+            "allShardsCompleted":True,"renderCompleted":True,"publishPackageCreated":False,
+            "videoSha256":mp4_sha,"audioMixMp3Sha256":mp3_sha,
+            "audioVideoQaPassed":True,"audioMixQaPassed":True,"videoQaPassed":True,"frameVisualQaPassed":True,
+        }),encoding="utf-8")
+        (render / "render-report.json").write_text(json.dumps({
+            "picture":{"durationSeconds":63.291667},
+        }),encoding="utf-8")
+        (qa / "audio-video-qa.json").write_text(json.dumps({
+            "status":"pass","passed":True,"avDurationDifferenceSeconds":0.000667,
+            "video":{"sha256":mp4_sha},
+            "finalMixedAudioMp3":{"sha256":mp3_sha},
+            "lufs":{"before":-19.90,"after":-19.50},
+            "audioMeasurements":{
+                "rawVoiceTrack":{"maxSilenceSegmentSeconds":0.2595,"peakAmplitude":0.936522},
+                "finalMixedTrack":{"maxSilenceSegmentSeconds":0.263771,"peakAmplitude":0.697073},
+            },
+            "frameFingerprints":frame_rows,
+        }),encoding="utf-8")
+        (qa / "audio-mix-qa.json").write_text(json.dumps({"passed":True}),encoding="utf-8")
+        (qa / "video-qa.json").write_text(json.dumps({"passed":True}),encoding="utf-8")
+        (qa / "frame-visual-qa.json").write_text(json.dumps({
+            "status":"pass","frameCount":2,"maxFlashEventsPerSecond":0,"contrastRatio":9.531,
+            "frameFingerprints":frame_rows,
+        }),encoding="utf-8")
+        request={
+            "episodeId":"letter-b-mini-20261130",
+            "run_authorization":{"requestSha256":"a"*64},
+            "durationSource":{
+                "kind":"rendered-video","runId":47043375547,"artifactId":15689042617,
+                "artifactZipSha256":"b"*64,"videoSha256":mp4_sha,
+            },
+        }
+        return request, source
+
+    def test_source_artifact_and_all_media_fingerprints_are_verified_without_render(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            request, source = self.make_evidence_fixture(Path(directory))
+            with (
+                patch.object(finalize_from_evidence,"SOURCE_RUN_ID",47043375547),
+                patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_ID",15689042617),
+                patch.object(finalize_from_evidence,"SOURCE_COMMIT_SHA","3"*40),
+                patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_SHA256","b"*64),
+                patch.object(finalize_from_evidence,"SOURCE_REQUEST_SHA256","f"*64),
+                patch.object(finalize_from_evidence,"SOURCE_MP4_SHA256",hashlib.sha256((source/"qa/episode.mp4").read_bytes()).hexdigest()),
+                patch.object(finalize_from_evidence,"SOURCE_SHARD_RUN_ID",46860759664),
+                patch.object(finalize_from_evidence,"EXPECTED_SEGMENTS",1),
+                patch.object(finalize_from_evidence,"EXPECTED_FRAMES",2),
+                patch.object(finalize_from_evidence,"ffprobe_stream_duration",side_effect=[63.291667,63.291]),
+            ):
+                report=finalize_from_evidence.verify_evidence(source,artifact_digest="sha256:"+"b"*64,request=request)
+            self.assertEqual(report["segmentCount"],1)
+            self.assertEqual(report["frameCount"],2)
+            self.assertFalse(report["newInferenceInvoked"])
+            self.assertFalse(report["newRenderInvoked"])
+            self.assertEqual(report["qa"]["audioVideo"],"pass")
+
+    def test_artifact_zip_digest_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            request, source = self.make_evidence_fixture(Path(directory))
+            with patch.object(finalize_from_evidence,"SOURCE_ARTIFACT_SHA256","b"*64):
+                with self.assertRaisesRegex(finalize_from_evidence.EvidenceError,"F001"):
+                    finalize_from_evidence.verify_evidence(source,artifact_digest="sha256:"+"c"*64,request=request)
 
 if __name__ == "__main__":
     unittest.main()

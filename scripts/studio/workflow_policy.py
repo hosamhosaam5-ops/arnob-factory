@@ -89,6 +89,13 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
             and content.count("contents: write") == 1
             and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
         )
+    if workflow_name == "finalize-from-evidence.yml":
+        required = "permissions:\n  actions: read\n  contents: write\n"
+        return (
+            required in content
+            and content.count("contents: write") == 1
+            and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 1
+        )
     return False
 
 
@@ -100,6 +107,9 @@ def _write_permission_exception_is_valid(path: Path, content: str) -> bool:
         )
         or _push_write_exception_is_valid(
             path, content, workflow_name="archive-episode.yml", branch_glob="archive/**"
+        )
+        or _push_write_exception_is_valid(
+            path, content, workflow_name="finalize-from-evidence.yml", branch_glob="finalize/**"
         )
     )
 

@@ -16,6 +16,9 @@ INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
 RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
+PUBLISH_PACKAGE_FAIL_RE = re.compile(r"^PUBLISH_PACKAGE_FAIL code=([A-Z0-9_]+)(?:\s|$)")
+AUDIO_VIDEO_QA_PASS_RE = re.compile(r"^AUDIO_VIDEO_QA_PASS(?:\s|$)")
+FRAME_VISUAL_QA_PASS_RE = re.compile(r"^FRAME_VISUAL_QA_PASS(?:\s|$)")
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
@@ -38,7 +41,8 @@ def _runtime_markers(logs: str, pattern: re.Pattern[str]) -> list[str]:
     for line in _runtime_output_lines(logs):
         match = pattern.match(line)
         if match:
-            values.extend(match.groups())
+            groups = match.groups()
+            values.extend(groups if groups else (match.group(0),))
     return values
 
 
@@ -63,13 +67,17 @@ def summarize_history(
     max_render_failures: int | None = None,
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
+    prior_request_sha256s: list[str] | None = None,
 ) -> dict[str, Any]:
+    accepted_request_hashes = {request_sha256, *(prior_request_sha256s or [])}
     failures = 0
     render_failures = 0
+    publish_failures = 0
     prior_inference_started = False
     prior_inference_run_ids: list[str] = []
     render_attempt_run_ids: list[str] = []
     render_failure_run_ids: list[str] = []
+    publish_failure_run_ids: list[str] = []
     concurrent_ids: list[str] = []
     matched_ids: list[str] = []
 
@@ -90,13 +98,14 @@ def summarize_history(
                 raise HistoryError("HISTORY_LOG_UNAVAILABLE")
             continue
 
-        if request_sha256 in CONCURRENCY_RE.findall(logs):
+        if accepted_request_hashes.intersection(CONCURRENCY_RE.findall(logs)):
             failures += 1
             matched_ids.append(run_id)
             continue
 
         identities = IDENTITY_RE.findall(logs)
-        if request_sha256 not in identities:
+        matched_identities = accepted_request_hashes.intersection(identities)
+        if not matched_identities:
             if branch_matches_request_id(branch, request_id) and not identities:
                 raise HistoryError("REQUEST_IDENTITY_MISSING")
             continue
@@ -106,9 +115,9 @@ def summarize_history(
         # contains the shell command text; substring matching used to treat an
         # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
         # while expanding an unset variable before starting the Python process.
-        has_inference = request_sha256 in _runtime_markers(logs, INFERENCE_RE)
+        has_inference = bool(matched_identities.intersection(_runtime_markers(logs, INFERENCE_RE)))
         render_step_seen = (
-            request_sha256 in _runtime_markers(logs, RENDER_STARTED_RE)
+            bool(matched_identities.intersection(_runtime_markers(logs, RENDER_STARTED_RE)))
             or bool(_runtime_markers(logs, SHARD_MERGE_RE))
             or "Merge shards and render episode" in logs
         )
@@ -118,8 +127,18 @@ def summarize_history(
             prior_inference_run_ids.append(run_id)
         if render_step_seen:
             render_attempt_run_ids.append(run_id)
+        publish_failed_after_passing_qa = (
+            conclusion == "failure"
+            and render_step_seen
+            and bool(_runtime_markers(logs, PUBLISH_PACKAGE_FAIL_RE))
+            and bool(_runtime_markers(logs, AUDIO_VIDEO_QA_PASS_RE))
+            and bool(_runtime_markers(logs, FRAME_VISUAL_QA_PASS_RE))
+        )
         if status != "completed":
             concurrent_ids.append(run_id)
+        elif publish_failed_after_passing_qa:
+            publish_failures += 1
+            publish_failure_run_ids.append(run_id)
         elif conclusion == "failure" and render_step_seen:
             render_failures += 1
             render_failure_run_ids.append(run_id)
@@ -170,13 +189,15 @@ def summarize_history(
         "priorInferenceStarted": prior_inference_started,
         "priorInferenceRunIds": sorted(set(prior_inference_run_ids)),
         "renderFailuresBeforeRun": render_failures,
+        "publishFailuresBeforeRun": publish_failures,
+        "publishFailureRunIds": sorted(set(publish_failure_run_ids)),
+        "renderFailureRunIds": sorted(set(render_failure_run_ids)),
         "maxRenderFailures": max_render_failures,
         "maxRuns": max_runs,
         "maxNewInferenceRuns": max_new_inference_runs,
         "newInferenceRunCountBeforeRun": new_inference_count,
         "newInferenceRunIds": new_inference_run_ids,
         "renderAttemptRunIds": sorted(set(render_attempt_run_ids)),
-        "renderFailureRunIds": sorted(set(render_failure_run_ids)),
         "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
         "concurrentRunIds": sorted(set(concurrent_ids)),
         "matchedRunIds": unique_matched,
@@ -266,6 +287,7 @@ def inspect_history(
     max_render_failures: int | None = None,
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
+    prior_request_sha256s: list[str] | None = None,
 ) -> dict[str, Any]:
     if authorization_base_sha:
         base = _gh_json_object(repository, f"commits/{authorization_base_sha}")
@@ -321,6 +343,7 @@ def inspect_history(
         max_render_failures=max_render_failures,
         max_runs=max_runs,
         max_new_inference_runs=max_new_inference_runs,
+        prior_request_sha256s=prior_request_sha256s,
     )
     report["authorizationBaseSha"] = authorization_base_sha
     report["authorizationBaseDate"] = base_date
@@ -340,6 +363,7 @@ def main() -> int:
     parser.add_argument("--max-render-failures", type=int)
     parser.add_argument("--max-runs", type=int)
     parser.add_argument("--max-new-inference-runs", type=int)
+    parser.add_argument("--prior-request-sha256", action="append", default=[])
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -363,6 +387,7 @@ def main() -> int:
             max_render_failures=args.max_render_failures,
             max_runs=args.max_runs,
             max_new_inference_runs=args.max_new_inference_runs,
+            prior_request_sha256s=args.prior_request_sha256,
         )
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(
@@ -384,6 +409,7 @@ def main() -> int:
             f"request_runs={report['matchedRunCount']} "
             f"max_pre_inference={args.max_pre_inference_failures} "
             f"render_failures={report['renderFailuresBeforeRun']} "
+            f"publish_failures={report['publishFailuresBeforeRun']} "
             f"max_render_failures={args.max_render_failures} "
             f"request_run_count={report['matchedRunCount']} max_runs={args.max_runs} "
             f"new_inference_runs={report['newInferenceRunCountBeforeRun']} "

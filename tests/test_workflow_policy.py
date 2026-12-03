@@ -156,10 +156,13 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_archive_waits_for_source_run_completion_before_creating_release(self):
         repository_root = Path(__file__).resolve().parents[1]
         workflow = (repository_root / ".github" / "workflows" / "archive-episode.yml").read_text(encoding="utf-8")
-        self.assertIn("for attempt in $(seq 1 90)", workflow)
+        self.assertGreaterEqual(workflow.count("for attempt in $(seq 1 90)"), 2)
         self.assertIn("ARCHIVE_SOURCE_RUN_WAIT_PASS", workflow)
         self.assertIn("ARCHIVE_SOURCE_RUN_TIMEOUT", workflow)
-        self.assertIn('select(.status=="completed" and .conclusion=="success")', workflow)
+        self.assertIn("ARCHIVE_FINALIZE_RUN_WAIT", workflow)
+        self.assertIn("ARCHIVE_FINALIZE_RUN_TIMEOUT", workflow)
+        self.assertIn('assert source.get("conclusion")=="success"', workflow)
+        self.assertIn('assert final.get("conclusion")=="success"', workflow)
 
     def test_archive_episode_write_exception_is_scoped_to_archive_branches(self):
         workflow = (
@@ -205,6 +208,43 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(result.stdout.isascii())
         self.assertTrue(result.stderr.isascii())
+
+
+
+    def test_finalize_from_evidence_write_exception_is_scoped_to_finalize_branches(self):
+        workflow = (
+            "name: finalize evidence\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [finalize/**]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "finalize-from-evidence.yml")
+        self.assertEqual(validate(root), [])
+
+    def test_finalize_from_evidence_write_exception_rejects_other_push_branches(self):
+        workflow = (
+            "name: finalize evidence\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [main]\n"
+            "permissions:\n"
+            "  actions: read\n"
+            "  contents: write\n"
+            "jobs:\n"
+            "  finalize:\n"
+            "    runs-on: ubuntu-latest\n"
+        )
+        root = self.make_root(workflow, "finalize-from-evidence.yml")
+        self.assertIn(
+            "write_permission_forbidden:.github/workflows/finalize-from-evidence.yml",
+            validate(root),
+        )
 
 
 if __name__ == "__main__":
