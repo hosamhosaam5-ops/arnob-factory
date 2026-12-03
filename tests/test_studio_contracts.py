@@ -166,5 +166,13 @@ class StudioContractTests(unittest.TestCase):
         self.assertIn("spendLimitUsd", result.stderr)
 
 
+
+    def test_publish_package_rejects_audio_video_duration_delta_above_015(self) -> None:
+        package = self.load_example("publish-package", "valid")
+        package["audio"]["durationSeconds"] = package["video"]["durationSeconds"] + 0.151
+        errors = validate_document("publish-package", package)
+        self.assertTrue(any("duration difference exceeds 0.15" in error for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
