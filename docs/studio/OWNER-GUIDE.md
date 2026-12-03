@@ -39,3 +39,13 @@
 **تحذير مدة لم يُحسم:** محاكاة trim للصوت القديم تشير إلى مدة نهائية متوقعة نحو 63.292s مقابل هدف 64.17158s، أي فرق يقارب 0.88s؛ لم يُنتج MP4 جديد للتحقق. لا تُغيّر سماحية الحزمة ±0.15s أو trim أو الفواصل قبل مراجعة المالك واعتماد أي اختلاف عن المعايير الحالية.
 
 **إجراء التشغيل مستقبلاً:** أنشئ فرع `run/...` مباشرةً عند SHA الحالي لـmain بعملية واحدة. لا تنشئه عند parent SHA ثم تحدث المرجع؛ كل عملية push قد تستهلك رقماً مستقلاً.
+
+## b-mini evidence finalization (2026-12-03)
+
+The b-mini source run is `47043375547`. It rendered a 63.291667-second MP4 and passed Audio/Video and Frame Visual QA, but its local package step failed with `P900`. The failure was a packaging-policy mismatch, not a QA failure. The measured source media are immutable: MP4 SHA-256 `0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a`; MP3 SHA-256 `16d49686ddbbd2f10f8074f236301fd2a42cc365e7373145c8a7229dc001f514`. Their durations are 63.291667s and 63.336000s respectively (0.044333s difference, under the unchanged 0.15s limit).
+
+The new evidence-only finalization workflow has two modes. `dry_run` verifies the ZIP hash, source run, media and frame fingerprints, and QA reports without creating a publish package or consuming a finalize counter. `execute` reuses the same existing files, creates the owner-review package, runs the launch gate, and sends an archive-only request. It must never call a renderer or SILMA inference job. The separate finalize cap is two execute attempts; it does not increase the render or inference budget.
+
+The original run record must remain a failure with the factual explanation “render and QA passed; package creation failed.” The original run-evidence field `frameVisualQaPassed=null` is preserved; the separate Frame Visual QA report records pass (1,519 frames, flash events 0/s, contrast ratio 9.531). A supplemental seal report may point to that report but must not mutate it.
+
+The Release and `artifacts/letter-b-mini-20261130` branch are owner-review assets only. Verify both archive roundtrips. Keep `approved_by_owner=false`, `publishAuthorized=false`, `externalUpload=false`, and zero spend. No external publishing is allowed by this guide.
