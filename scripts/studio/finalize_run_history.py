@@ -54,6 +54,10 @@ def summarize_finalize_history(
         if status in ACTIVE_STATUSES:
             concurrent.append(run_id)
             continue
+        status = str(run.get("status", "")).lower()
+        if status in ACTIVE_STATUSES:
+            concurrent.append(run_id)
+            continue
         logs = logs_by_run.get(run_id)
         if logs is None:
             continue
@@ -64,8 +68,6 @@ def summarize_finalize_history(
         )
         if exact:
             matched.append(run_id)
-            if str(run.get("status", "")).lower() in ACTIVE_STATUSES:
-                concurrent.append(run_id)
     matched = sorted(set(matched))
     concurrent = sorted(set(concurrent))
     reasons = []
