@@ -687,3 +687,15 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - No public Release or `artifacts/` branch was created. The finalizer cleanup already deleted `finalize/b-mini-request-01` and verified HTTP 404; a fresh branch search also returned no match.
 - Install hardening in this change splits apt update, apt install and pip install into individual 8-minute steps for the evidence finalizer and its dry-run, and the unified preflight. apt uses `Acquire::Retries=3` plus 300-second HTTP/HTTPS timeouts; pip uses `--retries 5 --timeout 60`. Built-in `setup-python` pip caching is enabled for the finalizer and dry-run. Unified preflight does not add `actions/cache`: that action is not in the repository allowlist, and no source allowlist was changed. Validation commands and QA thresholds are unchanged.
 - Private archive write is not claimed: only the Actions runner token was tested by the archive workflow, and it could not read the target. A separate linked GitHub connector identity reports admin permission, but that does not grant the workflow runner token access or establish that the full binary archive was written.
+
+ 
+## رابط مراجعة الفيديو — b-mini (2026-12-04)
+
+- **تنزيل الفيديو:** [Artifact المراجعة b-mini-review-video](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47214577633/artifacts/15777644804)
+- تشغيل إعداد الحزمة: [47214577633](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47214577633). Artifact ID: `15777644804`، الحجم `4,598,926` بايت، وينتهي في `2027-02-01T22:10:50Z`.
+- الحزمة تحتوي ملفين فقط: `episode.mp4` و`SHA256SUMS`. حجم MP4 هو `4,598,600` بايت.
+- بصمة MP4 SHA-256: `0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a`.
+- طريقة التحقق: فُحص digest للـArtifact المصدر `15689042617` ثم أُعيد حساب SHA-256 لـZIP المصدر قبل الاستخراج؛ استُخرج `qa/episode.mp4` وحده، وطوبقت بصمته أعلاه. رُفع MP4 مع `SHA256SUMS` فقط. ثم نُزّلت حزمة المراجعة الجديدة مستقلاً، وطوبق ZIP digest `0221b04ac33b8ca07f2df4d8791edee1166a3b066bb7827219f876b950be90ce`، واجتاز `sha256sum --check SHA256SUMS`.
+- Workflow المؤقت `47214577633` اكتمل `success`؛ خطوة حذف فرع `tmp/review-video-20261204` والتحقق من عدم وجوده اجتازت. لا Release ولا فرع `artifacts/` عام ولا نشر، ولا inference أو render.
+- **الأرشفة الخاصة لم تُنفّذ:** اتصال GitHub أكد أن `hosamhosaam5-ops/arnob-studio` خاص وأن صلاحية الاتصال `admin`. لكن موصل GitHub المتاح لا يوفّر رفع ملف ثنائي من مسار محلي أو مرجع ملف: `create_blob` يقبل `content: string` فقط، و`fetch` نصّي وليس تنزيل/رفعاً ثنائياً. لذلك لم يُنشأ Blob أو ملف في المستودع الخاص؛ لا يوجد رابط blob خاص. لم تُجر محاولة بديلة أو إعادة محاولة.
+- تظل حالة `studio/queue.json` **جاهزة للنشر – بانتظار المالك** مع `approvalState=awaiting-owner`. تمت قراءة `studio/approvals.json` قبل هذا التوثيق وبقي `approved_by_owner=false`؛ لم يُعدّل هذا الملف.
