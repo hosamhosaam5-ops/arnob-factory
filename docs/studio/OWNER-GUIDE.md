@@ -26,7 +26,7 @@
 - سقف الطلب 15 استثناء لمرة واحدة، مربوط بمعرّف التفويض ومرجع الفشل السابق `46733165509`. لا ينتقل هذا السقف إلى طلب أو حلقة أخرى، ويُرفض تلقائياً إذا تغير عداد التنفيذ أو رقم التشغيل المتوقع.
 - تُفحص Artifacts السابقة كحزمة واحدة: تنزيل الشظايا الثلاث، مطابقة WAV/MP3 SHA-256 مع CSV وManifest، ثم تمرير manifests الأصلية دون تعديل إلى المدقق الحالي. رفض أي شظية يلغي إعادة الاستخدام كلها ويؤدي إلى إعادة التوليد الكامل بالبذور نفسها؛ لا تُعدل manifest ولا تُتخطى بوابة التحقق.
 - لا يبدأ التشغيل الإنتاجي قبل نجاح تكامل references وfinalize الاصطناعي في Unified preflight، ونجاح CI على main، ونجاح dry-run لبصمة الطلب ذاتها على SHA ذاته.
-- بعد QA كامل فقط تُنشأ Release وحزمة المراجعة وحالة `ready-for-owner-review`. تبقى `approved_by_owner=false` ولا يحدث نشر خارجي أو موافقة آلية.
+- بعد QA كامل تُنشأ حزمة مراجعة داخلية فقط وتظل موافقة المالك `false`. لا تُنشأ Release أو branch عام من مسار الأرشفة. النشر العام منفصل ولا يبدأ إلا بعد سجل موافقة مالك صريح ومؤرخ في `studio/approvals.json`.
 
 ---
 
@@ -46,8 +46,28 @@ For b-mini, the approved evidence source is run `47043375547`, Artifact `1568904
 
 The authoritative duration is the measured duration of the rendered MP4. For b-mini this is 63.291667 seconds. The writer's 64.17158-second value is retained only as `planningTargetDurationSeconds`. Mini episodes must be 30–120 seconds; full episodes must be 240–420 seconds. The measured audio and video durations must remain within 0.15 seconds of one another.
 
-The evidence-only path may verify an existing artifact and create a local `ready-for-owner-review` package. It must not run SILMA, download model weights, regenerate shards, render frames, encode video, or upload to a publishing platform. The archive path may then create the requested GitHub Release and artifact branch after all evidence checks pass.
+The evidence-only path verifies an existing artifact and creates the internal `ready-for-owner-review` package. It must not run SILMA, download model weights, regenerate shards, render frames, encode video, or upload to a publishing platform.
 
-A successful finalizer does **not** approve the episode. The package must retain `approved_by_owner=false`, `externalUpload=false`, `ownerReviewStatus=awaiting-owner`, and owner-controlled audience / AI-disclosure review fields. The owner still reviews the video, metadata, Made for Kids classification, AI disclosure, and the Release assets before any separate publishing action.
+## مشاهدة الحلقة واعتمادها
+
+بعد نجاح الختم والأرشفة، اقرأ `studio/queue.json` للحلقة `arabic-letters-02` ومعرّف الإنتاج `letter-b-mini-20261130`.
+
+- عند نجاح الأرشفة الخاصة، افتح المستودع الخاص `hosamhosaam5-ops/arnob-studio` ثم المسار الدقيق `episodes/letter-b-mini-20261130/episode.mp4`. الصوت النهائي في `episodes/letter-b-mini-20261130/episode-audio-mix.mp3`، والتقارير في مجلد `qa/`، وتقرير الرندر في `render-report.json`، وحزمة المراجعة والترجمة والصورة المصغرة في `publish/`، والبصمات في `SHA256SUMS`.
+- إذا كانت قيمة `archive.mode` هي `temporary-actions-artifacts`، استخدم معرّفات التشغيلات والـArtifacts وحقول `expiresAt` المسجلة في `studio/queue.json`. ملف الفيديو موجود داخل Artifact المصدر تحت `qa/episode.mp4`، والصوت تحت `qa/episode-audio-mix.mp3`. حزمة النشر والترجمة والصورة المصغرة في Artifact الـfinalizer تحت `publish/`، وملف SHA256SUMS في Artifact manifest. هذه نسخة مؤقتة وتنتهي عند التاريخ المسجل.
+- تحقق من بصمة MP4 المسجلة في الطابور قبل الاعتماد. بصمة النسخة الحالية المتوقعة هي `0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a`.
+
+الحالة `جاهزة للنشر – بانتظار المالك` تعني أن الفحوص والحزمة والأرشيف موثقة، ولا تعني أن المالك وافق أو أن الحلقة نُشرت. راجع الفيديو والصوت والترجمة وتقارير QA وبيانات الجمهور وإفصاح المحتوى الاصطناعي.
+
+## تسجيل موافقة المالك والنشر العام
+
+ملف `studio/approvals.json` خاص بالمالك. لا يكتبه أي Workflow أو Script. عند اتخاذ قرار الموافقة، يعدّل المالك السجل الخاص بمعرّف الحلقة بنفسه عبر مسار المراجعة المعتمد، ويضع `approved_by_owner=true` ووقتاً صريحاً في `approvedAt` بصيغة ISO-8601 مع المنطقة الزمنية. لا يكفي حقل الموافقة وحده أو تاريخ بلا منطقة زمنية.
+
+بعد دمج سجل الموافقة، يمكن للمالك تشغيل المسار العام المنفصل بفرع `publish/<episode-id>` يحتوي ملف `publish-request.json` بالمحتوى:
+```json
+{"episodeId":"letter-b-mini-20261130"}
+```
+يتحقق Workflow من سجل المالك الحالي مباشرة قبل أي كتابة عامة، ثم فقط يمكنه إنشاء GitHub Release وفرع `artifacts/<episode-id>`. لا يقوم هذا المسار بالنشر إلى YouTube؛ قرار النشر الفعلي يبقى يدوياً لدى المالك.
+
+لا تنشئ فرع `publish/**` ولا تعدّل سجل الموافقة لمجرد أن الحزمة جاهزة للمراجعة.
 
 The original source workflow remains recorded as `failure` because package creation failed after QA passed. Keep its `run-evidence.json` untouched; store finalization outcome in the separate `finalization-evidence.json`. Count that historical run as a publish failure after QA, not as a render failure. The evidence-finalization workflow has its own maximum of two runs and does not change the original request's inference or render counters.

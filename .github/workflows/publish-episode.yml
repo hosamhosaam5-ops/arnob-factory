@@ -1,0 +1,234 @@
+name: Publish explicitly owner-approved ARNOB episode
+on:
+  push:
+    branches: [publish/**]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-episode-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read owner publish request
+        id: request
+        env:
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BRANCH_NAME" in publish/*) ;; *) echo "PUBLISH_REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
+          test "$ACTOR" = "hosamhosaam5-ops"
+          test -s publish-request.json
+          python - "$GITHUB_OUTPUT" <<'PY'
+          import json,re,sys
+          from pathlib import Path
+          value=json.loads(Path("publish-request.json").read_text(encoding="utf-8"))
+          episode=value.get("episodeId")
+          if not isinstance(episode,str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,80}",episode):
+              raise SystemExit("PUBLISH_REQUEST_EPISODE_INVALID")
+          with open(sys.argv[1],"a",encoding="ascii") as out:
+              out.write(f"episodeId={episode}\n")
+          print(f"PUBLISH_REQUEST_PASS episode={episode}")
+          PY
+      - name: Load archived evidence references
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-content.json"
+          jq -r '.content' "$RUNNER_TEMP/queue-content.json" | tr -d '\n' | base64 -d > "$RUNNER_TEMP/queue.json"
+          python - "$RUNNER_TEMP/queue.json" "$EPISODE_ID" "$GITHUB_OUTPUT" <<'PY'
+          import json,sys
+          from pathlib import Path
+          queue=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          rows=[row for row in queue.get("episodes",[]) if row.get("productionEpisodeId")==sys.argv[2]]
+          if len(rows)!=1:
+              raise SystemExit("PUBLISH_QUEUE_EPISODE_NOT_UNIQUE")
+          episode=rows[0]
+          if episode.get("status")!="\u062c\u0627\u0647\u0632\u0629 \u0644\u0644\u0646\u0634\u0631 \u2013 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0627\u0644\u0643":
+              raise SystemExit("PUBLISH_QUEUE_STATE_REJECT")
+          if episode.get("approvalState")!="awaiting-owner":
+              raise SystemExit("PUBLISH_QUEUE_APPROVAL_STATE_REJECT")
+          archive=episode.get("archive")
+          if not isinstance(archive,dict) or archive.get("mode") not in {"private-repository","temporary-actions-artifacts"}:
+              raise SystemExit("PUBLISH_ARCHIVE_METADATA_REJECT")
+          values={
+              "archiveMode":archive["mode"],
+              "privatePath":archive.get("privatePath") or "",
+              "archiveRunId":archive.get("archiveRunId",""),
+              "sourceRunId":archive.get("sourceArtifact",{}).get("runId",""),
+              "sourceArtifactName":archive.get("sourceArtifact",{}).get("name",""),
+              "finalizeRunId":archive.get("finalizationArtifact",{}).get("runId",""),
+              "finalizeArtifactName":archive.get("finalizationArtifact",{}).get("name",""),
+              "manifestArtifactName":archive.get("checksumArtifact",{}).get("name",""),
+          }
+          with open(sys.argv[3],"a",encoding="ascii") as out:
+              for key,value in values.items():
+                  out.write(f"{key}={value}\n")
+          print(f"PUBLISH_ARCHIVE_METADATA_PASS episode={sys.argv[2]} mode={archive['mode']}")
+          PY
+      - name: Stage and verify archived media without changing it
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PRIVATE_REPOSITORY: hosamhosaam5-ops/arnob-studio
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          ARCHIVE_MODE: ${{ steps.archive.outputs.archiveMode }}
+          PRIVATE_PATH: ${{ steps.archive.outputs.privatePath }}
+          SOURCE_RUN_ID: ${{ steps.archive.outputs.sourceRunId }}
+          SOURCE_ARTIFACT_NAME: ${{ steps.archive.outputs.sourceArtifactName }}
+          FINALIZE_RUN_ID: ${{ steps.archive.outputs.finalizeRunId }}
+          FINALIZE_ARTIFACT_NAME: ${{ steps.archive.outputs.finalizeArtifactName }}
+          ARCHIVE_RUN_ID: ${{ steps.archive.outputs.archiveRunId }}
+          MANIFEST_ARTIFACT_NAME: ${{ steps.archive.outputs.manifestArtifactName }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage_root="$RUNNER_TEMP/publish-stage/$EPISODE_ID"
+          mkdir -p "$(dirname "$stage_root")"
+          if [ "$ARCHIVE_MODE" = "private-repository" ]; then
+            private_meta="$(gh api "repos/$PRIVATE_REPOSITORY")"
+            test "$(printf '%s' "$private_meta" | jq -r '.permissions.pull // false')" = "true"
+            gh auth setup-git
+            git clone --depth 1 --branch "$(printf '%s' "$private_meta" | jq -r '.default_branch')" "https://github.com/$PRIVATE_REPOSITORY.git" "$RUNNER_TEMP/private-repo"
+            cp -a "$RUNNER_TEMP/private-repo/$PRIVATE_PATH" "$stage_root"
+          else
+            mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/finalization" "$RUNNER_TEMP/checksum"
+            gh run download "$SOURCE_RUN_ID" --repo "$REPOSITORY" --name "$SOURCE_ARTIFACT_NAME" --dir "$RUNNER_TEMP/source"
+            gh run download "$FINALIZE_RUN_ID" --repo "$REPOSITORY" --name "$FINALIZE_ARTIFACT_NAME" --dir "$RUNNER_TEMP/finalization"
+            gh run download "$ARCHIVE_RUN_ID" --repo "$REPOSITORY" --name "$MANIFEST_ARTIFACT_NAME" --dir "$RUNNER_TEMP/checksum"
+            mkdir -p "$stage_root/qa" "$stage_root/publish"
+            cp "$RUNNER_TEMP/source/qa/episode.mp4" "$stage_root/episode.mp4"
+            cp "$RUNNER_TEMP/source/qa/episode-audio-mix.mp3" "$stage_root/episode-audio-mix.mp3"
+            cp "$RUNNER_TEMP/source/render/render-report.json" "$stage_root/render-report.json"
+            cp "$RUNNER_TEMP/source/episode/manifest.json" "$stage_root/manifest.json"
+            cp "$RUNNER_TEMP/source/run-evidence/run-evidence.json" "$stage_root/run-evidence.json"
+            cp "$RUNNER_TEMP/finalization/finalization-evidence.json" "$stage_root/finalization-evidence.json"
+            cp "$RUNNER_TEMP/source/qa/audio-video-qa.json" "$stage_root/qa/"
+            cp "$RUNNER_TEMP/source/qa/audio-mix-qa.json" "$stage_root/qa/"
+            cp "$RUNNER_TEMP/source/qa/video-qa.json" "$stage_root/qa/"
+            cp "$RUNNER_TEMP/source/qa/frame-visual-qa.json" "$stage_root/qa/"
+            if [ -s "$RUNNER_TEMP/source/qa/wer-advisory.json" ]; then cp "$RUNNER_TEMP/source/qa/wer-advisory.json" "$stage_root/qa/"; fi
+            cp "$RUNNER_TEMP/finalization/publish/." "$stage_root/publish/"
+            cp -a "$RUNNER_TEMP/source/episode/chunks" "$stage_root/"
+            cp -a "$RUNNER_TEMP/source/episode/mp3" "$stage_root/"
+            cp -a "$RUNNER_TEMP/source/episode/references" "$stage_root/"
+            cp -a "$RUNNER_TEMP/source/episode/seed-fidelity" "$stage_root/"
+            cp "$RUNNER_TEMP/checksum/SHA256SUMS" "$stage_root/SHA256SUMS"
+          fi
+          (cd "$stage_root" && sha256sum --check SHA256SUMS)
+          mp4_sha="$(sha256sum "$stage_root/episode.mp4" | awk '{print $1}')"
+          mp3_sha="$(sha256sum "$stage_root/episode-audio-mix.mp3" | awk '{print $1}')"
+          test "$mp4_sha" = "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+          echo "mp4Sha256=$mp4_sha" >> "$GITHUB_OUTPUT"
+          echo "mp3Sha256=$mp3_sha" >> "$GITHUB_OUTPUT"
+          echo "STAGED_ARCHIVE_VERIFIED episode=$EPISODE_ID"
+      - name: Validate current owner approval immediately before public writes
+        id: owner-approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/contents/studio/approvals.json?ref=main" > "$RUNNER_TEMP/approvals-content.json"
+          jq -r '.content' "$RUNNER_TEMP/approvals-content.json" | tr -d '\n' | base64 -d > "$RUNNER_TEMP/approvals.json"
+          python scripts/studio/archive_policy.py --approvals "$RUNNER_TEMP/approvals.json" --episode-id "$EPISODE_ID" --report "$RUNNER_TEMP/owner-approval-proof.json"
+          approved_at="$(python - "$RUNNER_TEMP/approvals.json" "$EPISODE_ID" <<'PY'
+          import json,sys
+          from pathlib import Path
+          value=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          rows=[r for r in value["records"] if r.get("episodeId")==sys.argv[2]]
+          print(rows[0]["approvedAt"])
+          PY
+          )"
+          echo "approvedAt=$approved_at" >> "$GITHUB_OUTPUT"
+      - name: Prepare public release bundle and small artifact-branch assets
+        env:
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage_root="$RUNNER_TEMP/publish-stage/$EPISODE_ID"
+          mkdir -p "$RUNNER_TEMP/public-assets"
+          cp "$stage_root/manifest.json" "$RUNNER_TEMP/public-assets/manifest.json"
+          cp "$stage_root/run-evidence.json" "$RUNNER_TEMP/public-assets/run-evidence.json"
+          cp "$stage_root/finalization-evidence.json" "$RUNNER_TEMP/public-assets/finalization-evidence.json"
+          cp "$stage_root/publish/publish-package.json" "$RUNNER_TEMP/public-assets/publish-package.json"
+          cp "$stage_root/publish/subtitles-ar.srt" "$RUNNER_TEMP/public-assets/subtitles.srt"
+          cp "$stage_root/publish/thumbnail.jpg" "$RUNNER_TEMP/public-assets/thumbnail.jpg"
+          cp "$stage_root/episode-audio-mix.mp3" "$RUNNER_TEMP/public-assets/episode-audio-mix.mp3"
+          cp "$stage_root/SHA256SUMS" "$RUNNER_TEMP/public-assets/SHA256SUMS"
+          tar -czf "$RUNNER_TEMP/$EPISODE_ID.tar.gz" -C "$RUNNER_TEMP/publish-stage" "$EPISODE_ID"
+          sha256sum "$RUNNER_TEMP/$EPISODE_ID.tar.gz" > "$RUNNER_TEMP/$EPISODE_ID.tar.gz.sha256"
+          echo "PUBLIC_RELEASE_BUNDLE_READY episode=$EPISODE_ID"
+      - name: Create public Release and artifacts branch after owner approval
+        id: public-write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ steps.request.outputs.episodeId }}
+          APPROVED_AT: ${{ steps.owner-approval.outputs.approvedAt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$APPROVED_AT"
+          if gh release view "$EPISODE_ID" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            echo "PUBLIC_RELEASE_REJECT=TAG_EXISTS" >&2
+            exit 2
+          fi
+          if gh api "repos/$REPOSITORY/git/ref/heads/artifacts/$EPISODE_ID" >/dev/null 2>&1; then
+            echo "PUBLIC_ARTIFACT_BRANCH_REJECT=REF_EXISTS" >&2
+            exit 2
+          fi
+          main_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          gh release create "$EPISODE_ID" \
+            "$RUNNER_TEMP/$EPISODE_ID.tar.gz" \
+            "$RUNNER_TEMP/$EPISODE_ID.tar.gz.sha256" \
+            --repo "$REPOSITORY" --target "$main_sha" \
+            --title "$EPISODE_ID" \
+            --notes "Owner approval recorded at $APPROVED_AT. Release is a public media archive; platform publication remains separate."
+          branch="artifacts/$EPISODE_ID"
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$main_sha" >/dev/null
+          for file in manifest.json run-evidence.json finalization-evidence.json publish-package.json subtitles.srt thumbnail.jpg episode-audio-mix.mp3 SHA256SUMS; do
+            data="$RUNNER_TEMP/public-assets/$file"
+            encoded="$(base64 -w0 "$data")"
+            gh api -X PUT "repos/$REPOSITORY/contents/$file" \
+              -f message="publish: publish approved archive asset for $EPISODE_ID" \
+              -f content="$encoded" -f branch="$branch" >/dev/null
+          done
+          echo "published=true" >> "$GITHUB_OUTPUT"
+          echo "PUBLIC_RELEASE_AND_ARTIFACT_BRANCH_CREATED episode=$EPISODE_ID"
+      - name: Delete publish trigger branch after successful approved action
+        if: always() && steps.owner-approval.outcome == 'success' && steps.public-write.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BRANCH_NAME" in publish/*) ;; *) echo "PUBLISH_TRIGGER_DELETE_REJECT=PREFIX" >&2; exit 2 ;; esac
+          delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" 2>&1 || true)"
+          delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's/^HTTP\/[0-9.]+ ([0-9]{3}).*/\1/p' | tail -n1)"
+          case "$delete_status" in 200|204|404|422) ;; *) echo "PUBLISH_TRIGGER_DELETE=FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
+          verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
+          if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "PUBLISH_TRIGGER_DELETE=VERIFY_FAILED" >&2; exit 1; fi
+          echo "PUBLISH_TRIGGER_DELETE=HTTP_404 delete_status=$delete_status"
