@@ -127,5 +127,13 @@
     "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "durationSeconds": 300,
     "videoDurationDifferenceSeconds": 0.01
+  },
+  "durationMeasurement": {
+    "measuredBy": "ffprobe",
+    "measuredSeconds": 300,
+    "sourceRunId": 47000000000,
+    "sourceArtifactId": 15680000000,
+    "sourceArtifactSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "videoSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
   }
 }
