@@ -5,7 +5,7 @@
   "ageGroup": "3-5",
   "contentType": "educational",
   "format": "16:9",
-  "targetDurationSeconds": 64.17158,
+  "targetDurationSeconds": 63.291667,
   "maxRuns": 3,
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
@@ -22,7 +22,23 @@
     "reuseShardArtifactsFromRun": "46860759664",
     "maxRenderFailures": 1,
     "maxRuns": 7,
-    "maxNewInferenceRuns": 0
+    "maxNewInferenceRuns": 0,
+    "historicalRequestSha256s": [
+      "fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189"
+    ],
+    "maxFinalizeRuns": 2,
+    "finalizeFromEvidence": {
+      "authorized": true,
+      "mode": "finalize_from_evidence",
+      "sourceRunId": "47043375547",
+      "sourceArtifactId": 15689042617,
+      "sourceArtifactSha256": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+      "sourceRequestSha256": "fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189",
+      "sourceCommitSha": "3192c8b9eed257c8b62709669655dc832f130921",
+      "expectedVideoSha256": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a",
+      "expectedAudioMixMp3Sha256": "16d49686ddbbd2f10f8074f236301fd2a42cc365e7373145c8a7229dc001f514",
+      "expectedFrameCount": 1519
+    }
   },
   "metadataDraft": {
     "title": "حرف الباء: بيت وبذرة مع فستق وبندق",
@@ -47,5 +63,15 @@
     },
     "chunksCsv": "docs/studio/evidence/b-mini-run-46733165509-chunks.csv",
     "metricsJson": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
+  },
+  "episodeType": "mini",
+  "planningEstimateSeconds": 64.17158,
+  "durationMeasurement": {
+    "measuredSeconds": 63.291667,
+    "sourceRunId": 47043375547,
+    "sourceArtifactId": 15689042617,
+    "sourceArtifactSha256": "b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9",
+    "videoSha256": "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a",
+    "measuredBy": "ffprobe"
   }
 }
