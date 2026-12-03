@@ -1166,6 +1166,25 @@ class ResumeFinalizeConditionTests(unittest.TestCase):
 
 
 class MeasuredEpisodeDurationTests(unittest.TestCase):
+    def test_bmini_request_digest_uses_measured_video_duration_and_planning_target(self) -> None:
+        request = ROOT / "episode-requests" / "b-mini.json"
+        self.assertEqual(
+            episode_policy.request_digest(request),
+            "495418160d15b622c16502346a633e1a0fa99dd3117f345e43165298f1e9ef4c",
+        )
+
+    def test_launch_gate_dry_run_compares_writer_to_planning_target(self) -> None:
+        request = {
+            "approved_by_owner": False,
+            "externalUpload": False,
+            "format": "16:9",
+            "targetDurationSeconds": 63.291667,
+            "planningTargetDurationSeconds": 64.17158,
+        }
+        script = {"format":"16:9","targetDurationSeconds":64.17158}
+        report = {"passed":True,"status":"pass","reasonCodes":[]}
+        self.assertEqual(launch_gate.inspect_dry_run(request,script,report),0)
+
     def test_mini_measured_duration_63_29_is_accepted(self) -> None:
         self.assertAlmostEqual(
             publish_package.validate_episode_durations("mini", 63.291667, 63.291),
