@@ -22,7 +22,11 @@
     "platformAcknowledgments",
     "approved_by_owner",
     "runAuthorization",
-    "toolchain"
+    "toolchain",
+    "episodeType",
+    "durationBasis",
+    "durationSource",
+    "audio"
   ],
   "properties": {
     "schemaVersion": {
@@ -57,8 +61,8 @@
         },
         "durationSeconds": {
           "type": "number",
-          "minimum": 60,
-          "maximum": 300
+          "minimum": 30,
+          "maximum": 420
         },
         "format": {
           "enum": [
@@ -340,7 +344,7 @@
       "required": [
         "runAuthorized",
         "publishAuthorized",
-        "runAuthorizationPr"
+        "runAuthorizationRef"
       ],
       "properties": {
         "runAuthorized": {
@@ -348,6 +352,11 @@
         },
         "publishAuthorized": {
           "const": false
+        },
+        "runAuthorizationRef": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
         },
         "runAuthorizationPr": {
           "type": "integer",
@@ -392,25 +401,83 @@
           }
         }
       }
+    },
+    "episodeType": {
+      "enum": [
+        "mini",
+        "full"
+      ]
+    },
+    "durationBasis": {
+      "const": "measured-render"
+    },
+    "durationSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "artifactId",
+        "artifactZipSha256",
+        "videoSha256"
+      ],
+      "properties": {
+        "runId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifactId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifactZipSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "videoSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileName",
+        "sha256",
+        "durationSeconds",
+        "format"
+      ],
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]+\\.mp3$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 420
+        },
+        "format": {
+          "const": "mp3"
+        }
+      }
     }
   },
   "allOf": [
     {
       "if": {
         "properties": {
-          "video": {
-            "properties": {
-              "format": {
-                "const": "16:9"
-              }
-            },
-            "required": [
-              "format"
-            ]
+          "episodeType": {
+            "const": "mini"
           }
         },
         "required": [
-          "video"
+          "episodeType"
         ]
       },
       "then": {
@@ -418,9 +485,24 @@
           "video": {
             "properties": {
               "durationSeconds": {
-                "const": 300
+                "minimum": 30,
+                "maximum": 120
               }
-            }
+            },
+            "required": [
+              "durationSeconds"
+            ]
+          },
+          "audio": {
+            "properties": {
+              "durationSeconds": {
+                "minimum": 30,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "durationSeconds"
+            ]
           }
         }
       }
@@ -428,19 +510,12 @@
     {
       "if": {
         "properties": {
-          "video": {
-            "properties": {
-              "format": {
-                "const": "9:16"
-              }
-            },
-            "required": [
-              "format"
-            ]
+          "episodeType": {
+            "const": "full"
           }
         },
         "required": [
-          "video"
+          "episodeType"
         ]
       },
       "then": {
@@ -448,10 +523,24 @@
           "video": {
             "properties": {
               "durationSeconds": {
-                "minimum": 60,
-                "maximum": 180
+                "minimum": 240,
+                "maximum": 420
               }
-            }
+            },
+            "required": [
+              "durationSeconds"
+            ]
+          },
+          "audio": {
+            "properties": {
+              "durationSeconds": {
+                "minimum": 240,
+                "maximum": 420
+              }
+            },
+            "required": [
+              "durationSeconds"
+            ]
           }
         }
       }
