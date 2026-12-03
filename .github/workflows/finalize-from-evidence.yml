@@ -62,6 +62,10 @@ jobs:
           import json,sys
           from pathlib import Path
           request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          if request_digest(Path(sys.argv[1])) != request["run_authorization"]["requestSha256"]:
+              raise SystemExit("FINALIZE_REQUEST_DIGEST_REJECT")
           auth=request["run_authorization"]["finalizeFromEvidence"]
           if auth.get("authorized") is not True or auth.get("mode")!="finalize_from_evidence":
               raise SystemExit("FINALIZE_AUTHORIZATION_REJECT")
@@ -140,15 +144,27 @@ jobs:
           python scripts/studio/publish_package.py \
             --request "$REQUEST_PATH" --script "$SCRIPT_PATH" --dry-run \
             --output-dir "$RUNNER_TEMP/finalize/package-dry-run"
-          python - "$RUNNER_TEMP/finalize/evidence-verification.json" <<'PY'
+          python scripts/studio/publish_package.py \
+            --request "$REQUEST_PATH" --script "$SCRIPT_PATH" \
+            --render-report "$RUNNER_TEMP/finalize/evidence/render/render-report.json" \
+            --video "$RUNNER_TEMP/finalize/evidence/qa/episode.mp4" \
+            --audio-mix "$RUNNER_TEMP/finalize/evidence/qa/episode-audio-mix.mp3" \
+            --output-dir "$RUNNER_TEMP/finalize/package-preview"
+          python scripts/launch_gate.py --package "$RUNNER_TEMP/finalize/package-preview/publish-package.json"
+          python - "$RUNNER_TEMP/finalize/evidence-verification.json" "$RUNNER_TEMP/finalize/package-preview/publish-package.json" <<'PY'
           import json,sys
           from pathlib import Path
-          value=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
-          assert value["verified"] is True
-          assert value["inferenceThisRun"] is False and value["renderReused"] is True
-          assert value["audioVideoDifferenceSeconds"] <= 0.15
-          assert value["frameVisualQaPassedFromReport"] is True
-          print("FINALIZE_FROM_EVIDENCE_DRY_RUN_PASS inference=false render=false package_creation=false external_upload=false")
+          verify=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          package=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          assert verify["verified"] is True
+          assert verify["inferenceThisRun"] is False and verify["renderReused"] is True
+          assert verify["audioVideoDifferenceSeconds"] <= 0.15
+          assert verify["frameVisualQaPassedFromReport"] is True
+          assert package["approved_by_owner"] is False and package["externalUpload"] is False
+          assert package["ownerReviewStatus"]=="awaiting-owner"
+          assert package["video"]["sha256"]==verify["videoSha256"]
+          assert package["audioMix"]["sha256"]==verify["audioMixMp3Sha256"]
+          print("FINALIZE_FROM_EVIDENCE_DRY_RUN_PASS inference=false render=false external_upload=false owner_approval=false")
           PY
 
       - name: Upload dry-run verification evidence
