@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -358,7 +359,8 @@ def build_package(
     metadata = request.get("metadataDraft", {})
     errors = validate_metadata(metadata)
     if errors:
-        raise ValueError("PUBLISH_METADATA_REJECT:" + ",".join(errors))
+        reason_codes = [item for item in errors if re.fullmatch(r"P[0-9]{3}", item)]
+        raise PublishPackageError(reason_codes[0] if reason_codes else "P101", reason_count=len(errors))
     duration, width, height = ffprobe_duration(video_path)
     if request.get("format") == "16:9" and (width, height) != (1280, 720):
         raise PublishPackageError("P113", width=width, height=height)
@@ -373,15 +375,18 @@ def build_package(
     scenes = render_report.get("scenes", [])
     segments = script.get("segments", [])
     if len(scenes) != len(segments):
-        raise ValueError("PUBLISH_SCENE_COUNT_REJECT")
+        raise PublishPackageError("P121", scene_count=len(scenes), segment_count=len(segments))
     previous_end = 0.0
     for segment, scene in zip(segments, scenes):
         if scene.get("text") != segment.get("diacritizedText"):
-            raise ValueError("PUBLISH_SUBTITLE_SOURCE_MISMATCH")
+            raise PublishPackageError("P122")
         start = float(scene["startSeconds"])
         end = float(scene["endSeconds"])
         if start < previous_end - 0.001 or not (start < end) or end > duration + 0.15:
-            raise ValueError("PUBLISH_SCENE_TIMELINE_REJECT")
+            raise PublishPackageError(
+                "P123", scene_start_seconds=round(start, 6),
+                scene_end_seconds=round(end, 6), video_seconds=round(duration, 6),
+            )
         previous_end = end
     srt = build_srt(scenes)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -393,7 +398,9 @@ def build_package(
     attribution_errors = [row for row in attribution_or_errors if row.get("code")]
     attributions = [row for row in attribution_or_errors if not row.get("code")]
     if attribution_errors:
-        raise ValueError("PUBLISH_LICENSE_REJECT")
+        codes = [str(row.get("code", "")) for row in attribution_errors]
+        code = next((item for item in codes if re.fullmatch(r"P[0-9]{3}", item)), "P301")
+        raise PublishPackageError(code, rejected_assets=len(attribution_errors))
     requested_measurement = request.get("durationMeasurement") or {}
     measured_seconds = float(requested_measurement.get("measuredSeconds", duration))
     if abs(measured_seconds - duration) > 0.001:
@@ -463,7 +470,7 @@ def build_package(
     }
     failures = validate_document("publish-package", package)
     if failures:
-        raise ValueError("PUBLISH_PACKAGE_SCHEMA_REJECT")
+        raise PublishPackageError("P302", schema_errors=len(failures))
     package_path = output_dir / "publish-package.json"
     package_path.write_text(
         json.dumps(package, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
@@ -520,8 +527,10 @@ def main() -> int:
     except TypeError:
         print("PUBLISH_PACKAGE_FAIL code=P908")
         return 2
-    except ValueError:
-        print("PUBLISH_PACKAGE_FAIL code=P909")
+    except ValueError as exc:
+        match = re.search(r"\b(P[0-9]{3})\b", str(exc))
+        code = match.group(1) if match else "P909"
+        print(f"PUBLISH_PACKAGE_FAIL code={code}")
         return 2
 
 
