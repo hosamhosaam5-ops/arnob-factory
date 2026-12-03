@@ -16,9 +16,9 @@ INFERENCE_RE = re.compile(r"^INFERENCE_STARTED request_sha256=([0-9a-f]{64})(?:\
 CONCURRENCY_RE = re.compile(r"REQUEST_CONCURRENCY_REJECT request_sha256=([0-9a-f]{64})")
 RENDER_STARTED_RE = re.compile(r"^RENDER_PIPELINE_STARTED request_sha256=([0-9a-f]{64})(?:\s|$)")
 SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
-AUDIO_VIDEO_QA_RE = re.compile(r"^AUDIO_VIDEO_QA_PASS\b")
-FRAME_VISUAL_QA_RE = re.compile(r"^FRAME_VISUAL_QA_PASS\b")
-PUBLISH_PACKAGE_FAIL_RE = re.compile(r"^PUBLISH_PACKAGE_FAIL code=P[0-9]{3}\b")
+AUDIO_VIDEO_QA_RE = re.compile(r"^(AUDIO_VIDEO_QA_PASS)\b")
+FRAME_VISUAL_QA_RE = re.compile(r"^(FRAME_VISUAL_QA_PASS)\b")
+PUBLISH_PACKAGE_FAIL_RE = re.compile(r"^(PUBLISH_PACKAGE_FAIL code=P[0-9]{3})\b")
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
