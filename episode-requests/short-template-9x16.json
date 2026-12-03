@@ -29,5 +29,7 @@
   },
   "id": "short-template-9x16-request-01",
   "episodeId": "comedy-template-9-12",
-  "sourceScript": "studio/writer/template-comedy-9-12.json"
+  "sourceScript": "studio/writer/template-comedy-9-12.json",
+  "episodeType": "mini",
+  "planningEstimateSeconds": 63.8
 }
