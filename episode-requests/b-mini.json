@@ -23,7 +23,8 @@
     "maxRenderFailures": 1,
     "maxRuns": 7,
     "maxNewInferenceRuns": 0,
-    "maxFinalizeRuns": 2
+    "maxFinalizeRuns": 2,
+    "previousRequestSha256": "fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189"
   },
   "metadataDraft": {
     "title": "حرف الباء: بيت وبذرة مع فستق وبندق",
