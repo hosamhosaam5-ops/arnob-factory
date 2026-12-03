@@ -783,7 +783,7 @@ jobs:
             "audioVideoQaPassed":report("audio-video-qa.json").get("passed"),
             "audioMixQaPassed":report("audio-mix-qa.json").get("passed"),
             "videoQaPassed":report("video-qa.json").get("passed"),
-            "frameVisualQaPassed":report("frame-visual-qa.json").get("passed"),
+            "frameVisualQaPassed":report("frame-visual-qa.json").get("status") == "pass",
             "werAdvisoryStatus":report("wer-advisory.json").get("status","unavailable"),
             "publishPackageCreated":Path("artifacts/publish/publish-package.json").is_file()
           })
