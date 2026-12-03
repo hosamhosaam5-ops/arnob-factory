@@ -12,6 +12,7 @@
     "ageGroup",
     "contentType",
     "format",
+    "episodeType",
     "targetDurationSeconds",
     "maxRuns",
     "spendLimitUsd",
@@ -69,8 +70,8 @@
     },
     "targetDurationSeconds": {
       "type": "number",
-      "minimum": 60,
-      "maximum": 300
+      "minimum": 30,
+      "maximum": 420
     },
     "maxRuns": {
       "type": "integer",
@@ -160,6 +161,76 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
+        },
+        "historicalRequestSha256s": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "maxItems": 10
+        },
+        "maxFinalizeRuns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "finalizeFromEvidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authorized",
+            "mode",
+            "sourceRunId",
+            "sourceArtifactId",
+            "sourceArtifactSha256",
+            "sourceRequestSha256",
+            "sourceCommitSha",
+            "expectedVideoSha256",
+            "expectedAudioMixMp3Sha256",
+            "expectedFrameCount"
+          ],
+          "properties": {
+            "authorized": {
+              "const": true
+            },
+            "mode": {
+              "const": "finalize_from_evidence"
+            },
+            "sourceRunId": {
+              "type": "string",
+              "pattern": "^[0-9]{6,}$"
+            },
+            "sourceArtifactId": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sourceArtifactSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "sourceRequestSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "sourceCommitSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "expectedVideoSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "expectedAudioMixMp3Sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "expectedFrameCount": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
         }
       }
     },
@@ -236,6 +307,56 @@
         },
         "metricsJson": {
           "const": "docs/studio/evidence/b-mini-run-46733165509-metrics.json"
+        }
+      }
+    },
+    "episodeType": {
+      "type": "string",
+      "enum": [
+        "mini",
+        "full"
+      ]
+    },
+    "planningEstimateSeconds": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 420
+    },
+    "durationMeasurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measuredSeconds",
+        "sourceRunId",
+        "sourceArtifactId",
+        "sourceArtifactSha256",
+        "videoSha256",
+        "measuredBy"
+      ],
+      "properties": {
+        "measuredSeconds": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 420
+        },
+        "sourceRunId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceArtifactId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceArtifactSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "videoSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "measuredBy": {
+          "const": "ffprobe"
         }
       }
     }
@@ -355,6 +476,46 @@
             "required": [
               "prNumber"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "episodeType": {
+            "const": "mini"
+          }
+        },
+        "required": [
+          "episodeType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "minimum": 30,
+            "maximum": 120
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "episodeType": {
+            "const": "full"
+          }
+        },
+        "required": [
+          "episodeType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "minimum": 240,
+            "maximum": 420
           }
         }
       }
