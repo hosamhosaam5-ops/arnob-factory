@@ -1,0 +1,275 @@
+name: Finalize ARNOB episode from verified evidence
+run-name: finalize-from-evidence-\${{ inputs.mode }}-\${{ inputs.source_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verify only, or create the local owner-review package and archive request
+        required: true
+        type: choice
+        options:
+          - dry_run
+          - execute
+        default: dry_run
+      source_run_id:
+        description: Original rendered episode run (fixed by the authorized request)
+        required: true
+        type: string
+        default: "47043375547"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: finalize-from-evidence-b-mini-\${{ inputs.source_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    if: \${{ github.ref == 'refs/heads/main' && github.actor == 'hosamhosaam5-ops' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: \${{ github.token }}
+      REPOSITORY: \${{ github.repository }}
+      SOURCE_RUN_ID: \${{ inputs.source_run_id }}
+      MODE: \${{ inputs.mode }}
+      REQUEST_PATH: episode-requests/b-mini.json
+      SCRIPT_PATH: studio/writer/letter-b-mini.json
+      PYTHONIOENCODING: "ascii:backslashreplace"
+    steps:
+      - name: Checkout main at dispatch SHA
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: \${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install evidence verification and package dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install --no-install-recommends -y ffmpeg
+          python -m pip install --disable-pip-version-check --no-input --retries 5 -r scripts/requirements-studio.txt
+
+      - name: Read fixed evidence authorization and verify source run and artifact metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$REQUEST_PATH" "$SOURCE_RUN_ID" "$RUNNER_TEMP/finalize-config.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          auth=request["run_authorization"]["finalizeFromEvidence"]
+          if auth.get("authorized") is not True or auth.get("mode")!="finalize_from_evidence":
+              raise SystemExit("FINALIZE_AUTHORIZATION_REJECT")
+          if auth.get("sourceRunId")!=sys.argv[2]:
+              raise SystemExit("FINALIZE_SOURCE_ID_REJECT")
+          if auth.get("sourceCommitSha")!="3192c8b9eed257c8b62709669655dc832f130921":
+              raise SystemExit("FINALIZE_SOURCE_COMMIT_REJECT")
+          if request.get("approved_by_owner") is not False or request.get("externalUpload") is not False or request.get("spendLimitUsd")!=0:
+              raise SystemExit("FINALIZE_OWNER_OR_SPEND_POLICY_REJECT")
+          value={
+              "sourceRunId":int(auth["sourceRunId"]),
+              "sourceArtifactId":int(auth["sourceArtifactId"]),
+              "sourceArtifactSha256":auth["sourceArtifactSha256"],
+              "sourceRequestSha256":auth["sourceRequestSha256"],
+              "sourceCommitSha":auth["sourceCommitSha"],
+              "expectedVideoSha256":auth["expectedVideoSha256"],
+              "expectedAudioMixMp3Sha256":auth["expectedAudioMixMp3Sha256"],
+              "expectedFrameCount":int(auth["expectedFrameCount"]),
+              "requestSha256":request["run_authorization"]["requestSha256"],
+              "maxFinalizeRuns":int(request["run_authorization"]["maxFinalizeRuns"]),
+              "episodeId":request["episodeId"]
+          }
+          Path(sys.argv[3]).write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print(f"FINALIZE_REQUEST_POLICY_PASS source_run_id={value['sourceRunId']} artifact_id={value['sourceArtifactId']} max_finalize_runs={value['maxFinalizeRuns']}")
+          PY
+          SOURCE_ARTIFACT_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactId"])' "$RUNNER_TEMP/finalize-config.json")"
+          SOURCE_ARTIFACT_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactSha256"])' "$RUNNER_TEMP/finalize-config.json")"
+          SOURCE_COMMIT_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceCommitSha"])' "$RUNNER_TEMP/finalize-config.json")"
+          SOURCE_RUN_JSON="$(gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
+          printf '%s' "$SOURCE_RUN_JSON" | jq -e \
+            --arg sha "$SOURCE_COMMIT_SHA" \
+            '.status=="completed" and .conclusion=="failure" and .head_sha==$sha and .event=="push" and .path==".github/workflows/run-episode.yml" and (.head_branch|startswith("run/execute/"))' >/dev/null
+          ARTIFACT_JSON="$(gh api "repos/$REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID")"
+          printf '%s' "$ARTIFACT_JSON" | jq -e \
+            --arg sha "sha256:$SOURCE_ARTIFACT_SHA" \
+            --arg run "$SOURCE_RUN_ID" \
+            '.expired==false and .digest==$sha and (.workflow_run.id|tostring)==$run and .name==("episode-complete-letter-b-mini-20261130-"+$run)' >/dev/null
+          echo "FINALIZE_SOURCE_RUN_PASS run_id=$SOURCE_RUN_ID"
+          echo "FINALIZE_SOURCE_ARTIFACT_PASS artifact_id=$SOURCE_ARTIFACT_ID"
+
+      - name: Download original episode artifact ZIP and source run log
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/finalize"
+          SOURCE_ARTIFACT_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactId"])' "$RUNNER_TEMP/finalize-config.json")"
+          curl --fail --location --silent --show-error --retry 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID/zip" \
+            --output "$RUNNER_TEMP/finalize/source-evidence.zip"
+          SOURCE_ARTIFACT_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactSha256"])' "$RUNNER_TEMP/finalize-config.json")"
+          echo "$SOURCE_ARTIFACT_SHA  $RUNNER_TEMP/finalize/source-evidence.zip" | sha256sum --check --status
+          gh run view "$SOURCE_RUN_ID" --repo "$REPOSITORY" --log > "$RUNNER_TEMP/finalize/source-run.log"
+          echo "FINALIZE_SOURCE_DOWNLOAD_PASS run_id=$SOURCE_RUN_ID"
+
+      - name: Verify ZIP, media, all frame fingerprints and QA evidence
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/finalize_from_evidence.py \
+            --mode verify \
+            --artifact-zip "$RUNNER_TEMP/finalize/source-evidence.zip" \
+            --request "$REQUEST_PATH" \
+            --source-log "$RUNNER_TEMP/finalize/source-run.log" \
+            --extract-dir "$RUNNER_TEMP/finalize/evidence" \
+            --report "$RUNNER_TEMP/finalize/evidence-verification.json"
+          echo "FINALIZE_EVIDENCE_VERIFY=PASS"
+
+      - name: Verify-only dry run of the local package policy
+        if: \${{ inputs.mode == 'dry_run' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/publish_package.py \
+            --request "$REQUEST_PATH" --script "$SCRIPT_PATH" --dry-run \
+            --output-dir "$RUNNER_TEMP/finalize/package-dry-run"
+          python - "$RUNNER_TEMP/finalize/evidence-verification.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          value=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          assert value["verified"] is True
+          assert value["inferenceThisRun"] is False and value["renderReused"] is True
+          assert value["audioVideoDifferenceSeconds"] <= 0.15
+          assert value["frameVisualQaPassedFromReport"] is True
+          print("FINALIZE_FROM_EVIDENCE_DRY_RUN_PASS inference=false render=false package_creation=false external_upload=false")
+          PY
+
+      - name: Upload dry-run verification evidence
+        if: \${{ inputs.mode == 'dry_run' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finalize-dry-run-letter-b-mini-\${{ github.run_id }}
+          path: \${{ runner.temp }}/finalize/evidence-verification.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Count prior evidence finalizations within the separate cap
+        if: \${{ inputs.mode == 'execute' }}
+        id: finalize-history
+        shell: bash
+        run: |
+          set -euo pipefail
+          REQUEST_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["requestSha256"])' "$REQUEST_PATH")"
+          SOURCE_ARTIFACT_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactId"])' "$RUNNER_TEMP/finalize-config.json")"
+          MAX_FINALIZE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxFinalizeRuns"])' "$RUNNER_TEMP/finalize-config.json")"
+          python scripts/studio/finalize_run_history.py \
+            --repository "$REPOSITORY" --request-sha "$REQUEST_SHA" \
+            --source-run-id "$SOURCE_RUN_ID" --artifact-id "$SOURCE_ARTIFACT_ID" \
+            --current-run-id "$GITHUB_RUN_ID" --max-finalize-runs "$MAX_FINALIZE" \
+            --report "$RUNNER_TEMP/finalize/finalize-history.json"
+          COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["finalizeRunsBeforeRun"])' "$RUNNER_TEMP/finalize/finalize-history.json")"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Record authorized finalize identity (separate from render history)
+        if: \${{ inputs.mode == 'execute' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REQUEST_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"]["requestSha256"])' "$REQUEST_PATH")"
+          SOURCE_ARTIFACT_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceArtifactId"])' "$RUNNER_TEMP/finalize-config.json")"
+          echo "FINALIZE_EXECUTION_IDENTITY request_sha256=$REQUEST_SHA source_run_id=$SOURCE_RUN_ID artifact_id=$SOURCE_ARTIFACT_ID"
+          echo "FINALIZE_OPERATION_STARTED mode=finalize_from_evidence inference=false render=false"
+
+      - name: Create owner-review package from verified existing media
+        if: \${{ inputs.mode == 'execute' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/finalize/evidence/publish"
+          python scripts/studio/publish_package.py \
+            --request "$REQUEST_PATH" --script "$SCRIPT_PATH" \
+            --render-report "$RUNNER_TEMP/finalize/evidence/render/render-report.json" \
+            --video "$RUNNER_TEMP/finalize/evidence/qa/episode.mp4" \
+            --audio-mix "$RUNNER_TEMP/finalize/evidence/qa/episode-audio-mix.mp3" \
+            --output-dir "$RUNNER_TEMP/finalize/evidence/publish"
+          python scripts/launch_gate.py \
+            --package "$RUNNER_TEMP/finalize/evidence/publish/publish-package.json"
+
+      - name: Write supplemental finalize evidence without altering original run evidence
+        if: \${{ inputs.mode == 'execute' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/finalize_from_evidence.py \
+            --mode seal --request "$REQUEST_PATH" \
+            --report "$RUNNER_TEMP/finalize/evidence-verification.json" \
+            --package "$RUNNER_TEMP/finalize/evidence/publish/publish-package.json" \
+            --finalizer-run-id "$GITHUB_RUN_ID" \
+            --finalize-runs-before "\${{ steps.finalize-history.outputs.count }}" \
+            --seal-report "$RUNNER_TEMP/finalize/evidence/finalize/finalize-evidence.json"
+          mkdir -p "$RUNNER_TEMP/finalize/seal/finalize" "$RUNNER_TEMP/finalize/seal/publish"
+          cp "$RUNNER_TEMP/finalize/evidence/finalize/finalize-evidence.json" "$RUNNER_TEMP/finalize/seal/finalize/"
+          cp "$RUNNER_TEMP/finalize/evidence-verification.json" "$RUNNER_TEMP/finalize/seal/finalize/evidence-verification.json"
+          cp "$RUNNER_TEMP/finalize/evidence/publish/publish-package.json" "$RUNNER_TEMP/finalize/seal/publish/"
+          cp "$RUNNER_TEMP/finalize/evidence/publish/subtitles-ar.srt" "$RUNNER_TEMP/finalize/seal/publish/"
+          cp "$RUNNER_TEMP/finalize/evidence/publish/thumbnail.jpg" "$RUNNER_TEMP/finalize/seal/publish/"
+
+      - name: Create archive trigger request for the verified evidence package
+        if: \${{ inputs.mode == 'execute' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$RUNNER_TEMP/finalize-config.json" "$RUNNER_TEMP/finalize/seal/archive-request.json" "$GITHUB_SHA" "$GITHUB_RUN_ID" <<'PY'
+          import json,sys
+          from pathlib import Path
+          config=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          run_id=int(sys.argv[4])
+          episode_id=config["episodeId"]
+          value={
+              "schemaVersion":1,
+              "episodeId":episode_id,
+              "sourceMode":"finalize_from_evidence",
+              "sourceRunId":run_id,
+              "sourceCommitSha":sys.argv[3],
+              "artifactName":f"episode-seal-{episode_id}-{run_id}",
+              "sourceEvidenceRunId":config["sourceRunId"],
+              "sourceEvidenceArtifactId":config["sourceArtifactId"],
+              "sourceEvidenceArtifactSha256":config["sourceArtifactSha256"],
+              "sourceEvidenceArtifactName":f"episode-complete-{episode_id}-{config['sourceRunId']}",
+              "sourceEvidenceCommitSha":config["sourceCommitSha"],
+              "sourceRequestSha256":config["sourceRequestSha256"],
+              "requestSha256":config["requestSha256"]
+          }
+          target=Path(sys.argv[2]); target.parent.mkdir(parents=True,exist_ok=True)
+          target.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print(f"FINALIZE_ARCHIVE_REQUEST_READY episode={episode_id} finalizer_run_id={run_id} source_run_id={config['sourceRunId']}")
+          PY
+
+      - name: Upload small owner-review seal package
+        if: \${{ inputs.mode == 'execute' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: episode-seal-letter-b-mini-20261130-\${{ github.run_id }}
+          path: \${{ runner.temp }}/finalize/seal/**
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Push archive-only trigger branch
+        if: \${{ inputs.mode == 'execute' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="archive/finalize-from-evidence-$GITHUB_RUN_ID"
+          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$GITHUB_SHA" >/dev/null
+          encoded="$(base64 -w0 "$RUNNER_TEMP/finalize/seal/archive-request.json")"
+          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
+            -f message="archive: request owner-review release from verified evidence" \
+            -f content="$encoded" -f branch="$branch" >/dev/null
+          echo "FINALIZE_ARCHIVE_TRIGGER_CREATED branch=$branch"
