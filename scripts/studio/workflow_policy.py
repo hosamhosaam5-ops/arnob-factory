@@ -82,7 +82,7 @@ def _push_write_exception_is_valid(path: Path, content: str, *, workflow_name: s
             and content.count("contents: write") == 2
             and len(re.findall(r"^\s*permissions:\s*$", content, re.MULTILINE)) == 4
         )
-    if workflow_name == "finalize-from-evidence.yml":
+    if workflow_name in {"finalize-from-evidence.yml", "publish-episode.yml"}:
         required = "permissions:\n  actions: read\n  contents: write\n"
         return (
             required in content
