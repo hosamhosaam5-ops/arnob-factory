@@ -30,6 +30,50 @@ UNSUPPORTED_CLAIMS = (
 )
 
 
+class PublishPackageError(ValueError):
+    def __init__(self, code: str, **metrics: float | int | str) -> None:
+        super().__init__(code)
+        self.code = code
+        self.metrics = metrics
+
+
+EPISODE_DURATION_RANGES = {
+    "mini": (30.0, 120.0),
+    "full": (240.0, 420.0),
+}
+
+
+def validate_episode_durations(
+    episode_type: str,
+    video_seconds: float,
+    audio_seconds: float,
+    *,
+    expected_video_seconds: float | None = None,
+) -> float:
+    bounds = EPISODE_DURATION_RANGES.get(episode_type)
+    if bounds is None:
+        raise PublishPackageError("P201")
+    minimum, maximum = bounds
+    if not minimum <= video_seconds <= maximum:
+        raise PublishPackageError(
+            "P206", video_seconds=video_seconds,
+            minimum_seconds=minimum, maximum_seconds=maximum,
+        )
+    delta = abs(video_seconds - audio_seconds)
+    if delta > 0.15:
+        raise PublishPackageError(
+            "P207", video_seconds=video_seconds,
+            audio_seconds=audio_seconds, delta_seconds=delta,
+            tolerance_seconds=0.15,
+        )
+    if expected_video_seconds is not None and abs(video_seconds - expected_video_seconds) > 0.001:
+        raise PublishPackageError(
+            "P208", video_seconds=video_seconds,
+            request_measured_seconds=expected_video_seconds,
+            tolerance_seconds=0.001,
+        )
+    return delta
+
 def sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
@@ -224,6 +268,22 @@ def ffprobe_duration(path: Path) -> tuple[float, int, int]:
     duration = float(video.get("duration") or data["format"]["duration"])
     return duration, int(video["width"]), int(video["height"])
 
+def ffprobe_audio_duration(path: Path) -> float:
+    result = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries",
+            "stream=codec_type,duration:format=duration",
+            "-of", "json", str(path),
+        ],
+        check=True, capture_output=True, text=True, timeout=60,
+    )
+    data = json.loads(result.stdout)
+    audio = next(item for item in data["streams"] if item.get("codec_type") == "audio")
+    duration = float(audio.get("duration") or data["format"]["duration"])
+    if duration <= 0:
+        raise PublishPackageError("P209")
+    return duration
+
 
 def make_thumbnail(render_dir: Path, output_path: Path) -> None:
     from PIL import Image, ImageOps
@@ -251,7 +311,8 @@ def dry_run(request_path: Path, script_path: Path, output_dir: Path) -> int:
     if request.get("format") != script.get("format"):
         errors.append("P503")
     try:
-        if abs(float(request["targetDurationSeconds"]) - float(script["targetDurationSeconds"])) > 0.25:
+        planned = float(request.get("planningTargetDurationSeconds", request["targetDurationSeconds"]))
+        if abs(planned - float(script["targetDurationSeconds"])) > 0.25:
             errors.append("P504")
     except (TypeError, ValueError, KeyError):
         errors.append("P505")
@@ -289,6 +350,7 @@ def build_package(
     script_path: Path,
     render_report_path: Path,
     video_path: Path,
+    audio_path: Path,
     output_dir: Path,
     license_file: Path,
 ) -> dict[str, Any]:
@@ -298,30 +360,44 @@ def build_package(
     script = read_json(script_path)
     render_report = read_json(render_report_path)
     metadata = request.get("metadataDraft", {})
-    errors = validate_metadata(metadata)
-    if errors:
-        raise ValueError("PUBLISH_METADATA_REJECT:" + ",".join(errors))
+    if validate_metadata(metadata):
+        raise PublishPackageError("P101")
+    try:
+        planned_duration = float(request.get("planningTargetDurationSeconds", script["targetDurationSeconds"]))
+        script_duration = float(script["targetDurationSeconds"])
+        measured_request_duration = float(request["targetDurationSeconds"])
+    except (TypeError, ValueError, KeyError):
+        raise PublishPackageError("P505")
+    if abs(planned_duration - script_duration) > 0.25:
+        raise PublishPackageError("P504")
     duration, width, height = ffprobe_duration(video_path)
+    audio_duration = ffprobe_audio_duration(audio_path)
+    episode_type = request.get("episodeType")
+    av_delta = validate_episode_durations(
+        episode_type, duration, audio_duration,
+        expected_video_seconds=measured_request_duration,
+    )
     if request.get("format") == "16:9" and (width, height) != (1280, 720):
-        raise ValueError("PUBLISH_VIDEO_FORMAT_REJECT")
+        raise PublishPackageError("P202")
     if request.get("format") == "9:16" and (width, height) != (1080, 1920):
-        raise ValueError("PUBLISH_VIDEO_FORMAT_REJECT")
-    if abs(duration - float(request["targetDurationSeconds"])) > 0.15:
-        raise ValueError("PUBLISH_VIDEO_DURATION_REJECT")
+        raise PublishPackageError("P202")
+    duration_source = request.get("durationSource")
+    if not isinstance(duration_source, dict) or duration_source.get("videoSha256") != sha256_file(video_path):
+        raise PublishPackageError("P209")
     if render_report.get("status") not in {"rendered-awaiting-qa", "pass"}:
-        raise ValueError("PUBLISH_RENDER_REPORT_REJECT")
+        raise PublishPackageError("P203")
     scenes = render_report.get("scenes", [])
     segments = script.get("segments", [])
     if len(scenes) != len(segments):
-        raise ValueError("PUBLISH_SCENE_COUNT_REJECT")
+        raise PublishPackageError("P204")
     previous_end = 0.0
     for segment, scene in zip(segments, scenes):
         if scene.get("text") != segment.get("diacritizedText"):
-            raise ValueError("PUBLISH_SUBTITLE_SOURCE_MISMATCH")
+            raise PublishPackageError("P205")
         start = float(scene["startSeconds"])
         end = float(scene["endSeconds"])
         if start < previous_end - 0.001 or not (start < end) or end > duration + 0.15:
-            raise ValueError("PUBLISH_SCENE_TIMELINE_REJECT")
+            raise PublishPackageError("P205")
         previous_end = end
     srt = build_srt(scenes)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -333,10 +409,26 @@ def build_package(
     attribution_errors = [row for row in attribution_or_errors if row.get("code")]
     attributions = [row for row in attribution_or_errors if not row.get("code")]
     if attribution_errors:
-        raise ValueError("PUBLISH_LICENSE_REJECT")
+        raise PublishPackageError("P301")
+    run_auth = request.get("run_authorization", {})
+    run_authorization = {
+        "runAuthorized": True,
+        "publishAuthorized": False,
+        "runAuthorizationRef": run_auth.get("authorizationRef", ""),
+    }
+    if isinstance(run_auth.get("prNumber"), int):
+        run_authorization["runAuthorizationPr"] = run_auth["prNumber"]
     package = {
         "schemaVersion": 1,
         "episodeId": request["episodeId"],
+        "episodeType": episode_type,
+        "durationBasis": "measured-render",
+        "durationSource": {
+            "runId": int(duration_source["runId"]),
+            "artifactId": int(duration_source["artifactId"]),
+            "artifactZipSha256": duration_source["artifactZipSha256"],
+            "videoSha256": duration_source["videoSha256"],
+        },
         "status": "ready-for-owner-review",
         "video": {
             "fileName": video_path.name,
@@ -345,6 +437,12 @@ def build_package(
             "format": request["format"],
             "width": width,
             "height": height,
+        },
+        "audio": {
+            "fileName": audio_path.name,
+            "sha256": sha256_file(audio_path),
+            "durationSeconds": audio_duration,
+            "format": "mp3",
         },
         "metadata": metadata,
         "chapters": build_chapters(script, scenes),
@@ -369,19 +467,15 @@ def build_package(
         "ownerReviewStatus": "awaiting-owner",
         "approved_by_owner": False,
         "externalUpload": False,
-        "runAuthorization": {
-            "runAuthorized": True,
-            "publishAuthorized": False,
-            "runAuthorizationPr": request.get("run_authorization", {}).get("prNumber"),
-        },
+        "runAuthorization": run_authorization,
     }
     failures = validate_document("publish-package", package)
     if failures:
-        raise ValueError("PUBLISH_PACKAGE_SCHEMA_REJECT")
+        raise PublishPackageError("P303")
     package_path = output_dir / "publish-package.json"
     package_path.write_text(
-        json.dumps(package, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-        encoding="utf-8",
+        json.dumps(package, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
+        encoding="ascii",
     )
     return package
 
@@ -393,16 +487,17 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--render-report", type=Path)
     parser.add_argument("--video", type=Path)
+    parser.add_argument("--audio", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--licenses", type=Path, default=ROOT / "LICENSES.json")
     args = parser.parse_args()
     try:
         if args.dry_run:
             return dry_run(args.request, args.script, args.output_dir)
-        if args.render_report is None or args.video is None:
-            raise ValueError("PUBLISH_OUTPUTS_REQUIRED")
+        if args.render_report is None or args.video is None or args.audio is None:
+            raise PublishPackageError("P200")
         package = build_package(
-            args.request, args.script, args.render_report, args.video,
+            args.request, args.script, args.render_report, args.video, args.audio,
             args.output_dir, args.licenses,
         )
         print(
@@ -411,6 +506,13 @@ def main() -> int:
             f"approved_by_owner=false external_upload=false"
         )
         return 0
+    except PublishPackageError as exc:
+        metrics = " ".join(
+            f"{key}={value:.6f}" if isinstance(value, float) else f"{key}={value}"
+            for key, value in sorted(exc.metrics.items())
+        )
+        print(f"PUBLISH_PACKAGE_FAIL code={exc.code}" + (f" {metrics}" if metrics else ""))
+        return 2
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, subprocess.SubprocessError):
         print("PUBLISH_PACKAGE_FAIL code=P900")
         return 2
