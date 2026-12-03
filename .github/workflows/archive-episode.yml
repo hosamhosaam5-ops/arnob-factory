@@ -36,63 +36,98 @@ jobs:
           assert v.get("episodeId") and v.get("sourceRunId")
           assert len(v.get("sourceCommitSha",""))==40
           assert v.get("artifactName")==f"episode-complete-{v['episodeId']}-{v['sourceRunId']}"
+          mode=v.get("sourceMode","execute")
+          assert mode in {"execute","finalize_from_evidence"}
+          if mode=="finalize_from_evidence":
+           assert v.get("sourceRunId")==47043375547 and v.get("sourceArtifactId")==15689042617
+           assert v.get("sourceArtifactSha256")=="b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+           assert v.get("finalizeRunId") and len(v.get("finalizeCommitSha",""))==40
+           assert v.get("finalizeArtifactName")==f"episode-finalization-{v['episodeId']}-{v['finalizeRunId']}"
+           assert v.get("releaseTargetSha")==v.get("finalizeCommitSha")
           with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
-           for key in ("episodeId","sourceRunId","sourceCommitSha","artifactName"):
-            out.write(f"{key}={v[key]}\n")
+           values=("episodeId","sourceRunId","sourceCommitSha","artifactName","sourceMode","finalizeRunId","finalizeCommitSha","finalizeArtifactName","sourceArtifactId","sourceArtifactSha256","releaseTargetSha")
+           for key in values:
+            out.write(f"{key}={v.get(key, '')}\n")
           print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
-      - name: Wait for source workflow run and verify immutable commit
+      - name: Verify source workflow and evidence-finalizer run
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
           SOURCE_SHA: ${{ steps.request.outputs.sourceCommitSha }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          FINALIZE_RUN_ID: ${{ steps.request.outputs.finalizeRunId }}
+          FINALIZE_SHA: ${{ steps.request.outputs.finalizeCommitSha }}
         shell: bash
         run: |
           set -euo pipefail
-          source_json=""
-          source_status=""
-          for attempt in $(seq 1 90); do
-            source_json="$(gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID")"
-            source_status="$(printf '%s' "$source_json" | jq -r '.status')"
-            if [ "$source_status" = "completed" ]; then
-              break
-            fi
-            echo "ARCHIVE_SOURCE_RUN_WAIT attempt=$attempt status=$source_status"
-            sleep 5
-          done
-          if [ "$source_status" != "completed" ]; then
-            echo "ARCHIVE_SOURCE_RUN_TIMEOUT status=$source_status" >&2
-            exit 2
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            gh api "repos/$REPOSITORY/actions/runs/$FINALIZE_RUN_ID" > "$RUNNER_TEMP/finalize-run.json"
           fi
-          if ! printf '%s' "$source_json" | jq --arg sha "$SOURCE_SHA" '
-            select(.status=="completed" and .conclusion=="success") |
-            select(.head_sha==$sha) |
-            select(.event=="push") |
-            select(.path==".github/workflows/run-episode.yml") |
-            select(.head_branch | startswith("run/execute/"))
-          ' >/dev/null; then
-            echo "ARCHIVE_SOURCE_RUN_REJECT" >&2
-            exit 2
-          fi
-          echo "ARCHIVE_SOURCE_RUN_WAIT_PASS run_id=$SOURCE_RUN_ID commit_sha=$SOURCE_SHA"
+          python - "$RUNNER_TEMP/source-run.json" "$RUNNER_TEMP/finalize-run.json" <<'PY'
+          import json,sys,os
+          from pathlib import Path
+          source=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          mode=os.environ.get("SOURCE_MODE") or "execute"
+          assert source.get("id")==int(os.environ["SOURCE_RUN_ID"])
+          assert source.get("status")=="completed"
+          assert source.get("event")=="push"
+          assert source.get("path")==".github/workflows/run-episode.yml"
+          assert source.get("head_branch")=="run/execute/b-mini-request-01"
+          assert source.get("head_sha")==os.environ["SOURCE_SHA"]
+          if mode=="execute":
+              assert source.get("conclusion")=="success"
+          else:
+              assert source.get("conclusion")=="failure"
+              final=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+              assert final.get("id")==int(os.environ["FINALIZE_RUN_ID"])
+              assert final.get("path")==".github/workflows/finalize-from-evidence.yml"
+              assert final.get("event")=="push"
+              assert final.get("head_branch")=="finalize/b-mini-request-01"
+              assert final.get("head_sha")==os.environ["FINALIZE_SHA"]
+              assert final.get("status") in {"in_progress","completed"}
+              if final.get("status")=="completed":
+                  assert final.get("conclusion")=="success"
+          print(f"ARCHIVE_SOURCE_RUN_PASS source_run={source['id']} mode={mode}")
+          PY
 
-      - name: Download completed episode artifact
+      - name: Download source evidence and finalized owner package
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ steps.request.outputs.sourceRunId }}
+          SOURCE_ARTIFACT_ID: ${{ steps.request.outputs.sourceArtifactId }}
+          SOURCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceArtifactSha256 }}
+          SOURCE_MODE: ${{ steps.request.outputs.sourceMode }}
+          FINALIZE_RUN_ID: ${{ steps.request.outputs.finalizeRunId }}
+          FINALIZE_ARTIFACT_NAME: ${{ steps.request.outputs.finalizeArtifactName }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/archive-source"
-          gh run download "${{ steps.request.outputs.sourceRunId }}" \
-            --repo "${{ github.repository }}" \
-            --name "${{ steps.request.outputs.artifactName }}" \
-            --dir "$RUNNER_TEMP/archive-source"
+          gh run download "$SOURCE_RUN_ID" --repo "$REPOSITORY" --name "${{ steps.request.outputs.artifactName }}" --dir "$RUNNER_TEMP/archive-source"
           test -s "$RUNNER_TEMP/archive-source/episode/manifest.json"
           test -s "$RUNNER_TEMP/archive-source/run-evidence/run-evidence.json"
-          test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
           test -s "$RUNNER_TEMP/archive-source/qa/episode.mp4"
           test -s "$RUNNER_TEMP/archive-source/qa/episode-audio-mix.mp3"
+          if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
+            source_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT_ID")"
+            source_digest="$(printf '%s' "$source_meta" | jq -r '.digest')"
+            test "$source_digest" = "sha256:$SOURCE_ARTIFACT_SHA"
+            mkdir -p "$RUNNER_TEMP/finalization-overlay"
+            gh run download "$FINALIZE_RUN_ID" --repo "$REPOSITORY" --name "$FINALIZE_ARTIFACT_NAME" --dir "$RUNNER_TEMP/finalization-overlay"
+            test -s "$RUNNER_TEMP/finalization-overlay/publish/publish-package.json"
+            test -s "$RUNNER_TEMP/finalization-overlay/publish/subtitles-ar.srt"
+            test -s "$RUNNER_TEMP/finalization-overlay/publish/thumbnail.jpg"
+            test -s "$RUNNER_TEMP/finalization-overlay/finalization-evidence.json"
+            mkdir -p "$RUNNER_TEMP/archive-source/publish"
+            cp "$RUNNER_TEMP/finalization-overlay/publish/"* "$RUNNER_TEMP/archive-source/publish/"
+            cp "$RUNNER_TEMP/finalization-overlay/finalization-evidence.json" "$RUNNER_TEMP/archive-source/run-evidence/"
+          else
+            test -s "$RUNNER_TEMP/archive-source/publish/publish-package.json"
+          fi
       - name: Verify manifest, references, media and publish fingerprints
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
