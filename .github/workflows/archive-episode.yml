@@ -53,7 +53,7 @@ jobs:
             out.write(f"{key}={value}\n")
           print(f"ARCHIVE_REQUEST_PASS episode={v['episodeId']} run_id={v['sourceRunId']}")
           PY
-      - name: Verify source workflow and evidence-finalizer run
+      - name: Wait for source workflow and evidence-finalizer completion
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -65,9 +65,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          source_status=""
+          for attempt in $(seq 1 90); do
+            gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+            source_status="$(jq -r '.status' "$RUNNER_TEMP/source-run.json")"
+            if [ "$source_status" = "completed" ]; then break; fi
+            echo "ARCHIVE_SOURCE_RUN_WAIT attempt=$attempt status=$source_status"
+            sleep 5
+          done
+          if [ "$source_status" != "completed" ]; then
+            echo "ARCHIVE_SOURCE_RUN_TIMEOUT status=${source_status:-UNKNOWN}" >&2
+            exit 2
+          fi
+          echo "ARCHIVE_SOURCE_RUN_WAIT_PASS run_id=$SOURCE_RUN_ID"
           if [ "$SOURCE_MODE" = "finalize_from_evidence" ]; then
-            gh api "repos/$REPOSITORY/actions/runs/$FINALIZE_RUN_ID" > "$RUNNER_TEMP/finalize-run.json"
+            finalize_status=""
+            for attempt in $(seq 1 90); do
+              gh api "repos/$REPOSITORY/actions/runs/$FINALIZE_RUN_ID" > "$RUNNER_TEMP/finalize-run.json"
+              finalize_status="$(jq -r '.status' "$RUNNER_TEMP/finalize-run.json")"
+              if [ "$finalize_status" = "completed" ]; then break; fi
+              echo "ARCHIVE_FINALIZE_RUN_WAIT attempt=$attempt status=$finalize_status"
+              sleep 5
+            done
+            if [ "$finalize_status" != "completed" ]; then
+              echo "ARCHIVE_FINALIZE_RUN_TIMEOUT status=${finalize_status:-UNKNOWN}" >&2
+              exit 2
+            fi
           fi
           python - "$RUNNER_TEMP/source-run.json" "$RUNNER_TEMP/finalize-run.json" <<'PY'
           import json,sys,os
@@ -90,9 +113,8 @@ jobs:
               assert final.get("event")=="push"
               assert final.get("head_branch")=="finalize/b-mini-request-01"
               assert final.get("head_sha")==os.environ["FINALIZE_SHA"]
-              assert final.get("status") in {"in_progress","completed"}
-              if final.get("status")=="completed":
-                  assert final.get("conclusion")=="success"
+              assert final.get("status")=="completed"
+              assert final.get("conclusion")=="success"
           print(f"ARCHIVE_SOURCE_RUN_PASS source_run={source['id']} mode={mode}")
           PY
 
