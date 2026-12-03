@@ -67,11 +67,13 @@ jobs:
                   out.write(f"{key}={value}\n")
           print(f"FINALIZER_ARTIFACT_PASS artifact_id={row['id']}")
           PY
-          echo "finalizeRunId=$FINALIZE_RUN_ID" >> "$GITHUB_OUTPUT"
-          echo "finalizeCommitSha=$FINALIZE_SHA" >> "$GITHUB_OUTPUT"
-          echo "sourceArtifactId=15689042617" >> "$GITHUB_OUTPUT"
-          echo "sourceArtifactSha256=b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9" >> "$GITHUB_OUTPUT"
-          echo "releaseTargetSha=$FINALIZE_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "finalizeRunId=$FINALIZE_RUN_ID"
+            echo "finalizeCommitSha=$FINALIZE_SHA"
+            echo "sourceArtifactId=15689042617"
+            echo "sourceArtifactSha256=b2d0fcc47d5e82f608555576c19c5ec5620f7dc64620f3941747036b6f1d8ce9"
+            echo "releaseTargetSha=$FINALIZE_SHA"
+          } >> "$GITHUB_OUTPUT"
       - name: Wait for source workflow and evidence-finalizer completion
         env:
           GH_TOKEN: ${{ github.token }}
@@ -295,7 +297,11 @@ jobs:
           cp -a "$SOURCE_DIR/episode/mp3" "$archive_root/"
           cp -a "$SOURCE_DIR/episode/references" "$archive_root/"
           cp -a "$SOURCE_DIR/episode/seed-fidelity" "$archive_root/"
-          (cd "$archive_root" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (
+            cd "$archive_root"
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum
+          ) > "$RUNNER_TEMP/episode-SHA256SUMS"
+          mv "$RUNNER_TEMP/episode-SHA256SUMS" "$archive_root/SHA256SUMS"
           mp4_sha="$(sha256sum "$archive_root/episode.mp4" | awk '{print $1}')"
           mp3_sha="$(sha256sum "$archive_root/episode-audio-mix.mp3" | awk '{print $1}')"
           test "$mp4_sha" = "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
@@ -311,9 +317,11 @@ jobs:
           print("PRIVATE_ARCHIVE_HASHES_MATCH_FINALIZATION_EVIDENCE")
           PY
           manifest_sha="$(sha256sum "$archive_root/SHA256SUMS" | awk '{print $1}')"
-          echo "mp4Sha256=$mp4_sha" >> "$GITHUB_OUTPUT"
-          echo "mp3Sha256=$mp3_sha" >> "$GITHUB_OUTPUT"
-          echo "manifestSha256=$manifest_sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "mp4Sha256=$mp4_sha"
+            echo "mp3Sha256=$mp3_sha"
+            echo "manifestSha256=$manifest_sha"
+          } >> "$GITHUB_OUTPUT"
           echo "PRIVATE_ARCHIVE_BUNDLE_READY episode=$EPISODE_ID"
       - name: Check private repository token scope and store archive
         id: private-archive
