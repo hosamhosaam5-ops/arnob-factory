@@ -1131,8 +1131,8 @@ class RequestRunHistoryTests(unittest.TestCase):
 class ResumeShardWorkflowDependencyTests(unittest.TestCase):
     def test_resume_shards_install_schema_dependency_before_adapter(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
-        install_name = "      - name: Install schema dependency for verified shard resume\\n"
-        adapter_name = "      - name: Create exact shard manifest and request\\n"
+        install_name = "      - name: Install schema dependency for verified shard resume"
+        adapter_name = "      - name: Create exact shard manifest and request"
         self.assertIn(install_name, workflow)
         self.assertLess(workflow.index(install_name), workflow.index(adapter_name))
         install_step = workflow[workflow.index(install_name):workflow.index(adapter_name)]
