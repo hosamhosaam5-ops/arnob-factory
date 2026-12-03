@@ -118,5 +118,14 @@
       "separateExecutable": true,
       "readDate": "2026-11-29"
     }
-  ]
+  ],
+  "episodeType": "full",
+  "durationSource": "rendered-video-ffprobe",
+  "planningEstimateSeconds": 300,
+  "audioMix": {
+    "fileName": "b-letter-001.mp3",
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "durationSeconds": 300,
+    "videoDurationDifferenceSeconds": 0.01
+  }
 }
