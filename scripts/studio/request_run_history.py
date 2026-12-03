@@ -41,7 +41,8 @@ def _runtime_markers(logs: str, pattern: re.Pattern[str]) -> list[str]:
     for line in _runtime_output_lines(logs):
         match = pattern.match(line)
         if match:
-            values.extend(match.groups())
+            groups = match.groups()
+            values.extend(groups if groups else (match.group(0),))
     return values
 
 
