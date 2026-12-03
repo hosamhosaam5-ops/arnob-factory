@@ -62,7 +62,7 @@ def ffprobe_stream_duration(path: Path, codec_type: str) -> float:
     result = subprocess.run(
         [
             "ffprobe", "-v", "error", "-show_entries",
-            f"stream=codec_type,duration:format=duration",
+            "stream=codec_type,duration:format=duration",
             "-of", "json", str(path),
         ],
         capture_output=True, text=True, check=True, timeout=60,
