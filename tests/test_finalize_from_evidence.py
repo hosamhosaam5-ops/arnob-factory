@@ -55,6 +55,8 @@ class FinalizeEvidenceTests(unittest.TestCase):
             }
             verification = {
                 "verified": True,
+                "mode": "finalize_from_evidence",
+                "dryRun": True,
                 "sourceRunId": 47043375547,
                 "sourceArtifactId": 15689042617,
                 "sourceArtifactSha256": "c" * 64,
