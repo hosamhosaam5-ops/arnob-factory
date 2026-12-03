@@ -645,7 +645,7 @@ jobs:
 
   finalize:
     needs: [preflight, shards]
-    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.shards.result == 'success'
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.shards.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
