@@ -20,13 +20,26 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install measured-media inspection and thumbnail dependencies
+          cache: pip
+          cache-dependency-path: scripts/requirements-studio.txt
+      - name: Update apt package indexes
+        timeout-minutes: 8
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
-          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt Pillow==11.1.0
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=300 -o Acquire::https::Timeout=300 update
+      - name: Install FFmpeg for measured-media inspection
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=300 -o Acquire::https::Timeout=300 install -y --no-install-recommends ffmpeg
+      - name: Install Python finalization dependencies
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input --retries 5 --timeout 60 -r scripts/requirements-studio.txt Pillow==11.1.0
       - name: Verify branch, owner, main head and separate finalize budget
         id: authorization
         env:
