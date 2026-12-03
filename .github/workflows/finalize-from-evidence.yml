@@ -6,7 +6,7 @@ permissions:
   actions: read
   contents: write
 concurrency:
-  group: finalize-from-evidence-\${{ github.repository }}-\${{ github.ref_name }}
+  group: finalize-from-evidence-${{ github.repository }}-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   finalize-and-archive:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -28,10 +28,10 @@ jobs:
       - name: Verify branch, owner, main head and separate finalize budget
         id: authorization
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          ACTOR: \${{ github.actor }}
-          BRANCH: \${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -69,8 +69,8 @@ jobs:
       - name: Verify original source run and artifact metadata
         id: source
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -97,22 +97,45 @@ jobs:
               out.write("artifact_digest="+artifact["digest"]+"\n")
           print("FINALIZE_SOURCE_METADATA_PASS run_id=47043375547 artifact_id=15689042617")
           PY
-      - name: Download immutable original render and QA artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
-          run-id: "47043375547"
-          artifact-ids: "15689042617"
-          path: \${{ runner.temp }}/source-evidence
+      - name: Download ZIP and verify its SHA-256 before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact_digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/source-evidence"
+          curl --fail --location --silent --show-error --retry 0 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/artifacts/15689042617/zip" \
+            --output "$RUNNER_TEMP/source-artifact.zip"
+          expected="${ARTIFACT_DIGEST#sha256:}"
+          printf '%s  %s\n' "$expected" "$RUNNER_TEMP/source-artifact.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/source-artifact.zip" -d "$RUNNER_TEMP/source-evidence"
+          echo "FINALIZE_ZIP_SHA256_VERIFIED sha256=$expected"
       - name: Validate every original shard, media file, frame and QA report
         id: verified
         env:
-          ARTIFACT_DIGEST: \${{ steps.source.outputs.artifact_digest }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact_digest }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
+          python - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          request=json.loads(Path("episode-requests/b-mini.json").read_text(encoding="utf-8"))
+          digest=request_digest(Path("episode-requests/b-mini.json"))
+          auth=request["run_authorization"]
+          assert digest=="495418160d15b622c16502346a633e1a0fa99dd3117f345e43165298f1e9ef4c"
+          assert auth.get("requestSha256")==digest
+          assert auth.get("previousRequestSha256")=="fc11a710a6d9af89fb4fb5e838da44ad0e7810fbe28b304d21064c1576c08189"
+          print("FINALIZE_REQUEST_IDENTITY_PASS")
+          PY
           python scripts/studio/validate_contracts.py --type episode-request --file episode-requests/b-mini.json
           python scripts/studio/finalize_from_evidence.py verify \
             --request episode-requests/b-mini.json \
@@ -121,8 +144,8 @@ jobs:
             --report "$RUNNER_TEMP/finalize-verification.json"
       - name: Build local publish package from measured media and run launch gate
         env:
-          SOURCE_DIR: \${{ runner.temp }}/source-evidence
-          OUTPUT_DIR: \${{ runner.temp }}/finalize-output/publish
+          SOURCE_DIR: ${{ runner.temp }}/source-evidence
+          OUTPUT_DIR: ${{ runner.temp }}/finalize-output/publish
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -138,9 +161,9 @@ jobs:
       - name: Record immutable evidence finalization result
         id: finalization
         env:
-          OUTPUT_DIR: \${{ runner.temp }}/finalize-output
-          FINALIZE_RUNS_BEFORE: \${{ steps.authorization.outputs.finalize_runs_before }}
-          FINALIZE_RUNS_AFTER: \${{ steps.authorization.outputs.finalize_runs_after }}
+          OUTPUT_DIR: ${{ runner.temp }}/finalize-output
+          FINALIZE_RUNS_BEFORE: ${{ steps.authorization.outputs.finalize_runs_before }}
+          FINALIZE_RUNS_AFTER: ${{ steps.authorization.outputs.finalize_runs_after }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -211,18 +234,18 @@ jobs:
         id: upload-finalization
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: episode-finalization-letter-b-mini-20261130-\${{ github.run_id }}
+          name: episode-finalization-letter-b-mini-20261130-${{ github.run_id }}
           path: |
-            \${{ runner.temp }}/finalize-output/publish/publish-package.json
-            \${{ runner.temp }}/finalize-output/publish/subtitles-ar.srt
-            \${{ runner.temp }}/finalize-output/publish/thumbnail.jpg
-            \${{ runner.temp }}/finalize-output/finalization-evidence.json
+            ${{ runner.temp }}/finalize-output/publish/publish-package.json
+            ${{ runner.temp }}/finalize-output/publish/subtitles-ar.srt
+            ${{ runner.temp }}/finalize-output/publish/thumbnail.jpg
+            ${{ runner.temp }}/finalize-output/finalization-evidence.json
           if-no-files-found: error
           retention-days: 90
       - name: Create archive request branch from verified finalization
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -260,16 +283,16 @@ jobs:
       - name: Delete finalize branch and verify HTTP 404
         if: always()
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          BRANCH_NAME: \${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
           case "$BRANCH_NAME" in finalize/*) ;; *) echo "FINALIZE_BRANCH_DELETE_REJECT=PREFIX" >&2; exit 2 ;; esac
           delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" 2>&1 || true)"
           delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's/^HTTP\/[0-9.]+ ([0-9]{3}).*/\1/p' | tail -n1)"
-          case "$delete_status" in 200|204|404|422) ;; *) echo "FINALIZE_BRANCH_DELETE=FAILED status=\${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
+          case "$delete_status" in 200|204|404|422) ;; *) echo "FINALIZE_BRANCH_DELETE=FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
           verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
           if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "FINALIZE_BRANCH_DELETE=VERIFY_FAILED" >&2; exit 1; fi
           echo "FINALIZE_BRANCH_DELETE=HTTP_404 delete_status=$delete_status"
