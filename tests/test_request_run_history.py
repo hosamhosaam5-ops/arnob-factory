@@ -263,5 +263,42 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertNotIn("run_number", inspect.getsource(request_run_history))
 
 
+
+    def test_historical_request_digest_alias_and_post_qa_package_failure_are_classified_separately(self):
+        old_sha = "c" * 64
+        source = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
+            f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\\n"
+            "SHARD_MERGE_PASS episode=letter-b-mini-20261130 segments=24 shards=3"
+        )
+        sealed_attempt = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\\n"
+            f"RENDER_PIPELINE_STARTED request_sha256={old_sha} reuse_shard_artifacts_from_run=46860759664\\n"
+            "AUDIO_VIDEO_QA_PASS episode=letter-b-mini-20261130 segments=24 frames=1519\\n"
+            "FRAME_VISUAL_QA_PASS frames=1519 flash_events_per_second=0 contrast_ratio=9.531\\n"
+            "PUBLISH_PACKAGE_FAIL code=P900"
+        )
+        result = summarize_history(
+            [self.record("46860759664"), self.record("47043375547")],
+            {"46860759664": source, "47043375547": sealed_attempt},
+            request_sha256=REQUEST_SHA,
+            historical_request_sha256s=[old_sha],
+            request_id=REQUEST_ID,
+            current_run_id="47050000000",
+            max_pre_inference_failures=5,
+            single_inference_only=True,
+            reuse_shard_artifacts_from_run="46860759664",
+            max_render_failures=1,
+            max_runs=7,
+            max_new_inference_runs=0,
+        )
+        self.assertEqual(result["matchedRunCount"], 2)
+        self.assertEqual(result["priorInferenceRunIds"], ["46860759664"])
+        self.assertEqual(result["renderFailureRunIds"], ["46860759664"])
+        self.assertEqual(result["postQaPackageFailureRunIds"], ["47043375547"])
+        self.assertIn("47043375547", result["renderSuccessRunIds"])
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+
 if __name__ == "__main__":
     unittest.main()
