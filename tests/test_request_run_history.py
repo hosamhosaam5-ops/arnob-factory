@@ -305,10 +305,13 @@ class RequestRunHistoryTests(unittest.TestCase):
             max_new_inference_runs=0,
         )
         self.assertEqual(result["matchedRunCount"], 2)
-        self.assertEqual(result["renderFailuresBeforeRun"], 2)
+        self.assertEqual(result["renderFailuresBeforeRun"], 1)
+        self.assertEqual(result["publishFailuresBeforeRun"], 1)
+        self.assertEqual(result["publishFailureRunIds"], [render_id])
+        self.assertEqual(result["renderFailureRunIds"], [source_id])
         self.assertEqual(result["priorInferenceRunIds"], [source_id])
         self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
-        self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
+        self.assertNotIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
         self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
 
 if __name__ == "__main__":
