@@ -120,7 +120,7 @@ def main() -> int:
         calibration = fit(load_samples(ROOT, "alif-v1-post-trim"))
         render_estimate = estimate_render_duration(script, calibration["seconds_per_word"])
         script_target = float(script.get("targetDurationSeconds", 0))
-        request_target = float(request_obj.get("targetDurationSeconds", 0))
+        request_target = float(request_obj.get("planningEstimateSeconds", request_obj.get("targetDurationSeconds", 0)))
         script_delta = abs(script_target - render_estimate["render_seconds"])
         request_delta = abs(request_target - render_estimate["render_seconds"])
         duration_errors = []
