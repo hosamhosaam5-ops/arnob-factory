@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
-import re
 import shutil
 import stat
 import subprocess
@@ -174,8 +172,11 @@ def verify_evidence(
     if media_files != {"wav": 24, "mp3": 24}:
         raise EvidenceError("F128")
 
+    reference_dir = episode_dir / "references"
+    if not reference_dir.is_dir():
+        raise EvidenceError("F129")
     for reference in (manifest.get("references") or {}).values():
-        path = inside(episode_dir, str(reference.get("path", "")))
+        path = inside(reference_dir, str(reference.get("path", "")))
         if sha256_file(path) != reference.get("sha256"):
             raise EvidenceError("F129")
         import wave
@@ -208,14 +209,16 @@ def verify_evidence(
         raise EvidenceError("F138")
     if avqa.get("status") != "pass" or avqa.get("passed") is not True:
         raise EvidenceError("F139")
-    if mixqa.get("status") != "pass" or mixqa.get("passed") is False:
+    if mixqa.get("status") != "pass" or mixqa.get("passed") is not True:
         raise EvidenceError("F140")
     if videoqa.get("status") != "pass" or videoqa.get("passed") is not True:
         raise EvidenceError("F141")
     if frameqa.get("status") != "pass":
         raise EvidenceError("F142")
 
-    frame_dir = inside(extract_dir, "render/frames")
+    frame_dir = render_dir / "frames"
+    if not frame_dir.is_dir():
+        raise EvidenceError("F143")
     fingerprints = frameqa.get("frameFingerprints", [])
     if len(fingerprints) != expected_frames or int(frameqa.get("frameCount", 0)) != expected_frames:
         raise EvidenceError("F143")
@@ -315,7 +318,7 @@ def verify_evidence(
         "pngFramesSha256": frame_digest.hexdigest(),
         "svgFrameCount": len(actual_svgs),
         "audioVideoQaPassed": True,
-        "audioMixQaPassed": mixqa.get("passed", mixqa.get("status") == "pass") is not False,
+        "audioMixQaPassed": mixqa.get("passed") is True,
         "videoQaPassed": True,
         "frameVisualQaPassedFromReport": True,
         "frameVisualQaOriginalEvidenceValue": run_evidence.get("frameVisualQaPassed"),
@@ -383,7 +386,6 @@ def main() -> int:
         if args.mode == "verify":
             if args.artifact_zip is None or args.source_log is None or args.extract_dir is None or args.report is None:
                 raise EvidenceError("F180")
-            request = read_json(args.request)
             result = verify_evidence(args.artifact_zip, args.request, args.extract_dir, args.source_log)
             result["dryRun"] = True
             args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -398,7 +400,6 @@ def main() -> int:
             raise EvidenceError("F181")
         verification = read_json(args.report)
         request = read_json(args.request)
-        auth = request["run_authorization"]["finalizeFromEvidence"]
         sealed = write_seal_evidence(
             verification,
             args.package,
