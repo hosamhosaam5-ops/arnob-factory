@@ -348,7 +348,7 @@ jobs:
           gh auth setup-git
           git clone --depth 1 --branch "$default_branch" "https://github.com/$PRIVATE_REPOSITORY.git" "$RUNNER_TEMP/private-repo"
           target="$RUNNER_TEMP/private-repo/episodes/$EPISODE_ID"
-          if [ -d "$target" ]; then
+          if [ -e "$target" ]; then
             if cmp "$target/SHA256SUMS" "$archive_root/SHA256SUMS" >/dev/null 2>&1 && (cd "$target" && sha256sum --check SHA256SUMS >/dev/null); then
               echo "mode=private-repository" >> "$GITHUB_OUTPUT"
               echo "reason=IDENTICAL_ARCHIVE_ALREADY_PRESENT" >> "$GITHUB_OUTPUT"
