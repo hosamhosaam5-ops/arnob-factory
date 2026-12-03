@@ -71,3 +71,16 @@ The evidence-only path verifies an existing artifact and creates the internal `r
 لا تنشئ فرع `publish/**` ولا تعدّل سجل الموافقة لمجرد أن الحزمة جاهزة للمراجعة.
 
 The original source workflow remains recorded as `failure` because package creation failed after QA passed. Keep its `run-evidence.json` untouched; store finalization outcome in the separate `finalization-evidence.json`. Count that historical run as a publish failure after QA, not as a render failure. The evidence-finalization workflow has its own maximum of two runs and does not change the original request's inference or render counters.
+
+
+## b-mini — current review location and state (2026-12-04)
+
+الحالة المسجلة في `studio/queue.json` هي **جاهزة للنشر – بانتظار المالك**. هذه حالة جاهزية للمراجعة فقط؛ `approved_by_owner=false` ولم يحدث نشر أو رفع خارجي.
+
+- **مشاهدة MP4:** افتح تشغيل Actions رقم [47043375547](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47043375547)، ثم Artifact رقم `15689042617` باسم `episode-complete-letter-b-mini-20261130-47043375547`، ثم الملف `qa/episode.mp4`.
+- الصوت النهائي في Artifact المصدر نفسه: `qa/episode-audio-mix.mp3`.
+- بصمة MP4 المتوقعة: `0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a`. بصمة MP3: `16d49686ddbbd2f10f8074f236301fd2a42cc365e7373145c8a7229dc001f514`.
+- Artifact الختم `15757766509` من التشغيل `47166292045` يحتوي `publish/publish-package.json` و`publish/subtitles-ar.srt` و`publish/thumbnail.jpg` و`finalization-evidence.json`، ولا يحتوي MP4.
+- Artifact بصمات الأرشيف `15758761427` من التشغيل `47170133710` يحتوي `SHA256SUMS`. تنتهي صلاحية Artifact المصدر في `2027-03-03T05:32:53Z`، وArtifact الختم في `2027-03-03T17:46:50Z`، وArtifact البصمات في `2027-03-03T18:07:09Z`.
+- تعذر الأرشيف الخاص لأن رمز Actions لم يستطع قراءة `hosamhosaam5-ops/arnob-studio`؛ لذلك الأرشيف الحالي مؤقت عبر Artifacts وليس مساراً خاصاً دائماً. فشل تشغيل الأرشفة أيضاً أثناء تحديث الطابور برسالة `QUEUE_EPISODE_NOT_UNIQUE`، وتم تسجيل الحالة والأدلة في PR الموثق. لا تعتبر الأرشفة الخاصة مكتملة.
+- لم يُنشأ Release أو فرع `artifacts/` عام. لا تعدل `studio/approvals.json` ولا تنشئ موافقة نيابة عن المالك.
