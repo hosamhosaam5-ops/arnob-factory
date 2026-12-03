@@ -164,6 +164,7 @@ jobs:
           SOURCE_EVIDENCE_RUN_ID: ${{ steps.request.outputs.sourceEvidenceRunId }}
           SOURCE_EVIDENCE_ARTIFACT_SHA: ${{ steps.request.outputs.sourceEvidenceArtifactSha256 }}
           SOURCE_EVIDENCE_COMMIT_SHA: ${{ steps.request.outputs.sourceEvidenceCommitSha }}
+          SOURCE_REQUEST_SHA: ${{ steps.request.outputs.sourceRequestSha256 }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -184,6 +185,7 @@ jobs:
           assert evidence.get("renderCompleted") is True
           if mode=="finalize_from_evidence":
            assert evidence.get("githubSha")==evidence.get("mainHeadSha")==os.environ["SOURCE_EVIDENCE_COMMIT_SHA"]
+           assert evidence.get("requestSha256")==os.environ["SOURCE_REQUEST_SHA"]
            assert evidence.get("runId")==int(os.environ["SOURCE_EVIDENCE_RUN_ID"])
            assert evidence.get("inferenceThisRun") is False
            assert evidence.get("publishPackageCreated") is False
