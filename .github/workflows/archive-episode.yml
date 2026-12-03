@@ -271,6 +271,7 @@ jobs:
           print(f"ARCHIVE_MEDIA_VERIFIED segments=24 files={len(rows)} mode={mode}")
           PY
       - name: Prepare private archive bundle
+        id: bundle
         env:
           SOURCE_DIR: ${{ runner.temp }}/archive-source
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}
@@ -298,6 +299,24 @@ jobs:
           cp -a "$SOURCE_DIR/episode/references" "$archive_root/"
           cp -a "$SOURCE_DIR/episode/seed-fidelity" "$archive_root/"
           (cd "$archive_root" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          mp4_sha="$(sha256sum "$archive_root/episode.mp4" | awk '{print $1}')"
+          mp3_sha="$(sha256sum "$archive_root/episode-audio-mix.mp3" | awk '{print $1}')"
+          test "$mp4_sha" = "0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a"
+          python - "$archive_root/finalization-evidence.json" "$mp4_sha" "$mp3_sha" <<'PY'
+          import json,sys
+          from pathlib import Path
+          value=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          assert value.get("videoSha256")==sys.argv[2]
+          assert value.get("audioMixMp3Sha256")==sys.argv[3]
+          assert value.get("newInferenceInvoked") is False
+          assert value.get("newRenderInvoked") is False
+          assert value.get("approved_by_owner") is False
+          print("PRIVATE_ARCHIVE_HASHES_MATCH_FINALIZATION_EVIDENCE")
+          PY
+          manifest_sha="$(sha256sum "$archive_root/SHA256SUMS" | awk '{print $1}')"
+          echo "mp4Sha256=$mp4_sha" >> "$GITHUB_OUTPUT"
+          echo "mp3Sha256=$mp3_sha" >> "$GITHUB_OUTPUT"
+          echo "manifestSha256=$manifest_sha" >> "$GITHUB_OUTPUT"
           echo "PRIVATE_ARCHIVE_BUNDLE_READY episode=$EPISODE_ID"
       - name: Check private repository token scope and store archive
         id: private-archive
@@ -385,8 +404,9 @@ jobs:
           FINALIZE_ARTIFACT_DIGEST: ${{ steps.request.outputs.finalizeArtifactDigest }}
           MANIFEST_ARTIFACT_ID: ${{ steps.upload-manifest.outputs.artifact-id }}
           MANIFEST_ARTIFACT_DIGEST: ${{ steps.upload-manifest.outputs.artifact-digest }}
-          MP4_SHA256: 0504fb8943676bd08ccd3bb076b9c6525ed43bcbb922ef31ff41a91bc32fa75a
-          MP3_SHA256: ${{ steps.request.outputs.mp4Sha256 }}
+          MP4_SHA256: ${{ steps.bundle.outputs.mp4Sha256 }}
+          MP3_SHA256: ${{ steps.bundle.outputs.mp3Sha256 }}
+          MANIFEST_SHA256: ${{ steps.bundle.outputs.manifestSha256 }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -395,23 +415,28 @@ jobs:
           finalize_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$FINALIZE_ARTIFACT_ID")"
           test "$(printf '%s' "$source_meta" | jq -r '.digest')" = "sha256:$SOURCE_ARTIFACT_SHA"
           test "$(printf '%s' "$finalize_meta" | jq -r '.digest')" = "$FINALIZE_ARTIFACT_DIGEST"
-          if [ "$ARCHIVE_MODE" != "private-repository" ]; then
-            manifest_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$MANIFEST_ARTIFACT_ID")"
-            manifest_digest="$(printf '%s' "$manifest_meta" | jq -r '.digest')"
-            manifest_expires="$(printf '%s' "$manifest_meta" | jq -r '.expires_at')"
-          else
-            manifest_digest=""
-            manifest_expires=""
-          fi
           source_expires="$(printf '%s' "$source_meta" | jq -r '.expires_at')"
           finalize_expires="$(printf '%s' "$finalize_meta" | jq -r '.expires_at')"
           source_digest="$(printf '%s' "$source_meta" | jq -r '.digest')"
           finalize_digest="$(printf '%s' "$finalize_meta" | jq -r '.digest')"
-          archive_root="$RUNNER_TEMP/private-archive/episodes/$EPISODE_ID"
-          manifest_sha="$(sha256sum "$archive_root/SHA256SUMS" | awk '{print $1}')"
-          gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-content.json"
-          queue_sha="$(jq -r '.sha' "$RUNNER_TEMP/queue-content.json")"
-          jq -r '.content' "$RUNNER_TEMP/queue-content.json" | tr -d '\n' | base64 -d > "$RUNNER_TEMP/queue.json"
+          if [ "$ARCHIVE_MODE" != "private-repository" ]; then
+            manifest_meta="$(gh api "repos/$REPOSITORY/actions/artifacts/$MANIFEST_ARTIFACT_ID")"
+            manifest_digest="$(printf '%s' "$manifest_meta" | jq -r '.digest')"
+            manifest_expires="$(printf '%s' "$manifest_meta" | jq -r '.expires_at')"
+            test "$manifest_digest" = "$MANIFEST_ARTIFACT_DIGEST"
+          else
+            manifest_digest=""
+            manifest_expires=""
+          fi
+          export SOURCE_EXPIRES_AT="$source_expires"
+          export FINALIZE_EXPIRES_AT="$finalize_expires"
+          export MANIFEST_EXPIRES_AT="$manifest_expires"
+          export SOURCE_DIGEST="$source_digest"
+          export FINALIZE_DIGEST="$finalize_digest"
+          export MANIFEST_DIGEST="$manifest_digest"
+          queue_content="$(gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main")"
+          queue_sha="$(printf '%s' "$queue_content" | jq -r '.sha')"
+          printf '%s' "$queue_content" | jq -r '.content' | tr -d '\n' | base64 -d > "$RUNNER_TEMP/queue.json"
           python - "$RUNNER_TEMP/queue.json" "$RUNNER_TEMP/queue-updated.json" <<'PY'
           import json,os,sys
           from pathlib import Path
@@ -426,14 +451,15 @@ jobs:
               "runId":int(os.environ["SOURCE_RUN_ID"]),
               "artifactId":int(os.environ["SOURCE_ARTIFACT_ID"]),
               "name":os.environ["SOURCE_ARTIFACT_NAME"],
-              "digest":os.environ["SOURCE_ARTIFACT_SHA"],
+              "sha256":os.environ["SOURCE_ARTIFACT_SHA"],
+              "digest":os.environ["SOURCE_DIGEST"],
               "expiresAt":os.environ["SOURCE_EXPIRES_AT"],
           }
           final_artifact={
               "runId":int(os.environ["FINALIZE_RUN_ID"]),
               "artifactId":int(os.environ["FINALIZE_ARTIFACT_ID"]),
               "name":os.environ["FINALIZE_ARTIFACT_NAME"],
-              "digest":os.environ["FINALIZE_ARTIFACT_DIGEST"],
+              "digest":os.environ["FINALIZE_DIGEST"],
               "expiresAt":os.environ["FINALIZE_EXPIRES_AT"],
           }
           archive={
@@ -453,23 +479,23 @@ jobs:
                   "runId":int(os.environ["ARCHIVE_RUN_ID"]),
                   "artifactId":int(os.environ["MANIFEST_ARTIFACT_ID"]),
                   "name":f"episode-archive-manifest-letter-b-mini-20261130-{os.environ['ARCHIVE_RUN_ID']}",
-                  "digest":os.environ["MANIFEST_ARTIFACT_DIGEST"],
+                  "digest":os.environ["MANIFEST_DIGEST"],
                   "expiresAt":os.environ["MANIFEST_EXPIRES_AT"],
               }
               paths=[
-                  f"GitHub Actions run {source_artifact['runId']} artifact {source_artifact['artifactId']}: qa/episode.mp4 and qa/episode-audio-mix.mp3",
-                  f"GitHub Actions run {final_artifact['runId']} artifact {final_artifact['artifactId']}: publish/publish-package.json and finalization-evidence.json",
-                  f"GitHub Actions run {os.environ['ARCHIVE_RUN_ID']} artifact {os.environ['MANIFEST_ARTIFACT_ID']}: SHA256SUMS",
+                  f"Actions run {source_artifact['runId']} artifact {source_artifact['artifactId']}: qa/episode.mp4 and qa/episode-audio-mix.mp3",
+                  f"Actions run {final_artifact['runId']} artifact {final_artifact['artifactId']}: publish/publish-package.json and finalization-evidence.json",
+                  f"Actions run {os.environ['ARCHIVE_RUN_ID']} artifact {os.environ['MANIFEST_ARTIFACT_ID']}: SHA256SUMS",
               ]
           else:
               paths=[
-                  f"arnob-studio:{episode['archive']['privatePath']}/episode.mp4" if isinstance(episode.get("archive"),dict) and episode["archive"].get("privatePath") else f"arnob-studio:episodes/{episode_id}/episode.mp4",
+                  f"arnob-studio:episodes/{episode_id}/episode.mp4",
                   f"arnob-studio:episodes/{episode_id}/episode-audio-mix.mp3",
                   f"arnob-studio:episodes/{episode_id}/publish/publish-package.json",
                   f"arnob-studio:episodes/{episode_id}/SHA256SUMS",
               ]
           episode["productionEpisodeId"]=episode_id
-          episode["status"]="\\u062c\\u0627\\u0647\\u0632\\u0629 \\u0644\\u0644\\u0646\\u0634\\u0631 \\u2013 \\u0628\\u0627\\u0646\\u062a\\u0638\\u0627\\u0631 \\u0627\\u0644\\u0645\\u0627\\u0644\\u0643"
+          episode["status"]="\u062c\u0627\u0647\u0632\u0629 \u0644\u0644\u0646\u0634\u0631 \u2013 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0627\u0644\u0643"
           episode["approvalState"]="awaiting-owner"
           episode["runIds"]=list(dict.fromkeys([*episode.get("runIds",[]),47043375547,int(os.environ["FINALIZE_RUN_ID"]),int(os.environ["ARCHIVE_RUN_ID"])]))
           episode["assetPaths"]=paths
@@ -477,22 +503,8 @@ jobs:
           allowed=queue.setdefault("allowedStates",[])
           if episode["status"] not in allowed:
               allowed.append(episode["status"])
-          Path(sys.argv[2]).write_text(json.dumps(queue,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          Path(sys.argv[2]).write_text(json.dumps(queue,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"QUEUE_OWNER_REVIEW_READY episode={episode_id} private={str(private).lower()}")
-          PY
-          export SOURCE_EXPIRES_AT="$source_expires"
-          export FINALIZE_EXPIRES_AT="$finalize_expires"
-          export MANIFEST_EXPIRES_AT="$manifest_expires"
-          export MANIFEST_SHA256="$manifest_sha"
-          export MP4_SHA256="$MP4_SHA256"
-          export MP3_SHA256="PLACEHOLDER"
-          python - "$RUNNER_TEMP/queue-updated.json" <<'PY'
-          import json,os,sys
-          from pathlib import Path
-          p=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
-          e=next(row for row in p["episodes"] if row.get("episodeId")=="arabic-letters-02")
-          e["archive"]["mp3Sha256"]="a7b0d4b5b10e4fd2f8a8b13b86b975d8f3a34d6c4e5f5f5a6d3b7c1e4e0f0a0b" if False else e["archive"]["mp3Sha256"]
-          Path(sys.argv[1]).write_text(json.dumps(p,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
           PY
           encoded="$(base64 -w0 "$RUNNER_TEMP/queue-updated.json")"
           gh api -X PUT "repos/$REPOSITORY/contents/studio/queue.json" \
@@ -501,3 +513,4 @@ jobs:
           gh api "repos/$REPOSITORY/contents/studio/queue.json?ref=main" > "$RUNNER_TEMP/queue-readback.json"
           test "$(jq -r '.sha' "$RUNNER_TEMP/queue-readback.json")" = "$(jq -r '.content.sha' "$RUNNER_TEMP/queue-write.json")"
           echo "QUEUE_UPDATE_PASS state=owner-review-pending"
+
