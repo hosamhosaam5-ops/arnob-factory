@@ -308,8 +308,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          OUT="artifacts/${{ matrix.shard }}"
-          mkdir -p "$INPUT_DIR"
+          OUT="artifacts/${{ matrix.shard }}-preflight"
+          mkdir -p "$INPUT_DIR" "$OUT/logs"
           python scripts/studio/script_to_chunks.py --script "$SCRIPT" --output "$INPUT_DIR/full.json" > "$OUT/logs/adapter.log" 2>&1
           python - <<'PY'
           import json,os
@@ -386,7 +386,7 @@ jobs:
 
       - name: Restore and revalidate accepted prior shard without editing its manifest
         id: restore
-        if: needs.preflight.outputs.reuse_approved == 'true' && steps.resume_plan.outputs.mode == 'complete' && steps.resume_plan.outputs.mode == 'complete'
+        if: needs.preflight.outputs.reuse_approved == 'true' && steps.resume_plan.outputs.mode == 'complete'
         env:
           SHARD: ${{ matrix.shard }}
           SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
@@ -509,7 +509,7 @@ jobs:
           timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
             --references-dir "$REFERENCES_DIR" --output-dir "$GEN_OUT" \
             --episode-manifest "$SHARD_INPUT_DIR/missing.json" --episode-id "$EPISODE_ID" \
-            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids $MISSING_IDS \
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids "${MISSING_ARRAY[@]}" \
             2>&1 | tee "$GEN_OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$GEN_OUT" "$SHARD_INPUT_DIR/missing.json" > "$GEN_OUT/validation-missing.json"
           if [ "${{ steps.resume_plan.outputs.mode }}" = "partial" ]; then

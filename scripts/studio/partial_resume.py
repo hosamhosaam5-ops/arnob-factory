@@ -167,6 +167,27 @@ def validate_candidate(
         "mp3Sha256": item["mp3"]["sha256"],
         "wavSizeBytes": item["wav"]["sizeBytes"],
         "mp3SizeBytes": item["mp3"]["sizeBytes"],
+        "trialEvidence": {
+            "attempt": None,
+            "seed": seed,
+            "durationSeconds": result["durationSeconds"],
+            "longestInternalSilenceSeconds": result["longestInternalSilenceSeconds"],
+            "peakAmplitude": result["peakAmplitude"],
+            "rmsAmplitude": result["rmsAmplitude"],
+            "passesDuration": True,
+            "passesInternalSilence": True,
+            "passesPeakAmplitude": True,
+            "passesRms": True,
+            "pass": True,
+            "cacheHit": None,
+            "durationPolicy": result["durationPolicy"],
+            "durationMinimumSeconds": result["durationMinimumSeconds"],
+            "durationMaximumSeconds": result["durationMaximumSeconds"],
+            "expectedDurationSeconds": result["expectedDurationSeconds"],
+            "calibration": result.get("calibration"),
+            "candidateWav": item["wav"]["path"],
+            "candidateMp3": item["mp3"]["path"],
+        },
     }
 
 
@@ -176,6 +197,8 @@ def build_resume_plan(
     source_roots: dict[str, Path | None],
     candidate_seeds: dict[str, int],
     allowed_new_chunk_ids: list[str],
+    *,
+    source_run_id: int,
 ) -> dict[str, Any]:
     full_chunks = full_manifest.get("chunks", [])
     all_ids = [str(item.get("chunkId") or "") for item in full_chunks]
@@ -276,7 +299,7 @@ def build_resume_plan(
 
     return {
         "schemaVersion": 1,
-        "sourceRunId": 47314717547,
+        "sourceRunId": source_run_id,
         "episodeId": full_manifest.get("episodeId"),
         "sourceInputSha256": expected_source_sha,
         "modelWeights": weight_fingerprints,
@@ -444,6 +467,21 @@ def assemble_partial_shard(
         if chunk_id in merged_trials:
             raise PartialResumeError("AUTO_SEED_TRIALS_DUPLICATE_CHUNK")
         merged_trials[chunk_id] = attempts
+    for chunk_id, candidate in candidate_rows.items():
+        evidence = dict(candidate["trialEvidence"])
+        prior_attempts = merged_trials.get(chunk_id, [])
+        prior = next(
+            (row for row in prior_attempts if row.get("seed") == candidate["seed"]),
+            None,
+        )
+        if prior is None:
+            raise PartialResumeError("CANDIDATE_TRIAL_HISTORY_MISSING")
+        evidence["attempt"] = prior.get("attempt")
+        evidence["cacheHit"] = prior.get("cacheHit")
+        merged_trials[chunk_id] = [
+            evidence if row.get("seed") == candidate["seed"] else row
+            for row in prior_attempts
+        ]
 
     if (source_root / "auto-seed-trials").is_dir():
         shutil.copytree(

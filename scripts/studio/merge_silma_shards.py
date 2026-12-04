@@ -256,9 +256,11 @@ def merge_shards(
         item["chunkId"] for item in completed
         if item["timing"].get("measurementStatus") == "not-recorded-in-source-candidate-artifact"
     ]
-    total_cpu = round(sum(float(item.get("cpuSeconds") or 0) for item in timing), 6)
-    total_wall = round(sum(float(item.get("wallSeconds") or 0) for item in timing), 6)
+    measured_cpu = round(sum(float(item.get("cpuSeconds") or 0) for item in timing), 6)
+    measured_wall = round(sum(float(item.get("wallSeconds") or 0) for item in timing), 6)
     total_audio = round(sum(float(item["audioDurationSeconds"]) for item in timing), 6)
+    total_cpu = None if unmeasured_timing_ids else measured_cpu
+    total_wall = None if unmeasured_timing_ids else measured_wall
     if total_audio <= 0:
         reject("M180", 0, 1, "audio_duration")
 
@@ -288,6 +290,8 @@ def merge_shards(
             "totalInferenceWallSeconds": total_wall, "totalSpeechAudioSeconds": total_audio,
             "aggregateWallRtf": None if unmeasured_timing_ids else round(total_wall / total_audio, 6),
             "aggregateCpuRtf": None if unmeasured_timing_ids else round(total_cpu / total_audio, 6),
+            "measuredInferenceCpuSecondsSubtotal": measured_cpu,
+            "measuredInferenceWallSecondsSubtotal": measured_wall,
             "unmeasuredInferenceTimingChunkIds": unmeasured_timing_ids,
         },
     })
@@ -298,7 +302,8 @@ def merge_shards(
         f"SHARD_MERGE_PASS episode={source['episodeId']} segments={len(completed)} "
         f"shards={len(shard_dirs)} wav={wav_count} mp3={mp3_count} "
         f"sha256_verified={len(planned_media)} sizes_verified={len(planned_media)} "
-        f"inference_wall_seconds={total_wall:.6f}"
+        f"measured_inference_wall_seconds_subtotal={measured_wall:.6f} "
+        f"full_inference_timing={'complete' if not unmeasured_timing_ids else 'partial'}"
     )
     return merged
 

@@ -184,7 +184,7 @@
         },
         "resumeCandidateSeeds": {
           "type": "object",
-          "minProperties": 1,
+          "minProperties": 0,
           "additionalProperties": {
             "type": "integer",
             "minimum": 0

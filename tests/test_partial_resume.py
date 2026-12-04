@@ -85,7 +85,7 @@ class PartialResumeTests(unittest.TestCase):
         root.mkdir(parents=True, exist_ok=True)
         for record in refs.values():
             name = record["path"]
-            source_refs = self._reference_root / name
+            source_refs = self._reference_root / "references" / name
             (root / "references").mkdir(exist_ok=True)
             (root / "references" / name).write_bytes(source_refs.read_bytes())
         manifest = {
@@ -151,7 +151,9 @@ class PartialResumeTests(unittest.TestCase):
             ]
             manifests[shard] = self.source_manifest(directory, shard, ids, rows, status, refs)
             sources[shard] = directory
-        plan = build_resume_plan(full, matrix, sources, {}, ["chunk-02"])
+        plan = build_resume_plan(
+            full, matrix, sources, {}, ["chunk-02"], source_run_id=47314717547
+        )
         return full, matrix, sources, refs, plan, manifests
 
     def test_partial_shard_plan_keeps_existing_media_and_only_marks_missing_chunk(self):
@@ -165,6 +167,7 @@ class PartialResumeTests(unittest.TestCase):
             self.assertEqual(plan["newInferenceChunkIds"], ["chunk-02"])
             self.assertTrue(plan["allExistingMediaVerified"])
             self.assertEqual(plan["preservedChunkCount"], 3)
+            self.assertEqual(plan["sourceRunId"], 47314717547)
 
     def test_resume_rejects_existing_segment_with_mismatched_script_content(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -176,7 +179,9 @@ class PartialResumeTests(unittest.TestCase):
                 json.dumps(manifest), encoding="ascii"
             )
             with self.assertRaisesRegex(PartialResumeError, "CHUNK_CONTENT_MISMATCH"):
-                build_resume_plan(full, matrix, sources, {}, ["chunk-02"])
+                build_resume_plan(
+                    full, matrix, sources, {}, ["chunk-02"], source_run_id=47314717547
+                )
 
     def test_assembly_uses_only_missing_generated_chunk_and_preserves_existing_hashes(self):
         with tempfile.TemporaryDirectory() as directory:
