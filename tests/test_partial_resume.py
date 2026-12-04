@@ -37,6 +37,10 @@ class PartialResumeTests(unittest.TestCase):
                 "sizeBytes": path.stat().st_size,
                 "sha256": sha256_file(path),
                 "pcmSha256": pcm_sha256(path),
+                "sampleRate": 24000,
+                "channels": 1,
+                "sampleWidthBytes": 2,
+                "samples": 240,
             }
         return references
 
@@ -103,8 +107,8 @@ class PartialResumeTests(unittest.TestCase):
             "selectedChunkIds": selected,
             "completedChunks": completed,
             "weights": {
-                "silma": {"sha256": "3" * 64, "verifiedBeforeInference": True},
-                "vocos": {"sha256": "4" * 64, "verifiedBeforeInference": True},
+                "silma": {"sha256": "3" * 64, "expectedSha256": "3" * 64, "verifiedBeforeInference": True},
+                "vocos": {"sha256": "4" * 64, "expectedSha256": "4" * 64, "verifiedBeforeInference": True},
             },
             "references": refs,
             "autoSeedTrials": {},
@@ -127,6 +131,28 @@ class PartialResumeTests(unittest.TestCase):
         }
         self._reference_root = root / "refs"
         refs = self.reference_records(self._reference_root)
+        from scripts.studio import partial_resume
+        reference_pins = {
+            speaker: {
+                key: record[key]
+                for key in (
+                    "sha256", "pcmSha256", "sizeBytes",
+                    "sampleRate", "channels", "sampleWidthBytes", "samples",
+                )
+            }
+            for speaker, record in refs.items()
+        }
+        self.reference_pin_patch = patch.object(
+            partial_resume, "EXPECTED_REFERENCE_FINGERPRINTS", reference_pins
+        )
+        self.reference_pin_patch.start()
+        self.addCleanup(self.reference_pin_patch.stop)
+        self.weight_pin_patch = patch.object(
+            partial_resume, "EXPECTED_WEIGHT_SHA256",
+            {"silma": "3" * 64, "vocos": "4" * 64},
+        )
+        self.weight_pin_patch.start()
+        self.addCleanup(self.weight_pin_patch.stop)
         matrix = [
             {"shard": "shard-01", "ids": ["chunk-01", "chunk-02"], "count": 2},
             {"shard": "shard-02", "ids": ["chunk-03"], "count": 1},

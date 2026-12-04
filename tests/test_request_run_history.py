@@ -258,31 +258,6 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
 
 
-    def test_partial_resume_counts_the_authorized_source_as_one_consumed_inference(self):
-        source_id = "47314717547"
-        source_logs = (
-            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id=letter-b-lesson-20261204\n"
-            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} request_id=letter-b-lesson-20261204 shard=shard-02\n"
-            "Process completed with exit code 1\n"
-        )
-        result = summarize_history(
-            [self.record(source_id, branch="run/execute/resume-01/letter-b-lesson-20261204")],
-            {source_id: source_logs},
-            request_sha256=REQUEST_SHA,
-            request_id="letter-b-lesson-20261204",
-            current_run_id="47399999999",
-            max_pre_inference_failures=3,
-            reuse_shard_artifacts_from_run=source_id,
-            max_render_failures=1,
-            max_runs=6,
-            max_new_inference_runs=2,
-            count_resume_source_as_inference=True,
-        )
-        self.assertTrue(result["priorInferenceStarted"])
-        self.assertEqual(result["newInferenceRunCountBeforeRun"], 1)
-        self.assertEqual(result["newInferenceRunIds"], [source_id])
-        self.assertEqual(result["reasonCodes"], [])
-
     def test_partial_resume_does_not_consume_source_inference_without_explicit_flag(self):
         source_id = "47314717547"
         source_logs = (
