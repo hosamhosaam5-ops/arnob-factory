@@ -103,7 +103,7 @@ class DurationEstimatorTests(unittest.TestCase):
         self.assertEqual(checked, 32)
 
     def test_chunk_08_corrected_duration_window_accepts_first_signal_candidate(self) -> None:
-        source_text = "وَبَيْت! بَيْتٌ كَبِيرٌ وَجَمِيلٌ."
+        source_text = "\u0648\u064e\u0628\u064e\u064a\u0652\u062a! \u0628\u064e\u064a\u0652\u062a\u064c \u0643\u064e\u0628\u0650\u064a\u0631\u064c \u0648\u064e\u062c\u064e\u0645\u0650\u064a\u0644\u064c."
         minimum, maximum, expected = evaluator.duration_window(source_text, None, 0.30)
         self.assertEqual(normalized_character_count(source_text), 16)
         self.assertAlmostEqual(expected, 1.9352140896, places=8)
