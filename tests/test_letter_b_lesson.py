@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -22,6 +23,53 @@ class LetterBLessonTests(unittest.TestCase):
         return json.loads(
             (ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json").read_text(encoding="utf-8")
         )
+
+    def test_owner_text_is_preserved_verbatim_in_twenty_segments(self) -> None:
+        expected = [
+            "أهلاً يا أصدقاء! أنا فستق!",
+            "وأنا بندق! اسمي يبدأ بحرف الباء.",
+            "بندق، ما هذا الحرف؟",
+            "باء! بَ، بَ، بَ!",
+            "بَ، بَ، بَ! أسمع الباء في اسمك!",
+            "وفي بطة! بطة تسبح في البحر.",
+            "بطة وبحر! كلاهما يبدآن بالباء!",
+            "وبيت! بيت كبير وجميل.",
+            "بَيت! يا أصدقاء، قولوا معي: بَيت!",
+            "ومن يفتح الباب؟ باب!",
+            "باب! تسمعون؟ بَ، باب!",
+            "هل في طبقك بالون؟ بالون أحمر!",
+            "بالون! يطير فوق البيت!",
+            "ولماذا لا نعدّ كلمات الباء؟",
+            "بطة، بيت، باب، بالون!",
+            "وأنا بندق! هذا خامسها!",
+            "ههه! صحيح! بندق أيضاً بالباء!",
+            "هل تعرفون كلمة أخرى بالباء؟",
+            "قولوها معنا: بَ، بَ، بَ!",
+            "أحسنتم! إلى اللقاء مع حرف جديد!",
+        ]
+        script = self.load_script()
+        self.assertEqual([segment["rawText"] for segment in script["segments"]], expected)
+        self.assertEqual(len(script["segments"]), 20)
+
+    def test_owner_script_cli_is_ascii_and_reports_numeric_warnings(self) -> None:
+        script_path = ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "studio" / "validate_script.py"),
+                "--script",
+                str(script_path),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(result.stdout.isascii())
+        self.assertTrue(result.stderr.isascii())
+        self.assertIn("SCRIPT_WARNING code=W002 segments=2,5,6,9,12,20", result.stdout)
+        self.assertIn("LETTER_B_LINKAGE segments=20 linked=16 percent=80 roles=6", result.stdout)
 
     def test_owner_script_passes_six_roles_and_letter_linkage(self) -> None:
         script = self.load_script()
