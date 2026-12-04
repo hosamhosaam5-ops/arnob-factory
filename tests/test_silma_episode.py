@@ -70,6 +70,12 @@ class SilmaSeedTests(unittest.TestCase):
         self.assertEqual(silma.resolve_seed(3, None), 4245)
         self.assertEqual(silma.resolve_seed(3, 50123), 50123)
 
+
+    def test_selected_partial_shard_keeps_global_chunk_seed_index(self):
+        self.assertEqual(silma.chunk_number({"chunkId": "chunk-09"}, 1), 9)
+        self.assertEqual(silma.chunk_number({"chunkId": "chunk-14"}, 6), 14)
+        self.assertEqual(silma.auto_seed_candidates(silma.chunk_number({"chunkId": "chunk-09"}, 1), 8)[0], 4251)
+
     def test_auto_seed_defaults_to_eight_candidates_from_4242_plus_index(self):
         self.assertEqual(silma.DEFAULT_MAX_SEEDS, 8)
         self.assertEqual(silma.AUTO_SEED_ATTEMPTS, 8)

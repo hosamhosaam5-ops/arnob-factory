@@ -252,8 +252,12 @@ def merge_shards(
 
     completed = [completed_by_id[chunk_id] for chunk_id in order]
     timing = [item["timing"] for item in completed]
-    total_cpu = round(sum(float(item["cpuSeconds"]) for item in timing), 6)
-    total_wall = round(sum(float(item["wallSeconds"]) for item in timing), 6)
+    unmeasured_timing_ids = [
+        item["chunkId"] for item in completed
+        if item["timing"].get("measurementStatus") == "not-recorded-in-source-candidate-artifact"
+    ]
+    total_cpu = round(sum(float(item.get("cpuSeconds") or 0) for item in timing), 6)
+    total_wall = round(sum(float(item.get("wallSeconds") or 0) for item in timing), 6)
     total_audio = round(sum(float(item["audioDurationSeconds"]) for item in timing), 6)
     if total_audio <= 0:
         reject("M180", 0, 1, "audio_duration")
@@ -282,8 +286,9 @@ def merge_shards(
         "measurementSummary": {
             "scope": "full-episode", "totalInferenceCpuSeconds": total_cpu,
             "totalInferenceWallSeconds": total_wall, "totalSpeechAudioSeconds": total_audio,
-            "aggregateWallRtf": round(total_wall / total_audio, 6),
-            "aggregateCpuRtf": round(total_cpu / total_audio, 6),
+            "aggregateWallRtf": None if unmeasured_timing_ids else round(total_wall / total_audio, 6),
+            "aggregateCpuRtf": None if unmeasured_timing_ids else round(total_cpu / total_audio, 6),
+            "unmeasuredInferenceTimingChunkIds": unmeasured_timing_ids,
         },
     })
     (output_dir / "manifest.json").write_text(

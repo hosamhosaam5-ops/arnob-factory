@@ -129,13 +129,28 @@ def main() -> int:
             fail(f"Reference pitch mismatch: {actual['chunkId']}")
 
         timing = actual.get("timing", {})
-        for key in ("cpuSeconds", "wallSeconds", "audioDurationSeconds", "rtf"):
-            value = timing.get(key)
-            if not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
-                fail(f"Invalid {key} measurement: {actual['chunkId']}")
-        expected_rtf = timing["wallSeconds"] / timing["audioDurationSeconds"]
-        if abs(timing["rtf"] - expected_rtf) > 0.02:
-            fail(f"RTF mismatch: {actual['chunkId']}")
+        unmeasured_source_candidate = (
+            timing.get("measurementStatus") == "not-recorded-in-source-candidate-artifact"
+        )
+        if unmeasured_source_candidate:
+            duration_value = timing.get("audioDurationSeconds")
+            if (
+                not isinstance(duration_value, (int, float))
+                or not math.isfinite(duration_value)
+                or duration_value <= 0
+                or timing.get("cpuSeconds") is not None
+                or timing.get("wallSeconds") is not None
+                or timing.get("rtf") is not None
+            ):
+                fail(f"Invalid unmeasured candidate timing: {actual['chunkId']}")
+        else:
+            for key in ("cpuSeconds", "wallSeconds", "audioDurationSeconds", "rtf"):
+                value = timing.get(key)
+                if not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+                    fail(f"Invalid {key} measurement: {actual['chunkId']}")
+            expected_rtf = timing["wallSeconds"] / timing["audioDurationSeconds"]
+            if abs(timing["rtf"] - expected_rtf) > 0.02:
+                fail(f"RTF mismatch: {actual['chunkId']}")
 
         for media_key, expected_codec in (("wav", "pcm_s16le"), ("mp3", "mp3")):
             metadata = actual.get(media_key, {})

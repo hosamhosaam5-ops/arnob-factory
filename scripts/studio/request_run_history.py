@@ -145,7 +145,7 @@ def summarize_history(
             render_failure_run_ids.append(run_id)
         elif has_inference and conclusion == "success":
             raise HistoryError("EXECUTION_HISTORY_INCONSISTENT")
-        elif not render_step_seen and conclusion != "success":
+        elif not has_inference and not render_step_seen and conclusion != "success":
             failures += 1
 
     reasons: list[str] = []

@@ -406,12 +406,12 @@ def assemble_partial_shard(
         if source_kind == "calibrated-candidate":
             duration = float(item["wav"]["durationSeconds"])
             copied["timing"] = {
-                "cpuSeconds": 0.0,
-                "wallSeconds": 0.0,
+                "cpuSeconds": None,
+                "wallSeconds": None,
                 "audioDurationSeconds": duration,
-                "rtf": 0.0,
-                "cpuRtf": 0.0,
-                "encodeWallSeconds": 0.0,
+                "rtf": None,
+                "cpuRtf": None,
+                "encodeWallSeconds": None,
                 "measurementStatus": "not-recorded-in-source-candidate-artifact",
             }
         copied["resumeSource"] = source_kind
