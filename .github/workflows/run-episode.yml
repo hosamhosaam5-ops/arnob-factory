@@ -25,6 +25,9 @@ jobs:
       request_run_count: ${{ steps.req.outputs.request_run_count }}
       prior_inference_started: ${{ steps.req.outputs.prior_inference_started }}
       request_id: ${{ steps.req.outputs.request_id }}
+      shard_matrix: ${{ steps.req.outputs.shard_matrix }}
+      segment_count: ${{ steps.req.outputs.segment_count }}
+      shard_sizes: ${{ steps.req.outputs.shard_sizes }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -46,7 +49,7 @@ jobs:
           set -euo pipefail
           test "$ACTOR" = "hosamhosaam5-ops"
           case "$BRANCH" in run/execute/*) ;; *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
-          BRANCH_ID="\${BRANCH##*/}"
+          BRANCH_ID="${BRANCH##*/}"
           REQUEST="$(python - "$BRANCH_ID" <<'PY'
           import json,sys
           from pathlib import Path
@@ -234,6 +237,16 @@ jobs:
           echo "CURRENT_REQUEST_DRY_RUN_PROOF_PASS request_id=$REQUEST_ID run_id=$DRY_RUN_ID"
           echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
 
+          python scripts/studio/script_to_chunks.py --script "$SCRIPT_PATH" --output "$RUNNER_TEMP/full-chunks.json" > "$RUNNER_TEMP/adapter.log" 2>&1
+          python scripts/studio/shard_matrix.py --manifest "$RUNNER_TEMP/full-chunks.json" --output "$RUNNER_TEMP/shard-matrix.json" > "$RUNNER_TEMP/shard-matrix.log"
+          SEGMENT_COUNT="$(python -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["chunks"]))' "$RUNNER_TEMP/full-chunks.json")"
+          SHARD_SIZES="$(python -c 'import json,sys;print(",".join(str(x["count"]) for x in json.load(open(sys.argv[1]))["include"]))' "$RUNNER_TEMP/shard-matrix.json")"
+          MATRIX_JSON="$(cat "$RUNNER_TEMP/shard-matrix.json")"
+          {
+            echo "shard_matrix=$MATRIX_JSON"
+            echo "segment_count=$SEGMENT_COUNT"
+            echo "shard_sizes=$SHARD_SIZES"
+          } >> "$GITHUB_OUTPUT"
           HASH="$(python - "$REQUEST_PATH" <<'PY'
           import sys
           from pathlib import Path
