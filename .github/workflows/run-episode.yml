@@ -2,6 +2,7 @@ name: Run authorized ARNOB episode pipeline
 on:
   push:
     branches: [run/**]
+  workflow_dispatch:
 permissions:
   actions: read
   contents: read
@@ -308,7 +309,7 @@ jobs:
         run: |
           set -euo pipefail
           OUT="artifacts/${{ matrix.shard }}"
-          mkdir -p "$INPUT_DIR" "$OUT/logs"
+          mkdir -p "$INPUT_DIR"
           python scripts/studio/script_to_chunks.py --script "$SCRIPT" --output "$INPUT_DIR/full.json" > "$OUT/logs/adapter.log" 2>&1
           python - <<'PY'
           import json,os
@@ -358,8 +359,8 @@ jobs:
         id: resume_plan
         if: needs.preflight.outputs.reuse_approved == 'true'
         env:
-          SHARD: \${{ matrix.shard }}
-          PLAN: \${{ runner.temp }}/verified-resume/resume-plan.json
+          SHARD: ${{ matrix.shard }}
+          PLAN: ${{ runner.temp }}/verified-resume/resume-plan.json
         shell: bash
         run: |
           set -euo pipefail
@@ -378,14 +379,14 @@ jobs:
           if len(missing)!=len(set(missing)) or not all(isinstance(x,str) and x.startswith("chunk-") for x in missing):
               raise SystemExit("RESUME_PLAN_MISSING_IDS_REJECT")
           with Path(sys.argv[3]).open("a",encoding="ascii") as out:
-              out.write(f"mode={mode}\\n")
-              out.write("missing_ids="+" ".join(missing)+"\\n")
-          print(f"RESUME_SHARD_PLAN shard={sys.argv[2]} mode={mode} preserved={len(row.get('preservedChunkIds',[]))} missing={len(missing)}")
+              out.write("mode="+mode+"\n")
+              out.write("missing_ids="+" ".join(missing)+"\n")
+          print("RESUME_SHARD_PLAN shard="+sys.argv[2]+" mode="+mode+" preserved="+str(len(row.get("preservedChunkIds",[])))+" missing="+str(len(missing)))
           PY
 
       - name: Restore and revalidate accepted prior shard without editing its manifest
         id: restore
-        if: needs.preflight.outputs.reuse_approved == 'true'
+        if: needs.preflight.outputs.reuse_approved == 'true' && steps.resume_plan.outputs.mode == 'complete' && steps.resume_plan.outputs.mode == 'complete'
         env:
           SHARD: ${{ matrix.shard }}
           SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
@@ -401,9 +402,12 @@ jobs:
       - name: Install CPU runtime and restore pinned Method A references for partial generation
         if: steps.resume_plan.outputs.mode == 'partial' || steps.resume_plan.outputs.mode == 'generate'
         env:
-          SHARD: \${{ matrix.shard }}
-          SOURCE_REFERENCES: \${{ runner.temp }}/verified-resume/accepted-shards/\${{ matrix.shard }}/references
-          REFERENCES_DIR: \${{ runner.temp }}/refs
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHARD: ${{ matrix.shard }}
+          SOURCE_REFERENCES: ${{ runner.temp }}/verified-resume/accepted-shards/${{ matrix.shard }}/references
+          REFERENCES_DIR: ${{ runner.temp }}/refs
+          RESUME_PLAN: ${{ runner.temp }}/verified-resume/resume-plan.json
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -416,7 +420,7 @@ jobs:
           import sys
           from pathlib import Path
           value=Path(sys.argv[1]).read_text(encoding="utf-8",errors="replace")
-          count=sum(1 for char in value if "\\u0600" <= char <= "\\u06ff")
+          count=sum(1 for char in value if "\u0600" <= char <= "\u06ff")
           print(f"CPU_SETUP_LOG_ARABIC_CODEPOINTS={count}")
           if count:
               print("CPU_SETUP_DIAGNOSTICS=SUPPRESSED")
@@ -435,12 +439,15 @@ jobs:
           else
             bash scripts/prepare_silma_method_a.sh "$REFERENCES_DIR" > "$RUNNER_TEMP/reference-prepare.log" 2>&1
           fi
-          python - "$REFERENCES_DIR" "$RUNNER_TEMP/verified-resume/resume-plan.json" <<'PY'
+          python - "$REFERENCES_DIR" "$RESUME_PLAN" <<'PY'
           import hashlib,json,sys
           from pathlib import Path
           root=Path(sys.argv[1])
           plan=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
-          for speaker,record in plan["references"].items():
+          references=plan.get("references") or {}
+          if not references:
+              raise SystemExit("METHOD_A_REFERENCE_FINGERPRINTS_MISSING")
+          for speaker,record in references.items():
               path=root/Path(record["path"]).name
               if not path.is_file() or path.stat().st_size!=record["sizeBytes"] or hashlib.sha256(path.read_bytes()).hexdigest()!=record["sha256"]:
                   raise SystemExit("METHOD_A_REFERENCE_SHA_REJECT")
@@ -451,30 +458,33 @@ jobs:
         id: generate_partial
         if: steps.resume_plan.outputs.mode == 'partial' || steps.resume_plan.outputs.mode == 'generate'
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
           ARNOB_RUN_REQUEST_PATH: trial/request.json
-          SHARD: \${{ matrix.shard }}
-          SHARD_INPUT_DIR: \${{ runner.temp }}/shard-inputs/\${{ matrix.shard }}
-          RESUME_PLAN: \${{ runner.temp }}/verified-resume/resume-plan.json
-          SOURCE_DIR: \${{ runner.temp }}/verified-resume/accepted-shards/\${{ matrix.shard }}
-          REFERENCES_DIR: \${{ runner.temp }}/refs
-          ARNOB_SEED_CACHE_DIR: \${{ runner.temp }}/seed-cache-\${{ github.run_id }}-\${{ matrix.shard }}
-          HF_HOME: \${{ runner.temp }}/silma-model-cache
-          HUGGINGFACE_HUB_CACHE: \${{ runner.temp }}/silma-model-cache/hub
-          REPOSITORY: \${{ github.repository }}
-          REQUEST_ID: \${{ needs.preflight.outputs.request_id }}
-          EPISODE_ID: \${{ needs.preflight.outputs.episode_id }}
-          REQUEST_SHA: \${{ needs.preflight.outputs.request_sha }}
+          SHARD: ${{ matrix.shard }}
+          SHARD_INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
+          RESUME_PLAN: ${{ runner.temp }}/verified-resume/resume-plan.json
+          SOURCE_DIR: ${{ runner.temp }}/verified-resume/accepted-shards/${{ matrix.shard }}
+          REFERENCES_DIR: ${{ runner.temp }}/refs
+          ARNOB_SEED_CACHE_DIR: ${{ runner.temp }}/seed-cache-${{ github.run_id }}-${{ matrix.shard }}
+          HF_HOME: ${{ runner.temp }}/silma-model-cache
+          HUGGINGFACE_HUB_CACHE: ${{ runner.temp }}/silma-model-cache/hub
+          REQUEST_ID: ${{ needs.preflight.outputs.request_id }}
+          EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
+          REQUEST_SHA: ${{ needs.preflight.outputs.request_sha }}
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          PYTHONUNBUFFERED: "1"
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          MISSING_IDS="\${{ steps.resume_plan.outputs.missing_ids }}"
+          MISSING_IDS="${{ steps.resume_plan.outputs.missing_ids }}"
           test -n "$MISSING_IDS" || { echo "PARTIAL_RESUME_EMPTY_MISSING_SET" >&2; exit 2; }
           GEN_OUT="artifacts/$SHARD-generated"
-          if [ "\${{ steps.resume_plan.outputs.mode }}" = "generate" ]; then
+          if [ "${{ steps.resume_plan.outputs.mode }}" = "generate" ]; then
             GEN_OUT="artifacts/$SHARD"
           fi
-          mkdir -p "$GEN_OUT" "$ARNOB_SEED_CACHE_DIR"
+          mkdir -p "$GEN_OUT/logs" "$ARNOB_SEED_CACHE_DIR"
           python - "$SHARD_INPUT_DIR/shard.json" "$SHARD_INPUT_DIR/missing.json" "$MISSING_IDS" "$EPISODE_ID" "$ARNOB_RUN_REQUEST_PATH" <<'PY'
           import json,sys
           from pathlib import Path
@@ -486,27 +496,27 @@ jobs:
           if expected!=ids:
               raise SystemExit("GENERATION_ORDER_OR_ID_REJECT")
           source["chunks"]=[row for row in source.get("chunks",[]) if row.get("chunkId") in ids]
-          Path(sys.argv[2]).write_text(json.dumps(source,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          Path(sys.argv[2]).write_text(json.dumps(source,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           request={"schemaVersion":1,"episodeId":sys.argv[4],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids}
           Path(sys.argv[5]).parent.mkdir(parents=True,exist_ok=True)
-          Path(sys.argv[5]).write_text(json.dumps(request,ensure_ascii=True,sort_keys=True)+"\\n",encoding="ascii")
+          Path(sys.argv[5]).write_text(json.dumps(request,ensure_ascii=True,sort_keys=True)+"\n",encoding="ascii")
           print("AUTHORIZED_MISSING_CHUNKS count="+str(len(ids))+" ids="+",".join(ids))
           PY
           LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
           echo "MAIN_HEAD_AT_INFERENCE sha=$LIVE_MAIN_SHA github_sha=$GITHUB_SHA"
           echo "INFERENCE_STARTED request_sha256=$REQUEST_SHA request_id=$REQUEST_ID shard=$SHARD chunk_count=$(wc -w <<< "$MISSING_IDS" | tr -d ' ')"
-          timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \\
-            --references-dir "$REFERENCES_DIR" --output-dir "$GEN_OUT" \\
-            --episode-manifest "$SHARD_INPUT_DIR/missing.json" --episode-id "$EPISODE_ID" \\
-            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids $MISSING_IDS \\
+          timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \
+            --references-dir "$REFERENCES_DIR" --output-dir "$GEN_OUT" \
+            --episode-manifest "$SHARD_INPUT_DIR/missing.json" --episode-id "$EPISODE_ID" \
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids $MISSING_IDS \
             2>&1 | tee "$GEN_OUT/logs/generation.log"
           python scripts/validate_silma_episode.py "$GEN_OUT" "$SHARD_INPUT_DIR/missing.json" > "$GEN_OUT/validation-missing.json"
-          if [ "\${{ steps.resume_plan.outputs.mode }}" = "partial" ]; then
-            python scripts/studio/assemble_partial_shard.py \\
-              --source-dir "$SOURCE_DIR" --generated-dir "$GEN_OUT" \\
-              --full-manifest "$SHARD_INPUT_DIR/shard.json" \\
-              --resume-plan "$RESUME_PLAN" --shard "$SHARD" \\
+          if [ "${{ steps.resume_plan.outputs.mode }}" = "partial" ]; then
+            python scripts/studio/assemble_partial_shard.py \
+              --source-dir "$SOURCE_DIR" --generated-dir "$GEN_OUT" \
+              --full-manifest "$SHARD_INPUT_DIR/shard.json" \
+              --resume-plan "$RESUME_PLAN" --shard "$SHARD" \
               --output-dir "artifacts/$SHARD"
           fi
           python scripts/validate_silma_episode.py "artifacts/$SHARD" "$SHARD_INPUT_DIR/shard.json" > "artifacts/$SHARD/validation.json"
@@ -533,7 +543,7 @@ jobs:
           set -euo pipefail
           read -r -a IDS <<< "$IDS"
           OUT="artifacts/${{ matrix.shard }}"
-          mkdir -p "$ARNOB_SEED_CACHE_DIR"
+          mkdir -p "$OUT/logs" "$ARNOB_SEED_CACHE_DIR"
           LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
           echo "MAIN_HEAD_AT_INFERENCE sha=$LIVE_MAIN_SHA github_sha=$GITHUB_SHA"
@@ -706,6 +716,7 @@ jobs:
           RUN_ATTEMPT: ${{ github.run_attempt }}
           SOURCE_SHA: ${{ github.sha }}
           RESUME_RUN_ID: ${{ needs.preflight.outputs.resume_from_shard_artifacts }}
+          PARTIAL_RESUME: ${{ needs.preflight.outputs.partial_resume }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
@@ -727,7 +738,7 @@ jobs:
             "githubSha":os.environ["SOURCE_SHA"],
             "runId":int(rid),"runAttempt":int(os.environ["RUN_ATTEMPT"]),
             "inferenceStarted":True,
-            "inferenceThisRun":not bool(os.environ.get("RESUME_RUN_ID")),
+            "inferenceThisRun":os.environ.get("PARTIAL_RESUME") == "true" or not bool(os.environ.get("RESUME_RUN_ID")),
             "inferenceSourceRunId":int(os.environ["RESUME_RUN_ID"]) if os.environ.get("RESUME_RUN_ID") else int(rid),
             "reuseShardArtifactsFromRun":int(os.environ["RESUME_RUN_ID"]) if os.environ.get("RESUME_RUN_ID") else None,
             "allShardsCompleted":all(Path(f"artifacts/shards/episode-shard-{s}-{rid}").is_dir() for s in ("shard-01","shard-02","shard-03")),
@@ -739,7 +750,17 @@ jobs:
             "videoQaPassed":report("video-qa.json").get("passed"),
             "frameVisualQaPassed":report("frame-visual-qa.json").get("status") == "pass",
             "werAdvisoryStatus":report("wer-advisory.json").get("status","unavailable"),
-            "publishPackageCreated":Path("artifacts/publish/publish-package.json").is_file()
+            "publishPackageCreated":Path("artifacts/publish/publish-package.json").is_file(),
+            "ownerApproval":False,
+            "externalUpload":False,
+            "publicationStatus":"ready-for-owner-approval" if (
+              report("audio-video-qa.json").get("passed") is True
+              and report("audio-mix-qa.json").get("passed") is True
+              and report("video-qa.json").get("passed") is True
+              and report("frame-visual-qa.json").get("status") == "pass"
+              and Path("artifacts/publish/publish-package.json").is_file()
+            ) else "not-ready",
+            "ownerApprovalRequired":True
           })
           path.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"RUN_EVIDENCE_FINALIZED request_sha256={value['requestSha256']} inference_started=true render_completed={str(value['renderCompleted']).lower()}")
