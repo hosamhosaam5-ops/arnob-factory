@@ -83,6 +83,17 @@ class ProducerTests(unittest.TestCase):
         workflows = list((ROOT / ".github" / "workflows").glob("*.yml"))
         self.assertEqual(validate_services(workflows, policy), [])
 
+    def test_run_episode_passes_authorized_pre_inference_failure_limit(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            'echo "max_pre_inference_failures=$MAX_PRE_FAILURES" >> "$GITHUB_OUTPUT"',
+            workflow,
+        )
+        self.assertIn(
+            "MAX_PRE_FAILURES: ${{ steps.history.outputs.max_pre_inference_failures }}",
+            workflow,
+        )
+
     def test_service_guard_rejects_unlisted_action_and_schedule(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad.yml"

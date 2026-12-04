@@ -161,6 +161,7 @@ jobs:
             echo "request_run_count=$REQUEST_RUN_COUNT"
             echo "new_inference_runs=$NEW_INFERENCE_RUNS"
             echo "max_runs=$MAX_RUNS"
+            echo "max_pre_inference_failures=$MAX_PRE_FAILURES"
             echo "max_new_inference_runs=$MAX_NEW_INFERENCE_RUNS"
             echo "prior_inference_started=$PRIOR_INFERENCE"
             echo "prior_inference_run_ids=$PRIOR_INFERENCE_RUN_IDS"
@@ -189,6 +190,7 @@ jobs:
           REQUEST_SHA: ${{ steps.history.outputs.request_sha }}
           MAIN_SHA: ${{ steps.history.outputs.main_sha }}
           PRE_FAILURES: ${{ steps.history.outputs.pre_inference_failures }}
+          MAX_PRE_FAILURES: ${{ steps.history.outputs.max_pre_inference_failures }}
           PRIOR_INFERENCE: ${{ steps.history.outputs.prior_inference_started }}
           REQUEST_ID: ${{ steps.history.outputs.request_id }}
           REQUEST_RUN_COUNT: ${{ steps.history.outputs.request_run_count }}
