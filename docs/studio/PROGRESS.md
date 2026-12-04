@@ -736,3 +736,13 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Run `47312380498` stopped in the pre-inference cap-validation step with shell error `MAX_PRE_FAILURES: unbound variable`. The history step had read `maxPreInferenceFailures=3` from the owner authorization but omitted it from its declared outputs and from the next step's environment.
 - The corrective PR exports the already-authorized value and passes it explicitly; the numerical limit is unchanged. A regression test asserts both the output and environment binding.
 - No inference or rendering occurred in failed run `47312380498`; its attempted counters before running were `0` pre-inference failures, `0` matching execution runs, `0` new inference runs and `0` render failures. This failed pre-inference attempt consumes one of the three authorized pre-inference failures and one of four request runs.
+
+
+## Letter B lesson — duration calibration and shard-02 diagnosis (2026-12-04)
+
+- Latest execution: run 47314717547 on main SHA ae98f266a8615c2766fe362db637c5605866cac5. Shards 01 and 03 passed with 13 chunks; shard-02 stopped at chunk-08. The failed job log contains zero Arabic code points.
+- chunk-08 is 4 words / 16 normalized orthographic characters. Previous nominal interval 0.64–1.92 s, actual lower clamp 0.80 s; all 8 candidates exceeded 1.92 s.
+- 53-sample character OLS RMSE 0.454404 s vs word OLS 0.532277 s; residual sigma 0.463228 s. Character normalization preserves harakat after NFC and strips tatweel only. Corrected chunk-08 interval 0.814891–3.426913 s.
+- Seed 4245 is the first qualifying candidate: 2.301833 s; silence 0.142083 s; peak 0.54541016; RMS 0.06396221. ALIF 8/8, b-mini 24/24 and current Letter B 13/13 pass the candidate duration filter (45/45).
+- Candidate files existed in run 47314717547, so no new inference was used. Chunks 09–14 remain missing; current resume requires all three shards and is scoped to the b-mini request. A complete render/review cannot be generated without inference for those missing chunks. No LUFS/AV/visual QA, review artifact, ready-to-publish state, or review link is claimed.
+- Calibration code/tests tracked by PR #64; owner script, request authorization, manifests and all QA thresholds remain unchanged.

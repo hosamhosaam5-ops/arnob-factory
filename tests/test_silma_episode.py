@@ -166,7 +166,7 @@ class SilmaSeedTests(unittest.TestCase):
     def test_arabic_character_duration_window_contains_measured_chunk_three(self):
         text = "أَلِف... أَرْنَب! أَرْنَبٌ صَغِيرٌ يَقْفِزُ."
         minimum, maximum, mean = evaluator.duration_window(text, None, 0.30)
-        self.assertIsNone(mean)
+        self.assertAlmostEqual(mean, evaluator.calibrated_duration_prediction(text)["expected_seconds"], places=8)
         self.assertLessEqual(minimum, 2.420917)
         self.assertGreaterEqual(maximum, 2.420917)
 

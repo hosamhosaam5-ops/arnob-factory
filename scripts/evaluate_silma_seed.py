@@ -11,6 +11,36 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from duration_estimator import (
+    calibrated_duration_bounds,
+    fit_calibration,
+    load_calibration_samples,
+    normalized_character_count,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def calibrated_duration_prediction(source_text: str) -> dict[str, Any]:
+    model = fit_calibration(load_calibration_samples(ROOT))["selected_model"]
+    character_count = normalized_character_count(source_text)
+    expected = (
+        float(model["intercept_seconds"])
+        + float(model["slope_seconds_per_unit"]) * character_count
+    )
+    bounds = calibrated_duration_bounds(expected, float(model["residual_sigma_seconds"]))
+    return {
+        **bounds,
+        "expected_seconds": expected,
+        "normalized_characters": character_count,
+        "sample_count": model["sample_count"],
+        "model": model["feature"],
+        "intercept_seconds": model["intercept_seconds"],
+        "slope_seconds_per_character": model["slope_seconds_per_unit"],
+        "residual_rmse_seconds": model["rmse_seconds"],
+        "residual_sigma_seconds": model["residual_sigma_seconds"],
+    }
+
 DEFAULT_MAXIMUM_INTERNAL_SILENCE_SECONDS = 0.45
 DEFAULT_DURATION_TOLERANCE_SECONDS = 0.30
 MINIMUM_SECONDS_PER_LETTER = 0.04
@@ -55,13 +85,12 @@ def duration_window(
         mean = sum(successful) / len(successful)
         return max(0.1, mean - tolerance), mean + tolerance, mean
 
-    letter_count = len(re.findall(r"[\u0600-\u06ffA-Za-z]", source_text))
-    if letter_count < 1:
-        raise ValueError("source text must contain at least one letter")
-    # Arabic TTS duration estimate: 0.04–0.12 seconds per written letter.
-    # Broad bounds accommodate pauses and speaking-rate variation while rejecting
-    # clearly truncated or abnormally elongated candidates.
-    return max(0.8, letter_count * MINIMUM_SECONDS_PER_LETTER), max(1.0, letter_count * MAXIMUM_SECONDS_PER_LETTER), None
+    prediction = calibrated_duration_prediction(source_text)
+    return (
+        prediction["minimum_seconds"],
+        prediction["maximum_seconds"],
+        prediction["expected_seconds"],
+    )
 
 
 def analyze_candidate(
@@ -114,6 +143,8 @@ def analyze_candidate(
     peak = float(wav_metadata.get("peakAmplitude", 0.0))
     rms = float(wav_metadata.get("rmsAmplitude", 0.0))
 
+    tolerance_used = duration_tolerance
+    calibration = None
     if successful_durations:
         mean = sum(successful_durations) / len(successful_durations)
         minimum_duration = max(0.1, mean - duration_tolerance)
@@ -126,10 +157,12 @@ def analyze_candidate(
         expected_value = expected_duration
         duration_policy = "configured-expected-duration"
     else:
-        minimum_duration, maximum_duration, expected_value = duration_window(
-            source_text, None, duration_tolerance
-        )
-        duration_policy = "source-character-count-bounds"
+        calibration = calibrated_duration_prediction(source_text)
+        minimum_duration = calibration["minimum_seconds"]
+        maximum_duration = calibration["maximum_seconds"]
+        expected_value = calibration["expected_seconds"]
+        tolerance_used = calibration["tolerance_seconds"]
+        duration_policy = "calibrated-character-regression-residual-band"
 
     passes_duration = minimum_duration <= duration <= maximum_duration
     passes_silence = longest < maximum_internal_silence
@@ -147,7 +180,8 @@ def analyze_candidate(
         "durationMinimumSeconds": round(minimum_duration, 6),
         "durationMaximumSeconds": round(maximum_duration, 6),
         "durationPolicy": duration_policy,
-        "durationToleranceSeconds": duration_tolerance,
+        "durationToleranceSeconds": round(tolerance_used, 6),
+        "durationCalibration": calibration,
         "longestInternalSilenceSeconds": round(longest, 6),
         "internalSilences": intervals,
         "peakAmplitude": peak,
