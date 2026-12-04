@@ -160,7 +160,7 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
     stages = [segment.get("learningStage") for segment in script.get("segments", []) if "learningStage" in segment]
     if stages and any(stage not in {"listen", "distinguish", "pronounce", "compose"} for stage in stages):
         errors.append("S018")
-    if any("segmentRole" in segment for segment in script.get("segments", [])):
+    if script.get("targetLetter") == "ب" or script.get("episodeId") == "letter-b-lesson-20261204":
         errors.extend(validate_letter_b_engagement(script))
     return sorted(set(errors))
 

@@ -53,13 +53,19 @@ def engagement_summary(script: dict[str, Any]) -> dict[str, Any]:
     unlinked_indices: list[int] = []
     present_roles: set[str] = set()
     invalid_examples: list[int] = []
+    invalid_role_indices: list[int] = []
+    missing_example_indices: list[int] = []
     for index, segment in enumerate(segments, 1):
         role = segment.get("segmentRole")
         if role in ROLES:
             present_roles.add(role)
+        else:
+            invalid_role_indices.append(index)
         examples = segment.get("exampleWords", [])
         candidates = _example_candidates(segment.get("rawText", ""))
         examples_valid = isinstance(examples, list)
+        if role == "example-word" and not examples:
+            missing_example_indices.append(index)
         for example in examples if isinstance(examples, list) else []:
             normalized = normalize_arabic(str(example))
             if not normalized.startswith("ب") or normalized not in candidates:
@@ -81,6 +87,8 @@ def engagement_summary(script: dict[str, Any]) -> dict[str, Any]:
         "linkedIndices": linked_indices,
         "unlinkedIndices": unlinked_indices,
         "invalidExampleIndices": sorted(set(invalid_examples)),
+        "invalidRoleIndices": sorted(set(invalid_role_indices)),
+        "missingExampleIndices": sorted(set(missing_example_indices)),
         "repeatedBlockIndices": sorted(set(_repeated_block_indices(segments))),
     }
 
@@ -98,4 +106,8 @@ def validate_letter_b_engagement(script: dict[str, Any]) -> list[str]:
         errors.append("B003")
     if summary["repeatedBlockIndices"]:
         errors.append("B004")
+    if summary["invalidRoleIndices"]:
+        errors.append("B005")
+    if summary["missingExampleIndices"]:
+        errors.append("B006")
     return sorted(set(errors))

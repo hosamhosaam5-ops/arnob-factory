@@ -109,6 +109,18 @@ class LetterBLessonTests(unittest.TestCase):
         ]
         self.assertIn("B003", validate_letter_b_engagement(script))
 
+    def test_every_segment_requires_a_valid_role(self) -> None:
+        script = self.load_script()
+        for segment in script["segments"]:
+            segment.pop("segmentRole", None)
+        self.assertIn("B005", validate_letter_b_engagement(script))
+        self.assertIn("B005", validate_script_document(script))
+
+    def test_example_word_role_requires_an_explicit_example_list(self) -> None:
+        script = self.load_script()
+        script["segments"][5].pop("exampleWords", None)
+        self.assertIn("B006", validate_letter_b_engagement(script))
+
 
 class ScriptExceptionTests(unittest.TestCase):
     def load_script(self) -> dict:
