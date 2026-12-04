@@ -68,6 +68,7 @@ def summarize_history(
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
     prior_request_sha256s: list[str] | None = None,
+    count_resume_source_as_inference: bool = False,
 ) -> dict[str, Any]:
     accepted_request_hashes = {request_sha256, *(prior_request_sha256s or [])}
     failures = 0
@@ -173,7 +174,10 @@ def summarize_history(
     unique_matched = sorted(set(matched_ids))
     unique_prior_inference = sorted(set(prior_inference_run_ids))
     allowed_resume_ids = {reuse_shard_artifacts_from_run} if reuse_shard_artifacts_from_run else set()
-    new_inference_run_ids = sorted(set(unique_prior_inference) - allowed_resume_ids)
+    new_inference_ids = set(unique_prior_inference) - allowed_resume_ids
+    if count_resume_source_as_inference and reuse_shard_artifacts_from_run in unique_prior_inference:
+        new_inference_ids.add(reuse_shard_artifacts_from_run)
+    new_inference_run_ids = sorted(new_inference_ids)
     new_inference_count = len(new_inference_run_ids)
     if max_runs is not None and len(unique_matched) >= max_runs:
         reasons.append("REQUEST_RUN_LIMIT_REACHED")
@@ -197,6 +201,7 @@ def summarize_history(
         "maxNewInferenceRuns": max_new_inference_runs,
         "newInferenceRunCountBeforeRun": new_inference_count,
         "newInferenceRunIds": new_inference_run_ids,
+        "countResumeSourceAsInference": count_resume_source_as_inference,
         "renderAttemptRunIds": sorted(set(render_attempt_run_ids)),
         "reuseShardArtifactsFromRun": reuse_shard_artifacts_from_run,
         "concurrentRunIds": sorted(set(concurrent_ids)),
@@ -288,6 +293,7 @@ def inspect_history(
     max_runs: int | None = None,
     max_new_inference_runs: int | None = None,
     prior_request_sha256s: list[str] | None = None,
+    count_resume_source_as_inference: bool = False,
 ) -> dict[str, Any]:
     if authorization_base_sha:
         base = _gh_json_object(repository, f"commits/{authorization_base_sha}")
@@ -344,6 +350,7 @@ def inspect_history(
         max_runs=max_runs,
         max_new_inference_runs=max_new_inference_runs,
         prior_request_sha256s=prior_request_sha256s,
+        count_resume_source_as_inference=count_resume_source_as_inference,
     )
     report["authorizationBaseSha"] = authorization_base_sha
     report["authorizationBaseDate"] = base_date
@@ -364,6 +371,7 @@ def main() -> int:
     parser.add_argument("--max-runs", type=int)
     parser.add_argument("--max-new-inference-runs", type=int)
     parser.add_argument("--prior-request-sha256", action="append", default=[])
+    parser.add_argument("--count-resume-source-as-inference", action="store_true")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
 
@@ -388,6 +396,7 @@ def main() -> int:
             max_runs=args.max_runs,
             max_new_inference_runs=args.max_new_inference_runs,
             prior_request_sha256s=args.prior_request_sha256,
+            count_resume_source_as_inference=args.count_resume_source_as_inference,
         )
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(

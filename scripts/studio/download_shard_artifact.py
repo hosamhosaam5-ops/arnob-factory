@@ -115,7 +115,8 @@ def main() -> int:
             str(run.get("id")) != args.run_id
             or run.get("status") != "completed"
             or run.get("path") != ".github/workflows/run-episode.yml"
-            or run.get("head_branch") != f"run/execute/{args.request_id}"
+            or not str(run.get("head_branch", "")).startswith("run/execute/")
+            or str(run.get("head_branch", "")).rsplit("/", 1)[-1] != args.request_id
         ):
             raise ValueError("SOURCE_RUN_IDENTITY_REJECT")
 
