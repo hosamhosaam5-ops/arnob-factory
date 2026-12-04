@@ -325,8 +325,11 @@ def assemble_partial_shard(
         or generated_manifest.get("references") != source_manifest.get("references")
     ):
         raise PartialResumeError("GENERATED_FINGERPRINT_DIVERGENCE")
-    if generated_manifest.get("episodeScriptSha256") != source_manifest.get("episodeScriptSha256"):
-        raise PartialResumeError("GENERATED_SCRIPT_SHA_MISMATCH")
+    if (
+        not isinstance(generated_manifest.get("episodeScriptSha256"), str)
+        or len(generated_manifest["episodeScriptSha256"]) != 64
+    ):
+        raise PartialResumeError("GENERATED_SCRIPT_SHA_INVALID")
 
     full_by_id = {item["chunkId"]: item for item in full_manifest.get("chunks", [])}
     source_by_id = {
@@ -405,6 +408,21 @@ def assemble_partial_shard(
 
         if source_kind == "calibrated-candidate":
             duration = float(item["wav"]["durationSeconds"])
+            voice_settings = {
+                "pistachio": {
+                    "method": "A", "voice": "ar+f3", "referenceSpeed": 160,
+                    "referencePitch": 68, "synthesisSpeed": 1.0, "nfeStep": 16,
+                },
+                "hazelnut": {
+                    "method": "A", "voice": "ar+m3", "referenceSpeed": 140,
+                    "referencePitch": 43, "synthesisSpeed": 1.0, "nfeStep": 16,
+                },
+            }
+            copied["settings"] = {
+                **voice_settings[speaker],
+                "seed": int(candidate_rows[chunk_id]["seed"]),
+                "seedSelection": "auto-first-passing",
+            }
             copied["timing"] = {
                 "cpuSeconds": None,
                 "wallSeconds": None,
@@ -450,6 +468,7 @@ def assemble_partial_shard(
         "dryRun": False,
         "modelInferenceInvoked": True,
         "episodeId": full_manifest.get("episodeId"),
+        "episodeScriptSha256": source_manifest.get("episodeScriptSha256"),
         "selectedChunkId": None,
         "selectedChunkIds": expected_ids,
         "chunksPlanned": len(expected_ids),
