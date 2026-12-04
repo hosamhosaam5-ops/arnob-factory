@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "method": "OLS with intercept; choose minimum residual RMSE",
+  "normalization": "Unicode NFC; remove Arabic harakat U+064B-U+065F and U+0670 plus tatweel U+0640; count Arabic base letters U+0621-U+064A and U+066E-U+06D3",
+  "sources": [
+    {
+      "cohort": "alif-v1",
+      "runId": 46130035251,
+      "artifactId": 15257366397,
+      "sampleCount": 8
+    },
+    {
+      "cohort": "pilot",
+      "sourcePath": "assets/audio/manifest.json",
+      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+      "sampleCount": 8
+    },
+    {
+      "cohort": "b-mini",
+      "runId": 47043375547,
+      "artifactIds": [
+        15689031744,
+        15688687101,
+        15690230408
+      ],
+      "sampleCount": 24
+    },
+    {
+      "cohort": "letter-b-lesson",
+      "runId": 47314717547,
+      "artifactIds": [
+        15830864753,
+        15831028256,
+        15831416525
+      ],
+      "sampleCount": 13,
+      "exclusion": "Completed chunks 01-07 and 15-20 only; failed chunk-08 candidates excluded."
+    }
+  ],
+  "legacySecondsPerWord": 0.504843296460177,
+  "selectedModel": "normalized_characters",
+  "models": {
+    "words": {
+      "feature": "words",
+      "intercept_seconds": -1.0090508741102178,
+      "slope_seconds_per_unit": 0.6973961127729351,
+      "sample_count": 53,
+      "mae_seconds": 0.37355658011133935,
+      "rmse_seconds": 0.5322772211391118,
+      "residual_sigma_seconds": 0.5426136661911868
+    },
+    "normalized_characters": {
+      "feature": "normalized_characters",
+      "intercept_seconds": -0.5947502316752642,
+      "slope_seconds_per_unit": 0.1581227700823535,
+      "sample_count": 53,
+      "mae_seconds": 0.273345499409864,
+      "rmse_seconds": 0.36902655148663566,
+      "residual_sigma_seconds": 0.376192784646182
+    }
+  },
+  "samples": [
+    {
+      "id": "alif-01",
+      "cohort": "alif-v1",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.099833
+    },
+    {
+      "id": "alif-02",
+      "cohort": "alif-v1",
+      "words": 6,
+      "normalized_characters": 26,
+      "actual_seconds": 3.566292
+    },
+    {
+      "id": "alif-03",
+      "cohort": "alif-v1",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.420917
+    },
+    {
+      "id": "alif-04",
+      "cohort": "alif-v1",
+      "words": 5,
+      "normalized_characters": 17,
+      "actual_seconds": 2.692292
+    },
+    {
+      "id": "alif-05",
+      "cohort": "alif-v1",
+      "words": 4,
+      "normalized_characters": 16,
+      "actual_seconds": 1.928458
+    },
+    {
+      "id": "alif-06",
+      "cohort": "alif-v1",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 1.99975
+    },
+    {
+      "id": "alif-07",
+      "cohort": "alif-v1",
+      "words": 7,
+      "normalized_characters": 26,
+      "actual_seconds": 3.356708
+    },
+    {
+      "id": "alif-08",
+      "cohort": "alif-v1",
+      "words": 5,
+      "normalized_characters": 24,
+      "actual_seconds": 3.084417
+    },
+    {
+      "id": "chunk-01",
+      "cohort": "pilot",
+      "words": 14,
+      "normalized_characters": 60,
+      "actual_seconds": 8.662167
+    },
+    {
+      "id": "chunk-02",
+      "cohort": "pilot",
+      "words": 14,
+      "normalized_characters": 59,
+      "actual_seconds": 10.020542
+    },
+    {
+      "id": "chunk-03",
+      "cohort": "pilot",
+      "words": 14,
+      "normalized_characters": 60,
+      "actual_seconds": 8.812667
+    },
+    {
+      "id": "chunk-04",
+      "cohort": "pilot",
+      "words": 13,
+      "normalized_characters": 53,
+      "actual_seconds": 8.189
+    },
+    {
+      "id": "chunk-05",
+      "cohort": "pilot",
+      "words": 13,
+      "normalized_characters": 48,
+      "actual_seconds": 6.442042
+    },
+    {
+      "id": "chunk-06",
+      "cohort": "pilot",
+      "words": 13,
+      "normalized_characters": 54,
+      "actual_seconds": 7.872375
+    },
+    {
+      "id": "chunk-07",
+      "cohort": "pilot",
+      "words": 11,
+      "normalized_characters": 44,
+      "actual_seconds": 5.907375
+    },
+    {
+      "id": "chunk-08",
+      "cohort": "pilot",
+      "words": 13,
+      "normalized_characters": 63,
+      "actual_seconds": 9.667042
+    },
+    {
+      "id": "seg-001",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.315292
+    },
+    {
+      "id": "seg-002",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 18,
+      "actual_seconds": 2.37375
+    },
+    {
+      "id": "seg-003",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 16,
+      "actual_seconds": 1.883333
+    },
+    {
+      "id": "seg-004",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 18,
+      "actual_seconds": 2.385083
+    },
+    {
+      "id": "seg-005",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 21,
+      "actual_seconds": 2.423792
+    },
+    {
+      "id": "seg-006",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 21,
+      "actual_seconds": 2.548833
+    },
+    {
+      "id": "seg-007",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.300875
+    },
+    {
+      "id": "seg-008",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.926292
+    },
+    {
+      "id": "seg-009",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.403458
+    },
+    {
+      "id": "seg-010",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 18,
+      "actual_seconds": 2.151875
+    },
+    {
+      "id": "seg-011",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 23,
+      "actual_seconds": 2.734917
+    },
+    {
+      "id": "seg-012",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.821208
+    },
+    {
+      "id": "seg-013",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 25,
+      "actual_seconds": 3.270292
+    },
+    {
+      "id": "seg-014",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.583958
+    },
+    {
+      "id": "seg-015",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.3355
+    },
+    {
+      "id": "seg-016",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.62525
+    },
+    {
+      "id": "seg-017",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 23,
+      "actual_seconds": 2.641125
+    },
+    {
+      "id": "seg-018",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.740458
+    },
+    {
+      "id": "seg-019",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.232667
+    },
+    {
+      "id": "seg-020",
+      "cohort": "b-mini",
+      "words": 4,
+      "normalized_characters": 17,
+      "actual_seconds": 2.453875
+    },
+    {
+      "id": "seg-021",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 20,
+      "actual_seconds": 2.550583
+    },
+    {
+      "id": "seg-022",
+      "cohort": "b-mini",
+      "words": 4,
+      "normalized_characters": 18,
+      "actual_seconds": 2.582958
+    },
+    {
+      "id": "seg-023",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 21,
+      "actual_seconds": 2.568292
+    },
+    {
+      "id": "seg-024",
+      "cohort": "b-mini",
+      "words": 5,
+      "normalized_characters": 21,
+      "actual_seconds": 2.913875
+    },
+    {
+      "id": "letter-b-01",
+      "cohort": "letter-b-lesson",
+      "words": 5,
+      "normalized_characters": 19,
+      "actual_seconds": 2.3695
+    },
+    {
+      "id": "letter-b-02",
+      "cohort": "letter-b-lesson",
+      "words": 6,
+      "normalized_characters": 25,
+      "actual_seconds": 3.0675
+    },
+    {
+      "id": "letter-b-03",
+      "cohort": "letter-b-lesson",
+      "words": 4,
+      "normalized_characters": 14,
+      "actual_seconds": 2.153583
+    },
+    {
+      "id": "letter-b-04",
+      "cohort": "letter-b-lesson",
+      "words": 4,
+      "normalized_characters": 6,
+      "actual_seconds": 1.231917
+    },
+    {
+      "id": "letter-b-05",
+      "cohort": "letter-b-lesson",
+      "words": 7,
+      "normalized_characters": 18,
+      "actual_seconds": 2.4305
+    },
+    {
+      "id": "letter-b-06",
+      "cohort": "letter-b-lesson",
+      "words": 6,
+      "normalized_characters": 20,
+      "actual_seconds": 2.662833
+    },
+    {
+      "id": "letter-b-07",
+      "cohort": "letter-b-lesson",
+      "words": 5,
+      "normalized_characters": 24,
+      "actual_seconds": 2.537333
+    },
+    {
+      "id": "letter-b-15",
+      "cohort": "letter-b-lesson",
+      "words": 4,
+      "normalized_characters": 14,
+      "actual_seconds": 1.59575
+    },
+    {
+      "id": "letter-b-16",
+      "cohort": "letter-b-lesson",
+      "words": 4,
+      "normalized_characters": 17,
+      "actual_seconds": 2.155833
+    },
+    {
+      "id": "letter-b-17",
+      "cohort": "letter-b-lesson",
+      "words": 5,
+      "normalized_characters": 21,
+      "actual_seconds": 2.46825
+    },
+    {
+      "id": "letter-b-18",
+      "cohort": "letter-b-lesson",
+      "words": 5,
+      "normalized_characters": 22,
+      "actual_seconds": 2.177125
+    },
+    {
+      "id": "letter-b-19",
+      "cohort": "letter-b-lesson",
+      "words": 5,
+      "normalized_characters": 13,
+      "actual_seconds": 2.153042
+    },
+    {
+      "id": "letter-b-20",
+      "cohort": "letter-b-lesson",
+      "words": 6,
+      "normalized_characters": 24,
+      "actual_seconds": 2.865833
+    }
+  ]
+}

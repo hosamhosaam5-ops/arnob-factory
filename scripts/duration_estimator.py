@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -43,6 +44,106 @@ def fit(samples: list[dict]) -> dict:
         error = abs(estimate - x["actual_seconds"])
         rows.append({**x, "estimate_seconds": estimate, "absolute_error_seconds": error, "percentage_error": error / x["actual_seconds"] * 100})
     return {"sample_count": len(rows), "seconds_per_word": coefficient, "mae_seconds": sum(x["absolute_error_seconds"] for x in rows) / len(rows), "mape_percent": sum(x["percentage_error"] for x in rows) / len(rows), "rows": rows}
+
+
+
+ARABIC_DIACRITICS = re.compile(r"[\u064B-\u065F\u0670\u0640]")
+ARABIC_BASE_LETTER = re.compile(r"[\u0621-\u064A\u066E-\u06D3]")
+
+
+def normalized_arabic_text(value: str) -> str:
+    import unicodedata
+    return ARABIC_DIACRITICS.sub("", unicodedata.normalize("NFC", str(value or "")))
+
+
+def normalized_character_count(value: str) -> int:
+    return len(ARABIC_BASE_LETTER.findall(normalized_arabic_text(value)))
+
+
+def normalized_word_count(value: str) -> int:
+    return len(WORD.findall(normalized_arabic_text(value)))
+
+
+def load_calibration_samples(root: Path = ROOT) -> list[dict]:
+    document = json.loads((root / "studio/duration-samples.json").read_text(encoding="utf-8"))
+    if document.get("schemaVersion") != 1:
+        raise ValueError("invalid calibration schema")
+    samples = document.get("samples", [])
+    if not isinstance(samples, list) or len(samples) != 53:
+        raise ValueError("invalid calibration sample count")
+    seen = set()
+    for sample in samples:
+        key = (sample.get("cohort"), sample.get("id"))
+        if (
+            not all(isinstance(sample.get(name), int) and sample[name] > 0
+                    for name in ("words", "normalized_characters"))
+            or not isinstance(sample.get("actual_seconds"), (int, float))
+            or sample["actual_seconds"] <= 0
+            or key in seen
+        ):
+            raise ValueError("invalid calibration sample")
+        seen.add(key)
+    return samples
+
+
+def fit_linear(samples: list[dict], feature: str) -> dict:
+    if feature not in {"words", "normalized_characters"} or len(samples) < 3:
+        raise ValueError("invalid calibration inputs")
+    xs = [float(sample[feature]) for sample in samples]
+    ys = [float(sample["actual_seconds"]) for sample in samples]
+    mean_x, mean_y = sum(xs) / len(xs), sum(ys) / len(ys)
+    denominator = sum((value - mean_x) ** 2 for value in xs)
+    if denominator <= 0:
+        raise ValueError("calibration feature has no variance")
+    slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / denominator
+    intercept = mean_y - slope * mean_x
+    residuals = [y - (intercept + slope * x) for x, y in zip(xs, ys)]
+    squared = sum(value * value for value in residuals)
+    return {
+        "feature": feature,
+        "intercept_seconds": intercept,
+        "slope_seconds_per_unit": slope,
+        "sample_count": len(samples),
+        "mae_seconds": sum(abs(value) for value in residuals) / len(samples),
+        "rmse_seconds": math.sqrt(squared / len(samples)),
+        "residual_sigma_seconds": math.sqrt(squared / (len(samples) - 2)),
+    }
+
+
+def fit_calibration(samples: list[dict]) -> dict:
+    if len(samples) < 3:
+        raise ValueError("insufficient calibration samples")
+    word_model = fit_linear(samples, "words")
+    character_model = fit_linear(samples, "normalized_characters")
+    selected = min(
+        (word_model, character_model),
+        key=lambda model: (model["rmse_seconds"], model["feature"]),
+    )
+    return {
+        "sample_count": len(samples),
+        "selected_model": selected,
+        "models": {"words": word_model, "normalized_characters": character_model},
+    }
+
+
+def calibrated_duration_bounds(expected_seconds: float, residual_sigma_seconds: float) -> dict:
+    if expected_seconds <= 0 or residual_sigma_seconds < 0:
+        raise ValueError("invalid duration model output")
+    tolerance = max(0.5, 3.0 * residual_sigma_seconds)
+    return {
+        "minimum_seconds": max(expected_seconds - tolerance, 0.4 * expected_seconds),
+        "maximum_seconds": min(expected_seconds + tolerance, 2.5 * expected_seconds),
+        "tolerance_seconds": tolerance,
+        "hard_minimum_seconds": 0.4 * expected_seconds,
+        "hard_maximum_seconds": 2.5 * expected_seconds,
+    }
+
+
+def duration_is_acceptable(duration_seconds: float, bounds: dict) -> bool:
+    return (
+        float(bounds["minimum_seconds"]) <= float(duration_seconds)
+        <= float(bounds["maximum_seconds"])
+    )
 
 
 def estimate_render_duration(script: dict, seconds_per_word: float) -> dict:

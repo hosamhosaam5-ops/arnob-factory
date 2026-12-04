@@ -736,3 +736,14 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Run `47312380498` stopped in the pre-inference cap-validation step with shell error `MAX_PRE_FAILURES: unbound variable`. The history step had read `maxPreInferenceFailures=3` from the owner authorization but omitted it from its declared outputs and from the next step's environment.
 - The corrective PR exports the already-authorized value and passes it explicitly; the numerical limit is unchanged. A regression test asserts both the output and environment binding.
 - No inference or rendering occurred in failed run `47312380498`; its attempted counters before running were `0` pre-inference failures, `0` matching execution runs, `0` new inference runs and `0` render failures. This failed pre-inference attempt consumes one of the three authorized pre-inference failures and one of four request runs.
+
+
+## Letter B lesson — duration calibration and shard-02 diagnosis (2026-12-04)
+
+- Latest execution inspected: run 47314717547 on main SHA ae98f266a8615c2766fe362db637c5605866cac5; shard-01 and shard-03 passed (13 completed chunks total), shard-02 failed at chunk-08. The complete shard-02 log was checked for Arabic code points: 0 found.
+- chunk-08 has 4 words and 16 normalized Arabic base letters. The former 0.04–0.12 s/letter formula gives 0.64–1.92 s; the evaluator's pre-existing 0.80 s lower clamp makes the effective prior range 0.80–1.92 s. All eight measured candidates exceeded the upper bound; the failure was estimator calibration, not peak/RMS.
+- Combined calibration uses 53 measured rows (ALIF 8, pilot 8, b-mini 24, latest completed Letter B 13). Character OLS was selected (RMSE 0.369027 s; word OLS RMSE 0.532277 s; residual σ 0.376193 s). Corrected chunk-08 window is 0.806636–3.063792 s.
+- First candidate passing unchanged signal gates and the corrected duration window is seed 4245: 2.301833 s, internal silence 0.142083 s, peak 0.54541016, RMS 0.06396221. Candidate WAV SHA-256 999fefd2c228b7a2a869f460db5712e5921f17a39172a51200a561223b605621; MP3 SHA-256 d172c686d69d207b17fac809c0c7861d6ef2bb50183e3c88d21e3b445f5878a5.
+- No inference was performed for chunk-08 after local candidate evaluation. The failed run did not produce chunks 09–14; therefore no complete three-shard checkpoint exists for this lesson. Existing workflow resume requires all three shards and is explicitly scoped to b-mini-request-01; it cannot resume this partial lesson without extending the workflow or generating the missing six chunks. Because the owner instruction requires no new inference when a candidate passes, execution stopped at this boundary. No render, Audio/Video QA, LUFS, review artifact, ready-to-publish state, or review link is claimed.
+- The calibration code/test change is proposed on PR branch fix/duration-calibration-letter-b-20261204; it does not alter owner script text, request authorization, manifests, spending, publishing, or any existing QA threshold.
+
