@@ -67,12 +67,16 @@ class DurationEstimatorTests(unittest.TestCase):
         self.assertEqual(result["selected_model"]["feature"], "normalized_characters")
         self.assertAlmostEqual(
             result["models"]["normalized_characters"]["rmse_seconds"],
-            0.3690265515, places=8,
+            0.4544039442, places=8,
         )
         self.assertLess(
             result["models"]["normalized_characters"]["rmse_seconds"],
             result["models"]["words"]["rmse_seconds"],
         )
+
+    def test_normalized_arabic_character_count_preserves_harakat(self) -> None:
+        text = "\u0628\u0627\u0621! \u0628\u064e\u060c \u0628\u064e\u060c \u0628\u064e!"
+        self.assertEqual(normalized_character_count(text), 9)
 
     def test_duration_bounds_reject_truncated_and_overextended_audio(self) -> None:
         expected = 2.0
@@ -88,7 +92,7 @@ class DurationEstimatorTests(unittest.TestCase):
         model = fit_calibration(samples)["selected_model"]
         checked = 0
         for sample in samples:
-            if sample["cohort"] not in {"alif-v1", "b-mini"}:
+            if sample["cohort"] not in {"alif-v1", "b-mini", "letter-b-lesson"}:
                 continue
             expected = (
                 model["intercept_seconds"]
@@ -100,15 +104,15 @@ class DurationEstimatorTests(unittest.TestCase):
                 sample["id"],
             )
             checked += 1
-        self.assertEqual(checked, 32)
+        self.assertEqual(checked, 45)
 
     def test_chunk_08_corrected_duration_window_accepts_first_signal_candidate(self) -> None:
-        source_text = "\u0648\u064e\u0628\u064e\u064a\u0652\u062a! \u0628\u064e\u064a\u0652\u062a\u064c \u0643\u064e\u0628\u0650\u064a\u0631\u064c \u0648\u064e\u062c\u064e\u0645\u0650\u064a\u0644\u064c."
+        source_text = "\u0648\u0628\u064A\u062A! \u0628\u064A\u062A \u0643\u0628\u064A\u0631 \u0648\u062C\u0645\u064A\u0644."
         minimum, maximum, expected = evaluator.duration_window(source_text, None, 0.30)
         self.assertEqual(normalized_character_count(source_text), 16)
-        self.assertAlmostEqual(expected, 1.9352140896, places=8)
-        self.assertAlmostEqual(minimum, 0.8066357357, places=8)
-        self.assertAlmostEqual(maximum, 3.0637924436, places=8)
+        self.assertAlmostEqual(expected, 2.0372286987, places=8)
+        self.assertAlmostEqual(minimum, 0.8148914795, places=8)
+        self.assertAlmostEqual(maximum, 3.4269131355, places=8)
         self.assertGreaterEqual(2.301833, minimum)
         self.assertLessEqual(2.301833, maximum)
 

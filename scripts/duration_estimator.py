@@ -47,21 +47,24 @@ def fit(samples: list[dict]) -> dict:
 
 
 
-ARABIC_DIACRITICS = re.compile(r"[\u064B-\u065F\u0670\u0640]")
-ARABIC_BASE_LETTER = re.compile(r"[\u0621-\u064A\u066E-\u06D3]")
+ARABIC_DIACRITICS = re.compile(r"[\u064B-\u065F\u0670]")
+ARABIC_TATWEEL = "\u0640"
+ARABIC_ORTHOGRAPHIC_CHARACTER = re.compile(
+    r"[\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]"
+)
 
 
 def normalized_arabic_text(value: str) -> str:
     import unicodedata
-    return ARABIC_DIACRITICS.sub("", unicodedata.normalize("NFC", str(value or "")))
+    return unicodedata.normalize("NFC", str(value or "")).replace(ARABIC_TATWEEL, "")
 
 
 def normalized_character_count(value: str) -> int:
-    return len(ARABIC_BASE_LETTER.findall(normalized_arabic_text(value)))
+    return len(ARABIC_ORTHOGRAPHIC_CHARACTER.findall(normalized_arabic_text(value)))
 
 
 def normalized_word_count(value: str) -> int:
-    return len(WORD.findall(normalized_arabic_text(value)))
+    return len(WORD.findall(ARABIC_DIACRITICS.sub("", normalized_arabic_text(value))))
 
 
 def load_calibration_samples(root: Path = ROOT) -> list[dict]:
