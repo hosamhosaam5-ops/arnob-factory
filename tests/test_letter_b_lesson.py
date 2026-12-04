@@ -137,6 +137,14 @@ class LetterBLessonTests(unittest.TestCase):
         )
         self.assertIn("S020", validate_script_document(script))
 
+    def test_legacy_unverified_vocalizations_are_scoped_to_exact_source_segments(self) -> None:
+        legacy = json.loads(
+            (ROOT / "studio" / "writer" / "letter-b-mini.json").read_text(encoding="utf-8")
+        )
+        self.assertNotIn("S020", validate_script_document(legacy))
+        legacy["episodeId"] = "unapproved-copy"
+        self.assertIn("S020", validate_script_document(legacy))
+
 
 class ScriptExceptionTests(unittest.TestCase):
     def load_script(self) -> dict:

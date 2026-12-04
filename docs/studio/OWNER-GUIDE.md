@@ -106,3 +106,8 @@ The original source workflow remains recorded as `failure` because package creat
 ملف studio/privacy-policy.json هو مرجع القرار المفوض. يسمح بمراجعة الحلقة عبر Artifacts في المستودع العام لمدة لا تتجاوز 14 يوماً. هذا ليس تخزيناً خاصاً: يستطيع أي مستخدم مسجل الدخول إلى GitHub يملك رابط Actions Artifact الدقيق تنزيل محتواه، بما في ذلك Artifacts المقاطع والأدلة الوسيطة وحزمة المراجعة النهائية. حذف Artifact أو انتهاء صلاحيته يمنع الوصول اللاحق عبر الرابط، لكنه لا يسترجع النسخ التي نُزّلت سابقاً.
 
 القيم الحالية تمنع Release عاماً وفرع artifacts/ عاماً (noPublicRelease=true وnoPublicBranch=true). بوابة النشر المنفصلة تشترط أيضاً approved_by_owner=true من سجل المالك الحالي، ولا يكتب النظام هذا الحقل مطلقاً. الموافقة وحدها لا تتجاوز حظر الخصوصية الحالي؛ يلزم قرار مالك مستقل لتغيير سياسة noPublic قبل أي Release أو فرع عام.
+
+
+## Legacy unverified-token preservation
+
+The lexicon still labels 55 words as unverified. A limited compatibility list preserves only exact raw/diacritized token pairs already present in seven named legacy writer scripts and at their existing segment positions. It does not mark those words verified, supply new vocalization, or allow the same forms in a new episode. New owner text can pass an unverified token only when the token is left exactly unchanged.

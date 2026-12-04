@@ -77,6 +77,44 @@ def _is_preserved_unvocalized_use(
     )
 
 
+SCRIPT_SOURCE_BY_EPISODE = {
+    "letter-b-mini-20261130": "studio/writer/letter-b-mini.json",
+    "letter-b-rewrite-20261130": "studio/writer/letter-b.json",
+    "letter-t-writer": "studio/writer/letter-t.json",
+    "letter-th-writer": "studio/writer/letter-th.json",
+    "story-template-6-8": "studio/writer/template-story-6-8.json",
+    "story-template-9-12": "studio/writer/template-story-9-12.json",
+    "comedy-template-9-12": "studio/writer/template-comedy-9-12.json",
+}
+
+
+def _is_preserved_unverified_use(
+    row: dict[str, Any] | None,
+    script: dict[str, Any],
+    segment: dict[str, Any],
+    raw_word: str,
+    voiced_word: str,
+) -> bool:
+    if not isinstance(row, dict):
+        return False
+    source_script = SCRIPT_SOURCE_BY_EPISODE.get(script.get("episodeId"))
+    if not source_script:
+        return False
+    uses = row.get("preservedUnverifiedUses", [])
+    if not isinstance(uses, list):
+        return False
+    return any(
+        isinstance(use, dict)
+        and use.get("episodeId") == script.get("episodeId")
+        and use.get("sourceScript") == source_script
+        and use.get("segmentOrders") is not None
+        and segment.get("order") in use.get("segmentOrders", [])
+        and use.get("rawToken") == raw_word
+        and use.get("diacritizedToken") == voiced_word
+        for use in uses
+    )
+
+
 
 def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int = 4, root: Path = ROOT) -> list[dict[str, int]]:
     """Find maximal repeated contiguous blocks; never emit or log segment text."""
@@ -165,8 +203,10 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
                 continue
             status = lexicon_status.get(normalized)
             if status == "unverified":
-                # Preserve unresolved text exactly; never invent a vocalized form.
-                if raw_word != voiced_word:
+                # Keep pre-existing script token pairs only in their exact legacy scope.
+                if raw_word != voiced_word and not _is_preserved_unverified_use(
+                    lexicon_rows.get(normalized), script, segment, raw_word, voiced_word
+                ):
                     errors.append("S020")
                 continue
             row = lexicon_rows.get(normalized)

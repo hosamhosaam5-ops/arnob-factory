@@ -723,3 +723,9 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - All execution Artifacts are capped at 14 days. The workflow validates this policy before inference and before media Artifact uploads. The current policy prohibits public Releases and artifacts/ branches; the separate public-write workflow also requires a current owner approval record and refuses while the corresponding noPublic flag remains true.
 - studio/approvals.json is unchanged. No workflow or script writes approved_by_owner; owner approval remains a separate owner decision.
 - No repository-visibility change, public Release, public artifacts/ branch or external publication is part of this decision.
+
+
+## CI follow-up — exact historical unverified token scope
+
+- The original PR checks exposed regression failures caused by 55 lexemes remaining unverified while legacy scripts already contained fixed vocalized forms. Seven of those lexemes have 30 exact legacy allowlist entries, each bound to a fixed episode ID, source script path and segment order; the raw and vocalized token pair must match exactly. The lexicon status remains unverified and no new vocalization is inferred. All other new unverified tokens must pass through unchanged.
+- The owner-approval publication gate now consumes the success boolean of the live owner-record validation step; it does not write an approved_by_owner field or synthesize a record.
