@@ -9,6 +9,8 @@ import json
 import re
 import subprocess
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 from typing import Any
 
 from duration_estimator import (
