@@ -101,6 +101,7 @@ def merge_shards(
             len(shard_sizes) != len(shard_dirs)
             or any(not isinstance(value, int) or isinstance(value, bool) or value < 1 for value in shard_sizes)
             or sum(shard_sizes) != expected_chunk_count
+            or shard_sizes != balanced_shard_sizes(expected_chunk_count, len(shard_dirs))
         ):
             reject("M100", sum(shard_sizes), expected_chunk_count, "shard_or_chunk_contract")
 

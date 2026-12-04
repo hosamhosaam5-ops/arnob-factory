@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$ACTOR" = "hosamhosaam5-ops"
-          REQUEST_ID="\${BRANCH##*/}"
+          REQUEST_ID="${BRANCH##*/}"
           REQUEST="$(python - "$REQUEST_ID" <<'PY'
           import json,sys
           from pathlib import Path

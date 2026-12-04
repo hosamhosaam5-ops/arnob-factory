@@ -47,7 +47,7 @@ def main() -> int:
         encoded = json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(encoded + "\\n", encoding="ascii")
+            args.output.write_text(encoded + "\n", encoding="ascii")
         print(f"SHARD_MATRIX_PASS segments={len(ids)} shards=3 sizes=" + ",".join(str(x["count"]) for x in matrix))
         print(encoded)
         return 0

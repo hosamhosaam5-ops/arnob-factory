@@ -819,9 +819,9 @@ jobs:
       - name: Build private review bundle
         if: success()
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          EPISODE_ID: \${{ needs.preflight.outputs.episode_id }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -860,16 +860,16 @@ jobs:
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: review-\${{ needs.preflight.outputs.episode_id }}
+          name: review-${{ needs.preflight.outputs.episode_id }}
           path: artifacts/review/
           if-no-files-found: error
           retention-days: 60
       - name: Delete execution branch after private review upload
         if: success()
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          BRANCH: \${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
