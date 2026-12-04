@@ -48,11 +48,18 @@ class StudioContractTests(unittest.TestCase):
         request = self.load_example("episode-request", "valid")
         request["episodeType"] = "mini"
         request["targetDurationSeconds"] = 30
+        request["planningTargetDurationSeconds"] = 30
         self.assertEqual(validate_document("episode-request", request), [])
 
         request["targetDurationSeconds"] = 120
+        request["planningTargetDurationSeconds"] = 120
         self.assertEqual(validate_document("episode-request", request), [])
 
+        request["planningTargetDurationSeconds"] = 29
+        self.assertTrue(validate_document("episode-request", request))
+        request["planningTargetDurationSeconds"] = 121
+        self.assertTrue(validate_document("episode-request", request))
+        request["planningTargetDurationSeconds"] = 120
         request["targetDurationSeconds"] = 29
         self.assertTrue(validate_document("episode-request", request))
         request["targetDurationSeconds"] = 121
@@ -61,16 +68,23 @@ class StudioContractTests(unittest.TestCase):
         request["episodeType"] = "full"
         request["format"] = "16:9"
         request["targetDurationSeconds"] = 240
+        request["planningTargetDurationSeconds"] = 240
         self.assertEqual(validate_document("episode-request", request), [])
         request["targetDurationSeconds"] = 420
+        request["planningTargetDurationSeconds"] = 420
         self.assertEqual(validate_document("episode-request", request), [])
         request["targetDurationSeconds"] = 239
         self.assertTrue(validate_document("episode-request", request))
+        request["targetDurationSeconds"] = 240
+        request["planningTargetDurationSeconds"] = 239
+        self.assertTrue(validate_document("episode-request", request))
         request["targetDurationSeconds"] = 421
+        request["planningTargetDurationSeconds"] = 240
         self.assertTrue(validate_document("episode-request", request))
 
         request["format"] = "9:16"
         request["targetDurationSeconds"] = 240
+        request["planningTargetDurationSeconds"] = 240
         self.assertEqual(validate_document("episode-request", request), [])
 
     def test_script_schema_duration_ranges_follow_episode_type(self) -> None:

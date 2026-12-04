@@ -305,6 +305,11 @@
           "targetDurationSeconds": {
             "minimum": 30,
             "maximum": 120
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120
           }
         }
       }
@@ -323,6 +328,11 @@
       "then": {
         "properties": {
           "targetDurationSeconds": {
+            "minimum": 240,
+            "maximum": 420
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
             "minimum": 240,
             "maximum": 420
           }
