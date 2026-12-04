@@ -360,13 +360,17 @@
       "word": "انا",
       "diacritizedForm": "أَنَا",
       "sourceIds": [
-        "pilot-manifest"
+        "wd-lexeme-L7883"
       ],
-      "sourcePath": "assets/audio/manifest.json",
+      "sourcePath": "Wikidata Lexeme L7883",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
-      ]
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7883",
+      "license": "CC0-1.0",
+      "verificationStatus": "verified-source",
+      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7883; structured lexeme data is CC0-1.0."
     },
     {
       "word": "اهلا",
@@ -511,8 +515,6 @@
       "sourceIds": [
         "owner-approved 2026-12-04"
       ],
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
-      "license": "CC0-1.0",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
       "sourcePath": "owner-approved 2026-12-04",
       "verificationStatus": "owner-approved"
@@ -611,15 +613,19 @@
     },
     {
       "word": "جميل",
-      "diacritizedForm": "جَمِيلٍ",
+      "diacritizedForm": "جَمِيل",
       "sourceIds": [
-        "pilot-manifest"
+        "wd-lexeme-L7884"
       ],
-      "sourcePath": "assets/audio/manifest.json",
+      "sourcePath": "Wikidata Lexeme L7884",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
-      ]
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7884",
+      "license": "CC0-1.0",
+      "verificationStatus": "verified-source",
+      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7884; structured lexeme data is CC0-1.0."
     },
     {
       "word": "جميلة",
@@ -1530,10 +1536,15 @@
     },
     {
       "word": "هذا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "sourceIds": [
+        "wd-lexeme-L7892"
+      ],
+      "verificationStatus": "verified-source",
+      "diacritizedForm": "هٰذَا",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
+      "license": "CC0-1.0",
+      "sourcePath": "Wikidata Lexeme L7892",
+      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7892; structured lexeme data is CC0-1.0."
     },
     {
       "word": "الحرف",

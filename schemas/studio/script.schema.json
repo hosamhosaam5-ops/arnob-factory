@@ -36,8 +36,8 @@
     },
     "targetDurationSeconds": {
       "type": "number",
-      "minimum": 60,
-      "maximum": 300
+      "minimum": 30,
+      "maximum": 420
     },
     "sourceResearchBrief": {
       "type": "string",
@@ -151,6 +151,25 @@
           "sceneId": {
             "type": "string",
             "pattern": "^scene-[0-9]{2}$"
+          },
+          "segmentRole": {
+            "enum": [
+              "introduction",
+              "sound-drill",
+              "example-word",
+              "counting",
+              "recap",
+              "closing"
+            ]
+          },
+          "exampleWords": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
           }
         }
       }
@@ -162,19 +181,62 @@
     },
     "renderPauseSeconds": {
       "const": 0.2
+    },
+    "episodeType": {
+      "enum": [
+        "mini",
+        "full"
+      ]
     }
   },
   "allOf": [
     {
       "if": {
         "properties": {
-          "format": {
-            "const": "16:9"
+          "episodeType": {
+            "const": "mini"
           }
         },
         "required": [
-          "format"
+          "episodeType"
         ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "minimum": 30,
+            "maximum": 120
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "episodeType": {
+            "const": "full"
+          }
+        },
+        "required": [
+          "episodeType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "targetDurationSeconds": {
+            "minimum": 240,
+            "maximum": 420
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "episodeType"
+          ]
+        }
       },
       "then": {
         "properties": {
@@ -194,12 +256,16 @@
         },
         "required": [
           "format"
-        ]
+        ],
+        "not": {
+          "required": [
+            "episodeType"
+          ]
+        }
       },
       "then": {
         "properties": {
           "targetDurationSeconds": {
-            "minimum": 60,
             "maximum": 180
           }
         }
