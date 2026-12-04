@@ -338,7 +338,12 @@
         },
         "required": [
           "format"
-        ]
+        ],
+        "not": {
+          "required": [
+            "episodeType"
+          ]
+        }
       },
       "then": {
         "properties": {

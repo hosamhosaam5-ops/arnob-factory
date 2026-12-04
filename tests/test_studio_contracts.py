@@ -44,6 +44,63 @@ class StudioContractTests(unittest.TestCase):
                 self.assertTrue(errors)
                 self.assertTrue(all(":" in error for error in errors))
 
+    def test_episode_request_duration_ranges_follow_episode_type(self) -> None:
+        request = self.load_example("episode-request", "valid")
+        request["episodeType"] = "mini"
+        request["targetDurationSeconds"] = 30
+        self.assertEqual(validate_document("episode-request", request), [])
+
+        request["targetDurationSeconds"] = 120
+        self.assertEqual(validate_document("episode-request", request), [])
+
+        request["targetDurationSeconds"] = 29
+        self.assertTrue(validate_document("episode-request", request))
+        request["targetDurationSeconds"] = 121
+        self.assertTrue(validate_document("episode-request", request))
+
+        request["episodeType"] = "full"
+        request["format"] = "16:9"
+        request["targetDurationSeconds"] = 240
+        self.assertEqual(validate_document("episode-request", request), [])
+        request["targetDurationSeconds"] = 420
+        self.assertEqual(validate_document("episode-request", request), [])
+        request["targetDurationSeconds"] = 239
+        self.assertTrue(validate_document("episode-request", request))
+        request["targetDurationSeconds"] = 421
+        self.assertTrue(validate_document("episode-request", request))
+
+        request["format"] = "9:16"
+        request["targetDurationSeconds"] = 240
+        self.assertEqual(validate_document("episode-request", request), [])
+
+    def test_script_schema_duration_ranges_follow_episode_type(self) -> None:
+        from jsonschema import Draft202012Validator
+
+        schema = json.loads(
+            (SCHEMA_DIR / "script.schema.json").read_text(encoding="utf-8")
+        )
+        validator = Draft202012Validator(schema)
+        script = self.load_example("script", "valid")
+        script["episodeType"] = "mini"
+        script["targetDurationSeconds"] = 30
+        self.assertTrue(validator.is_valid(script))
+        script["targetDurationSeconds"] = 120
+        self.assertTrue(validator.is_valid(script))
+        script["targetDurationSeconds"] = 29
+        self.assertFalse(validator.is_valid(script))
+        script["targetDurationSeconds"] = 121
+        self.assertFalse(validator.is_valid(script))
+
+        script["episodeType"] = "full"
+        script["targetDurationSeconds"] = 240
+        self.assertTrue(validator.is_valid(script))
+        script["targetDurationSeconds"] = 420
+        self.assertTrue(validator.is_valid(script))
+        script["targetDurationSeconds"] = 239
+        self.assertFalse(validator.is_valid(script))
+        script["targetDurationSeconds"] = 421
+        self.assertFalse(validator.is_valid(script))
+
     def test_episode_request_requires_explicit_approved_by_owner(self) -> None:
         request = self.load_example("episode-request", "valid")
         del request["approved_by_owner"]
