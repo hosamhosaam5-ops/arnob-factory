@@ -13,6 +13,31 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+EXPECTED_WEIGHT_SHA256 = {
+    "silma": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c",
+    "vocos": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a",
+}
+EXPECTED_REFERENCE_FINGERPRINTS = {
+    "pistachio": {
+        "sha256": "f5318de003d2a9d41852478cddcf9439be976132f1d420aab72a10c78c97389f",
+        "pcmSha256": "724b5f6020aef1f87d0942d15cb2f6aa78a70fbbfbf86d2800cd2b99972a49cb",
+        "sizeBytes": 231352,
+        "sampleRate": 24000,
+        "channels": 1,
+        "sampleWidthBytes": 2,
+        "samples": 115637,
+    },
+    "hazelnut": {
+        "sha256": "d8bc7d163a0ece3c4b885619473ddf8ac2cd4894672227aaa5d141bd82108e5d",
+        "pcmSha256": "225479707276b3947c1e453da4074798b968183a2a969ceae0869ca69e14e9da",
+        "sizeBytes": 268820,
+        "sampleRate": 24000,
+        "channels": 1,
+        "sampleWidthBytes": 2,
+        "samples": 134371,
+    },
+}
+
 from evaluate_silma_seed import analyze_candidate  # noqa: E402
 
 
@@ -77,26 +102,61 @@ def verify_media(root: Path, chunk: dict[str, Any]) -> None:
             raise PartialResumeError("MEDIA_SHA_MISMATCH")
 
 
-def pcm_sha256(path: Path) -> str:
+def pcm_sha256_details(path: Path) -> tuple[str, int, int, int, int]:
     with wave.open(str(path), "rb") as stream:
-        payload = stream.readframes(stream.getnframes())
-    return hashlib.sha256(payload).hexdigest()
+        channels = stream.getnchannels()
+        sample_rate = stream.getframerate()
+        sample_width = stream.getsampwidth()
+        samples = stream.getnframes()
+        payload = stream.readframes(samples)
+    return hashlib.sha256(payload).hexdigest(), channels, sample_rate, sample_width, samples
+
+
+def pcm_sha256(path: Path) -> str:
+    return pcm_sha256_details(path)[0]
+
+
+def verify_weights(weights: dict[str, Any]) -> None:
+    if set(weights) != set(EXPECTED_WEIGHT_SHA256):
+        raise PartialResumeError("MODEL_WEIGHT_SET_INVALID")
+    for model, expected_sha in EXPECTED_WEIGHT_SHA256.items():
+        record = weights.get(model)
+        if (
+            not isinstance(record, dict)
+            or record.get("sha256") != expected_sha
+            or record.get("expectedSha256") != expected_sha
+            or record.get("verifiedBeforeInference") is not True
+        ):
+            raise PartialResumeError("MODEL_WEIGHT_FINGERPRINT_REJECT")
 
 
 def verify_references(root: Path, details: dict[str, Any]) -> None:
+    if not isinstance(details, dict) or set(details) != set(EXPECTED_REFERENCE_FINGERPRINTS):
+        raise PartialResumeError("REFERENCE_SET_INVALID")
     for speaker, record in details.items():
-        if speaker not in {"pistachio", "hazelnut"} or not isinstance(record, dict):
+        if not isinstance(record, dict):
             raise PartialResumeError("REFERENCE_IDENTITY_INVALID")
+        expected = EXPECTED_REFERENCE_FINGERPRINTS[speaker]
         relative = PurePosixPath(str(record.get("path") or ""))
         if relative.is_absolute() or ".." in relative.parts or not relative.parts:
             raise PartialResumeError("REFERENCE_PATH_REJECT")
         path = safe_file(root / "references", relative.as_posix())
-        if path.stat().st_size != record.get("sizeBytes"):
+        if path.stat().st_size != record.get("sizeBytes") or record.get("sizeBytes") != expected["sizeBytes"]:
             raise PartialResumeError("REFERENCE_SIZE_MISMATCH")
-        if sha256_file(path) != record.get("sha256"):
+        if sha256_file(path) != record.get("sha256") or record.get("sha256") != expected["sha256"]:
             raise PartialResumeError("REFERENCE_SHA_MISMATCH")
-        if pcm_sha256(path) != record.get("pcmSha256"):
+        actual_pcm, channels, sample_rate, sample_width, samples = pcm_sha256_details(path)
+        if actual_pcm != record.get("pcmSha256") or actual_pcm != expected["pcmSha256"]:
             raise PartialResumeError("REFERENCE_PCM_SHA_MISMATCH")
+        measured = {
+            "channels": channels,
+            "sampleRate": sample_rate,
+            "sampleWidthBytes": sample_width,
+            "samples": samples,
+        }
+        for key, value in measured.items():
+            if record.get(key) != value or expected.get(key) != value:
+                raise PartialResumeError("REFERENCE_FORMAT_MISMATCH")
 
 
 def validate_chunk_identity(
@@ -267,6 +327,7 @@ def build_resume_plan(
             refs = source_manifest.get("references", {})
             weights = source_manifest.get("weights", {})
             verify_references(source_root, refs)
+            verify_weights(weights)
             if reference_fingerprints is None:
                 reference_fingerprints = refs
                 weight_fingerprints = weights

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.studio.partial_resume import (
     PartialResumeError,
@@ -168,6 +169,79 @@ class PartialResumeTests(unittest.TestCase):
             self.assertTrue(plan["allExistingMediaVerified"])
             self.assertEqual(plan["preservedChunkCount"], 3)
             self.assertEqual(plan["sourceRunId"], 47314717547)
+
+
+    def test_calibrated_candidate_is_preserved_and_not_marked_for_new_inference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            full, matrix, sources, _, _, manifests = self.fixture(root)
+            source = sources["shard-01"]
+            candidate_dir = source / "auto-seed-trials" / "chunk-02"
+            candidate_dir.mkdir(parents=True)
+            wav_path = candidate_dir / "seed-4245.wav"
+            mp3_path = candidate_dir / "seed-4245.mp3"
+            self.wav(wav_path)
+            mp3_path.write_bytes(b"candidate-mp3")
+            expected = full["chunks"][1]
+            candidate = {
+                "chunkId": "chunk-02",
+                "speakerId": expected["speakerId"],
+                "text": expected["text"],
+                "settings": {"seed": 4245},
+                "wav": {
+                    "path": "auto-seed-trials/chunk-02/seed-4245.wav",
+                    "sizeBytes": wav_path.stat().st_size,
+                    "sha256": sha256_file(wav_path),
+                    "durationSeconds": 2.301833,
+                },
+                "mp3": {
+                    "path": "auto-seed-trials/chunk-02/seed-4245.mp3",
+                    "sizeBytes": mp3_path.stat().st_size,
+                    "sha256": sha256_file(mp3_path),
+                },
+            }
+            (candidate_dir / "seed-4245.manifest.json").write_text(
+                json.dumps({
+                    "status": "complete", "dryRun": False,
+                    "completedChunks": [candidate],
+                }),
+                encoding="ascii",
+            )
+            source_manifest = manifests["shard-01"]
+            source_manifest["completedChunks"] = [source_manifest["completedChunks"][0]]
+            source_manifest["autoSeedTrials"] = {
+                "chunk-02": [{
+                    "attempt": 3, "seed": 4245, "passesDuration": False,
+                    "passesInternalSilence": True, "passesPeakAmplitude": True,
+                    "passesRms": True, "pass": False, "cacheHit": False,
+                }]
+            }
+            (source / "manifest.json").write_text(
+                json.dumps(source_manifest), encoding="ascii"
+            )
+            measured = {
+                "pass": True, "passesDuration": True,
+                "passesInternalSilence": True, "passesPeakAmplitude": True,
+                "passesRms": True, "durationSeconds": 2.301833,
+                "expectedDurationSeconds": 2.5, "durationMinimumSeconds": 0.8,
+                "durationMaximumSeconds": 3.4, "durationToleranceSeconds": 0.4,
+                "durationPolicy": "calibrated-character-regression-residual-band",
+                "durationCalibration": {"model": "character-ols"},
+                "longestInternalSilenceSeconds": 0.142083,
+                "peakAmplitude": 0.54541016, "rmsAmplitude": 0.06396221,
+            }
+            with patch("scripts.studio.partial_resume.analyze_candidate", return_value=measured):
+                plan = build_resume_plan(
+                    full, matrix, sources, {"chunk-02": 4245}, [],
+                    source_run_id=47314717547,
+                )
+            first = next(row for row in plan["shards"] if row["shard"] == "shard-01")
+            self.assertEqual(first["mode"], "complete")
+            self.assertEqual(first["preservedChunkIds"], ["chunk-01", "chunk-02"])
+            self.assertEqual(first["missingChunkIds"], [])
+            self.assertEqual(plan["newInferenceChunkIds"], [])
+            self.assertEqual(first["selectedCandidateChunks"]["chunk-02"]["seed"], 4245)
+            self.assertTrue(first["selectedCandidateChunks"]["chunk-02"]["trialEvidence"]["pass"])
 
     def test_resume_rejects_existing_segment_with_mismatched_script_content(self):
         with tempfile.TemporaryDirectory() as directory:
