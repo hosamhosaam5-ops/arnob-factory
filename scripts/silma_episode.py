@@ -129,6 +129,11 @@ def validate_episode_manifest(
     return sorted(set(errors))
 
 
+def chunk_number(chunk: dict[str, Any], fallback_index: int) -> int:
+    match = re.fullmatch(r"chunk-([0-9]{2})", str(chunk.get("chunkId") or ""))
+    return int(match.group(1)) if match else fallback_index
+
+
 def resolve_seed(index: int, override: int | None) -> int:
     if index < 1:
         raise ValueError("Chunk index must be positive")
@@ -970,7 +975,8 @@ def run_real(
         manifest["runtime"]["cudaAvailable"] = False
         save_progress(root, manifest)
 
-        for index, chunk in enumerate(CHUNKS, start=1):
+        for ordinal, chunk in enumerate(CHUNKS, start=1):
+            index = chunk_number(chunk, ordinal)
             if selected_chunk_id is not None and chunk["chunkId"] != selected_chunk_id:
                 continue
             if selected_chunk_ids is not None and chunk["chunkId"] not in selected_chunk_ids:

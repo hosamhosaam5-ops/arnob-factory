@@ -169,6 +169,29 @@
         "previousRequestSha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "countResumeSourceAsInference": {
+          "type": "boolean"
+        },
+        "allowedNewInferenceChunkIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^chunk-[0-9]{2}$"
+          }
+        },
+        "resumeCandidateSeeds": {
+          "type": "object",
+          "minProperties": 0,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "propertyNames": {
+            "pattern": "^chunk-[0-9]{2}$"
+          }
         }
       }
     },
@@ -562,6 +585,88 @@
             "type": "number",
             "minimum": 30,
             "maximum": 120
+          }
+        },
+        "required": [
+          "episodeType",
+          "planningTargetDurationSeconds"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "maxRuns": {
+            "const": 6
+          }
+        },
+        "required": [
+          "maxRuns"
+        ]
+      },
+      "then": {
+        "properties": {
+          "episodeId": {
+            "const": "letter-b-lesson-20261204"
+          },
+          "id": {
+            "const": "letter-b-lesson-20261204"
+          },
+          "run_authorization": {
+            "required": [
+              "requestSha256",
+              "authorizationBaseSha",
+              "maxPreInferenceFailures",
+              "maxRuns",
+              "maxNewInferenceRuns",
+              "maxRenderFailures",
+              "reuseShardArtifactsFromRun",
+              "previousRequestSha256",
+              "countResumeSourceAsInference",
+              "allowedNewInferenceChunkIds",
+              "resumeCandidateSeeds"
+            ],
+            "properties": {
+              "authorizationBaseSha": {
+                "const": "b837e05bae77c63fadbff436d636433c73dfbd3a"
+              },
+              "maxPreInferenceFailures": {
+                "const": 3
+              },
+              "maxRuns": {
+                "const": 6
+              },
+              "maxNewInferenceRuns": {
+                "const": 2
+              },
+              "maxRenderFailures": {
+                "const": 1
+              },
+              "reuseShardArtifactsFromRun": {
+                "const": "47314717547"
+              },
+              "previousRequestSha256": {
+                "const": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508"
+              },
+              "countResumeSourceAsInference": {
+                "const": true
+              },
+              "allowedNewInferenceChunkIds": {
+                "const": [
+                  "chunk-09",
+                  "chunk-10",
+                  "chunk-11",
+                  "chunk-12",
+                  "chunk-13",
+                  "chunk-14"
+                ]
+              },
+              "resumeCandidateSeeds": {
+                "const": {
+                  "chunk-08": 4245
+                }
+              }
+            }
           }
         },
         "required": [

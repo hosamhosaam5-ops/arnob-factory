@@ -160,7 +160,8 @@ def validate_request(
             reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
     elif request.get("id") == "letter-b-lesson-20261204":
         expected_ref = "owner-instruction-2026-12-04-letter-b-lesson-20261204"
-        if request.get("episodeId") != "letter-b-lesson-20261204" or cap != 4:
+        expected_new_chunks = [f"chunk-{number:02d}" for number in range(9, 15)]
+        if request.get("episodeId") != "letter-b-lesson-20261204" or cap != 6:
             reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
         if auth.get("authorizationRef") != expected_ref:
             reasons.append("RUN_AUTHORIZATION_REFERENCE_INVALID")
@@ -170,15 +171,21 @@ def validate_request(
             reasons.append("AUTHORIZATION_BASE_SHA_INVALID")
         limits = {
             "maxPreInferenceFailures": 3,
-            "maxRuns": 4,
-            "maxNewInferenceRuns": 1,
+            "maxRuns": 6,
+            "maxNewInferenceRuns": 2,
             "maxRenderFailures": 1,
         }
         for field, expected_value in limits.items():
             if auth.get(field) != expected_value:
                 reasons.append(field.upper() + "_INVALID")
-        if auth.get("reuseShardArtifactsFromRun") or auth.get("previousRequestSha256"):
-            reasons.append("UNEXPECTED_RESUME_AUTHORIZATION")
+        if (
+            auth.get("reuseShardArtifactsFromRun") != "47314717547"
+            or auth.get("previousRequestSha256") != "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508"
+            or auth.get("countResumeSourceAsInference") is not True
+            or auth.get("allowedNewInferenceChunkIds") != expected_new_chunks
+            or auth.get("resumeCandidateSeeds") != {"chunk-08": 4245}
+        ):
+            reasons.append("PARTIAL_RESUME_AUTHORIZATION_INVALID")
         if request.get("episodeType") != "mini":
             reasons.append("EPISODE_TYPE_INVALID")
         for field in ("targetDurationSeconds", "planningTargetDurationSeconds"):
@@ -192,12 +199,14 @@ def validate_request(
             reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
         if not isinstance(request_run_count, int) or isinstance(request_run_count, bool) or request_run_count < 0:
             reasons.append("REQUEST_RUN_COUNT_INVALID")
-        elif request_run_count >= 4:
+        elif request_run_count >= 6:
             reasons.append("REQUEST_RUN_LIMIT_REACHED")
         if not isinstance(new_inference_runs, int) or isinstance(new_inference_runs, bool) or new_inference_runs < 0:
             reasons.append("NEW_INFERENCE_RUN_COUNT_INVALID")
-        elif new_inference_runs >= 1 or prior_inference_started:
-            reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
+        elif new_inference_runs >= 2:
+            reasons.append("NEW_INFERENCE_RUN_LIMIT_REACHED")
+        if not prior_inference_started:
+            reasons.append("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED")
     else:
         if cap != 9:
             reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")

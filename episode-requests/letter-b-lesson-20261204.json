@@ -7,7 +7,7 @@
   "contentType": "educational",
   "format": "16:9",
   "targetDurationSeconds": 53.779483,
-  "maxRuns": 4,
+  "maxRuns": 6,
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
   "externalUpload": false,
@@ -31,12 +31,26 @@
     "authorized": true,
     "scope": "one-time-run",
     "authorizationRef": "owner-instruction-2026-12-04-letter-b-lesson-20261204",
-    "requestSha256": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508",
+    "requestSha256": "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
     "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
     "maxPreInferenceFailures": 3,
-    "maxRuns": 4,
-    "maxNewInferenceRuns": 1,
+    "maxRuns": 6,
+    "maxNewInferenceRuns": 2,
     "maxRenderFailures": 1,
-    "prNumber": 62
+    "prNumber": 62,
+    "reuseShardArtifactsFromRun": "47314717547",
+    "previousRequestSha256": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508",
+    "countResumeSourceAsInference": true,
+    "allowedNewInferenceChunkIds": [
+      "chunk-09",
+      "chunk-10",
+      "chunk-11",
+      "chunk-12",
+      "chunk-13",
+      "chunk-14"
+    ],
+    "resumeCandidateSeeds": {
+      "chunk-08": 4245
+    }
   }
 }
