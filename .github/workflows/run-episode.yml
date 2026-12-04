@@ -18,6 +18,7 @@ jobs:
       episode_id: ${{ steps.req.outputs.episode_id }}
       request_sha: ${{ steps.req.outputs.request_sha }}
       reuse_approved: ${{ steps.resume.outputs.reuse_approved }}
+      partial_resume: ${{ steps.resume.outputs.partial_resume }}
       resume_from_shard_artifacts: ${{ steps.req.outputs.resume_from_shard_artifacts }}
       max_render_failures: ${{ steps.req.outputs.max_render_failures }}
       main_sha: ${{ steps.req.outputs.main_sha }}
@@ -89,6 +90,7 @@ jobs:
           MAX_RENDER_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxRenderFailures",0))' "$REQUEST")"
           RESUME_RUN_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("reuseShardArtifactsFromRun",""))' "$REQUEST")"
           PREVIOUS_REQUEST_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("previousRequestSha256",""))' "$REQUEST")"
+          COUNT_RESUME_SOURCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["run_authorization"].get("countResumeSourceAsInference",False)).lower())' "$REQUEST")"
           echo "REQUEST_EXECUTION_IDENTITY request_sha256=$HASH request_id=$REQUEST_ID"
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           if [ "$MAIN_SHA" != "$GITHUB_SHA" ]; then echo "MAIN_SHA_REJECT expected=$MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; fi
@@ -104,6 +106,9 @@ jobs:
           fi
           if [ -n "$PREVIOUS_REQUEST_SHA" ]; then
             HISTORY_ARGS+=(--prior-request-sha256 "$PREVIOUS_REQUEST_SHA")
+          fi
+          if [ "$COUNT_RESUME_SOURCE" = "true" ]; then
+            HISTORY_ARGS+=(--count-resume-source-as-inference)
           fi
           if [ -n "$MAX_PRE_FAILURES" ] && [ "$MAX_PRE_FAILURES" != "0" ]; then
             HISTORY_ARGS+=(
@@ -144,6 +149,10 @@ jobs:
             "renderFailuresBeforeRun":history["renderFailuresBeforeRun"],
             "maxRenderFailures":auth.get("maxRenderFailures"),
             "reuseShardArtifactsFromRun":auth.get("reuseShardArtifactsFromRun"),
+            "countResumeSourceAsInference":auth.get("countResumeSourceAsInference",False),
+            "previousRequestSha256":auth.get("previousRequestSha256"),
+            "allowedNewInferenceChunkIds":auth.get("allowedNewInferenceChunkIds",[]),
+            "resumeCandidateSeeds":auth.get("resumeCandidateSeeds",{}),
             "mainHeadSha":os.environ["GITHUB_SHA"],"githubSha":os.environ["GITHUB_SHA"],
             "runId":int(os.environ["RUN_ID"]),"runAttempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),
             "inferenceStarted":False,"renderCompleted":False,"ownerApproval":False,"externalUpload":False,"spendUsd":0}
@@ -168,6 +177,7 @@ jobs:
             echo "render_failures=$RENDER_FAILURES"
             echo "max_render_failures=$MAX_RENDER_FAILURES"
             echo "resume_from_shard_artifacts=$RESUME_RUN_ID"
+            echo "count_resume_source_as_inference=$COUNT_RESUME_SOURCE"
           } >> "$GITHUB_OUTPUT"
           echo "REQUEST_READY episode=$EPISODE request_sha256=$HASH main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
       - name: Install schema, dry-run and resume validation dependencies
