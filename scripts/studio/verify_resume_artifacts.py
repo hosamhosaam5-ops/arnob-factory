@@ -118,6 +118,7 @@ def main() -> int:
             source_roots,
             {str(key): int(value) for key, value in candidates.items()},
             [str(value) for value in allowed],
+            source_run_id=int(source_run_id),
         )
         for shard in plan["shards"]:
             source = source_roots[shard["shard"]]

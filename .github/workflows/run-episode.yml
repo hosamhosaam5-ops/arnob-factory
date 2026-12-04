@@ -479,7 +479,8 @@ jobs:
         run: |
           set -euo pipefail
           MISSING_IDS="${{ steps.resume_plan.outputs.missing_ids }}"
-          test -n "$MISSING_IDS" || { echo "PARTIAL_RESUME_EMPTY_MISSING_SET" >&2; exit 2; }
+          read -r -a MISSING_ARRAY <<< "$MISSING_IDS"
+          test "${#MISSING_ARRAY[@]}" -gt 0 || { echo "PARTIAL_RESUME_EMPTY_MISSING_SET" >&2; exit 2; }
           GEN_OUT="artifacts/$SHARD-generated"
           if [ "${{ steps.resume_plan.outputs.mode }}" = "generate" ]; then
             GEN_OUT="artifacts/$SHARD"

@@ -184,7 +184,8 @@ def validate_candidate(
             "durationMinimumSeconds": result["durationMinimumSeconds"],
             "durationMaximumSeconds": result["durationMaximumSeconds"],
             "expectedDurationSeconds": result["expectedDurationSeconds"],
-            "calibration": result.get("calibration"),
+            "durationToleranceSeconds": result["durationToleranceSeconds"],
+            "durationCalibration": result.get("durationCalibration"),
             "candidateWav": item["wav"]["path"],
             "candidateMp3": item["mp3"]["path"],
         },
@@ -202,6 +203,12 @@ def build_resume_plan(
 ) -> dict[str, Any]:
     full_chunks = full_manifest.get("chunks", [])
     all_ids = [str(item.get("chunkId") or "") for item in full_chunks]
+    if (
+        not isinstance(source_run_id, int)
+        or isinstance(source_run_id, bool)
+        or source_run_id <= 0
+    ):
+        raise PartialResumeError("SOURCE_RUN_ID_INVALID")
     if not full_chunks or len(all_ids) != len(set(all_ids)) or any(not value for value in all_ids):
         raise PartialResumeError("SOURCE_CHUNK_SET_INVALID")
     expected_by_id = {item["chunkId"]: item for item in full_chunks}
@@ -243,7 +250,7 @@ def build_resume_plan(
             selected = source_manifest.get("selectedChunkIds", [])
             if not isinstance(selected, list) or len(selected) != len(set(selected)):
                 raise PartialResumeError("SOURCE_SELECTED_IDS_INVALID")
-            if not set(selected).issubset(set(expected_ids)):
+            if selected != expected_ids:
                 raise PartialResumeError("SOURCE_SELECTED_IDS_MISMATCH")
 
             completed = source_manifest.get("completedChunks", [])
@@ -455,6 +462,8 @@ def assemble_partial_shard(
                 "encodeWallSeconds": None,
                 "measurementStatus": "not-recorded-in-source-candidate-artifact",
             }
+        if source_kind == "calibrated-candidate":
+            copied["seedSelectionEvidence"] = candidate_rows[chunk_id]["trialEvidence"]
         copied["resumeSource"] = source_kind
         completed.append(copied)
 
