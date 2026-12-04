@@ -86,9 +86,10 @@ class ProducerTests(unittest.TestCase):
     def test_run_episode_passes_authorized_pre_inference_failure_limit(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
         self.assertIn(
-            'echo "max_pre_inference_failures=$MAX_PRE_FAILURES" >> "$GITHUB_OUTPUT"',
+            'echo "max_pre_inference_failures=$MAX_PRE_FAILURES"',
             workflow,
         )
+        self.assertIn('} >> "$GITHUB_OUTPUT"', workflow)
         self.assertIn(
             "MAX_PRE_FAILURES: ${{ steps.history.outputs.max_pre_inference_failures }}",
             workflow,
