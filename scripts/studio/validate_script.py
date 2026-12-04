@@ -185,6 +185,12 @@ def main() -> int:
         print(f"LETTER_B_LINKAGE segments={summary['segmentCount']} linked={summary['linkedCount']} percent={summary['percent']} roles={summary['roleCount']}")
         if summary["unlinkedIndices"]:
             print("LETTER_B_LINKAGE_INDICES=" + ",".join(str(value) for value in summary["unlinkedIndices"]))
+        if summary["invalidRoleIndices"]:
+            print("LETTER_B_ROLE_INDICES=" + ",".join(str(value) for value in summary["invalidRoleIndices"]))
+        if summary["missingExampleIndices"]:
+            print("LETTER_B_EXAMPLE_MISSING_INDICES=" + ",".join(str(value) for value in summary["missingExampleIndices"]))
+        if summary["invalidExampleIndices"]:
+            print("LETTER_B_EXAMPLE_INVALID_INDICES=" + ",".join(str(value) for value in summary["invalidExampleIndices"]))
     if errors:
         print(f"SCRIPT_FAIL id={script.get('episodeId', 'unknown')} reasons={len(errors)} codes={','.join(errors)}")
         return 2
