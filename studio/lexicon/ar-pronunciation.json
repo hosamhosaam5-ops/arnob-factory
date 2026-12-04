@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourcePolicy": "Pilot entries copy existing diacritized forms from the immutable approved episode-pilot-1 manifest; new letter examples cite their Wikidata Lexeme forms. No independent human phonetics review is claimed.",
+  "sourcePolicy": "Existing cited forms retain their recorded sources. The owner-approved 2026-12-04 examples use the owner's exact vocalizations. Tokens without a read, licensed lexical source are recorded as unverified and are not assigned invented vocalization.",
   "entries": [
     {
       "word": "ابرة",
@@ -18,7 +18,6 @@
     },
     {
       "word": "احسنتم",
-      "diacritizedForm": "أَحْسَنْتُمْ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -27,7 +26,31 @@
       "sourceSegmentIds": [
         "segment-08"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "احسنتم",
+          "diacritizedToken": "أَحْسَنْتُمْ",
+          "segmentOrders": [
+            24
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "احسنتم",
+          "diacritizedToken": "أَحْسَنْتُمْ",
+          "segmentOrders": [
+            24,
+            45
+          ]
+        }
+      ]
     },
     {
       "word": "احفر",
@@ -293,7 +316,6 @@
     },
     {
       "word": "اللقاء",
-      "diacritizedForm": "اللِّقاءِ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -302,7 +324,10 @@
       "sourceSegmentIds": [
         "segment-08"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "الماء",
@@ -332,7 +357,6 @@
     },
     {
       "word": "الي",
-      "diacritizedForm": "إِلَى",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -341,7 +365,10 @@
       "sourceSegmentIds": [
         "chunk-03",
         "chunk-06"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "اليوم",
@@ -360,17 +387,19 @@
       "word": "انا",
       "diacritizedForm": "أَنَا",
       "sourceIds": [
-        "pilot-manifest"
+        "wd-lexeme-L7883"
       ],
-      "sourcePath": "assets/audio/manifest.json",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-03"
-      ]
+      "sourcePath": "Wikidata Lexeme L7883 (Arabic lemma)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7883",
+      "license": "CC0-1.0",
+      "verificationStatus": "verified-source",
+      "diacritizationBasis": "Arabic lemma form read from Lexeme L7883; Wikidata states Lexeme structured data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7883"
     },
     {
       "word": "اهلا",
-      "diacritizedForm": "أَهْلًا",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -379,7 +408,10 @@
       "sourceSegmentIds": [
         "segment-01"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "بالاذن",
@@ -468,14 +500,28 @@
     },
     {
       "word": "بندق",
-      "diacritizedForm": "بُنْدُقُ",
+      "diacritizedForm": "بُنْدُق",
       "sourceIds": [
-        "pilot-manifest"
+        "owner-approved 2026-12-04"
       ],
-      "sourcePath": "assets/audio/manifest.json",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-01"
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بُنْدُقُ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "بُنْدُقُ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-01"
+          ]
+        }
       ]
     },
     {
@@ -505,13 +551,27 @@
     },
     {
       "word": "بيت",
-      "diacritizedForm": "بَيت",
+      "diacritizedForm": "بَيْت",
       "sourceIds": [
-        "wd-lexeme-l1551422"
+        "owner-approved 2026-12-04"
       ],
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
-      "license": "CC0-1.0",
-      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "sourcePath": "owner-approved 2026-12-04",
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بَيت"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "بَيت",
+          "sourceIds": [
+            "wd-lexeme-l1551422"
+          ],
+          "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+          "license": "CC0-1.0",
+          "diacritizationBasis": "Previously accepted source lexeme lemma form; no independent human phonetics review is claimed."
+        }
+      ]
     },
     {
       "word": "تربته",
@@ -607,14 +667,33 @@
     },
     {
       "word": "جميل",
-      "diacritizedForm": "جَمِيلٍ",
+      "diacritizedForm": "جَمِيل",
       "sourceIds": [
-        "pilot-manifest"
+        "wd-lexeme-L7884"
       ],
-      "sourcePath": "assets/audio/manifest.json",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-08"
+      "sourcePath": "Wikidata Arabic lexeme category examples (L7884)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
+      "license": "CC0-1.0",
+      "verificationStatus": "verified-source",
+      "diacritizationBasis": "The Arabic adjective example is listed as جميل/جَمِيل (L7884) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7884",
+      "diacritizedAlternatives": [
+        "جَمِيلٍ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "جَمِيلٍ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-08"
+          ]
+        }
       ]
     },
     {
@@ -643,7 +722,6 @@
     },
     {
       "word": "حرف",
-      "diacritizedForm": "حَرْفَ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -652,7 +730,30 @@
       "sourceSegmentIds": [
         "segment-02"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "حرف",
+          "diacritizedToken": "حَرْفَ",
+          "segmentOrders": [
+            3
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "حرف",
+          "diacritizedToken": "حَرْفَ",
+          "segmentOrders": [
+            3
+          ]
+        }
+      ]
     },
     {
       "word": "حفرة",
@@ -876,15 +977,29 @@
     },
     {
       "word": "فستق",
-      "diacritizedForm": "فُسْتُقُ",
+      "diacritizedForm": "فُسْتُق",
       "sourceIds": [
-        "pilot-manifest"
+        "owner-approved 2026-12-04"
       ],
-      "sourcePath": "assets/audio/manifest.json",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-02",
-        "chunk-06"
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "فُسْتُقُ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "فُسْتُقُ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-02",
+            "chunk-06"
+          ]
+        }
       ]
     },
     {
@@ -913,7 +1028,6 @@
     },
     {
       "word": "في",
-      "diacritizedForm": "فِي",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -922,6 +1036,73 @@
       "sourceSegmentIds": [
         "chunk-04",
         "chunk-05"
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "في",
+          "diacritizedToken": "فِي",
+          "segmentOrders": [
+            10,
+            15
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "في",
+          "diacritizedToken": "فِي",
+          "segmentOrders": [
+            10,
+            15,
+            26,
+            28,
+            30,
+            32,
+            33,
+            38
+          ]
+        },
+        {
+          "episodeId": "story-template-6-8",
+          "sourceScript": "studio/writer/template-story-6-8.json",
+          "rawToken": "في",
+          "diacritizedToken": "فِي",
+          "segmentOrders": [
+            6,
+            26,
+            46,
+            66,
+            86
+          ]
+        },
+        {
+          "episodeId": "story-template-9-12",
+          "sourceScript": "studio/writer/template-story-9-12.json",
+          "rawToken": "في",
+          "diacritizedToken": "فِي",
+          "segmentOrders": [
+            15,
+            35,
+            55,
+            75,
+            95
+          ]
+        },
+        {
+          "episodeId": "comedy-template-9-12",
+          "sourceScript": "studio/writer/template-comedy-9-12.json",
+          "rawToken": "في",
+          "diacritizedToken": "فِي",
+          "segmentOrders": [
+            3,
+            10
+          ]
+        }
       ]
     },
     {
@@ -1000,7 +1181,6 @@
     },
     {
       "word": "لا",
-      "diacritizedForm": "لَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1008,6 +1188,65 @@
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "لا",
+          "diacritizedToken": "لَا",
+          "segmentOrders": [
+            10
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "لا",
+          "diacritizedToken": "لَا",
+          "segmentOrders": [
+            10,
+            41
+          ]
+        },
+        {
+          "episodeId": "story-template-6-8",
+          "sourceScript": "studio/writer/template-story-6-8.json",
+          "rawToken": "لا",
+          "diacritizedToken": "لَا",
+          "segmentOrders": [
+            5,
+            25,
+            45,
+            65,
+            85
+          ]
+        },
+        {
+          "episodeId": "story-template-9-12",
+          "sourceScript": "studio/writer/template-story-9-12.json",
+          "rawToken": "لا",
+          "diacritizedToken": "لَا",
+          "segmentOrders": [
+            16,
+            36,
+            56,
+            76,
+            96
+          ]
+        },
+        {
+          "episodeId": "comedy-template-9-12",
+          "sourceScript": "studio/writer/template-comedy-9-12.json",
+          "rawToken": "لا",
+          "diacritizedToken": "لَا",
+          "segmentOrders": [
+            2
+          ]
+        }
       ]
     },
     {
@@ -1060,7 +1299,6 @@
     },
     {
       "word": "معنا",
-      "diacritizedForm": "مَعَنا",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -1069,7 +1307,10 @@
       "sourceSegmentIds": [
         "segment-07"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "مكان",
@@ -1185,7 +1426,6 @@
     },
     {
       "word": "هل",
-      "diacritizedForm": "هَلْ",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1194,6 +1434,111 @@
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-05"
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            4,
+            7,
+            12,
+            19
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            4,
+            7,
+            12,
+            19,
+            26,
+            31,
+            40,
+            46
+          ]
+        },
+        {
+          "episodeId": "letter-t-writer",
+          "sourceScript": "studio/writer/letter-t.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            8,
+            9,
+            14,
+            32,
+            33,
+            38,
+            56,
+            57,
+            62,
+            80,
+            81,
+            86,
+            104,
+            105,
+            110
+          ]
+        },
+        {
+          "episodeId": "letter-th-writer",
+          "sourceScript": "studio/writer/letter-th.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            8,
+            9,
+            14,
+            32,
+            33,
+            38,
+            56,
+            57,
+            62,
+            80,
+            81,
+            86,
+            104,
+            105,
+            110
+          ]
+        },
+        {
+          "episodeId": "story-template-6-8",
+          "sourceScript": "studio/writer/template-story-6-8.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            9,
+            29,
+            49,
+            69,
+            89
+          ]
+        },
+        {
+          "episodeId": "story-template-9-12",
+          "sourceScript": "studio/writer/template-story-9-12.json",
+          "rawToken": "هل",
+          "diacritizedToken": "هَلْ",
+          "segmentOrders": [
+            12,
+            32,
+            52,
+            72,
+            92
+          ]
+        }
       ]
     },
     {
@@ -1222,7 +1567,6 @@
     },
     {
       "word": "وانا",
-      "diacritizedForm": "وَأَنَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1230,6 +1574,46 @@
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "story-template-6-8",
+          "sourceScript": "studio/writer/template-story-6-8.json",
+          "rawToken": "وانا",
+          "diacritizedToken": "وَأَنَا",
+          "segmentOrders": [
+            14,
+            34,
+            54,
+            74,
+            94
+          ]
+        },
+        {
+          "episodeId": "story-template-9-12",
+          "sourceScript": "studio/writer/template-story-9-12.json",
+          "rawToken": "وانا",
+          "diacritizedToken": "وَأَنَا",
+          "segmentOrders": [
+            7,
+            27,
+            47,
+            67,
+            87
+          ]
+        },
+        {
+          "episodeId": "comedy-template-9-12",
+          "sourceScript": "studio/writer/template-comedy-9-12.json",
+          "rawToken": "وانا",
+          "diacritizedToken": "وَأَنَا",
+          "segmentOrders": [
+            15
+          ]
+        }
       ]
     },
     {
@@ -1354,7 +1738,6 @@
     },
     {
       "word": "يا",
-      "diacritizedForm": "يَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1365,6 +1748,312 @@
         "chunk-02",
         "chunk-05",
         "chunk-06"
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-b-mini-20261130",
+          "sourceScript": "studio/writer/letter-b-mini.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            1,
+            2,
+            3,
+            8,
+            15,
+            16,
+            18,
+            19,
+            21,
+            24
+          ]
+        },
+        {
+          "episodeId": "letter-b-rewrite-20261130",
+          "sourceScript": "studio/writer/letter-b.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            1,
+            2,
+            3,
+            8,
+            15,
+            16,
+            18,
+            19,
+            21,
+            24,
+            35,
+            37,
+            39,
+            41,
+            42,
+            45,
+            47,
+            48
+          ]
+        },
+        {
+          "episodeId": "letter-t-writer",
+          "sourceScript": "studio/writer/letter-t.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            25,
+            26,
+            27,
+            29,
+            30,
+            31,
+            34,
+            35,
+            36,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            49,
+            50,
+            51,
+            53,
+            54,
+            55,
+            58,
+            59,
+            60,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            73,
+            74,
+            75,
+            77,
+            78,
+            79,
+            82,
+            83,
+            84,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            97,
+            98,
+            99,
+            101,
+            102,
+            103,
+            106,
+            107,
+            108,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118
+          ]
+        },
+        {
+          "episodeId": "letter-th-writer",
+          "sourceScript": "studio/writer/letter-th.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            25,
+            26,
+            27,
+            29,
+            30,
+            31,
+            34,
+            35,
+            36,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            49,
+            50,
+            51,
+            53,
+            54,
+            55,
+            58,
+            59,
+            60,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            73,
+            74,
+            75,
+            77,
+            78,
+            79,
+            82,
+            83,
+            84,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            97,
+            98,
+            99,
+            101,
+            102,
+            103,
+            106,
+            107,
+            108,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118
+          ]
+        },
+        {
+          "episodeId": "story-template-6-8",
+          "sourceScript": "studio/writer/template-story-6-8.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            3,
+            8,
+            11,
+            13,
+            19,
+            20,
+            23,
+            28,
+            31,
+            33,
+            39,
+            40,
+            43,
+            48,
+            51,
+            53,
+            59,
+            60,
+            63,
+            68,
+            71,
+            73,
+            79,
+            80,
+            83,
+            88,
+            91,
+            93,
+            99,
+            100
+          ]
+        },
+        {
+          "episodeId": "story-template-9-12",
+          "sourceScript": "studio/writer/template-story-9-12.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            1,
+            2,
+            8,
+            10,
+            13,
+            18,
+            21,
+            22,
+            28,
+            30,
+            33,
+            38,
+            41,
+            42,
+            48,
+            50,
+            53,
+            58,
+            61,
+            62,
+            68,
+            70,
+            73,
+            78,
+            81,
+            82,
+            88,
+            90,
+            93,
+            98
+          ]
+        },
+        {
+          "episodeId": "comedy-template-9-12",
+          "sourceScript": "studio/writer/template-comedy-9-12.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يَا",
+          "segmentOrders": [
+            5,
+            6,
+            9,
+            12,
+            14,
+            17,
+            20
+          ]
+        }
       ]
     },
     {
@@ -1429,6 +2118,391 @@
         "chunk-05",
         "chunk-07"
       ]
+    },
+    {
+      "word": "بطة",
+      "diacritizedForm": "بَطَّة",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بحر",
+      "diacritizedForm": "بَحْر",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "باب",
+      "diacritizedForm": "بَاب",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بالون",
+      "diacritizedForm": "بَالُون",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "ب",
+      "diacritizedForm": "بَ",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "اصدقاء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يبدا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "بحرف",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ما",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "هذا",
+      "sourceIds": [
+        "wd-lexeme-L7892"
+      ],
+      "verificationStatus": "verified-source",
+      "diacritizedForm": "هٰذَا",
+      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
+      "license": "CC0-1.0",
+      "sourcePath": "Wikidata Arabic lexeme category examples (L7892)",
+      "diacritizationBasis": "The Arabic determiner example is listed as هٰذَا (L7892) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
+      "preservedUnvocalizedUses": [
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 3,
+          "token": "هذا"
+        },
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 16,
+          "token": "هذا"
+        }
+      ]
+    },
+    {
+      "word": "الحرف",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "باء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمع",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وفي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تسبح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "البحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وبحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلاهما",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يبدان",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "بالباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وبيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كبير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وجميل",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "قولوا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "معي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ومن",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يفتح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الباب",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تسمعون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "طبقك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "احمر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يطير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "فوق",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "البيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ولماذا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "نعد",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمات",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "خامسها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ههه",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "صحيح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ايضا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تعرفون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمة",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اخري",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "قولوها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "مع",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "جديد",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     }
   ]
 }

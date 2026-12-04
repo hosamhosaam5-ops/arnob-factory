@@ -699,3 +699,33 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Workflow المؤقت `47214577633` اكتمل `success`؛ خطوة حذف فرع `tmp/review-video-20261204` والتحقق من عدم وجوده اجتازت. لا Release ولا فرع `artifacts/` عام ولا نشر، ولا inference أو render.
 - **الأرشفة الخاصة لم تُنفّذ:** اتصال GitHub أكد أن `hosamhosaam5-ops/arnob-studio` خاص وأن صلاحية الاتصال `admin`. لكن موصل GitHub المتاح لا يوفّر رفع ملف ثنائي من مسار محلي أو مرجع ملف: `create_blob` يقبل `content: string` فقط، و`fetch` نصّي وليس تنزيل/رفعاً ثنائياً. لذلك لم يُنشأ Blob أو ملف في المستودع الخاص؛ لا يوجد رابط blob خاص. لم تُجر محاولة بديلة أو إعادة محاولة.
 - تظل حالة `studio/queue.json` **جاهزة للنشر – بانتظار المالك** مع `approvalState=awaiting-owner`. تمت قراءة `studio/approvals.json` قبل هذا التوثيق وبقي `approved_by_owner=false`؛ لم يُعدّل هذا الملف.
+
+---
+
+## Owner-provided Letter B lesson — implementation and execution boundary (2026-12-04)
+
+- Request/script: `letter-b-lesson-20261204`; PR #62 is open against main. The owner-provided `rawText` values are preserved verbatim across 20 segments; the script contains 99 words. Planning duration is `53.779483` seconds and is an estimate only, not a measured render duration.
+- Soft word-count handling: only this episode is covered by the exact owner exception in `studio/script-exceptions.json`. `W002` applies to segment indexes `2,5,6,9,12,20` (6–7 words); the absolute eight-word limit remains hard. Other 3–5 scripts above five words still reject; nine words reject. The exception file is read-only to validators and workflows.
+- Letter linkage data: six segment roles are assigned; examples are explicitly listed and must begin with ب. The validator requires at least 70% linked segments, rejects repeated blocks, and emits numeric indexes/codes only.
+- Lexicon: eight owner-supplied vocalizations are recorded with source `owner-approved 2026-12-04`. Three other forms are cited to Wikidata lexical entries and the CC0 policy. Remaining unsupported tokens are marked `unverified` with no invented vocalization: `55` entries after reclassifying 11 legacy forms without a readable licensed source.
+- Queue: a unique row for `letter-b-lesson-20261204` is added in `مخططة`; the old `arabic-letters-02` / `letter-b-mini-20261130` row is retained and marked `superseded`, with its prior run and artifact evidence preserved. No duplicate episode IDs remain in the proposed queue.
+- Pipeline: request ID and segment count drive the workflow; the three-shard plan is balanced (`20 -> 7,7,6`). The legacy b-mini seed-fidelity CSV is scoped to b-mini only. Execute preflight requires the matching request digest's dry-run proof and enforces limits of 3 pre-inference failures, 4 runs, 1 new inference run, and 1 render failure. Audio/video QA thresholds were not changed.
+- Execution boundary: this repository is currently `public`. The workflow now blocks before inference unless the repository is `private`; all shard, complete-media and review-media uploads recheck private visibility. No repository-visibility change was made. No SILMA inference, production render, MP4/MP3 review Artifact, public Release or external upload has occurred for this request.
+- Counters at this read: pre-inference failures `0/3`, runs `0/4`, new inference runs `0/1`, render failures `0/1`. Seeds, silence, LUFS, measured duration and production QA values are not available because no production run/render has occurred.
+- `studio/approvals.json` remains unchanged (Git blob SHA `15302b984af819480a9b49b0af67813ab23b91b4`); `approved_by_owner=false` is preserved in the request. This implementation state is not a publish approval.
+- CI note: at this snapshot GitHub had not created any PR #62 Check Runs or Actions runs for the current head; no CI-green claim is made and this PR must not be merged until both configured PR workflows report success.
+
+
+## Privacy policy amendment — owner decision 2026-12-04
+
+- studio/privacy-policy.json records reviewArtifactsOnPublicRepo=true, retentionDays=14, noPublicRelease=true and noPublicBranch=true.
+- Repository visibility remains public. Any signed-in GitHub user with an exact Actions Artifact URL can download its contents, including temporary shard/media evidence and the curated review bundle. Deletion or expiry revokes future URL access; downloaded copies cannot be recalled.
+- All execution Artifacts are capped at 14 days. The workflow validates this policy before inference and before media Artifact uploads. The current policy prohibits public Releases and artifacts/ branches; the separate public-write workflow also requires a current owner approval record and refuses while the corresponding noPublic flag remains true.
+- studio/approvals.json is unchanged. No workflow or script writes approved_by_owner; owner approval remains a separate owner decision.
+- No repository-visibility change, public Release, public artifacts/ branch or external publication is part of this decision.
+
+
+## CI follow-up — exact historical unverified token scope
+
+- The original PR checks exposed regression failures caused by 55 lexemes remaining unverified while legacy scripts already contained fixed vocalized forms. Seven of those lexemes have 30 exact legacy allowlist entries, each bound to a fixed episode ID, source script path and segment order; the raw and vocalized token pair must match exactly. The lexicon status remains unverified and no new vocalization is inferred. All other new unverified tokens must pass through unchanged.
+- The owner-approval publication gate now consumes the success boolean of the live owner-record validation step; it does not write an approved_by_owner field or synthesize a record.

@@ -34,11 +34,26 @@ jobs:
         run: |
           set -euo pipefail
           test "$ACTOR" = "hosamhosaam5-ops"
-          case "$BRANCH" in
-            preflight/dry-run/b-mini) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
-            preflight/dry-run/short-template-9x16) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
-            *) echo "DRY_RUN_BRANCH_REJECT" >&2; exit 2 ;;
-          esac
+          REQUEST_ID="${BRANCH##*/}"
+          REQUEST="$(python - "$REQUEST_ID" <<'PY'
+          import json,sys
+          from pathlib import Path
+          wanted=sys.argv[1]
+          matches=[]
+          for path in sorted(Path("episode-requests").glob("*.json")):
+              try:
+                  value=json.loads(path.read_text(encoding="utf-8"))
+              except (OSError,ValueError,json.JSONDecodeError):
+                  continue
+              if value.get("id")==wanted:
+                  matches.append(path.as_posix())
+          if len(matches)!=1:
+              raise SystemExit("DRY_RUN_REQUEST_ID_NOT_UNIQUE")
+          print(matches[0])
+          PY
+          )"
+          test -s "$REQUEST"
+          test "$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")" = "$REQUEST_ID" || { echo "DRY_RUN_ID_MISMATCH" >&2; exit 2; }
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$MAIN_SHA" = "$GITHUB_SHA" || { echo "DRY_RUN_MAIN_SHA_REJECT" >&2; exit 2; }
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
@@ -64,7 +79,7 @@ jobs:
             echo "pre_inference_failures=0"
             echo "request_run_count=0"
           } >> "$GITHUB_OUTPUT"
-          echo "DRY_RUN_REQUEST_READY key=$KEY request_sha256=$HASH prior_execute_runs=not_applicable"
+          echo "DRY_RUN_REQUEST_READY request_id=$REQUEST_ID request_sha256=$HASH prior_execute_runs=not_applicable"
       - name: Run complete request dry-run without model inference or rendering
         env:
           REQUEST_PATH: ${{ steps.request.outputs.request_path }}

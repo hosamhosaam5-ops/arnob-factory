@@ -28,12 +28,13 @@
 ## Researcher / Writer protocol for every new episode
 
 1. Re-read live `main`, `docs/studio/PROGRESS.md`, queue, run history and approvals before drafting.
-2. Researcher reads each source and records stable URL, read date, license, ID and the claim it supports. Unverified material is marked uncertain/excluded and must not enter the script.
+2. Researcher reads each source and records stable URL, read date, license, ID and the claim it supports. Unverified facts and generated vocabulary are marked uncertain and excluded. Exact owner-supplied approved text may contain explicitly unverified tokens only under the lexicon policy; no vocalization may be invented.
 3. Validate the brief with `scripts/studio/validate_research_brief.py`; schema and semantic checks reject missing/unknown sources, off-list vocabulary, wrong initials after normalization and blocked categories.
-4. Writer manually authors raw and fully marked text from the validated brief and Series Bible. No free LLM API/key is configured; this is a deliberate authored task rather than an assumed unattended model call.
-5. Validate with `scripts/studio/validate_script.py` and estimate timing. Checks include age word caps, lexicon coverage and diacritics, target repetition, segment timing, expected pause ceiling and visual/SFX cues. CLI output uses ASCII identifiers and values only.
-6. Human proofreading remains necessary for natural dialect, vocalization and child appropriateness. Structural PASS is not linguistic certification.
-7. Submit the validated request and script for the owner's separate decision. No workflow or PR may set `approved_by_owner`; this phase does not trigger generation.
+4. Writer manually authors raw and marked text from the validated brief and Series Bible. No free LLM API/key is configured; this is a deliberate authored task rather than an assumed unattended model call.
+5. A writer-authored script remains a draft until the owner explicitly approves that exact written text. Owner-supplied, owner-approved text is text-approved only; mechanical validation and all audio/video QA gates still apply.
+6. Validate with `scripts/studio/validate_script.py` and estimate timing. Checks include age word caps, lexicon coverage and diacritics, target repetition, segment timing, expected pause ceiling and visual/SFX cues. CLI output uses ASCII identifiers and values only.
+7. Human proofreading remains necessary for natural dialect, vocalization and child appropriateness. Structural PASS is not linguistic certification.
+8. Submit the validated request and script for the owner's separate decision. No workflow or PR may set `approved_by_owner`; this phase does not trigger generation.
 
 
 ## Seed cache protocol
@@ -67,6 +68,12 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - No estimate for 48 segments may be presented as measured throughput until a 12-segment trial provides per-shard wall time and download/cache timing.
 - Current scripts/silma_episode.py accepts the ALIF chunks/single-chunk push contract, not the letter-b-mini segments/four-segment shard contract. The 2026-11-30 trial was therefore blocked before inference; no trial artifacts or measurements exist.
 
+
+## Owner-approved soft word-count exception
+
+- The 3–5 word-count target of five words is writer guidance. Only an exact owner-approved episode entry in `studio/script-exceptions.json` may exceed it; the absolute maximum remains eight words per segment.
+- Such segments emit warning `W002` with numeric segment indexes. Other scripts remain subject to the five-word rejection. Validation and CI never create or edit the exception record.
+- Tokens marked `unverified` in the pronunciation lexicon remain visibly unverified and do not receive invented vocalization.
 
 ## Writer-to-SILMA ownership
 
@@ -128,3 +135,11 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - The archive workflow's Actions token could not read the private `arnob-studio` repository. It stored the checksum manifest as temporary Artifact `15758761427`; source and finalization artifacts remain the authoritative temporary archive. Do not describe this as a private-repository archive or as permanent storage.
 - Owner review location: download source Artifact `15689042617` from run `47043375547`; open `qa/episode.mp4`. Verify its SHA-256 against the queue record. The finalization Artifact `15757766509` contains package metadata, subtitles, thumbnail and finalization evidence only.
 - No public Release, public `artifacts/` branch, external upload or automatic owner approval is permitted.
+
+
+## Public owner-review Artifacts — delegated privacy policy
+
+- The owner-review route may upload review Artifacts to this public repository only when studio/privacy-policy.json validates. Retention is capped at 14 days.
+- This is not private storage: any signed-in GitHub user who has an exact Actions Artifact URL may download it, including intermediate shard/media evidence and the curated review bundle. Deleting an Artifact or expiry revokes future URL access, but cannot recall previously downloaded copies.
+- The policy currently sets noPublicRelease=true and noPublicBranch=true. The public Release workflow requires a current owner approval record and must honor both prohibitions; automation must never write approved_by_owner.
+- The policy guard runs before inference and before shard, complete-media and owner-review Artifact uploads. No audio/video QA threshold changes are included.

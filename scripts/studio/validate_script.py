@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from studio.validate_contracts import validate_document  # noqa: E402
 from studio.validate_research_brief import validate_brief  # noqa: E402
+from studio.script_exceptions import word_limit_exception_status, word_limit_warning_segments  # noqa: E402
+from studio.letter_b_engagement import engagement_summary, validate_letter_b_engagement  # noqa: E402
 
 MARKS = {chr(value) for value in range(0x064B, 0x0660)} | {chr(0x0670)}
 WORD_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
@@ -27,9 +29,90 @@ def tokens(value: str) -> list[str]:
     return WORD_RE.findall(value)
 
 
-def load_lexicon(root: Path) -> dict[str, str]:
+def load_lexicon(root: Path) -> dict[str, set[str]]:
     data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
-    return {normalize_arabic(row["word"]): {row["diacritizedForm"], *row.get("diacritizedAlternatives", [])} for row in data["entries"]}
+    return {
+        normalize_arabic(row["word"]): {
+            value for value in [row.get("diacritizedForm"), *row.get("diacritizedAlternatives", [])]
+            if isinstance(value, str)
+        }
+        for row in data["entries"]
+    }
+
+
+def load_lexicon_status(root: Path) -> dict[str, str]:
+    data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
+    return {
+        normalize_arabic(row["word"]): row.get("verificationStatus", "verified")
+        for row in data["entries"]
+    }
+
+
+def load_lexicon_rows(root: Path) -> dict[str, dict[str, Any]]:
+    data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
+    return {
+        normalize_arabic(row["word"]): row
+        for row in data["entries"]
+    }
+
+
+def _is_preserved_unvocalized_use(
+    row: dict[str, Any] | None,
+    script: dict[str, Any],
+    segment: dict[str, Any],
+    raw_word: str,
+    voiced_word: str,
+) -> bool:
+    if not isinstance(row, dict) or raw_word != voiced_word:
+        return False
+    uses = row.get("preservedUnvocalizedUses", [])
+    if not isinstance(uses, list):
+        return False
+    return any(
+        isinstance(use, dict)
+        and use.get("episodeId") == script.get("episodeId")
+        and use.get("segmentOrder") == segment.get("order")
+        and use.get("token") == raw_word
+        for use in uses
+    )
+
+
+SCRIPT_SOURCE_BY_EPISODE = {
+    "letter-b-mini-20261130": "studio/writer/letter-b-mini.json",
+    "letter-b-rewrite-20261130": "studio/writer/letter-b.json",
+    "letter-t-writer": "studio/writer/letter-t.json",
+    "letter-th-writer": "studio/writer/letter-th.json",
+    "story-template-6-8": "studio/writer/template-story-6-8.json",
+    "story-template-9-12": "studio/writer/template-story-9-12.json",
+    "comedy-template-9-12": "studio/writer/template-comedy-9-12.json",
+}
+
+
+def _is_preserved_unverified_use(
+    row: dict[str, Any] | None,
+    script: dict[str, Any],
+    segment: dict[str, Any],
+    raw_word: str,
+    voiced_word: str,
+) -> bool:
+    if not isinstance(row, dict):
+        return False
+    source_script = SCRIPT_SOURCE_BY_EPISODE.get(script.get("episodeId"))
+    if not source_script:
+        return False
+    uses = row.get("preservedUnverifiedUses", [])
+    if not isinstance(uses, list):
+        return False
+    return any(
+        isinstance(use, dict)
+        and use.get("episodeId") == script.get("episodeId")
+        and use.get("sourceScript") == source_script
+        and use.get("segmentOrders") is not None
+        and segment.get("order") in use.get("segmentOrders", [])
+        and use.get("rawToken") == raw_word
+        and use.get("diacritizedToken") == voiced_word
+        for use in uses
+    )
 
 
 
@@ -72,9 +155,13 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
         errors.append("S001")
         return errors
     lexicon = load_lexicon(root)
+    lexicon_status = load_lexicon_status(root)
+    lexicon_rows = load_lexicon_rows(root)
     blocked_data = json.loads((root / "studio" / "vocab" / "blocked-terms.json").read_text(encoding="utf-8"))
     blocked = {normalize_arabic(term) for term in blocked_data.get("blockedTerms", [])}
     maximum = MAX_WORDS.get(script.get("ageGroup", ""), 0)
+    exception_status = word_limit_exception_status(script, root)
+    exception_valid = exception_status == "valid"
     target, all_words = "", []
     target_letter = script.get("targetLetter")
     if target_letter:
@@ -95,7 +182,14 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
         raw_norm = [normalize_arabic(word) for word in raw]
         voiced_norm = [normalize_arabic(word) for word in voiced]
         all_words.extend(raw_norm)
-        if len(raw) > maximum:
+        if script.get("ageGroup") == "3-5":
+            if len(raw) > 8:
+                errors.append("S002")
+            elif len(raw) > maximum and not exception_valid:
+                errors.append("S002")
+                if exception_status == "invalid":
+                    errors.append("S019")
+        elif len(raw) > maximum:
             errors.append("S002")
         if raw_norm != voiced_norm:
             errors.append("S003")
@@ -104,10 +198,26 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
                 errors.append("S009")
             if word not in lexicon:
                 errors.append("S005")
-        for word, normalized in zip(voiced, voiced_norm):
-            if not any(mark in word for mark in MARKS):
-                errors.append("S004")
-            if normalized in lexicon and word not in lexicon[normalized]:
+        for raw_word, voiced_word, normalized in zip(raw, voiced, voiced_norm):
+            if normalized not in lexicon:
+                continue
+            status = lexicon_status.get(normalized)
+            if status == "unverified":
+                # Keep pre-existing script token pairs only in their exact legacy scope.
+                if raw_word != voiced_word and not _is_preserved_unverified_use(
+                    lexicon_rows.get(normalized), script, segment, raw_word, voiced_word
+                ):
+                    errors.append("S020")
+                continue
+            row = lexicon_rows.get(normalized)
+            preserved = _is_preserved_unvocalized_use(
+                row, script, segment, raw_word, voiced_word
+            )
+            if not any(mark in voiced_word for mark in MARKS):
+                if not preserved:
+                    errors.append("S004")
+                    errors.append("S016")
+            elif voiced_word not in lexicon[normalized]:
                 errors.append("S016")
         if segment.get("pauseAfterSeconds", 0) > 0.35:
             errors.append("S006")
@@ -131,8 +241,9 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
     stages = [segment.get("learningStage") for segment in script.get("segments", []) if "learningStage" in segment]
     if stages and any(stage not in {"listen", "distinguish", "pronounce", "compose"} for stage in stages):
         errors.append("S018")
+    if script.get("episodeId") == "letter-b-lesson-20261204":
+        errors.extend(validate_letter_b_engagement(script))
     return sorted(set(errors))
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -145,6 +256,22 @@ def main() -> int:
         errors, script = ["S900"], {}
     for block in repeated_segment_blocks(script):
         print(f"SCRIPT_REPEAT_BLOCK start={block['startIndex']} end={block['endIndex']} repeat={block['repeatStartIndex']} length={block['length']}")
+    warning_rows = word_limit_warning_segments(script, ROOT)
+    if warning_rows:
+        indexes = ",".join(str(index) for index, _ in warning_rows)
+        max_words = max(count for _, count in warning_rows)
+        print(f"SCRIPT_WARNING code=W002 segments={indexes} max_words={max_words} soft_limit=5 absolute_limit=8")
+    if script.get("segments") and any("segmentRole" in segment for segment in script["segments"]):
+        summary = engagement_summary(script)
+        print(f"LETTER_B_LINKAGE segments={summary['segmentCount']} linked={summary['linkedCount']} percent={summary['percent']} roles={summary['roleCount']}")
+        if summary["unlinkedIndices"]:
+            print("LETTER_B_LINKAGE_INDICES=" + ",".join(str(value) for value in summary["unlinkedIndices"]))
+        if summary["invalidRoleIndices"]:
+            print("LETTER_B_ROLE_INDICES=" + ",".join(str(value) for value in summary["invalidRoleIndices"]))
+        if summary["missingExampleIndices"]:
+            print("LETTER_B_EXAMPLE_MISSING_INDICES=" + ",".join(str(value) for value in summary["missingExampleIndices"]))
+        if summary["invalidExampleIndices"]:
+            print("LETTER_B_EXAMPLE_INVALID_INDICES=" + ",".join(str(value) for value in summary["invalidExampleIndices"]))
     if errors:
         print(f"SCRIPT_FAIL id={script.get('episodeId', 'unknown')} reasons={len(errors)} codes={','.join(errors)}")
         return 2

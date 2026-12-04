@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "episodeId": "letter-b-lesson-20261204",
+      "rule": "word-limit-soft",
+      "approvedBy": "owner",
+      "approvedAt": "2026-12-04",
+      "reference": "owner-instruction-2026-12-04-letter-b-lesson-20261204"
+    }
+  ]
+}

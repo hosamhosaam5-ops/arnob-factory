@@ -6,6 +6,8 @@
 ## طلب الحلقة
 يُسجل الطلب في `episode-requests/` ويحتوي معرّف الحلقة والسلسلة والفئة العمرية والصيغة والمدة ومسار النص وسقف التشغيلات والتكلفة صفر. يبقى `approved_by_owner=false`. أما `run_authorization` فيوثق إذن التشغيل المحدد ورقم PR الذي يسجل هذا الإذن. موافقة التشغيل ليست موافقة نشر.
 
+النص الذي يقدمه المالك ويعتمده حرفياً لا يُعاد تحريره. حد الخمسة ألفاظ لفئة 3–5 إرشادي، ولا يسمح بتجاوزه إلا سجل محدد في `studio/script-exceptions.json`؛ الحد المطلق 8 ألفاظ للمقطع. يصدر `W002` لمواضع 6–8 ألفاظ. الكلمات التي لا يتوفر لها مصدر نطق مرخّص تُعلّم `unverified` ولا يُخترع لها تشكيل.
+
 ## مراجعة النتيجة
 بعد اكتمال الإنتاج، راجع الفيديو النهائي والصوت والترجمة العربية، وأطول صمت داخلي لكل مقطع والبذرة المختارة والذروة، وLUFS قبل/بعد وفرق مدة الصوت/الصورة وزمن كل shard وزمن الرندر، وتقارير Audio QA وVideo QA وفحص الوميض والتباين، وبصمات MP4 وMP3 والإطارات، وتقرير WER الاستشاري، وحزمة النشر.
 
@@ -97,3 +99,15 @@ The original source workflow remains recorded as `failure` because package creat
 - تحقق الختم من ZIP المصدر `15689042617` بمقارنة digest وإعادة حساب SHA-256، واستخرج `qa/episode.mp4` وحده وطابق بصمته. ثم نُزّلت Artifact المراجعة الجديدة مستقلاً وطوبق ZIP digest `0221b04ac33b8ca07f2df4d8791edee1166a3b066bb7827219f876b950be90ce` واجتاز `sha256sum --check SHA256SUMS`.
 - الأرشفة الخاصة لم تحدث: رغم صلاحية `admin` للاتصال على المستودع الخاص، واجهة GitHub connector المتاحة لا تقبل الملف الثنائي من مسار محلي أو كمرجع ملف؛ `create_blob` يقبل نصاً inline فقط. لم يُنشأ ملف في `arnob-studio` ولا يوجد رابط blob خاص.
 - الحالة ما زالت **جاهزة للنشر – بانتظار المالك**. لا موافقة ولا نشر ولا Release ولا فرع `artifacts/` عام، وملف `studio/approvals.json` لم يتغير.
+
+
+## سياسة Artifact المراجعة العام — قرار 2026-12-04
+
+ملف studio/privacy-policy.json هو مرجع القرار المفوض. يسمح بمراجعة الحلقة عبر Artifacts في المستودع العام لمدة لا تتجاوز 14 يوماً. هذا ليس تخزيناً خاصاً: يستطيع أي مستخدم مسجل الدخول إلى GitHub يملك رابط Actions Artifact الدقيق تنزيل محتواه، بما في ذلك Artifacts المقاطع والأدلة الوسيطة وحزمة المراجعة النهائية. حذف Artifact أو انتهاء صلاحيته يمنع الوصول اللاحق عبر الرابط، لكنه لا يسترجع النسخ التي نُزّلت سابقاً.
+
+القيم الحالية تمنع Release عاماً وفرع artifacts/ عاماً (noPublicRelease=true وnoPublicBranch=true). بوابة النشر المنفصلة تشترط أيضاً approved_by_owner=true من سجل المالك الحالي، ولا يكتب النظام هذا الحقل مطلقاً. الموافقة وحدها لا تتجاوز حظر الخصوصية الحالي؛ يلزم قرار مالك مستقل لتغيير سياسة noPublic قبل أي Release أو فرع عام.
+
+
+## Legacy unverified-token preservation
+
+The lexicon still labels 55 words as unverified. A limited compatibility list preserves only exact raw/diacritized token pairs already present in seven named legacy writer scripts and at their existing segment positions. It does not mark those words verified, supply new vocalization, or allow the same forms in a new episode. New owner text can pass an unverified token only when the token is left exactly unchanged.

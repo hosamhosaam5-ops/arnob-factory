@@ -160,6 +160,14 @@ jobs:
           PY
           )"
           echo "approvedAt=$approved_at" >> "$GITHUB_OUTPUT"
+      - name: Enforce public Release and branch privacy policy
+        env:
+          OWNER_APPROVAL_VALIDATED: ${{ steps.owner-approval.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/privacy_policy.py --mode release --approved-by-owner "$OWNER_APPROVAL_VALIDATED" --report "$RUNNER_TEMP/public-release-policy.json"
+          python scripts/studio/privacy_policy.py --mode branch --approved-by-owner "$OWNER_APPROVAL_VALIDATED" --report "$RUNNER_TEMP/public-branch-policy.json"
       - name: Prepare public release bundle and small artifact-branch assets
         env:
           EPISODE_ID: ${{ steps.request.outputs.episodeId }}

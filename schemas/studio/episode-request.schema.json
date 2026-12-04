@@ -305,6 +305,11 @@
           "targetDurationSeconds": {
             "minimum": 30,
             "maximum": 120
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120
           }
         }
       }
@@ -325,6 +330,11 @@
           "targetDurationSeconds": {
             "minimum": 240,
             "maximum": 420
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
+            "minimum": 240,
+            "maximum": 420
           }
         }
       }
@@ -338,7 +348,12 @@
         },
         "required": [
           "format"
-        ]
+        ],
+        "not": {
+          "required": [
+            "episodeType"
+          ]
+        }
       },
       "then": {
         "properties": {
@@ -472,6 +487,87 @@
             ]
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "maxRuns": {
+            "const": 4
+          }
+        },
+        "required": [
+          "maxRuns"
+        ]
+      },
+      "then": {
+        "properties": {
+          "episodeId": {
+            "const": "letter-b-lesson-20261204"
+          },
+          "id": {
+            "const": "letter-b-lesson-20261204"
+          },
+          "run_authorization": {
+            "required": [
+              "requestSha256",
+              "authorizationBaseSha",
+              "maxPreInferenceFailures",
+              "maxRuns",
+              "maxNewInferenceRuns",
+              "maxRenderFailures",
+              "prNumber"
+            ],
+            "properties": {
+              "requestSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "authorizationBaseSha": {
+                "const": "b837e05bae77c63fadbff436d636433c73dfbd3a"
+              },
+              "maxPreInferenceFailures": {
+                "const": 3
+              },
+              "maxRuns": {
+                "const": 4
+              },
+              "maxNewInferenceRuns": {
+                "const": 1
+              },
+              "maxRenderFailures": {
+                "const": 1
+              },
+              "prNumber": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "not": {
+              "required": [
+                "reuseShardArtifactsFromRun",
+                "previousRequestSha256"
+              ]
+            }
+          },
+          "episodeType": {
+            "const": "mini"
+          },
+          "targetDurationSeconds": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120
+          },
+          "planningTargetDurationSeconds": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120
+          }
+        },
+        "required": [
+          "episodeType",
+          "planningTargetDurationSeconds"
+        ]
       }
     }
   ]

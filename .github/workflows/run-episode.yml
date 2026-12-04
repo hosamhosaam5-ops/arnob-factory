@@ -25,6 +25,9 @@ jobs:
       request_run_count: ${{ steps.req.outputs.request_run_count }}
       prior_inference_started: ${{ steps.req.outputs.prior_inference_started }}
       request_id: ${{ steps.req.outputs.request_id }}
+      shard_matrix: ${{ steps.req.outputs.shard_matrix }}
+      segment_count: ${{ steps.req.outputs.segment_count }}
+      shard_sizes: ${{ steps.req.outputs.shard_sizes }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -46,13 +49,28 @@ jobs:
           set -euo pipefail
           test "$ACTOR" = "hosamhosaam5-ops"
           case "$BRANCH" in run/execute/*) ;; *) echo "REQUEST_REJECT=BRANCH_PREFIX" >&2; exit 2 ;; esac
-          BRANCH_ID="$(basename "$BRANCH")"
-          case "$BRANCH_ID" in
-            b-mini-request-01) KEY=b-mini; REQUEST=episode-requests/b-mini.json ;;
-            short-template-9x16-request-01) KEY=short-template-9x16; REQUEST=episode-requests/short-template-9x16.json ;;
-            *) echo "REQUEST_REJECT=UNKNOWN_ID" >&2; exit 2 ;;
-          esac
+          BRANCH_ID="${BRANCH##*/}"
+          REQUEST="$(python - "$BRANCH_ID" <<'PY'
+          import json,sys
+          from pathlib import Path
+          wanted=sys.argv[1]
+          matches=[]
+          for path in sorted(Path("episode-requests").glob("*.json")):
+              try:
+                  value=json.loads(path.read_text(encoding="utf-8"))
+              except (OSError,ValueError,json.JSONDecodeError):
+                  continue
+              if value.get("id")==wanted:
+                  matches.append(path.as_posix())
+          if len(matches)!=1:
+              raise SystemExit("REQUEST_ID_NOT_UNIQUE")
+          print(matches[0])
+          PY
+          )"
           test -s "$REQUEST"
+          test "$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")" = "$BRANCH_ID" || { echo "REQUEST_ID_BRANCH_MISMATCH" >&2; exit 2; }
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/privacy-policy.json"
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
           EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
           REQUEST_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")"
@@ -87,15 +105,19 @@ jobs:
           if [ -n "$PREVIOUS_REQUEST_SHA" ]; then
             HISTORY_ARGS+=(--prior-request-sha256 "$PREVIOUS_REQUEST_SHA")
           fi
-          if [ "$REQUEST_ID" = "b-mini-request-01" ]; then
+          if [ -n "$MAX_PRE_FAILURES" ] && [ "$MAX_PRE_FAILURES" != "0" ]; then
             HISTORY_ARGS+=(
-              --single-inference-only
               --max-pre-inference-failures "$MAX_PRE_FAILURES"
-              --reuse-shard-artifacts-from-run "$RESUME_RUN_ID"
               --max-render-failures "$MAX_RENDER_FAILURES"
               --max-runs "$MAX_RUNS"
               --max-new-inference-runs "$MAX_NEW_INFERENCE_RUNS"
             )
+            if [ "$MAX_NEW_INFERENCE_RUNS" -le 1 ]; then
+              HISTORY_ARGS+=(--single-inference-only)
+            fi
+            if [ -n "$RESUME_RUN_ID" ]; then
+              HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
+            fi
           fi
           python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"
           PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
@@ -145,7 +167,6 @@ jobs:
             echo "render_failures=$RENDER_FAILURES"
             echo "max_render_failures=$MAX_RENDER_FAILURES"
             echo "resume_from_shard_artifacts=$RESUME_RUN_ID"
-            echo "request_key=$KEY"
           } >> "$GITHUB_OUTPUT"
           echo "REQUEST_READY episode=$EPISODE request_sha256=$HASH main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
       - name: Install schema, dry-run and resume validation dependencies
@@ -174,7 +195,6 @@ jobs:
           NEW_INFERENCE_RUNS: ${{ steps.history.outputs.new_inference_runs }}
           MAX_RUNS: ${{ steps.history.outputs.max_runs }}
           MAX_NEW_INFERENCE_RUNS: ${{ steps.history.outputs.max_new_inference_runs }}
-          REQUEST_KEY: ${{ steps.history.outputs.request_key }}
           PRIOR_INFERENCE_RUN_IDS: ${{ steps.history.outputs.prior_inference_run_ids }}
           RENDER_FAILURES: ${{ steps.history.outputs.render_failures }}
           MAX_RENDER_FAILURES: ${{ steps.history.outputs.max_render_failures }}
@@ -184,56 +204,49 @@ jobs:
           set -euo pipefail
           test -s "$REQUEST_PATH"
           test -s "$SCRIPT_PATH"
-          CAP="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["maxRuns"])' "$REQUEST_PATH")"
-          if [ "$REQUEST_KEY" = "b-mini" ]; then test "$CAP" = "3" || { echo "RUN_CAP_REJECT expected=3 actual=$CAP" >&2; exit 2; }
-          else test "$CAP" = "9" || { echo "RUN_CAP_REJECT expected=9 actual=$CAP" >&2; exit 2; }; fi
-            test "$REQUEST_KEY" = "b-mini" || { echo "EXECUTION_REQUEST_REJECT=ONLY_B_MINI" >&2; exit 2; }
-            test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
-            if [ "$PRIOR_INFERENCE" = "true" ]; then
-              test "$PRIOR_INFERENCE_RUN_IDS" = "$RESUME_RUN_ID" || { echo "PRIOR_INFERENCE_SOURCE_REJECT" >&2; exit 2; }
-              test -n "$RESUME_RUN_ID" || { echo "RESUME_SOURCE_REQUIRED" >&2; exit 2; }
-            fi
-            test "$PRE_FAILURES" -le "5" || { echo "PRE_INFERENCE_FAILURE_LIMIT_REACHED count=$PRE_FAILURES max=5" >&2; exit 2; }
-            test "$REQUEST_RUN_COUNT" -lt "$MAX_RUNS" || { echo "REQUEST_RUN_LIMIT_REACHED count=$REQUEST_RUN_COUNT max=$MAX_RUNS" >&2; exit 2; }
-            test "$NEW_INFERENCE_RUNS" -le "$MAX_NEW_INFERENCE_RUNS" || { echo "NEW_INFERENCE_RUN_LIMIT_REACHED count=$NEW_INFERENCE_RUNS max=$MAX_NEW_INFERENCE_RUNS" >&2; exit 2; }
-            test "$RENDER_FAILURES" -le "$MAX_RENDER_FAILURES" || { echo "RENDER_FAILURE_LIMIT_REACHED count=$RENDER_FAILURES max=$MAX_RENDER_FAILURES" >&2; exit 2; }
-            LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
-            test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
-            for workflow in letter-card-checks.yml unified-episode-validation.yml; do
-              SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | jq --arg sha "$LIVE_MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
-              if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
-            done
-            for proof_key in b-mini short-template-9x16; do
-              DRY_BRANCH="preflight/dry-run/$proof_key"
-              DRY_RUNS_JSON="$RUNNER_TEMP/dry-run-runs-$proof_key.json"
-              gh api --paginate --slurp "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$DRY_RUNS_JSON"
-              DRY_RUN_ID="$(python scripts/studio/dry_run_guard.py --runs-json "$DRY_RUNS_JSON" --sha "$GITHUB_SHA" --branch "$DRY_BRANCH")"
-              test -n "$DRY_RUN_ID" || { echo "PRIOR_DRY_RUN_MISSING key=$proof_key" >&2; exit 2; }
-              mkdir -p "$RUNNER_TEMP/proof-$proof_key"
-              gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$proof_key"
-              PROOF_REQUEST="episode-requests/$proof_key.json"
-              PROOF_SCRIPT="$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["sourceScript"])' "$PROOF_REQUEST")"
-              PROOF_FAILURES="0"
-              PROOF_RUN_COUNT="$REQUEST_RUN_COUNT"
-              PROOF_NEW_INFERENCE_RUNS="$NEW_INFERENCE_RUNS"
-              if [ "$proof_key" = "b-mini" ]; then
-                PROOF_FAILURES="$PRE_FAILURES"
-              else
-                PROOF_NEW_INFERENCE_RUNS="0"
-                PROOF_RUN_COUNT="0"
-              fi
-              python scripts/studio/episode_policy.py \
-                --request "$PROOF_REQUEST" --script "$PROOF_SCRIPT" --actor "$ACTOR" \
-                --branch "run/execute/$([ "$proof_key" = "b-mini" ] && echo b-mini-request-01 || echo short-template-9x16-request-01)" \
-                --sha "$GITHUB_SHA" --pre-inference-failures "$PROOF_FAILURES" \
-                --request-run-count "$PROOF_RUN_COUNT" --new-inference-runs "$PROOF_NEW_INFERENCE_RUNS" \
-                --main-head-sha "$LIVE_MAIN_SHA" \
-                --proof "$RUNNER_TEMP/proof-$proof_key/dry-run/dry-run-report.json" \
-                --mode execute --report "$RUNNER_TEMP/proof-$proof_key/proof-check.json"
-              echo "PRIOR_DRY_RUN_PROOF_PASS key=$proof_key run_id=$DRY_RUN_ID"
-            done
-            echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
+          test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
+          if [ "$PRIOR_INFERENCE" = "true" ]; then
+            test -n "$RESUME_RUN_ID" || { echo "PRIOR_INFERENCE_SOURCE_REJECT" >&2; exit 2; }
+            test "$PRIOR_INFERENCE_RUN_IDS" = "$RESUME_RUN_ID" || { echo "PRIOR_INFERENCE_SOURCE_REJECT" >&2; exit 2; }
+          fi
+          test "$PRE_FAILURES" -le "$MAX_PRE_FAILURES" || { echo "PRE_INFERENCE_FAILURE_LIMIT_REACHED count=$PRE_FAILURES max=$MAX_PRE_FAILURES" >&2; exit 2; }
+          test "$REQUEST_RUN_COUNT" -lt "$MAX_RUNS" || { echo "REQUEST_RUN_LIMIT_REACHED count=$REQUEST_RUN_COUNT max=$MAX_RUNS" >&2; exit 2; }
+          test "$NEW_INFERENCE_RUNS" -le "$MAX_NEW_INFERENCE_RUNS" || { echo "NEW_INFERENCE_RUN_LIMIT_REACHED count=$NEW_INFERENCE_RUNS max=$MAX_NEW_INFERENCE_RUNS" >&2; exit 2; }
+          test "$RENDER_FAILURES" -le "$MAX_RENDER_FAILURES" || { echo "RENDER_FAILURE_LIMIT_REACHED count=$RENDER_FAILURES max=$MAX_RENDER_FAILURES" >&2; exit 2; }
+          LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
+          for workflow in letter-card-checks.yml unified-episode-validation.yml; do
+            SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | jq --arg sha "$LIVE_MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
+            if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
+          done
+          DRY_BRANCH="preflight/dry-run/$REQUEST_ID"
+          DRY_RUNS_JSON="$RUNNER_TEMP/dry-run-runs-$REQUEST_ID.json"
+          gh api --paginate --slurp "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$DRY_RUNS_JSON"
+          DRY_RUN_ID="$(python scripts/studio/dry_run_guard.py --runs-json "$DRY_RUNS_JSON" --sha "$GITHUB_SHA" --branch "$DRY_BRANCH")"
+          test -n "$DRY_RUN_ID" || { echo "CURRENT_REQUEST_DRY_RUN_MISSING" >&2; exit 2; }
+          mkdir -p "$RUNNER_TEMP/proof-$REQUEST_ID"
+          gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$REQUEST_ID"
+          python scripts/studio/episode_policy.py \
+            --request "$REQUEST_PATH" --script "$SCRIPT_PATH" --actor "$ACTOR" \
+            --branch "$BRANCH" --sha "$GITHUB_SHA" \
+            --pre-inference-failures "$PRE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            --main-head-sha "$LIVE_MAIN_SHA" \
+            --proof "$RUNNER_TEMP/proof-$REQUEST_ID/dry-run/dry-run-report.json" \
+            --mode execute --report "$RUNNER_TEMP/proof-$REQUEST_ID/proof-check.json"
+          echo "CURRENT_REQUEST_DRY_RUN_PROOF_PASS request_id=$REQUEST_ID run_id=$DRY_RUN_ID"
+          echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
 
+          python scripts/studio/script_to_chunks.py --script "$SCRIPT_PATH" --output "$RUNNER_TEMP/full-chunks.json" > "$RUNNER_TEMP/adapter.log" 2>&1
+          python scripts/studio/shard_matrix.py --manifest "$RUNNER_TEMP/full-chunks.json" --output "$RUNNER_TEMP/shard-matrix.json" > "$RUNNER_TEMP/shard-matrix.log"
+          SEGMENT_COUNT="$(python -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["chunks"]))' "$RUNNER_TEMP/full-chunks.json")"
+          SHARD_SIZES="$(python -c 'import json,sys;print(",".join(str(x["count"]) for x in json.load(open(sys.argv[1]))["include"]))' "$RUNNER_TEMP/shard-matrix.json")"
+          MATRIX_JSON="$(cat "$RUNNER_TEMP/shard-matrix.json")"
+          {
+            echo "shard_matrix=$MATRIX_JSON"
+            echo "segment_count=$SEGMENT_COUNT"
+            echo "shard_sizes=$SHARD_SIZES"
+          } >> "$GITHUB_OUTPUT"
           HASH="$(python - "$REQUEST_PATH" <<'PY'
           import sys
           from pathlib import Path
@@ -340,7 +353,7 @@ jobs:
           name: episode-resume-check-${{ github.run_id }}
           path: ${{ runner.temp }}/resume-check/report.json
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
       - name: Upload accepted previous shards as a verified all-or-nothing checkpoint
         if: steps.resume.outputs.reuse_approved == 'true'
@@ -358,7 +371,7 @@ jobs:
           name: episode-dry-run-${{ github.run_id }}
           path: ${{ runner.temp }}/dry-run/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 14
       - name: Upload request authorization and execution history evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -368,7 +381,7 @@ jobs:
             ${{ runner.temp }}/run-evidence.json
             ${{ runner.temp }}/request-history.json
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
   weights:
     needs: preflight
@@ -441,14 +454,7 @@ jobs:
     if: ${{ always() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && (needs.preflight.outputs.resume_from_shard_artifacts != '' || needs.weights.result == 'success') }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - shard: shard-01
-            ids: "chunk-01 chunk-02 chunk-03 chunk-04 chunk-05 chunk-06 chunk-07 chunk-08"
-          - shard: shard-02
-            ids: "chunk-09 chunk-10 chunk-11 chunk-12 chunk-13 chunk-14 chunk-15 chunk-16"
-          - shard: shard-03
-            ids: "chunk-17 chunk-18 chunk-19 chunk-20 chunk-21 chunk-22 chunk-23 chunk-24"
+      matrix: ${{ fromJSON(needs.preflight.outputs.shard_matrix) }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -509,7 +515,7 @@ jobs:
           bash scripts/prepare_silma_method_a.sh "$RUNNER_TEMP/refs" > "artifacts/${{ matrix.shard }}/logs/reference.log" 2>&1
       - name: Create exact shard manifest and request
         env:
-          IDS: ${{ matrix.ids }}
+          IDS: ${{ join(matrix.ids, ' ') }}
           SCRIPT: ${{ needs.preflight.outputs.script_path }}
           EPISODE: ${{ needs.preflight.outputs.episode_id }}
           INPUT_DIR: ${{ runner.temp }}/shard-inputs/${{ matrix.shard }}
@@ -527,12 +533,12 @@ jobs:
           data=json.loads((out/"full.json").read_text(encoding="ascii"))
           ids=os.environ["IDS"].split()
           selected=[c for c in data["chunks"] if c["chunkId"] in ids]
-          if [c["chunkId"] for c in selected]!=ids or len(selected)!=8: raise SystemExit("SHARD_SELECTION_REJECT")
+          if [c["chunkId"] for c in selected]!=ids or len(selected)!=len(ids): raise SystemExit("SHARD_SELECTION_REJECT")
           data["chunks"]=selected
           (out/"shard.json").write_text(json.dumps(data,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           Path("trial").mkdir(exist_ok=True)
           Path("trial/request.json").write_text(json.dumps({"schemaVersion":1,"episodeId":os.environ["EPISODE"],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids},ensure_ascii=True,sort_keys=True)+"\n",encoding="ascii")
-          print("SHARD_SELECTION_PASS segments=8 max_seeds=8")
+          print(f"SHARD_SELECTION_PASS segments={len(ids)} max_seeds=8")
           PY
       - name: Download and validate the exact authorized shard artifact without inference
         id: restore_external
@@ -592,13 +598,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           REQUEST_SHA: ${{ needs.preflight.outputs.request_sha }}
+          IDS: ${{ join(matrix.ids, ' ') }}
           REQUEST_ID: ${{ needs.preflight.outputs.request_id }}
           HF_HUB_DISABLE_TELEMETRY: "1"
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          IDS=(${{ matrix.ids }})
+          read -r -a IDS <<< "$IDS"
           OUT="artifacts/${{ matrix.shard }}"
           mkdir -p "$ARNOB_SEED_CACHE_DIR"
           LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
@@ -613,7 +620,7 @@ jobs:
           python scripts/validate_silma_episode.py "$OUT" "$SHARD_INPUT_DIR/shard.json" > "$OUT/validation.json"
       - name: Compare regenerated or reused seeds and old media fingerprints
         id: seed_fidelity
-        if: (needs.preflight.outputs.resume_from_shard_artifacts != '' && steps.restore_external.outcome == 'success') || (needs.preflight.outputs.reuse_approved == 'true' && steps.restore.outcome == 'success') || (needs.preflight.outputs.resume_from_shard_artifacts == '' && needs.preflight.outputs.reuse_approved != 'true' && steps.generate.outcome == 'success')
+        if: needs.preflight.outputs.request_id == 'b-mini-request-01' && ((needs.preflight.outputs.resume_from_shard_artifacts != '' && steps.restore_external.outcome == 'success') || (needs.preflight.outputs.reuse_approved == 'true' && steps.restore.outcome == 'success') || (needs.preflight.outputs.resume_from_shard_artifacts == '' && needs.preflight.outputs.reuse_approved != 'true' && steps.generate.outcome == 'success'))
         env:
           SHARD: ${{ matrix.shard }}
           OUT: artifacts/${{ matrix.shard }}
@@ -638,14 +645,31 @@ jobs:
           print(f"SHARD_LOG_ARABIC_COUNT={count}")
           if count: raise SystemExit("SHARD_LOG_PRIVACY_GATE=FAIL")
           PY
-      - name: Upload shard evidence even on failure
+      - name: Validate review-artifact policy before shard evidence upload
         if: always()
+        id: shard_review_policy_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          if python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/shard-review-policy.json"; then
+            echo "is_allowed=true" >> "$GITHUB_OUTPUT"
+            echo "SHARD_REVIEW_ARTIFACT_POLICY_PASS"
+          else
+            echo "is_allowed=false" >> "$GITHUB_OUTPUT"
+            echo "SHARD_REVIEW_ARTIFACT_POLICY_BLOCKED"
+          fi
+      - name: Upload shard evidence even on failure
+        if: always() && steps.shard_review_policy_gate.outputs.is_allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: artifacts/${{ matrix.shard }}/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
   finalize:
     needs: [preflight, shards]
@@ -693,11 +717,15 @@ jobs:
           mkdir -p artifacts/episode
           python scripts/studio/script_to_chunks.py --script "${{ needs.preflight.outputs.script_path }}" --output artifacts/full.json > artifacts/adapter.log 2>&1
           python scripts/studio/merge_silma_shards.py --full-manifest artifacts/full.json --output-dir artifacts/episode --run-id "$SOURCE_SHARD_RUN_ID" \
+            --expected-chunk-count "${{ needs.preflight.outputs.segment_count }}" \
+            --expected-shard-sizes "${{ needs.preflight.outputs.shard_sizes }}" \
             --shards "artifacts/shards/episode-shard-shard-01-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-02-${{ github.run_id }}" "artifacts/shards/episode-shard-shard-03-${{ github.run_id }}"
-          mkdir -p artifacts/episode/seed-fidelity
-          for shard in shard-01 shard-02 shard-03; do
-            cp "artifacts/shards/episode-shard-$shard-${{ github.run_id }}/seed-fidelity.json" "artifacts/episode/seed-fidelity/$shard.json"
-          done
+          if [ "${{ needs.preflight.outputs.request_id }}" = "b-mini-request-01" ]; then
+            mkdir -p artifacts/episode/seed-fidelity
+            for shard in shard-01 shard-02 shard-03; do
+              cp "artifacts/shards/episode-shard-$shard-${{ github.run_id }}/seed-fidelity.json" "artifacts/episode/seed-fidelity/$shard.json"
+            done
+          fi
           python scripts/director.py --script "${{ needs.preflight.outputs.script_path }}" --output-dir artifacts/director --no-storyboard
           python scripts/render_character_episode.py --input-dir artifacts/episode --output-dir artifacts/render
           echo "RENDER_PIPELINE_COMPLETED request_sha256=$REQUEST_SHA"
@@ -790,8 +818,25 @@ jobs:
           path.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"RUN_EVIDENCE_FINALIZED request_sha256={value['requestSha256']} inference_started=true render_completed={str(value['renderCompleted']).lower()}")
           PY
-      - name: Upload complete episode evidence even on QA failure
+      - name: Validate review-artifact policy before owner media upload
         if: always()
+        id: review_policy_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          if python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/owner-review-policy.json"; then
+            echo "is_allowed=true" >> "$GITHUB_OUTPUT"
+            echo "OWNER_REVIEW_ARTIFACT_POLICY_PASS"
+          else
+            echo "is_allowed=false" >> "$GITHUB_OUTPUT"
+            echo "OWNER_REVIEW_ARTIFACT_POLICY_BLOCKED"
+          fi
+      - name: Upload complete episode evidence even on QA failure
+        if: always() && steps.review_policy_gate.outputs.is_allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
@@ -803,37 +848,77 @@ jobs:
             artifacts/publish/
             artifacts/run-evidence/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
-      - name: Create archive request branch after QA and owner-ready package
-        if: success()
+      - name: Build owner review bundle
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
-          SOURCE_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          branch="archive/${EPISODE_ID}-${GITHUB_RUN_ID}"
-          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/review-bundle-policy.json"
           python - <<'PY'
-          import json,os
+          import json,shutil
           from pathlib import Path
-          value={
-            "schemaVersion":1,
-            "episodeId":os.environ["EPISODE_ID"],
-            "sourceRunId":int(os.environ["GITHUB_RUN_ID"]),
-            "sourceCommitSha":os.environ["SOURCE_SHA"],
-            "artifactName":f"episode-complete-{os.environ['EPISODE_ID']}-{os.environ['GITHUB_RUN_ID']}"
-          }
-          Path(os.environ["RUNNER_TEMP"]+"/archive-request.json").write_text(
-            json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          manifest=json.loads(Path("artifacts/episode/manifest.json").read_text(encoding="ascii"))
+          chunks=manifest.get("completedChunks",[])
+          by_id={row.get("chunkId"):row for row in chunks}
+          if len(by_id)!=len(chunks):
+              raise SystemExit("REVIEW_CHUNK_IDS_NOT_UNIQUE")
+          out=Path("artifacts/review")
+          out.mkdir(parents=True,exist_ok=True)
+          shutil.copy2("artifacts/qa/episode.mp4",out/"episode.mp4")
+          for chunk_id,label in (
+              ("chunk-04","segment-04.mp3"),
+              ("chunk-09","segment-09.mp3"),
+              ("chunk-11","segment-11.mp3"),
+              ("chunk-15","segment-15.mp3"),
+          ):
+              row=by_id.get(chunk_id)
+              if not isinstance(row,dict) or not isinstance(row.get("mp3"),dict):
+                  raise SystemExit("REVIEW_AUDIO_SEGMENT_MISSING")
+              source=Path("artifacts/episode")/row["mp3"].get("path","")
+              if not source.is_file() or source.stat().st_size<=0:
+                  raise SystemExit("REVIEW_AUDIO_MEDIA_MISSING")
+              shutil.copy2(source,out/label)
+          print("OWNER_REVIEW_BUNDLE_READY files=5 media=5")
           PY
-          encoded="$(base64 -w0 "$RUNNER_TEMP/archive-request.json")"
-          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
-            -f message="archive: request $EPISODE_ID" -f content="$encoded" -f branch="$branch" >/dev/null
-          echo "ARCHIVE_REQUEST_CREATED episode=$EPISODE_ID run_id=$GITHUB_RUN_ID"
+          (cd artifacts/review && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
+          (cd artifacts/review && sha256sum --check SHA256SUMS)
+          echo "OWNER_REVIEW_CHECKSUMS_PASS files=5"
+      - name: Upload owner-review artifact
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-${{ needs.preflight.outputs.episode_id }}
+          path: artifacts/review/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Delete execution branch after owner review upload
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          DELETE_OUTPUT="$(gh api -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH" 2>&1)"
+          DELETE_STATUS=$?
+          set -e
+          if [ "$DELETE_STATUS" -eq 0 ]; then
+            echo "RUN_BRANCH_DELETE status=deleted"
+          elif echo "$DELETE_OUTPUT" | grep -Eq 'HTTP (404|422)|Status: (404|422)'; then
+            echo "RUN_BRANCH_DELETE status=already_absent"
+          else
+            echo "RUN_BRANCH_DELETE status=failed"
+            exit 2
+          fi
 
   verify-logs:
     needs: [preflight, shards, finalize]
