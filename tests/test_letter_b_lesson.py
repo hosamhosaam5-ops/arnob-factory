@@ -1,0 +1,158 @@
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from studio.letter_b_engagement import engagement_summary, validate_letter_b_engagement  # noqa: E402
+from studio.queue_policy import supersede_and_enqueue, validate_unique_episode_ids  # noqa: E402
+from studio.script_exceptions import word_limit_exception_status, word_limit_warning_segments  # noqa: E402
+from studio.shard_matrix import build_shard_matrix  # noqa: E402
+from studio.validate_script import validate_script_document  # noqa: E402
+
+
+class LetterBLessonTests(unittest.TestCase):
+    def load_script(self) -> dict:
+        return json.loads(
+            (ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json").read_text(encoding="utf-8")
+        )
+
+    def test_owner_script_passes_six_roles_and_letter_linkage(self) -> None:
+        script = self.load_script()
+        self.assertEqual(validate_letter_b_engagement(script), [])
+        summary = engagement_summary(script)
+        self.assertEqual(summary["segmentCount"], 20)
+        self.assertGreaterEqual(summary["linkedCount"], 14)
+        self.assertEqual(summary["roleCount"], 6)
+        self.assertEqual(summary["missingRoles"], [])
+
+    def test_non_b_examples_are_rejected(self) -> None:
+        script = self.load_script()
+        script["segments"][5]["exampleWords"] = ["تفاح"]
+        self.assertIn("B002", validate_letter_b_engagement(script))
+
+    def test_example_not_present_in_its_segment_is_rejected(self) -> None:
+        script = self.load_script()
+        script["segments"][5]["exampleWords"] = ["بَيت"]
+        self.assertIn("B002", validate_letter_b_engagement(script))
+
+    def test_repeated_two_segment_block_is_rejected(self) -> None:
+        script = self.load_script()
+        script["segments"][1]["rawText"] = script["segments"][0]["rawText"]
+        script["segments"][1]["exampleWords"] = []
+        script["segments"][0]["exampleWords"] = []
+        script["segments"][0]["rawText"] = "أهلاً يا أصدقاء"
+        script["segments"][1]["rawText"] = "وأنا بندق"
+        script["segments"][2]["rawText"] = "أهلاً يا أصدقاء"
+        script["segments"][3]["rawText"] = "وأنا بندق"
+        self.assertIn("B004", validate_letter_b_engagement(script))
+
+    def test_all_six_roles_are_required(self) -> None:
+        script = self.load_script()
+        script["segments"] = [
+            dict(segment, segmentRole="recap")
+            for segment in script["segments"]
+        ]
+        self.assertIn("B003", validate_letter_b_engagement(script))
+
+
+class ScriptExceptionTests(unittest.TestCase):
+    def load_script(self) -> dict:
+        return json.loads(
+            (ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json").read_text(encoding="utf-8")
+        )
+
+    def test_owner_exception_emits_numeric_warning_indexes_and_passes(self) -> None:
+        script = self.load_script()
+        self.assertEqual(word_limit_exception_status(script, ROOT), "valid")
+        self.assertEqual(
+            [index for index, _ in word_limit_warning_segments(script, ROOT)],
+            [2, 5, 6, 9, 12, 20],
+        )
+        self.assertEqual(validate_script_document(script), [])
+
+    def test_six_words_without_exception_are_rejected(self) -> None:
+        script = self.load_script()
+        script["episodeId"] = "another-owner-script"
+        self.assertIn("S002", validate_script_document(script))
+
+    def test_nine_words_are_rejected_by_absolute_limit(self) -> None:
+        script = self.load_script()
+        script["segments"][0]["rawText"] += " كلمة كلمة كلمة كلمة"
+        script["segments"][0]["diacritizedText"] += " كلمة كلمة كلمة كلمة"
+        self.assertIn("S002", validate_script_document(script))
+
+    def test_incomplete_exception_record_is_rejected(self) -> None:
+        script = self.load_script()
+        malformed = [{
+            "episodeId": script["episodeId"],
+            "rule": "word-limit-soft",
+            "approvedBy": "owner",
+            "approvedAt": "2026-12-04",
+        }]
+        with patch("studio.script_exceptions.load_script_exceptions", return_value=malformed):
+            self.assertEqual(word_limit_exception_status(script, ROOT), "invalid")
+            reasons = validate_script_document(script)
+            self.assertIn("S002", reasons)
+            self.assertIn("S019", reasons)
+
+    def test_unverified_lexemes_are_explicit_not_inferred(self) -> None:
+        script = self.load_script()
+        lexicon = json.loads(
+            (ROOT / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8")
+        )
+        unverified = [
+            row for row in lexicon["entries"]
+            if row.get("verificationStatus") == "unverified"
+        ]
+        self.assertTrue(unverified)
+        self.assertTrue(all("diacritizedForm" not in row for row in unverified))
+        self.assertEqual(validate_script_document(script), [])
+
+
+class QueuePolicyTests(unittest.TestCase):
+    def load_queue(self) -> dict:
+        return json.loads((ROOT / "studio" / "queue.json").read_text(encoding="utf-8"))
+
+    def test_queue_has_unique_new_and_superseded_ids(self) -> None:
+        queue = self.load_queue()
+        self.assertEqual(validate_unique_episode_ids(queue), [])
+        new = [x for x in queue["episodes"] if x["episodeId"] == "letter-b-lesson-20261204"]
+        old = [x for x in queue["episodes"] if x["episodeId"] == "arabic-letters-02"]
+        self.assertEqual(len(new), 1)
+        self.assertEqual(len(old), 1)
+        self.assertEqual(old[0]["status"], "superseded")
+
+    def test_duplicate_enqueue_is_rejected_without_mutating_source(self) -> None:
+        queue = self.load_queue()
+        row = next(x for x in queue["episodes"] if x["episodeId"] == "letter-b-lesson-20261204")
+        before = json.dumps(queue, sort_keys=True)
+        with self.assertRaisesRegex(ValueError, "QUEUE_EPISODE_NOT_UNIQUE"):
+            supersede_and_enqueue(queue, old_episode_id="arabic-letters-02", new_episode=row)
+        self.assertEqual(json.dumps(queue, sort_keys=True), before)
+
+    def test_preexisting_duplicate_queue_is_rejected(self) -> None:
+        queue = self.load_queue()
+        queue["episodes"].append(dict(queue["episodes"][0]))
+        self.assertIn("QUEUE_EPISODE_NOT_UNIQUE", validate_unique_episode_ids(queue))
+
+
+class ShardMatrixTests(unittest.TestCase):
+    def test_twenty_chunks_balance_as_seven_seven_six(self) -> None:
+        ids = [f"chunk-{index:02d}" for index in range(1, 21)]
+        matrix = build_shard_matrix(ids)
+        self.assertEqual([row["count"] for row in matrix], [7, 7, 6])
+        self.assertEqual([item for row in matrix for item in row["ids"]], ids)
+
+    def test_invalid_or_duplicate_chunk_ids_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "CHUNK_IDS_NOT_CONTIGUOUS_OR_UNIQUE"):
+            build_shard_matrix(["chunk-01", "chunk-01", "chunk-03"])
+
+
+if __name__ == "__main__":
+    unittest.main()
