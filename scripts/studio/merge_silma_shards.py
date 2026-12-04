@@ -69,20 +69,40 @@ def target_stem(item: dict[str, Any]) -> str:
     return f"{chunk_id}-{speaker}"
 
 
+def balanced_shard_sizes(total_chunks: int, shard_count: int = 3) -> list[int]:
+    if (
+        not isinstance(total_chunks, int) or isinstance(total_chunks, bool)
+        or total_chunks < shard_count or shard_count != 3
+    ):
+        raise ValueError("M100")
+    base, remainder = divmod(total_chunks, shard_count)
+    return [base + (1 if index < remainder else 0) for index in range(shard_count)]
+
+
 def merge_shards(
     shard_dirs: list[Path], full_manifest_path: Path, output_dir: Path, run_id: str,
     *, expected_chunk_count: int = 24, expected_chunks_per_shard: int = 8,
+    expected_shard_sizes: list[int] | None = None,
     model_inference_invoked: bool = True,
 ) -> dict[str, Any]:
-    if (
-        not isinstance(expected_chunk_count, int) or isinstance(expected_chunk_count, bool)
-        or expected_chunk_count < 1
-        or not isinstance(expected_chunks_per_shard, int) or isinstance(expected_chunks_per_shard, bool)
-        or expected_chunks_per_shard < 1
-        or expected_chunk_count != len(shard_dirs) * expected_chunks_per_shard
-        or len(shard_dirs) != 3
-    ):
+    if len(shard_dirs) != 3:
         reject("M100", len(shard_dirs), 3, "shard_or_chunk_contract")
+    if expected_shard_sizes is None:
+        if (
+            not isinstance(expected_chunks_per_shard, int) or isinstance(expected_chunks_per_shard, bool)
+            or expected_chunks_per_shard < 1
+            or expected_chunk_count != len(shard_dirs) * expected_chunks_per_shard
+        ):
+            reject("M100", len(shard_dirs), 3, "shard_or_chunk_contract")
+        shard_sizes = [expected_chunks_per_shard] * len(shard_dirs)
+    else:
+        shard_sizes = list(expected_shard_sizes)
+        if (
+            len(shard_sizes) != len(shard_dirs)
+            or any(not isinstance(value, int) or isinstance(value, bool) or value < 1 for value in shard_sizes)
+            or sum(shard_sizes) != expected_chunk_count
+        ):
+            reject("M100", sum(shard_sizes), expected_chunk_count, "shard_or_chunk_contract")
 
     source = read_json(full_manifest_path)
     expected = source.get("chunks", [])
@@ -124,15 +144,16 @@ def merge_shards(
                     reject("M106", shard_index, len(shard_dirs), f"{key}_fingerprints_diverge")
 
         chunks = manifest.get("completedChunks", [])
-        if not isinstance(chunks, list) or len(chunks) != expected_chunks_per_shard:
-            reject("M107", len(chunks) if isinstance(chunks, list) else 0, expected_chunks_per_shard, "completed_chunk_count")
+        expected_for_shard = shard_sizes[shard_index - 1]
+        if not isinstance(chunks, list) or len(chunks) != expected_for_shard:
+            reject("M107", len(chunks) if isinstance(chunks, list) else 0, expected_for_shard, "completed_chunk_count")
         selected = manifest.get("selectedChunkIds", [])
         chunk_ids = [str(item.get("chunkId") or "") for item in chunks]
         if (
-            not isinstance(selected, list) or len(selected) != expected_chunks_per_shard
-            or len(set(selected)) != expected_chunks_per_shard or set(selected) != set(chunk_ids)
+            not isinstance(selected, list) or len(selected) != expected_for_shard
+            or len(set(selected)) != expected_for_shard or set(selected) != set(chunk_ids)
         ):
-            reject("M108", len(set(selected)) if isinstance(selected, list) else 0, expected_chunks_per_shard, "selected_chunk_ids")
+            reject("M108", len(set(selected)) if isinstance(selected, list) else 0, expected_for_shard, "selected_chunk_ids")
 
         actual_wavs, actual_mp3s = media_inventory(shard_dir)
         if len(actual_wavs) != len(chunks):
@@ -282,9 +303,17 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--shards", type=Path, nargs=3, required=True)
+    parser.add_argument("--expected-chunk-count", type=int, default=24)
+    parser.add_argument("--expected-shard-sizes", type=str)
     args = parser.parse_args()
     try:
-        merge_shards(args.shards, args.full_manifest, args.output_dir, args.run_id)
+        sizes = [int(value) for value in args.expected_shard_sizes.split(",")] if args.expected_shard_sizes else None
+        merge_shards(
+            args.shards, args.full_manifest, args.output_dir, args.run_id,
+            expected_chunk_count=args.expected_chunk_count,
+            expected_chunks_per_shard=8,
+            expected_shard_sizes=sizes,
+        )
         return 0
     except MergeRejected as exc:
         print(f"SHARD_MERGE_FAIL code={exc.code} actual={exc.actual} expected={exc.expected}")

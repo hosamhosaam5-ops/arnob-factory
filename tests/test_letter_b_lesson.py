@@ -13,6 +13,7 @@ from studio.letter_b_engagement import engagement_summary, validate_letter_b_eng
 from studio.queue_policy import supersede_and_enqueue, validate_unique_episode_ids  # noqa: E402
 from studio.script_exceptions import word_limit_exception_status, word_limit_warning_segments  # noqa: E402
 from studio.shard_matrix import build_shard_matrix  # noqa: E402
+from studio.merge_silma_shards import balanced_shard_sizes  # noqa: E402
 from studio.validate_script import validate_script_document  # noqa: E402
 
 
@@ -147,6 +148,7 @@ class ShardMatrixTests(unittest.TestCase):
         ids = [f"chunk-{index:02d}" for index in range(1, 21)]
         matrix = build_shard_matrix(ids)
         self.assertEqual([row["count"] for row in matrix], [7, 7, 6])
+        self.assertEqual(balanced_shard_sizes(20), [7, 7, 6])
         self.assertEqual([item for row in matrix for item in row["ids"]], ids)
 
     def test_invalid_or_duplicate_chunk_ids_rejected(self) -> None:
