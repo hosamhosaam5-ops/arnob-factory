@@ -362,15 +362,14 @@
       "sourceIds": [
         "wd-lexeme-L7883"
       ],
-      "sourcePath": "Wikidata Lexeme L7883",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-03"
-      ],
+      "sourcePath": "Wikidata Lexeme L7883 (Arabic lemma)",
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7883",
       "license": "CC0-1.0",
       "verificationStatus": "verified-source",
-      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7883; structured lexeme data is CC0-1.0."
+      "diacritizationBasis": "Arabic lemma form read from Lexeme L7883; Wikidata states Lexeme structured data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7883"
     },
     {
       "word": "اهلا",
@@ -477,10 +476,6 @@
         "owner-approved 2026-12-04"
       ],
       "sourcePath": "owner-approved 2026-12-04",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-01"
-      ],
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
       "verificationStatus": "owner-approved"
     },
@@ -617,15 +612,14 @@
       "sourceIds": [
         "wd-lexeme-L7884"
       ],
-      "sourcePath": "Wikidata Lexeme L7884",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-08"
-      ],
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7884",
+      "sourcePath": "Wikidata Arabic lexeme category examples (L7884)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
       "license": "CC0-1.0",
       "verificationStatus": "verified-source",
-      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7884; structured lexeme data is CC0-1.0."
+      "diacritizationBasis": "The Arabic adjective example is listed as جميل/جَمِيل (L7884) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7884"
     },
     {
       "word": "جميلة",
@@ -891,11 +885,6 @@
         "owner-approved 2026-12-04"
       ],
       "sourcePath": "owner-approved 2026-12-04",
-      "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
-      "sourceSegmentIds": [
-        "chunk-02",
-        "chunk-06"
-      ],
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
       "verificationStatus": "owner-approved"
     },
@@ -1541,10 +1530,13 @@
       ],
       "verificationStatus": "verified-source",
       "diacritizedForm": "هٰذَا",
-      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
+      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
       "license": "CC0-1.0",
-      "sourcePath": "Wikidata Lexeme L7892",
-      "diacritizationBasis": "Copied from the Arabic lemma/form representation on Wikidata Lexeme L7892; structured lexeme data is CC0-1.0."
+      "sourcePath": "Wikidata Arabic lexeme category examples (L7892)",
+      "diacritizationBasis": "The Arabic determiner example is listed as هٰذَا (L7892) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892"
     },
     {
       "word": "الحرف",

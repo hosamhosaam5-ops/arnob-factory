@@ -801,8 +801,25 @@ jobs:
           path.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"RUN_EVIDENCE_FINALIZED request_sha256={value['requestSha256']} inference_started=true render_completed={str(value['renderCompleted']).lower()}")
           PY
-      - name: Upload complete episode evidence even on QA failure
+      - name: Verify private repository before any media artifact upload
         if: always()
+        id: private_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          if [ "$VISIBILITY" = "private" ]; then
+            echo "is_private=true" >> "$GITHUB_OUTPUT"
+            echo "MEDIA_ARTIFACT_VISIBILITY_PASS private=true"
+          else
+            echo "is_private=false" >> "$GITHUB_OUTPUT"
+            echo "MEDIA_ARTIFACT_VISIBILITY_BLOCKED private=false"
+          fi
+      - name: Upload complete episode evidence even on QA failure
+        if: always() && steps.private_gate.outputs.is_private == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
@@ -817,7 +834,7 @@ jobs:
           retention-days: 90
 
       - name: Build private review bundle
-        if: success()
+        if: success() && steps.private_gate.outputs.is_private == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -857,7 +874,7 @@ jobs:
           (cd artifacts/review && sha256sum --check SHA256SUMS)
           echo "PRIVATE_REVIEW_CHECKSUMS_PASS files=5"
       - name: Upload private owner-review artifact
-        if: success()
+        if: success() && steps.private_gate.outputs.is_private == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: review-${{ needs.preflight.outputs.episode_id }}
@@ -865,7 +882,7 @@ jobs:
           if-no-files-found: error
           retention-days: 60
       - name: Delete execution branch after private review upload
-        if: success()
+        if: success() && steps.private_gate.outputs.is_private == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
