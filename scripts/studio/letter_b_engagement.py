@@ -3,13 +3,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
-ARABIC_WORD = re.compile(r"[\\u0621-\\u064A\\u066E-\\u06D3][\\u0621-\\u064A\\u066E-\\u06D3\\u064B-\\u065F\\u0670]*")
+ARABIC_WORD = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
 ROLES = {"introduction", "sound-drill", "example-word", "counting", "recap", "closing"}
 MARKS = {chr(value) for value in range(0x064B, 0x0660)} | {chr(0x0670)}
 
 
 def normalize_arabic(value: str) -> str:
-    base = "".join(char for char in value if char not in MARKS and char != "\\u0640")
+    base = "".join(char for char in value if char not in MARKS and char != "\u0640")
     return base.translate(str.maketrans({
         "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
         "ؤ": "و", "ئ": "ي", "ى": "ي",
