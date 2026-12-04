@@ -9,8 +9,6 @@ import json
 import re
 import subprocess
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
 from typing import Any
 
 from duration_estimator import (
@@ -19,6 +17,8 @@ from duration_estimator import (
     load_calibration_samples,
     normalized_character_count,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def calibrated_duration_prediction(source_text: str) -> dict[str, Any]:
