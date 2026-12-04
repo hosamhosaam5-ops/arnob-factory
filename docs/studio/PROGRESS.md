@@ -714,3 +714,12 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - Counters at this read: pre-inference failures `0/3`, runs `0/4`, new inference runs `0/1`, render failures `0/1`. Seeds, silence, LUFS, measured duration and production QA values are not available because no production run/render has occurred.
 - `studio/approvals.json` remains unchanged (Git blob SHA `15302b984af819480a9b49b0af67813ab23b91b4`); `approved_by_owner=false` is preserved in the request. This implementation state is not a publish approval.
 - CI note: at this snapshot GitHub had not created any PR #62 Check Runs or Actions runs for the current head; no CI-green claim is made and this PR must not be merged until both configured PR workflows report success.
+
+
+## Privacy policy amendment — owner decision 2026-12-04
+
+- studio/privacy-policy.json records reviewArtifactsOnPublicRepo=true, retentionDays=14, noPublicRelease=true and noPublicBranch=true.
+- Repository visibility remains public. Any signed-in GitHub user with an exact Actions Artifact URL can download its contents, including temporary shard/media evidence and the curated review bundle. Deletion or expiry revokes future URL access; downloaded copies cannot be recalled.
+- All execution Artifacts are capped at 14 days. The workflow validates this policy before inference and before media Artifact uploads. The current policy prohibits public Releases and artifacts/ branches; the separate public-write workflow also requires a current owner approval record and refuses while the corresponding noPublic flag remains true.
+- studio/approvals.json is unchanged. No workflow or script writes approved_by_owner; owner approval remains a separate owner decision.
+- No repository-visibility change, public Release, public artifacts/ branch or external publication is part of this decision.

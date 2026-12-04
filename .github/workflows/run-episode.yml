@@ -70,7 +70,7 @@ jobs:
           test -s "$REQUEST"
           test "$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")" = "$BRANCH_ID" || { echo "REQUEST_ID_BRANCH_MISMATCH" >&2; exit 2; }
           VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
-          test "$VISIBILITY" = "private" || { echo "PRIVATE_REVIEW_ARTIFACT_REQUIRED visibility=$VISIBILITY" >&2; exit 2; }
+          python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/privacy-policy.json"
           SCRIPT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sourceScript"])' "$REQUEST")"
           EPISODE="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST")"
           REQUEST_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$REQUEST")"
@@ -353,7 +353,7 @@ jobs:
           name: episode-resume-check-${{ github.run_id }}
           path: ${{ runner.temp }}/resume-check/report.json
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
       - name: Upload accepted previous shards as a verified all-or-nothing checkpoint
         if: steps.resume.outputs.reuse_approved == 'true'
@@ -371,7 +371,7 @@ jobs:
           name: episode-dry-run-${{ github.run_id }}
           path: ${{ runner.temp }}/dry-run/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 14
       - name: Upload request authorization and execution history evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -381,7 +381,7 @@ jobs:
             ${{ runner.temp }}/run-evidence.json
             ${{ runner.temp }}/request-history.json
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
   weights:
     needs: preflight
@@ -605,7 +605,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          IDS=($IDS)
+          read -r -a IDS <<< "$IDS"
           OUT="artifacts/${{ matrix.shard }}"
           mkdir -p "$ARNOB_SEED_CACHE_DIR"
           LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
@@ -645,9 +645,9 @@ jobs:
           print(f"SHARD_LOG_ARABIC_COUNT={count}")
           if count: raise SystemExit("SHARD_LOG_PRIVACY_GATE=FAIL")
           PY
-      - name: Recheck repository privacy before shard media upload
+      - name: Validate review-artifact policy before shard evidence upload
         if: always()
-        id: shard_private_gate
+        id: shard_review_policy_gate
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -655,21 +655,21 @@ jobs:
         run: |
           set -euo pipefail
           VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
-          if [ "$VISIBILITY" = "private" ]; then
-            echo "is_private=true" >> "$GITHUB_OUTPUT"
-            echo "SHARD_MEDIA_VISIBILITY_PASS private=true"
+          if python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/shard-review-policy.json"; then
+            echo "is_allowed=true" >> "$GITHUB_OUTPUT"
+            echo "SHARD_REVIEW_ARTIFACT_POLICY_PASS"
           else
-            echo "is_private=false" >> "$GITHUB_OUTPUT"
-            echo "SHARD_MEDIA_VISIBILITY_BLOCKED private=false"
+            echo "is_allowed=false" >> "$GITHUB_OUTPUT"
+            echo "SHARD_REVIEW_ARTIFACT_POLICY_BLOCKED"
           fi
       - name: Upload shard evidence even on failure
-        if: always() && steps.shard_private_gate.outputs.is_private == 'true'
+        if: always() && steps.shard_review_policy_gate.outputs.is_allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: artifacts/${{ matrix.shard }}/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
   finalize:
     needs: [preflight, shards]
@@ -818,9 +818,9 @@ jobs:
           path.write_text(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
           print(f"RUN_EVIDENCE_FINALIZED request_sha256={value['requestSha256']} inference_started=true render_completed={str(value['renderCompleted']).lower()}")
           PY
-      - name: Verify private repository before any media artifact upload
+      - name: Validate review-artifact policy before owner media upload
         if: always()
-        id: private_gate
+        id: review_policy_gate
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -828,15 +828,15 @@ jobs:
         run: |
           set -euo pipefail
           VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
-          if [ "$VISIBILITY" = "private" ]; then
-            echo "is_private=true" >> "$GITHUB_OUTPUT"
-            echo "MEDIA_ARTIFACT_VISIBILITY_PASS private=true"
+          if python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/owner-review-policy.json"; then
+            echo "is_allowed=true" >> "$GITHUB_OUTPUT"
+            echo "OWNER_REVIEW_ARTIFACT_POLICY_PASS"
           else
-            echo "is_private=false" >> "$GITHUB_OUTPUT"
-            echo "MEDIA_ARTIFACT_VISIBILITY_BLOCKED private=false"
+            echo "is_allowed=false" >> "$GITHUB_OUTPUT"
+            echo "OWNER_REVIEW_ARTIFACT_POLICY_BLOCKED"
           fi
       - name: Upload complete episode evidence even on QA failure
-        if: always() && steps.private_gate.outputs.is_private == 'true'
+        if: always() && steps.review_policy_gate.outputs.is_allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-complete-${{ needs.preflight.outputs.episode_id }}-${{ github.run_id }}
@@ -848,10 +848,10 @@ jobs:
             artifacts/publish/
             artifacts/run-evidence/
           if-no-files-found: ignore
-          retention-days: 90
+          retention-days: 14
 
-      - name: Build private review bundle
-        if: success() && steps.private_gate.outputs.is_private == 'true'
+      - name: Build owner review bundle
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -860,7 +860,7 @@ jobs:
         run: |
           set -euo pipefail
           VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
-          test "$VISIBILITY" = "private" || { echo "PRIVATE_REVIEW_ARTIFACT_REQUIRED visibility=$VISIBILITY" >&2; exit 2; }
+          python scripts/studio/privacy_policy.py --mode review --visibility "$VISIBILITY" --report "$RUNNER_TEMP/review-bundle-policy.json"
           python - <<'PY'
           import json,shutil
           from pathlib import Path
@@ -885,21 +885,21 @@ jobs:
               if not source.is_file() or source.stat().st_size<=0:
                   raise SystemExit("REVIEW_AUDIO_MEDIA_MISSING")
               shutil.copy2(source,out/label)
-          print("PRIVATE_REVIEW_BUNDLE_READY files=5 media=5")
+          print("OWNER_REVIEW_BUNDLE_READY files=5 media=5")
           PY
           (cd artifacts/review && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
           (cd artifacts/review && sha256sum --check SHA256SUMS)
-          echo "PRIVATE_REVIEW_CHECKSUMS_PASS files=5"
-      - name: Upload private owner-review artifact
-        if: success() && steps.private_gate.outputs.is_private == 'true'
+          echo "OWNER_REVIEW_CHECKSUMS_PASS files=5"
+      - name: Upload owner-review artifact
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: review-${{ needs.preflight.outputs.episode_id }}
           path: artifacts/review/
           if-no-files-found: error
-          retention-days: 60
-      - name: Delete execution branch after private review upload
-        if: success() && steps.private_gate.outputs.is_private == 'true'
+          retention-days: 14
+      - name: Delete execution branch after owner review upload
+        if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}

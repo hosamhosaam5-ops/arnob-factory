@@ -135,3 +135,11 @@ The 0.95 raw-source sample-peak gate applies to every newly generated audio sour
 - The archive workflow's Actions token could not read the private `arnob-studio` repository. It stored the checksum manifest as temporary Artifact `15758761427`; source and finalization artifacts remain the authoritative temporary archive. Do not describe this as a private-repository archive or as permanent storage.
 - Owner review location: download source Artifact `15689042617` from run `47043375547`; open `qa/episode.mp4`. Verify its SHA-256 against the queue record. The finalization Artifact `15757766509` contains package metadata, subtitles, thumbnail and finalization evidence only.
 - No public Release, public `artifacts/` branch, external upload or automatic owner approval is permitted.
+
+
+## Public owner-review Artifacts — delegated privacy policy
+
+- The owner-review route may upload review Artifacts to this public repository only when studio/privacy-policy.json validates. Retention is capped at 14 days.
+- This is not private storage: any signed-in GitHub user who has an exact Actions Artifact URL may download it, including intermediate shard/media evidence and the curated review bundle. Deleting an Artifact or expiry revokes future URL access, but cannot recall previously downloaded copies.
+- The policy currently sets noPublicRelease=true and noPublicBranch=true. The public Release workflow requires a current owner approval record and must honor both prohibitions; automation must never write approved_by_owner.
+- The policy guard runs before inference and before shard, complete-media and owner-review Artifact uploads. No audio/video QA threshold changes are included.

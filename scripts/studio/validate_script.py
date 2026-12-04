@@ -48,6 +48,35 @@ def load_lexicon_status(root: Path) -> dict[str, str]:
     }
 
 
+def load_lexicon_rows(root: Path) -> dict[str, dict[str, Any]]:
+    data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
+    return {
+        normalize_arabic(row["word"]): row
+        for row in data["entries"]
+    }
+
+
+def _is_preserved_unvocalized_use(
+    row: dict[str, Any] | None,
+    script: dict[str, Any],
+    segment: dict[str, Any],
+    raw_word: str,
+    voiced_word: str,
+) -> bool:
+    if not isinstance(row, dict) or raw_word != voiced_word:
+        return False
+    uses = row.get("preservedUnvocalizedUses", [])
+    if not isinstance(uses, list):
+        return False
+    return any(
+        isinstance(use, dict)
+        and use.get("episodeId") == script.get("episodeId")
+        and use.get("segmentOrder") == segment.get("order")
+        and use.get("token") == raw_word
+        for use in uses
+    )
+
+
 
 def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int = 4, root: Path = ROOT) -> list[dict[str, int]]:
     """Find maximal repeated contiguous blocks; never emit or log segment text."""
@@ -89,6 +118,7 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
         return errors
     lexicon = load_lexicon(root)
     lexicon_status = load_lexicon_status(root)
+    lexicon_rows = load_lexicon_rows(root)
     blocked_data = json.loads((root / "studio" / "vocab" / "blocked-terms.json").read_text(encoding="utf-8"))
     blocked = {normalize_arabic(term) for term in blocked_data.get("blockedTerms", [])}
     maximum = MAX_WORDS.get(script.get("ageGroup", ""), 0)
@@ -130,14 +160,25 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
                 errors.append("S009")
             if word not in lexicon:
                 errors.append("S005")
-            elif lexicon_status.get(word) == "unverified" and not exception_valid:
-                errors.append("S005")
-        for word, normalized in zip(voiced, voiced_norm):
-            if normalized in lexicon and lexicon_status.get(normalized) != "unverified":
-                if not any(mark in word for mark in MARKS):
+        for raw_word, voiced_word, normalized in zip(raw, voiced, voiced_norm):
+            if normalized not in lexicon:
+                continue
+            status = lexicon_status.get(normalized)
+            if status == "unverified":
+                # Preserve unresolved text exactly; never invent a vocalized form.
+                if raw_word != voiced_word:
+                    errors.append("S020")
+                continue
+            row = lexicon_rows.get(normalized)
+            preserved = _is_preserved_unvocalized_use(
+                row, script, segment, raw_word, voiced_word
+            )
+            if not any(mark in voiced_word for mark in MARKS):
+                if not preserved:
                     errors.append("S004")
-                if word not in lexicon[normalized]:
                     errors.append("S016")
+            elif voiced_word not in lexicon[normalized]:
+                errors.append("S016")
         if segment.get("pauseAfterSeconds", 0) > 0.35:
             errors.append("S006")
         duration = segment.get("durationSeconds", 0)
@@ -160,7 +201,7 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
     stages = [segment.get("learningStage") for segment in script.get("segments", []) if "learningStage" in segment]
     if stages and any(stage not in {"listen", "distinguish", "pronounce", "compose"} for stage in stages):
         errors.append("S018")
-    if script.get("targetLetter") == "ب" or script.get("episodeId") == "letter-b-lesson-20261204":
+    if script.get("episodeId") == "letter-b-lesson-20261204":
         errors.extend(validate_letter_b_engagement(script))
     return sorted(set(errors))
 

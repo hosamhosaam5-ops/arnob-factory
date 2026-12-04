@@ -108,7 +108,7 @@ class ProducerTests(unittest.TestCase):
             queue, [{"id": 46130035251, "conclusion": "success"}]
         )
         self.assertIn("46130035251", status)
-        self.assertIn("Episode count: 76", status)
+        self.assertIn(f"Episode count: {len(queue['episodes'])}", status)
 
     def test_service_guard_cli_output_has_no_arabic(self) -> None:
         result = subprocess.run(

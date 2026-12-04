@@ -1,0 +1,8 @@
+{
+  "reviewArtifactsOnPublicRepo": true,
+  "retentionDays": 14,
+  "noPublicRelease": true,
+  "noPublicBranch": true,
+  "decidedAt": "2026-12-04",
+  "basis": "owner delegated decision; exposure: any signed-in GitHub user with the exact artifact URL can download; revocable"
+}

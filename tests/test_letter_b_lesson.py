@@ -121,6 +121,22 @@ class LetterBLessonTests(unittest.TestCase):
         script["segments"][5].pop("exampleWords", None)
         self.assertIn("B006", validate_letter_b_engagement(script))
 
+    def test_legacy_letter_b_script_is_not_subject_to_new_six_role_contract(self) -> None:
+        legacy = json.loads(
+            (ROOT / "studio" / "writer" / "letter-b-mini.json").read_text(encoding="utf-8")
+        )
+        reasons = validate_script_document(legacy)
+        self.assertNotIn("B001", reasons)
+        self.assertNotIn("B003", reasons)
+        self.assertNotIn("B005", reasons)
+
+    def test_unverified_tokens_must_remain_exact_raw_text(self) -> None:
+        script = self.load_script()
+        script["segments"][0]["diacritizedText"] = script["segments"][0]["diacritizedText"].replace(
+            "يا", "يَا", 1
+        )
+        self.assertIn("S020", validate_script_document(script))
+
 
 class ScriptExceptionTests(unittest.TestCase):
     def load_script(self) -> dict:

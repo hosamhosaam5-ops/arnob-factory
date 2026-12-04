@@ -485,7 +485,23 @@
       ],
       "sourcePath": "owner-approved 2026-12-04",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بُنْدُقُ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "بُنْدُقُ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-01"
+          ]
+        }
+      ]
     },
     {
       "word": "بها",
@@ -520,7 +536,21 @@
       ],
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
       "sourcePath": "owner-approved 2026-12-04",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بَيت"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "بَيت",
+          "sourceIds": [
+            "wd-lexeme-l1551422"
+          ],
+          "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1551422",
+          "license": "CC0-1.0",
+          "diacritizationBasis": "Previously accepted source lexeme lemma form; no independent human phonetics review is claimed."
+        }
+      ]
     },
     {
       "word": "تربته",
@@ -627,7 +657,23 @@
       "diacritizationBasis": "The Arabic adjective example is listed as جميل/جَمِيل (L7884) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
       "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
       "sourceReadAt": "2026-12-04",
-      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7884"
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7884",
+      "diacritizedAlternatives": [
+        "جَمِيلٍ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "جَمِيلٍ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-08"
+          ]
+        }
+      ]
     },
     {
       "word": "جميلة",
@@ -896,7 +942,24 @@
       ],
       "sourcePath": "owner-approved 2026-12-04",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "فُسْتُقُ"
+      ],
+      "diacritizedAlternativeSources": [
+        {
+          "form": "فُسْتُقُ",
+          "sourceIds": [
+            "pilot-manifest"
+          ],
+          "sourcePath": "assets/audio/manifest.json",
+          "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
+          "sourceSegmentIds": [
+            "chunk-02",
+            "chunk-06"
+          ]
+        }
+      ]
     },
     {
       "word": "فكرة",
@@ -1558,7 +1621,19 @@
       "diacritizationBasis": "The Arabic determiner example is listed as هٰذَا (L7892) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
       "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
       "sourceReadAt": "2026-12-04",
-      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892"
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
+      "preservedUnvocalizedUses": [
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 3,
+          "token": "هذا"
+        },
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 16,
+          "token": "هذا"
+        }
+      ]
     },
     {
       "word": "الحرف",
