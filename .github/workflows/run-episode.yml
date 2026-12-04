@@ -598,6 +598,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           REQUEST_SHA: ${{ needs.preflight.outputs.request_sha }}
+          IDS: ${{ join(matrix.ids, ' ') }}
           REQUEST_ID: ${{ needs.preflight.outputs.request_id }}
           HF_HUB_DISABLE_TELEMETRY: "1"
           PYTHONIOENCODING: "ascii:backslashreplace"
@@ -815,35 +816,75 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
-      - name: Create archive request branch after QA and owner-ready package
+      - name: Build private review bundle
         if: success()
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          EPISODE_ID: ${{ needs.preflight.outputs.episode_id }}
-          SOURCE_SHA: ${{ github.sha }}
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          EPISODE_ID: \${{ needs.preflight.outputs.episode_id }}
         shell: bash
         run: |
           set -euo pipefail
-          branch="archive/${EPISODE_ID}-${GITHUB_RUN_ID}"
-          gh api -X POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$SOURCE_SHA" >/dev/null
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          test "$VISIBILITY" = "private" || { echo "PRIVATE_REVIEW_ARTIFACT_REQUIRED visibility=$VISIBILITY" >&2; exit 2; }
           python - <<'PY'
-          import json,os
+          import json,shutil
           from pathlib import Path
-          value={
-            "schemaVersion":1,
-            "episodeId":os.environ["EPISODE_ID"],
-            "sourceRunId":int(os.environ["GITHUB_RUN_ID"]),
-            "sourceCommitSha":os.environ["SOURCE_SHA"],
-            "artifactName":f"episode-complete-{os.environ['EPISODE_ID']}-{os.environ['GITHUB_RUN_ID']}"
-          }
-          Path(os.environ["RUNNER_TEMP"]+"/archive-request.json").write_text(
-            json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          manifest=json.loads(Path("artifacts/episode/manifest.json").read_text(encoding="ascii"))
+          chunks=manifest.get("completedChunks",[])
+          by_id={row.get("chunkId"):row for row in chunks}
+          if len(by_id)!=len(chunks):
+              raise SystemExit("REVIEW_CHUNK_IDS_NOT_UNIQUE")
+          out=Path("artifacts/review")
+          out.mkdir(parents=True,exist_ok=True)
+          shutil.copy2("artifacts/qa/episode.mp4",out/"episode.mp4")
+          for chunk_id,label in (
+              ("chunk-04","segment-04.mp3"),
+              ("chunk-09","segment-09.mp3"),
+              ("chunk-11","segment-11.mp3"),
+              ("chunk-15","segment-15.mp3"),
+          ):
+              row=by_id.get(chunk_id)
+              if not isinstance(row,dict) or not isinstance(row.get("mp3"),dict):
+                  raise SystemExit("REVIEW_AUDIO_SEGMENT_MISSING")
+              source=Path("artifacts/episode")/row["mp3"].get("path","")
+              if not source.is_file() or source.stat().st_size<=0:
+                  raise SystemExit("REVIEW_AUDIO_MEDIA_MISSING")
+              shutil.copy2(source,out/label)
+          print("PRIVATE_REVIEW_BUNDLE_READY files=5 media=5")
           PY
-          encoded="$(base64 -w0 "$RUNNER_TEMP/archive-request.json")"
-          gh api -X PUT "repos/$REPOSITORY/contents/archive-request.json" \
-            -f message="archive: request $EPISODE_ID" -f content="$encoded" -f branch="$branch" >/dev/null
-          echo "ARCHIVE_REQUEST_CREATED episode=$EPISODE_ID run_id=$GITHUB_RUN_ID"
+          (cd artifacts/review && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
+          (cd artifacts/review && sha256sum --check SHA256SUMS)
+          echo "PRIVATE_REVIEW_CHECKSUMS_PASS files=5"
+      - name: Upload private owner-review artifact
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-\${{ needs.preflight.outputs.episode_id }}
+          path: artifacts/review/
+          if-no-files-found: error
+          retention-days: 60
+      - name: Delete execution branch after private review upload
+        if: success()
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          BRANCH: \${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          DELETE_OUTPUT="$(gh api -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH" 2>&1)"
+          DELETE_STATUS=$?
+          set -e
+          if [ "$DELETE_STATUS" -eq 0 ]; then
+            echo "RUN_BRANCH_DELETE status=deleted"
+          elif echo "$DELETE_OUTPUT" | grep -Eq 'HTTP (404|422)|Status: (404|422)'; then
+            echo "RUN_BRANCH_DELETE status=already_absent"
+          else
+            echo "RUN_BRANCH_DELETE status=failed"
+            exit 2
+          fi
 
   verify-logs:
     needs: [preflight, shards, finalize]
