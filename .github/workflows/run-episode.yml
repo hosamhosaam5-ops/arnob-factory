@@ -645,8 +645,25 @@ jobs:
           print(f"SHARD_LOG_ARABIC_COUNT={count}")
           if count: raise SystemExit("SHARD_LOG_PRIVACY_GATE=FAIL")
           PY
-      - name: Upload shard evidence even on failure
+      - name: Recheck repository privacy before shard media upload
         if: always()
+        id: shard_private_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VISIBILITY="$(gh api "repos/$REPOSITORY" --jq '.visibility')"
+          if [ "$VISIBILITY" = "private" ]; then
+            echo "is_private=true" >> "$GITHUB_OUTPUT"
+            echo "SHARD_MEDIA_VISIBILITY_PASS private=true"
+          else
+            echo "is_private=false" >> "$GITHUB_OUTPUT"
+            echo "SHARD_MEDIA_VISIBILITY_BLOCKED private=false"
+          fi
+      - name: Upload shard evidence even on failure
+        if: always() && steps.shard_private_gate.outputs.is_private == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: episode-shard-${{ matrix.shard }}-${{ github.run_id }}
