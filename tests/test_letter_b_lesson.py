@@ -14,7 +14,7 @@ from studio.queue_policy import supersede_and_enqueue, validate_unique_episode_i
 from studio.script_exceptions import word_limit_exception_status, word_limit_warning_segments  # noqa: E402
 from studio.shard_matrix import build_shard_matrix  # noqa: E402
 from studio.merge_silma_shards import balanced_shard_sizes  # noqa: E402
-from studio.validate_script import validate_script_document  # noqa: E402
+from studio.validate_script import normalize_arabic, tokens, validate_script_document  # noqa: E402
 
 
 class LetterBLessonTests(unittest.TestCase):
@@ -101,6 +101,22 @@ class ScriptExceptionTests(unittest.TestCase):
             reasons = validate_script_document(script)
             self.assertIn("S002", reasons)
             self.assertIn("S019", reasons)
+
+    def test_legacy_unlicensed_lexemes_are_unverified_and_not_revoiced(self) -> None:
+        script = self.load_script()
+        lexicon = json.loads(
+            (ROOT / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8")
+        )
+        unresolved = {"اهلا", "يا", "وانا", "في", "هل", "لا", "معنا", "احسنتم", "الي", "اللقاء", "حرف"}
+        rows = {row["word"]: row for row in lexicon["entries"]}
+        for word in unresolved:
+            self.assertEqual(rows[word].get("verificationStatus"), "unverified")
+            self.assertNotIn("diacritizedForm", rows[word])
+        for segment in script["segments"]:
+            raw = {normalize_arabic(word): word for word in tokens(segment["rawText"])}
+            voiced = {normalize_arabic(word): word for word in tokens(segment["diacritizedText"])}
+            for word in unresolved & set(raw):
+                self.assertEqual(voiced[word], raw[word])
 
     def test_unverified_lexemes_are_explicit_not_inferred(self) -> None:
         script = self.load_script()

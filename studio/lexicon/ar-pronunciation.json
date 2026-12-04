@@ -18,7 +18,6 @@
     },
     {
       "word": "احسنتم",
-      "diacritizedForm": "أَحْسَنْتُمْ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -27,7 +26,10 @@
       "sourceSegmentIds": [
         "segment-08"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "احفر",
@@ -293,7 +295,6 @@
     },
     {
       "word": "اللقاء",
-      "diacritizedForm": "اللِّقاءِ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -302,7 +303,10 @@
       "sourceSegmentIds": [
         "segment-08"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "الماء",
@@ -332,7 +336,6 @@
     },
     {
       "word": "الي",
-      "diacritizedForm": "إِلَى",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -341,7 +344,10 @@
       "sourceSegmentIds": [
         "chunk-03",
         "chunk-06"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "اليوم",
@@ -373,7 +379,6 @@
     },
     {
       "word": "اهلا",
-      "diacritizedForm": "أَهْلًا",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -382,7 +387,10 @@
       "sourceSegmentIds": [
         "segment-01"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "بالاذن",
@@ -647,7 +655,6 @@
     },
     {
       "word": "حرف",
-      "diacritizedForm": "حَرْفَ",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -656,7 +663,10 @@
       "sourceSegmentIds": [
         "segment-02"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "حفرة",
@@ -914,7 +924,6 @@
     },
     {
       "word": "في",
-      "diacritizedForm": "فِي",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -923,7 +932,10 @@
       "sourceSegmentIds": [
         "chunk-04",
         "chunk-05"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "قرب",
@@ -1001,7 +1013,6 @@
     },
     {
       "word": "لا",
-      "diacritizedForm": "لَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1009,7 +1020,10 @@
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-03"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "لنبحث",
@@ -1061,7 +1075,6 @@
     },
     {
       "word": "معنا",
-      "diacritizedForm": "مَعَنا",
       "sourceIds": [
         "alif-v1-approved-script"
       ],
@@ -1070,7 +1083,10 @@
       "sourceSegmentIds": [
         "segment-07"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "مكان",
@@ -1186,7 +1202,6 @@
     },
     {
       "word": "هل",
-      "diacritizedForm": "هَلْ",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1195,7 +1210,10 @@
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-05"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "وابعد",
@@ -1223,7 +1241,6 @@
     },
     {
       "word": "وانا",
-      "diacritizedForm": "وَأَنَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1231,7 +1248,10 @@
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-08"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "وانت",
@@ -1355,7 +1375,6 @@
     },
     {
       "word": "يا",
-      "diacritizedForm": "يَا",
       "sourceIds": [
         "pilot-manifest"
       ],
@@ -1366,7 +1385,10 @@
         "chunk-02",
         "chunk-05",
         "chunk-06"
-      ]
+      ],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "يحتاج",
