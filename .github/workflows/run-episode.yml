@@ -169,7 +169,7 @@ jobs:
 
   weights:
     needs: preflight
-    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && needs.preflight.outputs.resume_from_shard_artifacts == ''
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && (needs.preflight.outputs.resume_from_shard_artifacts == '' || needs.preflight.outputs.partial_resume == 'true')
     runs-on: ubuntu-latest
     steps:
       - name: Recheck live main head before model stage
@@ -235,7 +235,7 @@ jobs:
 
   shards:
     needs: [preflight, weights]
-    if: ${{ always() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && (needs.preflight.outputs.resume_from_shard_artifacts != '' || needs.weights.result == 'success') }}
+    if: ${{ always() && needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'execute' && (needs.weights.result == 'success' || needs.preflight.outputs.partial_resume != 'true') }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.shard_matrix) }}
@@ -250,7 +250,7 @@ jobs:
         with:
           python-version: "3.12"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: needs.preflight.outputs.resume_from_shard_artifacts == ''
+        if: needs.preflight.outputs.resume_from_shard_artifacts == '' || needs.preflight.outputs.partial_resume == 'true'
         with:
           path: ${{ runner.temp }}/silma-model-cache
           key: arnob-models-f43256d0-vocos-97ec976a
@@ -326,7 +326,7 @@ jobs:
           PY
       - name: Download and validate the exact authorized shard artifact without inference
         id: restore_external
-        if: needs.preflight.outputs.resume_from_shard_artifacts != ''
+        if: needs.preflight.outputs.resume_from_shard_artifacts != '' && needs.preflight.outputs.reuse_approved != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -354,6 +354,35 @@ jobs:
           name: episode-reuse-${{ github.run_id }}
           path: ${{ runner.temp }}/verified-resume
 
+      - name: Read this shard's verified partial-resume plan
+        id: resume_plan
+        if: needs.preflight.outputs.reuse_approved == 'true'
+        env:
+          SHARD: \${{ matrix.shard }}
+          PLAN: \${{ runner.temp }}/verified-resume/resume-plan.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$PLAN" "$SHARD" "$GITHUB_OUTPUT" <<'PY'
+          import json,sys
+          from pathlib import Path
+          plan=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          rows=[row for row in plan.get("shards",[]) if row.get("shard")==sys.argv[2]]
+          if len(rows)!=1:
+              raise SystemExit("RESUME_PLAN_SHARD_REJECT")
+          row=rows[0]
+          mode=row.get("mode")
+          if mode not in {"complete","partial","generate"}:
+              raise SystemExit("RESUME_PLAN_MODE_REJECT")
+          missing=row.get("missingChunkIds",[])
+          if len(missing)!=len(set(missing)) or not all(isinstance(x,str) and x.startswith("chunk-") for x in missing):
+              raise SystemExit("RESUME_PLAN_MISSING_IDS_REJECT")
+          with Path(sys.argv[3]).open("a",encoding="ascii") as out:
+              out.write(f"mode={mode}\\n")
+              out.write("missing_ids="+" ".join(missing)+"\\n")
+          print(f"RESUME_SHARD_PLAN shard={sys.argv[2]} mode={mode} preserved={len(row.get('preservedChunkIds',[]))} missing={len(missing)}")
+          PY
+
       - name: Restore and revalidate accepted prior shard without editing its manifest
         id: restore
         if: needs.preflight.outputs.reuse_approved == 'true'
@@ -365,9 +394,122 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "artifacts/$SHARD"
-          cp -a "$RUNNER_TEMP/verified-resume/$SHARD/." "artifacts/$SHARD/"
+          cp -a "$RUNNER_TEMP/verified-resume/accepted-shards/$SHARD/." "artifacts/$SHARD/"
           python scripts/validate_silma_episode.py "artifacts/$SHARD" "$SHARD_INPUT_DIR/shard.json" > "artifacts/$SHARD/validation.json"
           echo "RESUME_SHARD_REVALIDATED shard=$SHARD"
+
+      - name: Install CPU runtime and restore pinned Method A references for partial generation
+        if: steps.resume_plan.outputs.mode == 'partial' || steps.resume_plan.outputs.mode == 'generate'
+        env:
+          SHARD: \${{ matrix.shard }}
+          SOURCE_REFERENCES: \${{ runner.temp }}/verified-resume/accepted-shards/\${{ matrix.shard }}/references
+          REFERENCES_DIR: \${{ runner.temp }}/refs
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          if bash scripts/install_cpu_stack.sh > "$RUNNER_TEMP/install.log" 2>&1; then
+            :
+          else
+            install_status=$?
+            python - "$RUNNER_TEMP/install.log" <<'PY'
+          import sys
+          from pathlib import Path
+          value=Path(sys.argv[1]).read_text(encoding="utf-8",errors="replace")
+          count=sum(1 for char in value if "\\u0600" <= char <= "\\u06ff")
+          print(f"CPU_SETUP_LOG_ARABIC_CODEPOINTS={count}")
+          if count:
+              print("CPU_SETUP_DIAGNOSTICS=SUPPRESSED")
+          else:
+              print("CPU_SETUP_DIAGNOSTICS=BEGIN")
+              for line in value.splitlines()[-35:]:
+                  print("CPU_SETUP_LOG "+line.encode("ascii","backslashreplace").decode("ascii"))
+              print("CPU_SETUP_DIAGNOSTICS=END")
+          PY
+            exit "$install_status"
+          fi
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir -r scripts/requirements-studio.txt
+          mkdir -p "$REFERENCES_DIR"
+          if [ -d "$SOURCE_REFERENCES" ]; then
+            cp -a "$SOURCE_REFERENCES/." "$REFERENCES_DIR/"
+          else
+            bash scripts/prepare_silma_method_a.sh "$REFERENCES_DIR" > "$RUNNER_TEMP/reference-prepare.log" 2>&1
+          fi
+          python - "$REFERENCES_DIR" "$RUNNER_TEMP/verified-resume/resume-plan.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          plan=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
+          for speaker,record in plan["references"].items():
+              path=root/Path(record["path"]).name
+              if not path.is_file() or path.stat().st_size!=record["sizeBytes"] or hashlib.sha256(path.read_bytes()).hexdigest()!=record["sha256"]:
+                  raise SystemExit("METHOD_A_REFERENCE_SHA_REJECT")
+          print("METHOD_A_REFERENCES_RESTORED_AND_VERIFIED=PASS")
+          PY
+
+      - name: Generate only authorized missing chunks and assemble the partial shard
+        id: generate_partial
+        if: steps.resume_plan.outputs.mode == 'partial' || steps.resume_plan.outputs.mode == 'generate'
+        env:
+          ARNOB_RUN_REQUEST_PATH: trial/request.json
+          SHARD: \${{ matrix.shard }}
+          SHARD_INPUT_DIR: \${{ runner.temp }}/shard-inputs/\${{ matrix.shard }}
+          RESUME_PLAN: \${{ runner.temp }}/verified-resume/resume-plan.json
+          SOURCE_DIR: \${{ runner.temp }}/verified-resume/accepted-shards/\${{ matrix.shard }}
+          REFERENCES_DIR: \${{ runner.temp }}/refs
+          ARNOB_SEED_CACHE_DIR: \${{ runner.temp }}/seed-cache-\${{ github.run_id }}-\${{ matrix.shard }}
+          HF_HOME: \${{ runner.temp }}/silma-model-cache
+          HUGGINGFACE_HUB_CACHE: \${{ runner.temp }}/silma-model-cache/hub
+          REPOSITORY: \${{ github.repository }}
+          REQUEST_ID: \${{ needs.preflight.outputs.request_id }}
+          EPISODE_ID: \${{ needs.preflight.outputs.episode_id }}
+          REQUEST_SHA: \${{ needs.preflight.outputs.request_sha }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          MISSING_IDS="\${{ steps.resume_plan.outputs.missing_ids }}"
+          test -n "$MISSING_IDS" || { echo "PARTIAL_RESUME_EMPTY_MISSING_SET" >&2; exit 2; }
+          GEN_OUT="artifacts/$SHARD-generated"
+          if [ "\${{ steps.resume_plan.outputs.mode }}" = "generate" ]; then
+            GEN_OUT="artifacts/$SHARD"
+          fi
+          mkdir -p "$GEN_OUT" "$ARNOB_SEED_CACHE_DIR"
+          python - "$SHARD_INPUT_DIR/shard.json" "$SHARD_INPUT_DIR/missing.json" "$MISSING_IDS" "$EPISODE_ID" "$ARNOB_RUN_REQUEST_PATH" <<'PY'
+          import json,sys
+          from pathlib import Path
+          source=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          ids=sys.argv[3].split()
+          if not ids or len(ids)!=len(set(ids)):
+              raise SystemExit("GENERATION_ID_SET_REJECT")
+          expected=[row.get("chunkId") for row in source.get("chunks",[]) if row.get("chunkId") in ids]
+          if expected!=ids:
+              raise SystemExit("GENERATION_ORDER_OR_ID_REJECT")
+          source["chunks"]=[row for row in source.get("chunks",[]) if row.get("chunkId") in ids]
+          Path(sys.argv[2]).write_text(json.dumps(source,ensure_ascii=True,sort_keys=True,indent=2)+"\\n",encoding="ascii")
+          request={"schemaVersion":1,"episodeId":sys.argv[4],"purpose":"shard-trial","autoSeed":True,"maxSeeds":8,"chunkIds":ids}
+          Path(sys.argv[5]).parent.mkdir(parents=True,exist_ok=True)
+          Path(sys.argv[5]).write_text(json.dumps(request,ensure_ascii=True,sort_keys=True)+"\\n",encoding="ascii")
+          print("AUTHORIZED_MISSING_CHUNKS count="+str(len(ids))+" ids="+",".join(ids))
+          PY
+          LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
+          echo "MAIN_HEAD_AT_INFERENCE sha=$LIVE_MAIN_SHA github_sha=$GITHUB_SHA"
+          echo "INFERENCE_STARTED request_sha256=$REQUEST_SHA request_id=$REQUEST_ID shard=$SHARD chunk_count=$(wc -w <<< "$MISSING_IDS" | tr -d ' ')"
+          timeout --signal=TERM --kill-after=30s 7800s python scripts/silma_episode.py \\
+            --references-dir "$REFERENCES_DIR" --output-dir "$GEN_OUT" \\
+            --episode-manifest "$SHARD_INPUT_DIR/missing.json" --episode-id "$EPISODE_ID" \\
+            --auto-seed --max-seeds 8 --time-budget-seconds 2090 --chunk-ids $MISSING_IDS \\
+            2>&1 | tee "$GEN_OUT/logs/generation.log"
+          python scripts/validate_silma_episode.py "$GEN_OUT" "$SHARD_INPUT_DIR/missing.json" > "$GEN_OUT/validation-missing.json"
+          if [ "\${{ steps.resume_plan.outputs.mode }}" = "partial" ]; then
+            python scripts/studio/assemble_partial_shard.py \\
+              --source-dir "$SOURCE_DIR" --generated-dir "$GEN_OUT" \\
+              --full-manifest "$SHARD_INPUT_DIR/shard.json" \\
+              --resume-plan "$RESUME_PLAN" --shard "$SHARD" \\
+              --output-dir "artifacts/$SHARD"
+          fi
+          python scripts/validate_silma_episode.py "artifacts/$SHARD" "$SHARD_INPUT_DIR/shard.json" > "artifacts/$SHARD/validation.json"
 
       - name: Run one bounded SILMA attempt for every shard after any resume rejection
         id: generate
