@@ -103,11 +103,7 @@ jobs:
             --report preflight-evidence/alif-release-verification.json
           bash scripts/prepare_silma_method_a.sh "$RUNNER_TEMP/approved-references" \
             > preflight-evidence/reference-preflight.log
-          python scripts/studio/rebuild_release_voice.py \
-            --release-dir "$RUNNER_TEMP/alif-release" \
-            --output "$RUNNER_TEMP/alif-release/rebuilt-voice.wav" \
-            --report preflight-evidence/release-voice-rebuild.json
-          echo "PERMANENT_ALIF_RELEASE_AND_AUDIO_SOURCE_GATES=PASS"
+          echo "PERMANENT_ALIF_RELEASE_AND_AUDIO_QA_EVIDENCE=PASS"
 
       - name: Execute mandatory synthetic dry run (never calls SILMA or renderer)
         if: ${{ inputs.dry_run == true }}

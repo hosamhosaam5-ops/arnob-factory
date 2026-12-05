@@ -95,7 +95,7 @@ class PermanentArtifactRetentionTests(unittest.TestCase):
                 "name: unified-episode-" + DOLLAR + "{{ inputs.episode_name }}-" + DOLLAR + "{{ github.run_id }}",
             ),
             "audio-reference-mix.yml": (
-                "name: arnob-audio-reference-" + DOLLAR + "{{ github.event.pull_request.number }}-" + DOLLAR + "{{ github.run_id }}",
+                "name: alif-release-audio-verification-" + DOLLAR + "{{ github.run_id }}",
             ),
             "run-episode.yml": (
                 "name: episode-resume-check-" + DOLLAR + "{{ github.run_id }}",
