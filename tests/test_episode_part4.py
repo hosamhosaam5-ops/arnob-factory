@@ -1429,7 +1429,8 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted_payload["reasonCodes"])
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stdout)
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stderr)
-        self.assertNotEqual(omitted.returncode, 0)
+        self.assertEqual(omitted.returncode, 0, omitted.stdout + omitted.stderr)
+        self.assertFalse(omitted_payload["passed"])
         self.assertIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", omitted_payload["reasonCodes"])
 
     def test_letter_b_resume_rejects_inference_missing_from_the_history_record(self) -> None:
