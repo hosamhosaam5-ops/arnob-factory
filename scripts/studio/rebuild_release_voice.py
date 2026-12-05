@@ -71,7 +71,6 @@ def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
     if not math.isfinite(pause) or pause < 0:
         raise ValueError("TIMELINE_PAUSE_INVALID")
 
-    durations: list[float] = []
     for index, row in enumerate(segments):
         start = float(row["startSeconds"])
         duration = float(row["durationSeconds"])
