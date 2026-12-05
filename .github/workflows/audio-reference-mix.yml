@@ -39,31 +39,29 @@ jobs:
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
 
-      - name: Download fixed ALIF Run 8 artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: 15257366397
-          run-id: 46130035251
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          path: run8
-
-      - name: Verify fixed source hashes and create diagnostic mix
+      - name: Verify ALIF Release and build diagnostic audio reference mix
         shell: bash
         env:
           EXPECTED_MUSIC_SHA256: 8a701a803f365c8fe1257b2e18276a7fa8b0d62a9af601f973d43ccf4e354705
+          PYTHONIOENCODING: "ascii:backslashreplace"
         run: |
           set -euo pipefail
-          VOICE="$(find run8 -type f -name episode-audio.wav -print -quit)"
-          VIDEO="$(find run8 -type f -name letter-card-video-raw.mp4 -print -quit)"
-          test -s "$VOICE"
-          test -s "$VIDEO"
+          python3 -m pip install --disable-pip-version-check --no-input Pillow==11.1.0
+          mkdir -p "$RUNNER_TEMP/alif-release"
+          python3 scripts/studio/verify_alif_release.py \
+            --output-dir "$RUNNER_TEMP/alif-release" \
+            --report "$RUNNER_TEMP/alif-release/release-verification.json"
+          python3 scripts/studio/rebuild_release_voice.py \
+            --release-dir "$RUNNER_TEMP/alif-release" \
+            --output "$RUNNER_TEMP/alif-release/rebuilt-voice.wav" \
+            --report "$RUNNER_TEMP/alif-release/release-voice-rebuild.json"
           python3 scripts/studio/audio_engineer.py \
-            --voice "$VOICE" \
+            --voice "$RUNNER_TEMP/alif-release/rebuilt-voice.wav" \
             --music assets/audio/music/calm-theme-pebonius.ogg \
-            --video "$VIDEO" \
+            --video "$RUNNER_TEMP/alif-release/alif-episode-v1.mp4" \
             --output-dir "$RUNNER_TEMP/arnob-audio-reference" \
-            --expected-music-sha256 "$EXPECTED_MUSIC_SHA256"
+            --expected-music-sha256 "$EXPECTED_MUSIC_SHA256" \
+            --episode-id "alif-episode-v1"
 
       - name: Upload measurement report and unapproved local candidate
         if: always()
@@ -75,4 +73,4 @@ jobs:
             ${{ runner.temp }}/arnob-audio-reference/alif-reference-mix.wav
           if-no-files-found: ignore
           compression-level: 0
-          retention-days: 14
+          retention-days: 30

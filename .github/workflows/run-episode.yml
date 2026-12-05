@@ -395,7 +395,7 @@ jobs:
           name: episode-resume-check-${{ github.run_id }}
           path: ${{ runner.temp }}/resume-check/report.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload accepted previous shards as a verified all-or-nothing checkpoint
         if: steps.resume.outputs.reuse_approved == 'true'
@@ -406,7 +406,7 @@ jobs:
             ${{ runner.temp }}/resume-check/accepted-shards/**
             ${{ runner.temp }}/resume-check/resume-plan.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload dry-run proof regardless of result
         if: always()
@@ -415,7 +415,7 @@ jobs:
           name: episode-dry-run-${{ github.run_id }}
           path: ${{ runner.temp }}/dry-run/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
       - name: Upload request authorization and execution history evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -425,7 +425,7 @@ jobs:
             ${{ runner.temp }}/run-evidence.json
             ${{ runner.temp }}/request-history.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
   weights:
     needs: preflight
@@ -866,7 +866,7 @@ jobs:
           name: episode-shard-${{ matrix.shard }}-${{ github.run_id }}
           path: artifacts/${{ matrix.shard }}/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
   finalize:
     needs: [preflight, shards]
@@ -1056,7 +1056,7 @@ jobs:
             artifacts/publish/
             artifacts/run-evidence/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
       - name: Build owner review bundle
         if: success() && steps.review_policy_gate.outputs.is_allowed == 'true'
