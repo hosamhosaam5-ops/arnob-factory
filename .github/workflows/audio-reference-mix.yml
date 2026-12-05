@@ -46,7 +46,7 @@ jobs:
           PYTHONIOENCODING: "ascii:backslashreplace"
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --no-input Pillow==11.1.0
+          python3 -m pip install --disable-pip-version-check --no-input Pillow -r scripts/requirements-studio.txt
           mkdir -p "$RUNNER_TEMP/alif-release"
           python3 scripts/studio/verify_alif_release.py \
             --output-dir "$RUNNER_TEMP/alif-release" \

@@ -25,6 +25,7 @@ from studio.frame_visual_qa import inspect_frames  # noqa: E402
 
 API_URL = "https://api.github.com/repos/hosamhosaam5-ops/arnob-factory/releases/tags/alif-episode-v1"
 DOWNLOAD_ROOT = "https://github.com/hosamhosaam5-ops/arnob-factory/releases/download/alif-episode-v1/"
+CURRENT_STAGE = "startup"
 
 
 def sha256_bytes(payload: bytes) -> str:
@@ -237,6 +238,8 @@ def report_pass(value: dict[str, Any]) -> bool:
 
 
 def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
+    global CURRENT_STAGE
+    CURRENT_STAGE = "release_metadata"
     contract = read_json(contract_path)
     release = json.loads(fetch_bytes(API_URL).decode("utf-8"))
     if (
@@ -246,6 +249,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         or release.get("prerelease") is not False
     ):
         raise ValueError("RELEASE_IDENTITY_REJECT")
+    CURRENT_STAGE = "release_asset_metadata"
     source_assets = {item.get("name"): item for item in release.get("assets", [])}
     output_dir.mkdir(parents=True, exist_ok=True)
     downloaded: dict[str, Path] = {}
@@ -271,6 +275,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     if len(source_assets) != len(contract.get("assets", [])):
         raise ValueError("RELEASE_ASSET_INVENTORY_COUNT_REJECT")
 
+    CURRENT_STAGE = "sha256sums"
     checksums = downloaded["SHA256SUMS"].read_text(encoding="ascii")
     checksum_values = {
         tokens[0] for line in checksums.splitlines()
@@ -281,6 +286,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         if expected["sha256"] not in checksum_values:
             raise ValueError("RELEASE_SHA256SUMS_ENTRY_MISSING")
 
+    CURRENT_STAGE = "manifest"
     manifest = read_json(downloaded["manifest.json"])
     chunks = manifest.get("completedChunks")
     expected_ids = [f"chunk-{index:02d}" for index in range(1, 9)]
@@ -294,6 +300,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     ):
         raise ValueError("RELEASE_MANIFEST_IDENTITY_REJECT")
 
+    CURRENT_STAGE = "silence_report"
     silence = read_json(downloaded["silencedetect-report.json"])
     if (
         silence.get("status") != "pass"
@@ -309,6 +316,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     if set(silence_rows) != set(expected_ids):
         raise ValueError("RELEASE_MP3_SILENCE_COVERAGE_REJECT")
 
+    CURRENT_STAGE = "mp3_measurements"
     mp3_durations: list[float] = []
     mp3_silences: dict[str, float] = {}
     for item in chunks:
@@ -339,6 +347,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         mp3_durations.append(actual_duration)
         mp3_silences[chunk_id] = measured_silence
 
+    CURRENT_STAGE = "chunk03_seed_and_silence"
     chunk03 = next(item for item in chunks if item["chunkId"] == "chunk-03")
     if chunk03.get("settings", {}).get("seed") != 4250:
         raise ValueError("RELEASE_CHUNK03_SEED_REJECT")
@@ -349,6 +358,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     ):
         raise ValueError("RELEASE_CHUNK03_SILENCE_REJECT")
 
+    CURRENT_STAGE = "chunk03_decoded_pcm_qa"
     import tempfile
     with tempfile.TemporaryDirectory(prefix="alif-release-qa-") as temporary:
         temporary_root = Path(temporary)
@@ -380,6 +390,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         if seed_qa.get("pass") is not True:
             raise ValueError("RELEASE_CHUNK03_DECODED_MP3_QA_REJECT")
 
+    CURRENT_STAGE = "timeline_and_video_sync"
     timeline = read_json(downloaded["timeline.json"])
     if (
         not isinstance(timeline.get("segments"), list)
@@ -393,6 +404,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     video_duration = media_duration(video)
     if abs(video_duration - float(timeline["durationSeconds"])) > 0.15:
         raise ValueError("RELEASE_VIDEO_TIMELINE_SYNC_REJECT")
+    CURRENT_STAGE = "audio_video_qa_reports"
     video_report = read_json(downloaded["video-qa-report.json"])
     audio_mix_report = read_json(downloaded["audio-mix-qa-report.json"])
     audio_video_report = read_json(downloaded["audio-video-qa-report.json"])
@@ -409,6 +421,7 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     ):
         raise ValueError("RELEASE_VIDEO_QA_LIMITS_OR_RESULT_REJECT")
 
+    CURRENT_STAGE = "frame_archive_and_per_frame_hashes"
     frames_root = output_dir / "frames"
     frame_count = extract_frames(downloaded["frames-535.zip"].read_bytes(), frames_root)
     stored_hashes = json.loads(downloaded["frame-hashes.json"].read_text(encoding="utf-8"))
@@ -420,7 +433,9 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     if actual_visual.get("status") != "pass":
         raise ValueError("RELEASE_FLICKER_OR_CONTRAST_REJECT")
 
+    CURRENT_STAGE = "pcm_reference_fingerprints"
     pcm_references = verify_pcm_references()
+    CURRENT_STAGE = "model_and_duration_calibration_fingerprints"
     pin_report = verify_model_and_duration_pins()
     return {
         "schemaVersion": 1,
@@ -488,8 +503,8 @@ def main() -> int:
             f"chunk03_rms={report['chunk03DecodedRmsAmplitude']:.8f}"
         )
         return 0
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, urllib.error.URLError, zipfile.BadZipFile, json.JSONDecodeError):
-        print("ALIF_RELEASE_VERIFY_FAIL code=SOURCE_OR_MEDIA_GATE")
+    except Exception as exc:
+        print(f"ALIF_RELEASE_VERIFY_FAIL stage={CURRENT_STAGE} error_type={type(exc).__name__}")
         return 2
 
 
