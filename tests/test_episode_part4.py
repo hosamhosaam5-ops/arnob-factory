@@ -1460,7 +1460,6 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
     def test_letter_b_resume_policy_reads_the_replacement_authorization_limits(self) -> None:
         request_path = ROOT / "episode-requests/letter-b-lesson-20261204.json"
         request = json.loads(request_path.read_text(encoding="utf-8"))
-        authorization = request["run_authorization"]
         _, _, within_window = episode_policy.validate_request(
             request_path, ROOT / request["sourceScript"],
             actor="hosamhosaam5-ops",
@@ -1521,7 +1520,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
                     continue
                 block = [line]
                 cursor = index
-                while block[-1].rstrip().endswith("\") and cursor + 1 < len(lines):
+                while block[-1].rstrip().endswith(chr(92)) and cursor + 1 < len(lines):
                     cursor += 1
                     block.append(lines[cursor])
                 blocks.append("\n".join(block))
