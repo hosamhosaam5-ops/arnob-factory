@@ -87,6 +87,13 @@ def safe_extract(payload: bytes, destination: Path) -> int:
     return extracted
 
 
+def source_branch_matches(branch_name: Any, request_id: Any) -> bool:
+    if not isinstance(branch_name, str) or not isinstance(request_id, str) or not request_id:
+        return False
+    pattern = rf"run/execute/(?:retry-[1-9][0-9]*/)?{re.escape(request_id)}"
+    return re.fullmatch(pattern, branch_name) is not None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", required=True)
@@ -116,8 +123,7 @@ def main() -> int:
             or run.get("status") != "completed"
             or run.get("path") != ".github/workflows/run-episode.yml"
             or run.get("conclusion") != "failure"
-            or not str(run.get("head_branch", "")).startswith("run/execute/")
-            or str(run.get("head_branch", "")).rsplit("/", 1)[-1] != args.request_id
+            or not source_branch_matches(run.get("head_branch"), args.request_id)
         ):
             raise ValueError("SOURCE_RUN_IDENTITY_REJECT")
 
