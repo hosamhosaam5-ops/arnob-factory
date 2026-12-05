@@ -16,13 +16,6 @@
       "path": "SHA256SUMS"
     },
     {
-      "id": 804443931,
-      "name": "alif-episode-v1.mp4",
-      "sizeBytes": 1733199,
-      "sha256": "2cc2e7b9254beadc908ca62fd1f64d44d0ad89ad2c4b70aead4ed8c8269a8a8d",
-      "path": "alif-episode-v1.mp4"
-    },
-    {
       "id": 804443929,
       "name": "audio-mix-qa-report.json",
       "sizeBytes": 14827,
@@ -35,6 +28,13 @@
       "sizeBytes": 27804,
       "sha256": "923520a036224cebfded941a56e6da64e26fddf67bd97ea15ad0af2f330a8b3f",
       "path": "reports/audio-video-qa-report.json"
+    },
+    {
+      "id": 804443931,
+      "name": "alif-episode-v1.mp4",
+      "sizeBytes": 1733199,
+      "sha256": "2cc2e7b9254beadc908ca62fd1f64d44d0ad89ad2c4b70aead4ed8c8269a8a8d",
+      "path": "alif-episode-v1.mp4"
     },
     {
       "id": 804443932,
@@ -86,18 +86,18 @@
       "path": "audio/chunk-07.mp3"
     },
     {
-      "id": 804443997,
-      "name": "chunk-08.mp3",
-      "sizeBytes": 50732,
-      "sha256": "cc727ac0fb6f604d830522ccd4590be761d8ca16fff190c3636508bad8f3a3cc",
-      "path": "audio/chunk-08.mp3"
-    },
-    {
       "id": 804443995,
       "name": "frame-hashes.json",
       "sizeBytes": 88299,
       "sha256": "294bc90bfaebd7554e9cac5eba599afce7d8cb35d76bf9dee265754f31d30f1a",
       "path": "reports/frame-hashes.json"
+    },
+    {
+      "id": 804443997,
+      "name": "chunk-08.mp3",
+      "sizeBytes": 50732,
+      "sha256": "cc727ac0fb6f604d830522ccd4590be761d8ca16fff190c3636508bad8f3a3cc",
+      "path": "audio/chunk-08.mp3"
     },
     {
       "id": 804444001,
@@ -125,6 +125,13 @@
       "name": "preview-letter-card.png",
       "sizeBytes": 172154,
       "sha256": "3b350256a9f8fad52cbc7e8ea5fce1d1475d4a2e91b7f20c58d54605c9806972",
+      "download": false
+    },
+    {
+      "id": 804444060,
+      "name": "preview-word-rabbit.png",
+      "sizeBytes": 165364,
+      "sha256": "b45b16ec24459214f0ca8f02a532166cab9230ab3dce95ecd0d919890bb7d269",
       "download": false
     },
     {
