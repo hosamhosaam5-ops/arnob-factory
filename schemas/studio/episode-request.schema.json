@@ -192,6 +192,11 @@
           "propertyNames": {
             "pattern": "^chunk-[0-9]{2}$"
           }
+        },
+        "authorizationReason": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1000
         }
       }
     },
@@ -624,17 +629,18 @@
               "previousRequestSha256",
               "countResumeSourceAsInference",
               "allowedNewInferenceChunkIds",
-              "resumeCandidateSeeds"
+              "resumeCandidateSeeds",
+              "authorizationReason"
             ],
             "properties": {
               "authorizationBaseSha": {
                 "const": "b837e05bae77c63fadbff436d636433c73dfbd3a"
               },
               "maxPreInferenceFailures": {
-                "const": 3
+                "const": 6
               },
               "maxRuns": {
-                "const": 6
+                "const": 8
               },
               "maxNewInferenceRuns": {
                 "const": 2

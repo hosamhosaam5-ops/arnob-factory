@@ -1,0 +1,11 @@
+{
+  "source": "GitHub Actions run 47314717547; preflight job 144978694302 and shard job 144979441190",
+  "run": {
+    "id": 47314717547,
+    "head_branch": "run/execute/retry-1/letter-b-lesson-20261204",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "logs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\nINFERENCE_STARTED request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204 shard=shard-02\n",
+  "identityOnlyLogs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\n"
+}

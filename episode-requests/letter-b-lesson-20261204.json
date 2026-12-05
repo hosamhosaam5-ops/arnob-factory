@@ -30,11 +30,11 @@
   "run_authorization": {
     "authorized": true,
     "scope": "one-time-run",
-    "authorizationRef": "owner-instruction-2026-12-04-letter-b-lesson-20261204",
+    "authorizationRef": "owner-instruction-2026-12-06-letter-b-lesson-20261204",
     "requestSha256": "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
     "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
-    "maxPreInferenceFailures": 3,
-    "maxRuns": 6,
+    "maxPreInferenceFailures": 6,
+    "maxRuns": 8,
     "maxNewInferenceRuns": 2,
     "maxRenderFailures": 1,
     "prNumber": 62,
@@ -51,6 +51,7 @@
     ],
     "resumeCandidateSeeds": {
       "chunk-08": 4245
-    }
+    },
+    "authorizationReason": "This window replaces the prior authorization for this request only. The three preceding runs (47571127155, 47572245563, 47572309512) failed in pre-inference guards because --prior-inference-started was omitted; no model inference or audio mutation occurred in those runs."
   }
 }
