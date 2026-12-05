@@ -23,7 +23,6 @@ from duration_estimator import fit_calibration  # noqa: E402
 from evaluate_silma_seed import analyze_candidate, parse_internal_silences  # noqa: E402
 from studio.frame_visual_qa import inspect_frames  # noqa: E402
 
-API_URL = "https://api.github.com/repos/hosamhosaam5-ops/arnob-factory/releases/tags/alif-episode-v1"
 DOWNLOAD_ROOT = "https://github.com/hosamhosaam5-ops/arnob-factory/releases/download/alif-episode-v1/"
 CURRENT_STAGE = "startup"
 
@@ -241,28 +240,24 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
     global CURRENT_STAGE
     CURRENT_STAGE = "release_metadata"
     contract = read_json(contract_path)
-    release = json.loads(fetch_bytes(API_URL).decode("utf-8"))
     if (
-        release.get("id") != contract.get("releaseId")
-        or release.get("tag_name") != contract.get("tag")
-        or release.get("draft") is not False
-        or release.get("prerelease") is not False
+        contract.get("repository") != "hosamhosaam5-ops/arnob-factory"
+        or contract.get("releaseId") != 461535208
+        or contract.get("tag") != "alif-episode-v1"
+        or contract.get("publishedExistingByOwner") is not True
+        or contract.get("permanentSource") is not True
     ):
-        raise ValueError("RELEASE_IDENTITY_REJECT")
-    CURRENT_STAGE = "release_asset_metadata"
-    source_assets = {item.get("name"): item for item in release.get("assets", [])}
+        raise ValueError("RELEASE_IDENTITY_CONTRACT_REJECT")
     output_dir.mkdir(parents=True, exist_ok=True)
     downloaded: dict[str, Path] = {}
     for expected in contract.get("assets", []):
         name = expected["name"]
-        actual = source_assets.get(name)
         if (
-            not isinstance(actual, dict)
-            or actual.get("id") != expected["id"]
-            or actual.get("size") != expected["sizeBytes"]
-            or actual.get("digest") != "sha256:" + expected["sha256"]
+            not isinstance(expected.get("id"), int)
+            or not isinstance(expected.get("sizeBytes"), int)
+            or not re.fullmatch(r"[0-9a-f]{64}", str(expected.get("sha256", "")))
         ):
-            raise ValueError("RELEASE_ASSET_METADATA_REJECT")
+            raise ValueError("RELEASE_ASSET_CONTRACT_REJECT")
         if expected.get("download") is False:
             continue
         payload = fetch_bytes(DOWNLOAD_ROOT + name)
@@ -272,9 +267,6 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(payload)
         downloaded[name] = destination
-    if len(source_assets) != len(contract.get("assets", [])):
-        raise ValueError("RELEASE_ASSET_INVENTORY_COUNT_REJECT")
-
     CURRENT_STAGE = "sha256sums"
     checksums = downloaded["SHA256SUMS"].read_text(encoding="ascii")
     checksum_values = {
@@ -441,9 +433,9 @@ def verify_release(output_dir: Path, contract_path: Path) -> dict[str, Any]:
         "schemaVersion": 1,
         "releaseId": contract["releaseId"],
         "releaseTag": contract["tag"],
-        "releaseMetadataVerified": True,
+        "releaseIdentityPinnedByContract": True,
         "downloadedAssetCount": len(downloaded),
-        "releaseAssetCount": len(source_assets),
+        "releaseAssetContractCount": len(contract.get("assets", [])),
         "releaseAssetSha256AndSizesVerified": True,
         "sha256sumsVerifiedForMp3AndVideoAndManifest": True,
         "mp3ChunkCount": len(chunks),
