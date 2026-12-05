@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import inspect
 import unittest
+from pathlib import Path
 
 from scripts.studio.request_run_history import HistoryError, summarize_history
 
@@ -362,6 +363,22 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
         self.assertNotIn("RENDER_FAILURE_LIMIT_REACHED", result["reasonCodes"])
         self.assertIn("RESUME_EXECUTION_ALREADY_ATTEMPTED", result["reasonCodes"])
+
+
+    def test_dry_run_workflow_uses_live_authorized_history_counters(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "episode-dry-run.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("python scripts/studio/request_run_history.py", workflow)
+        self.assertIn("--count-resume-source-as-inference", workflow)
+        self.assertIn("--prior-inference-started", workflow)
+        self.assertIn('--new-inference-runs "$NEW_INFERENCE_RUNS"', workflow)
+        self.assertNotIn("--pre-inference-failures 0", workflow)
+        self.assertNotIn("--request-run-count 0", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
