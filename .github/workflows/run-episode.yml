@@ -233,11 +233,16 @@ jobs:
           test -n "$DRY_RUN_ID" || { echo "CURRENT_REQUEST_DRY_RUN_MISSING" >&2; exit 2; }
           mkdir -p "$RUNNER_TEMP/proof-$REQUEST_ID"
           gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$REQUEST_ID"
+          POLICY_PRIOR_INFERENCE_ARGS=()
+          if [ "$PRIOR_INFERENCE" = "true" ]; then
+            POLICY_PRIOR_INFERENCE_ARGS+=(--prior-inference-started)
+          fi
           python scripts/studio/episode_policy.py \
             --request "$REQUEST_PATH" --script "$SCRIPT_PATH" --actor "$ACTOR" \
             --branch "$BRANCH" --sha "$GITHUB_SHA" \
             --pre-inference-failures "$PRE_FAILURES" \
             --request-run-count "$REQUEST_RUN_COUNT" --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            "${POLICY_PRIOR_INFERENCE_ARGS[@]}" \
             --main-head-sha "$LIVE_MAIN_SHA" \
             --proof "$RUNNER_TEMP/proof-$REQUEST_ID/dry-run/dry-run-report.json" \
             --mode execute --report "$RUNNER_TEMP/proof-$REQUEST_ID/proof-check.json"
@@ -291,11 +296,16 @@ jobs:
           PRE_INFERENCE_FAILURES: ${{ steps.req.outputs.pre_inference_failures }}
           REQUEST_RUN_COUNT: ${{ steps.req.outputs.request_run_count }}
           NEW_INFERENCE_RUNS: ${{ steps.req.outputs.new_inference_runs }}
+          PRIOR_INFERENCE_STARTED: ${{ steps.req.outputs.prior_inference_started }}
           MAIN_HEAD_SHA: ${{ steps.req.outputs.main_sha }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
+          PIPELINE_PRIOR_INFERENCE_ARGS=()
+          if [ "$PRIOR_INFERENCE_STARTED" = "true" ]; then
+            PIPELINE_PRIOR_INFERENCE_ARGS+=(--prior-inference-started)
+          fi
           mkdir -p "$RUNNER_TEMP/dry-run"
           python scripts/studio/pipeline_dry_run.py \
             --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
@@ -303,6 +313,7 @@ jobs:
             --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
             --request-run-count "$REQUEST_RUN_COUNT" \
             --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            "${PIPELINE_PRIOR_INFERENCE_ARGS[@]}" \
             --output-dir "$RUNNER_TEMP/dry-run"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
           import json,os,sys

@@ -1359,5 +1359,216 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(finalize_from_evidence.EvidenceError,"F001"):
                     finalize_from_evidence.verify_evidence(source,artifact_digest="sha256:"+"c"*64,request=request)
 
+
+    def test_letter_b_partial_resume_policy_consumes_real_run_history_fixture(self) -> None:
+        request_path = ROOT / "episode-requests/letter-b-lesson-20261204.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        authorization = request["run_authorization"]
+        fixture_path = ROOT / "tests/fixtures/letter-b-source-run-47314717547.json"
+        fixture = json.loads(fixture_path.read_text(encoding="ascii"))
+        source_run = fixture["run"]
+        source_run_id = str(source_run["id"])
+
+        self.assertEqual(episode_policy.request_digest(request_path), authorization["requestSha256"])
+        self.assertEqual(
+            (authorization["maxPreInferenceFailures"], authorization["maxRuns"],
+             authorization["maxNewInferenceRuns"], authorization["maxRenderFailures"]),
+            (6, 8, 2, 1),
+        )
+
+        history = request_run_history.summarize_history(
+            [source_run],
+            {source_run_id: fixture["logs"]},
+            request_sha256=authorization["requestSha256"],
+            prior_request_sha256s=[authorization["previousRequestSha256"]],
+            request_id=request["id"],
+            current_run_id="47999999999",
+            max_pre_inference_failures=authorization["maxPreInferenceFailures"],
+            reuse_shard_artifacts_from_run=authorization["reuseShardArtifactsFromRun"],
+            max_render_failures=authorization["maxRenderFailures"],
+            max_runs=authorization["maxRuns"],
+            max_new_inference_runs=authorization["maxNewInferenceRuns"],
+            count_resume_source_as_inference=authorization["countResumeSourceAsInference"],
+        )
+        self.assertTrue(history["priorInferenceStarted"])
+        self.assertEqual(history["priorInferenceRunIds"], ["47314717547"])
+        self.assertEqual(history["newInferenceRunCountBeforeRun"], 1)
+        self.assertEqual(history["reasonCodes"], [])
+        self.assertTrue(history["passed"])
+
+        common = [
+            sys.executable, str(ROOT / "scripts/studio/episode_policy.py"),
+            "--request", str(request_path),
+            "--script", str(ROOT / request["sourceScript"]),
+            "--actor", "hosamhosaam5-ops",
+            "--branch", "run/execute/letter-b-lesson-20261204",
+            "--sha", "a" * 40,
+            "--pre-inference-failures", str(history["preInferenceFailuresBeforeRun"]),
+            "--request-run-count", str(history["matchedRunCount"]),
+            "--new-inference-runs", str(history["newInferenceRunCountBeforeRun"]),
+            "--main-head-sha", "a" * 40,
+            "--mode", "dry-run",
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            accepted_report = Path(directory) / "accepted.json"
+            accepted = subprocess.run(
+                common + ["--prior-inference-started", "--report", str(accepted_report)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            accepted_payload = json.loads(accepted_report.read_text(encoding="ascii"))
+
+            omitted_report = Path(directory) / "omitted.json"
+            omitted = subprocess.run(
+                common + ["--report", str(omitted_report)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            omitted_payload = json.loads(omitted_report.read_text(encoding="ascii"))
+
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+        self.assertTrue(accepted_payload["passed"])
+        self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted_payload["reasonCodes"])
+        self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stdout)
+        self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stderr)
+        self.assertEqual(omitted.returncode, 0, omitted.stdout + omitted.stderr)
+        self.assertFalse(omitted_payload["passed"])
+        self.assertIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", omitted_payload["reasonCodes"])
+
+    def test_letter_b_resume_rejects_inference_missing_from_the_history_record(self) -> None:
+        request_path = ROOT / "episode-requests/letter-b-lesson-20261204.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        authorization = request["run_authorization"]
+        fixture_path = ROOT / "tests/fixtures/letter-b-source-run-47314717547.json"
+        fixture = json.loads(fixture_path.read_text(encoding="ascii"))
+        source_run_id = str(fixture["run"]["id"])
+        history = request_run_history.summarize_history(
+            [fixture["run"]],
+            {source_run_id: fixture["identityOnlyLogs"]},
+            request_sha256=authorization["requestSha256"],
+            prior_request_sha256s=[authorization["previousRequestSha256"]],
+            request_id=request["id"],
+            current_run_id="47999999999",
+            max_pre_inference_failures=authorization["maxPreInferenceFailures"],
+            reuse_shard_artifacts_from_run=authorization["reuseShardArtifactsFromRun"],
+            max_render_failures=authorization["maxRenderFailures"],
+            max_runs=authorization["maxRuns"],
+            max_new_inference_runs=authorization["maxNewInferenceRuns"],
+            count_resume_source_as_inference=authorization["countResumeSourceAsInference"],
+        )
+        self.assertFalse(history["priorInferenceStarted"])
+        self.assertIn("AUTHORIZED_RESUME_SOURCE_NOT_FOUND", history["reasonCodes"])
+        self.assertFalse(history["passed"])
+
+    def test_letter_b_resume_policy_reads_the_replacement_authorization_limits(self) -> None:
+        request_path = ROOT / "episode-requests/letter-b-lesson-20261204.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        _, _, within_window = episode_policy.validate_request(
+            request_path, ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/execute/letter-b-lesson-20261204",
+            expected_sha="a" * 40,
+            pre_inference_failures=6,
+            prior_inference_started=True,
+            main_head_sha="a" * 40,
+            request_run_count=7,
+            new_inference_runs=1,
+        )
+        self.assertEqual(within_window, [])
+        _, _, too_many_pre_failures = episode_policy.validate_request(
+            request_path, ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/execute/letter-b-lesson-20261204",
+            expected_sha="a" * 40,
+            pre_inference_failures=7,
+            prior_inference_started=True,
+            main_head_sha="a" * 40,
+            request_run_count=7,
+            new_inference_runs=1,
+        )
+        self.assertIn("PRE_INFERENCE_FAILURE_LIMIT_REACHED", too_many_pre_failures)
+        _, _, too_many_runs = episode_policy.validate_request(
+            request_path, ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/execute/letter-b-lesson-20261204",
+            expected_sha="a" * 40,
+            pre_inference_failures=6,
+            prior_inference_started=True,
+            main_head_sha="a" * 40,
+            request_run_count=8,
+            new_inference_runs=1,
+        )
+        self.assertIn("REQUEST_RUN_LIMIT_REACHED", too_many_runs)
+        _, _, too_many_inference_runs = episode_policy.validate_request(
+            request_path, ROOT / request["sourceScript"],
+            actor="hosamhosaam5-ops",
+            branch="run/execute/letter-b-lesson-20261204",
+            expected_sha="a" * 40,
+            pre_inference_failures=6,
+            prior_inference_started=True,
+            main_head_sha="a" * 40,
+            request_run_count=7,
+            new_inference_runs=2,
+        )
+        self.assertIn("NEW_INFERENCE_RUN_LIMIT_REACHED", too_many_inference_runs)
+
+    def test_run_episode_workflow_passes_required_arguments_to_each_preflight_guard(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "run-episode.yml").read_text(encoding="utf-8")
+        lines = workflow.splitlines()
+
+        def command_blocks(script_name: str) -> list[str]:
+            blocks: list[str] = []
+            for index, line in enumerate(lines):
+                if f"python scripts/studio/{script_name}" not in line:
+                    continue
+                block = [line]
+                cursor = index
+                while block[-1].rstrip().endswith(chr(92)) and cursor + 1 < len(lines):
+                    cursor += 1
+                    block.append(lines[cursor])
+                blocks.append("\n".join(block))
+            return blocks
+
+        required = {
+            "privacy_policy.py": {"--mode", "--visibility", "--report"},
+            "dry_run_guard.py": {"--runs-json", "--sha", "--branch"},
+            "episode_policy.py": {
+                "--request", "--script", "--actor", "--branch", "--sha",
+                "--pre-inference-failures", "--request-run-count", "--new-inference-runs",
+                "--main-head-sha", "--proof", "--mode", "--report",
+            },
+            "pipeline_dry_run.py": {
+                "--request", "--actor", "--branch", "--sha", "--main-head-sha",
+                "--pre-inference-failures", "--request-run-count", "--new-inference-runs",
+                "--output-dir",
+            },
+            "verify_resume_artifacts.py": {
+                "--repository", "--request", "--source-script", "--output-dir",
+                "--report", "--github-output",
+            },
+        }
+        for script_name, required_options in required.items():
+            blocks = command_blocks(script_name)
+            self.assertTrue(blocks, f"missing validator invocation: {script_name}")
+            for block in blocks:
+                for option in required_options:
+                    self.assertIn(option, block, f"{script_name} missing {option}: {block}")
+
+        history_args = workflow.split("HISTORY_ARGS=(", 1)[1].split(")", 1)[0]
+        for option in ("--repository", "--request-sha", "--request-id", "--current-run-id", "--report"):
+            self.assertIn(option, history_args)
+        for option in (
+            "--authorization-base-sha", "--prior-request-sha256",
+            "--count-resume-source-as-inference", "--max-pre-inference-failures",
+            "--max-render-failures", "--max-runs", "--max-new-inference-runs",
+            "--reuse-shard-artifacts-from-run",
+        ):
+            self.assertIn(option, workflow)
+        self.assertIn('python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"', workflow)
+        self.assertIn('PRIOR_INFERENCE: ${{ steps.history.outputs.prior_inference_started }}', workflow)
+        self.assertIn('POLICY_PRIOR_INFERENCE_ARGS+=(--prior-inference-started)', workflow)
+        self.assertIn('"${POLICY_PRIOR_INFERENCE_ARGS[@]}"', workflow)
+        self.assertIn('PRIOR_INFERENCE_STARTED: ${{ steps.req.outputs.prior_inference_started }}', workflow)
+        self.assertIn('PIPELINE_PRIOR_INFERENCE_ARGS+=(--prior-inference-started)', workflow)
+        self.assertIn('"${PIPELINE_PRIOR_INFERENCE_ARGS[@]}"', workflow)
+
 if __name__ == "__main__":
     unittest.main()

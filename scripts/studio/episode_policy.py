@@ -159,7 +159,7 @@ def validate_request(
         ):
             reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
     elif request.get("id") == "letter-b-lesson-20261204":
-        expected_ref = "owner-instruction-2026-12-04-letter-b-lesson-20261204"
+        expected_ref = "owner-instruction-2026-12-06-letter-b-lesson-20261204"
         expected_new_chunks = [f"chunk-{number:02d}" for number in range(9, 15)]
         if request.get("episodeId") != "letter-b-lesson-20261204" or cap != 6:
             reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
@@ -170,8 +170,8 @@ def validate_request(
         if auth.get("authorizationBaseSha") != "b837e05bae77c63fadbff436d636433c73dfbd3a":
             reasons.append("AUTHORIZATION_BASE_SHA_INVALID")
         limits = {
-            "maxPreInferenceFailures": 3,
-            "maxRuns": 6,
+            "maxPreInferenceFailures": 6,
+            "maxRuns": 8,
             "maxNewInferenceRuns": 2,
             "maxRenderFailures": 1,
         }
@@ -195,15 +195,15 @@ def validate_request(
                 break
         if not isinstance(pre_inference_failures, int) or isinstance(pre_inference_failures, bool) or pre_inference_failures < 0:
             reasons.append("PRE_INFERENCE_FAILURE_COUNT_INVALID")
-        elif pre_inference_failures > 3:
+        elif pre_inference_failures > auth.get("maxPreInferenceFailures", 6):
             reasons.append("PRE_INFERENCE_FAILURE_LIMIT_REACHED")
         if not isinstance(request_run_count, int) or isinstance(request_run_count, bool) or request_run_count < 0:
             reasons.append("REQUEST_RUN_COUNT_INVALID")
-        elif request_run_count >= 6:
+        elif request_run_count >= auth.get("maxRuns", 8):
             reasons.append("REQUEST_RUN_LIMIT_REACHED")
         if not isinstance(new_inference_runs, int) or isinstance(new_inference_runs, bool) or new_inference_runs < 0:
             reasons.append("NEW_INFERENCE_RUN_COUNT_INVALID")
-        elif new_inference_runs >= 2:
+        elif new_inference_runs >= auth.get("maxNewInferenceRuns", 2):
             reasons.append("NEW_INFERENCE_RUN_LIMIT_REACHED")
         if not prior_inference_started:
             reasons.append("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED")
