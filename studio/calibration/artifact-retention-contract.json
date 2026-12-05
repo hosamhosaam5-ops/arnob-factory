@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "minimumExternalArtifactRetentionDays": 30,
+  "externalSources": [
+    {
+      "purpose": "b-mini shard source",
+      "sourceRunId": "46860759664",
+      "artifactRetentionDays": 90
+    },
+    {
+      "purpose": "Letter B source run 47314717547 preserved copy",
+      "sourceRunId": "47314717547",
+      "preservationRunId": "47541386807",
+      "artifactId": 15941970200,
+      "artifactName": "b-lesson-shards-preserved",
+      "artifactRetentionDays": 90,
+      "artifactSizeBytes": 7558919,
+      "artifactSha256": "51918dfe07ea0af51bf4a3b625255ed5041d83ba06345001dd65af68b96c90a8",
+      "expiresAt": "2027-03-05T16:19:59Z"
+    },
+    {
+      "purpose": "same-run dry-run proof",
+      "source": "episode-dry-run.yml",
+      "artifactRetentionDays": 30
+    }
+  ],
+  "retiredArtifactIds": [
+    "15253057317",
+    "15257366397"
+  ],
+  "permanentSource": "alif-episode-v1"
+}

@@ -82,61 +82,19 @@ jobs:
           for file in scripts/*.sh; do [ -f "$file" ] || continue; bash -n "$file"; done
           echo "STATIC_TESTS_AND_SYNTAX=PASS"
 
-      - name: Download fixed calibration artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: 15253057317
-          run-id: 46119257810
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          path: calibration
-
-      - name: Download approved Run 8 source evidence
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: 15257366397
-          run-id: 46130035251
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          path: run8
-
-      - name: Check exact artifact identities, committed references and ready audio
+      - name: Verify permanent ALIF Release assets, original audio and 535-frame QA
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPOSITORY: ${{ github.repository }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p preflight-evidence
-          test "$(gh api "repos/$REPOSITORY/actions/artifacts/15253057317" --jq '.digest')" = \
-            "sha256:9f611770a90f2d5fffc99fafae2f8d74e9a5802e61037fd6971fc4f141930270"
-          test "$(gh api "repos/$REPOSITORY/actions/artifacts/15257366397" --jq '.digest')" = \
-            "sha256:fd9f5ea62e2413dc5b1fdfb9a76c86cd15a965d707fdef69593c3f9c93336c6b"
-          CAL="$GITHUB_WORKSPACE/calibration/silma-chunk-03-calibration-seed-trials-46119257810/artifacts/seed-trials/selected-candidate"
-          RUN8="$GITHUB_WORKSPACE/run8/letter-card-alif-007-46130035251"
-          test -s "$CAL/chunks/03-pistachio.wav"
-          test -s "$CAL/chunks/03-pistachio.mp3"
-          test -s "$RUN8/build/letter-card/letter-card-episode.mp4"
-          test -s "$RUN8/build/letter-card/video-qa-report.json"
+          python scripts/studio/verify_alif_release.py \
+            --output-dir "$RUNNER_TEMP/alif-release" \
+            --report preflight-evidence/alif-release-verification.json
           bash scripts/prepare_silma_method_a.sh "$RUNNER_TEMP/approved-references" \
-            | tee preflight-evidence/reference-preflight.log
-          python scripts/evaluate_silma_seed.py \
-            --mp3 "$CAL/chunks/03-pistachio.mp3" \
-            --wav "$CAL/chunks/03-pistachio.wav" \
-            --manifest "$CAL/manifest.json" \
-            --chunk-id chunk-03 --expected-duration 2.54 \
-            --duration-tolerance 0.30 --maximum-internal-silence 0.45 \
-            > preflight-evidence/ready-clip-silence-check.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          result=json.loads(Path("preflight-evidence/ready-clip-silence-check.json").read_text())
-          assert result["pass"] is True, result
-          print(json.dumps({k:result[k] for k in (
-            "chunkId","seed","durationSeconds","longestInternalSilenceSeconds",
-            "peakAmplitude","passesDuration","passesInternalSilence","passesPeakAmplitude"
-          )},indent=2))
-          PY
-          echo "SOURCE_ARTIFACTS_AND_READY_AUDIO=PASS"
+            > preflight-evidence/reference-preflight.log
+          echo "PERMANENT_ALIF_RELEASE_AND_PCM_GATES=PASS"
 
       - name: Validate the exact authorized shard artifacts from run 46860759664
         env:
@@ -267,4 +225,4 @@ jobs:
             ${{ runner.temp }}/unified-validation-dry-run/**
           if-no-files-found: ignore
           compression-level: 0
-          retention-days: 14
+          retention-days: 30

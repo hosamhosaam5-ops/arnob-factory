@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "source": "github-release",
+  "repository": "hosamhosaam5-ops/arnob-factory",
+  "releaseId": 461535208,
+  "tag": "alif-episode-v1",
+  "publishedExistingByOwner": true,
+  "permanentSource": true,
+  "sha256sumsAsset": "SHA256SUMS",
+  "assets": [
+    {
+      "id": 804443925,
+      "name": "SHA256SUMS",
+      "sizeBytes": 1761,
+      "sha256": "46be9d11ee5e37ae03d87f4ee800f0cb8a0ced69362ddad8338252ff44eb42e1",
+      "path": "SHA256SUMS"
+    },
+    {
+      "id": 804443929,
+      "name": "audio-mix-qa-report.json",
+      "sizeBytes": 14827,
+      "sha256": "71948c8df4d9cada6aa9e68dc5dfb2043e5403bad763054b8c773a15ca909d86",
+      "path": "reports/audio-mix-qa-report.json"
+    },
+    {
+      "id": 804443930,
+      "name": "audio-video-qa-report.json",
+      "sizeBytes": 27804,
+      "sha256": "923520a036224cebfded941a56e6da64e26fddf67bd97ea15ad0af2f330a8b3f",
+      "path": "reports/audio-video-qa-report.json"
+    },
+    {
+      "id": 804443931,
+      "name": "alif-episode-v1.mp4",
+      "sizeBytes": 1733199,
+      "sha256": "2cc2e7b9254beadc908ca62fd1f64d44d0ad89ad2c4b70aead4ed8c8269a8a8d",
+      "path": "alif-episode-v1.mp4"
+    },
+    {
+      "id": 804443932,
+      "name": "chunk-01.mp3",
+      "sizeBytes": 34988,
+      "sha256": "fb0355425e3837d7e75ac1a129eea526f1e3b1e6a8a25e071430d3685c031179",
+      "path": "audio/chunk-01.mp3"
+    },
+    {
+      "id": 804443961,
+      "name": "chunk-02.mp3",
+      "sizeBytes": 58412,
+      "sha256": "7446bce63ccc2e5a3e1063b547e775466458110ea941fc56ee69b904895f588b",
+      "path": "audio/chunk-02.mp3"
+    },
+    {
+      "id": 804443962,
+      "name": "chunk-03.mp3",
+      "sizeBytes": 39980,
+      "sha256": "3a9459f3115007cdd0e6871b72367c45bb589e654ce293ae3d886bd2756502f8",
+      "path": "audio/chunk-03.mp3"
+    },
+    {
+      "id": 804443964,
+      "name": "chunk-04.mp3",
+      "sizeBytes": 44588,
+      "sha256": "4b7e3afd6cba5433856ef834f37592b71006dc9e08e99eb9c9ded6f9f9e4f403",
+      "path": "audio/chunk-04.mp3"
+    },
+    {
+      "id": 804443967,
+      "name": "chunk-05.mp3",
+      "sizeBytes": 32300,
+      "sha256": "41426b8e0b70f0a8449d2f8f7ccf0de961e741f337f1d8371e263352b352eb78",
+      "path": "audio/chunk-05.mp3"
+    },
+    {
+      "id": 804443984,
+      "name": "chunk-06.mp3",
+      "sizeBytes": 33452,
+      "sha256": "587a05613ee22d4769200179e8443ce941bd14b7a33a7e0874903256d84e42ec",
+      "path": "audio/chunk-06.mp3"
+    },
+    {
+      "id": 804443994,
+      "name": "chunk-07.mp3",
+      "sizeBytes": 54956,
+      "sha256": "00b6ab3345b40c1bf35550720abe2fcba9b1fb9494ee05e06409cac552130aa0",
+      "path": "audio/chunk-07.mp3"
+    },
+    {
+      "id": 804443995,
+      "name": "frame-hashes.json",
+      "sizeBytes": 88299,
+      "sha256": "294bc90bfaebd7554e9cac5eba599afce7d8cb35d76bf9dee265754f31d30f1a",
+      "path": "reports/frame-hashes.json"
+    },
+    {
+      "id": 804443997,
+      "name": "chunk-08.mp3",
+      "sizeBytes": 50732,
+      "sha256": "cc727ac0fb6f604d830522ccd4590be761d8ca16fff190c3636508bad8f3a3cc",
+      "path": "audio/chunk-08.mp3"
+    },
+    {
+      "id": 804444001,
+      "name": "frames-535.zip",
+      "sizeBytes": 90057665,
+      "sha256": "a0dd61409a4775bd6031d21a1d1cb8a744876d672f2d06475f60bcab9a292323",
+      "path": "frames-535.zip"
+    },
+    {
+      "id": 804444040,
+      "name": "manifest.json",
+      "sizeBytes": 18454,
+      "sha256": "4f43a2815606e2ae9066f29f855b37cbcf1d563cf2eba02c3e4b7894eb378d14",
+      "path": "manifest.json"
+    },
+    {
+      "id": 804444043,
+      "name": "preview-final-scene.png",
+      "sizeBytes": 170439,
+      "sha256": "742aa3d752a59929f631ddc8638bb8f9cd270ef682c2cfafb90d55186512d666",
+      "download": false
+    },
+    {
+      "id": 804444045,
+      "name": "preview-letter-card.png",
+      "sizeBytes": 172154,
+      "sha256": "3b350256a9f8fad52cbc7e8ea5fce1d1475d4a2e91b7f20c58d54605c9806972",
+      "download": false
+    },
+    {
+      "id": 804444060,
+      "name": "preview-word-rabbit.png",
+      "sizeBytes": 165364,
+      "sha256": "b45b16ec24459214f0ca8f02a532166cab9230ab3dce95ecd0d919890bb7d269",
+      "download": false
+    },
+    {
+      "id": 804444076,
+      "name": "render-report.json",
+      "sizeBytes": 5804,
+      "sha256": "dfdc144e5e225f1fda90df310d1ee858579ce63fc5c3b71f7f8f29c1b066dc03",
+      "path": "reports/render-report.json"
+    },
+    {
+      "id": 804444080,
+      "name": "silencedetect-report.json",
+      "sizeBytes": 5172,
+      "sha256": "5bfc09e9a9a358d675c4e74057cd79aec27f46f2d55374a0271e358e64ebf4a8",
+      "path": "reports/silencedetect-report.json"
+    },
+    {
+      "id": 804444089,
+      "name": "timeline.json",
+      "sizeBytes": 1038,
+      "sha256": "720319b95bd9f3d53ebbb58aba76c9612a14490b6eca13b45d0999bd782ff6ea",
+      "path": "timeline.json"
+    },
+    {
+      "id": 804444103,
+      "name": "video-qa-report.json",
+      "sizeBytes": 15381,
+      "sha256": "c3e6396f21b8639623013ba7e2ccfde9f0a01979aa1e8b3a4db44761fd1f0134",
+      "path": "reports/video-qa-report.json"
+    }
+  ]
+}

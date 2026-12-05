@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "models": {
+    "silma": {
+      "repository": "silma-ai/silma-tts",
+      "file": "4029877998a85c7c29910cbb6397cbd1dcc29011551495284d775a506cefa7d2",
+      "sizeBytes": 2603209272,
+      "sha256": "f43256d0b78b8803c638aed0875da5a4b372b4a784690a0156e5baff14f7336c"
+    },
+    "vocos": {
+      "repository": "charactr/vocos-mel-24khz",
+      "file": "f2b45ec349db11285b5311d5a26b96ba8adb97f24eb87f68bd0995e82cac95ba",
+      "sizeBytes": 54365991,
+      "sha256": "97ec976ad1fd67a33ab2682d29c0ac7df85234fae875aefcc5fb215681a91b2a"
+    }
+  }
+}
