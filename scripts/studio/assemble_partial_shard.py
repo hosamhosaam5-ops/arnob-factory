@@ -10,10 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from studio.partial_resume import PartialResumeError, assemble_partial_shard
 
 
 def main() -> int:
+    from studio.partial_resume import PartialResumeError, assemble_partial_shard
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--generated-dir", type=Path, required=True)

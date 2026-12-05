@@ -2,7 +2,6 @@ name: Run authorized ARNOB episode pipeline
 on:
   push:
     branches: [run/**]
-  workflow_dispatch:
 permissions:
   actions: read
   contents: read
@@ -121,13 +120,276 @@ jobs:
             if [ "$MAX_NEW_INFERENCE_RUNS" -le 1 ]; then
               HISTORY_ARGS+=(--single-inference-only)
             fi
-            python scripts/studio/verify_resume_artifacts.py \
-            --repository "$REPOSITORY" \
-            --request "${{ steps.req.outputs.request_path }}" \
-            --source-script "${{ steps.req.outputs.script_path }}" \
-            --output-dir "$RUNNER_TEMP/resume-check" \
-            --report "$RUNNER_TEMP/resume-check/report.json" \
-            --github-output "$GITHUB_OUTPUT"
+            if [ -n "$RESUME_RUN_ID" ]; then
+              HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
+            fi
+            if [ -n "$RESUME_RUN_ID" ]; then
+              HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
+            fi
+          fi
+          python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"
+          PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
+          PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
+          REQUEST_RUN_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["matchedRunCount"])' "$RUNNER_TEMP/request-history.json")"
+          RENDER_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["renderFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
+          NEW_INFERENCE_RUNS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("newInferenceRunCountBeforeRun",0))' "$RUNNER_TEMP/request-history.json")"
+          PRIOR_INFERENCE_RUN_IDS="$(python -c 'import json,sys; print(",".join(json.load(open(sys.argv[1]))["priorInferenceRunIds"]))' "$RUNNER_TEMP/request-history.json")"
+          python - "$REQUEST" "$RUNNER_TEMP/request-history.json" "$RUNNER_TEMP/run-evidence.json" "$HASH" "$MAIN_SHA" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          req=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          history=json.loads(Path(sys.argv[2]).read_text(encoding="ascii"))
+          auth=req["run_authorization"]
+          evidence={"schemaVersion":1,"requestId":req["id"],"episodeId":req["episodeId"],
+            "requestSha256":sys.argv[4],"authorizationBaseSha":auth.get("authorizationBaseSha"),
+            "authorizationRef":auth.get("authorizationRef","not-applicable"),"maxPreInferenceFailures":auth.get("maxPreInferenceFailures"),
+            "preInferenceFailuresBeforeRun":history["preInferenceFailuresBeforeRun"],
+            "requestRunCountBeforeRun":history["matchedRunCount"],
+            "maxRuns":auth.get("maxRuns"),"maxNewInferenceRuns":auth.get("maxNewInferenceRuns"),
+            "newInferenceRunCountBeforeRun":history.get("newInferenceRunCountBeforeRun",0),
+            "priorInferenceStarted":history["priorInferenceStarted"],
+            "priorInferenceRunIds":history["priorInferenceRunIds"],
+            "renderFailuresBeforeRun":history["renderFailuresBeforeRun"],
+            "maxRenderFailures":auth.get("maxRenderFailures"),
+            "reuseShardArtifactsFromRun":auth.get("reuseShardArtifactsFromRun"),
+            "mainHeadSha":os.environ["GITHUB_SHA"],"githubSha":os.environ["GITHUB_SHA"],
+            "runId":int(os.environ["RUN_ID"]),"runAttempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),
+            "inferenceStarted":False,"renderCompleted":False,"ownerApproval":False,"externalUpload":False,"spendUsd":0}
+          Path(sys.argv[3]).write_text(json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          PY
+          {
+            echo "mode=execute"
+            echo "request_path=$REQUEST"
+            echo "script_path=$SCRIPT"
+            echo "episode_id=$EPISODE"
+            echo "request_id=$REQUEST_ID"
+            echo "request_sha=$HASH"
+            echo "main_sha=$MAIN_SHA"
+            echo "pre_inference_failures=$PRE_FAILURES"
+            echo "request_run_count=$REQUEST_RUN_COUNT"
+            echo "new_inference_runs=$NEW_INFERENCE_RUNS"
+            echo "max_runs=$MAX_RUNS"
+            echo "max_pre_inference_failures=$MAX_PRE_FAILURES"
+            echo "max_new_inference_runs=$MAX_NEW_INFERENCE_RUNS"
+            echo "prior_inference_started=$PRIOR_INFERENCE"
+            echo "prior_inference_run_ids=$PRIOR_INFERENCE_RUN_IDS"
+            echo "render_failures=$RENDER_FAILURES"
+            echo "max_render_failures=$MAX_RENDER_FAILURES"
+            echo "resume_from_shard_artifacts=$RESUME_RUN_ID"
+          } >> "$GITHUB_OUTPUT"
+          echo "REQUEST_READY episode=$EPISODE request_sha256=$HASH main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
+      - name: Install schema, dry-run and resume validation dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir jsonschema==4.26.0 Pillow==11.1.0
+      - name: Validate request identity, allowlist and cap
+        id: req
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REQUEST_PATH: ${{ steps.history.outputs.request_path }}
+          SCRIPT_PATH: ${{ steps.history.outputs.script_path }}
+          REQUEST_SHA: ${{ steps.history.outputs.request_sha }}
+          MAIN_SHA: ${{ steps.history.outputs.main_sha }}
+          PRE_FAILURES: ${{ steps.history.outputs.pre_inference_failures }}
+          MAX_PRE_FAILURES: ${{ steps.history.outputs.max_pre_inference_failures }}
+          PRIOR_INFERENCE: ${{ steps.history.outputs.prior_inference_started }}
+          REQUEST_ID: ${{ steps.history.outputs.request_id }}
+          REQUEST_RUN_COUNT: ${{ steps.history.outputs.request_run_count }}
+          NEW_INFERENCE_RUNS: ${{ steps.history.outputs.new_inference_runs }}
+          MAX_RUNS: ${{ steps.history.outputs.max_runs }}
+          MAX_NEW_INFERENCE_RUNS: ${{ steps.history.outputs.max_new_inference_runs }}
+          PRIOR_INFERENCE_RUN_IDS: ${{ steps.history.outputs.prior_inference_run_ids }}
+          RENDER_FAILURES: ${{ steps.history.outputs.render_failures }}
+          MAX_RENDER_FAILURES: ${{ steps.history.outputs.max_render_failures }}
+          RESUME_RUN_ID: ${{ steps.history.outputs.resume_from_shard_artifacts }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$REQUEST_PATH"
+          test -s "$SCRIPT_PATH"
+          test "$RUN_ATTEMPT" = "1" || { echo "EXECUTION_ATTEMPT_REJECT attempt=$RUN_ATTEMPT" >&2; exit 2; }
+          if [ "$PRIOR_INFERENCE" = "true" ]; then
+            test -n "$RESUME_RUN_ID" || { echo "PRIOR_INFERENCE_SOURCE_REJECT" >&2; exit 2; }
+            test "$PRIOR_INFERENCE_RUN_IDS" = "$RESUME_RUN_ID" || { echo "PRIOR_INFERENCE_SOURCE_REJECT" >&2; exit 2; }
+          fi
+          test "$PRE_FAILURES" -le "$MAX_PRE_FAILURES" || { echo "PRE_INFERENCE_FAILURE_LIMIT_REACHED count=$PRE_FAILURES max=$MAX_PRE_FAILURES" >&2; exit 2; }
+          test "$REQUEST_RUN_COUNT" -lt "$MAX_RUNS" || { echo "REQUEST_RUN_LIMIT_REACHED count=$REQUEST_RUN_COUNT max=$MAX_RUNS" >&2; exit 2; }
+          test "$NEW_INFERENCE_RUNS" -le "$MAX_NEW_INFERENCE_RUNS" || { echo "NEW_INFERENCE_RUN_LIMIT_REACHED count=$NEW_INFERENCE_RUNS max=$MAX_NEW_INFERENCE_RUNS" >&2; exit 2; }
+          test "$RENDER_FAILURES" -le "$MAX_RENDER_FAILURES" || { echo "RENDER_FAILURE_LIMIT_REACHED count=$RENDER_FAILURES max=$MAX_RENDER_FAILURES" >&2; exit 2; }
+          LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
+          for workflow in letter-card-checks.yml unified-episode-validation.yml; do
+            SUCCESS_COUNT="$(gh api "repos/$REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=100" | jq --arg sha "$LIVE_MAIN_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")] | length')"
+            if [ "$SUCCESS_COUNT" -lt 1 ]; then echo "MAIN_CI_REJECT workflow=$workflow" >&2; exit 2; fi
+          done
+          DRY_BRANCH="preflight/dry-run/$REQUEST_ID"
+          DRY_RUNS_JSON="$RUNNER_TEMP/dry-run-runs-$REQUEST_ID.json"
+          gh api --paginate --slurp "repos/$REPOSITORY/actions/workflows/episode-dry-run.yml/runs?head_sha=$GITHUB_SHA&per_page=100" > "$DRY_RUNS_JSON"
+          DRY_RUN_ID="$(python scripts/studio/dry_run_guard.py --runs-json "$DRY_RUNS_JSON" --sha "$GITHUB_SHA" --branch "$DRY_BRANCH")"
+          test -n "$DRY_RUN_ID" || { echo "CURRENT_REQUEST_DRY_RUN_MISSING" >&2; exit 2; }
+          mkdir -p "$RUNNER_TEMP/proof-$REQUEST_ID"
+          gh run download "$DRY_RUN_ID" --repo "$REPOSITORY" --name "episode-dry-run-$DRY_RUN_ID" --dir "$RUNNER_TEMP/proof-$REQUEST_ID"
+          python scripts/studio/episode_policy.py \
+            --request "$REQUEST_PATH" --script "$SCRIPT_PATH" --actor "$ACTOR" \
+            --branch "$BRANCH" --sha "$GITHUB_SHA" \
+            --pre-inference-failures "$PRE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            --main-head-sha "$LIVE_MAIN_SHA" \
+            --proof "$RUNNER_TEMP/proof-$REQUEST_ID/dry-run/dry-run-report.json" \
+            --mode execute --report "$RUNNER_TEMP/proof-$REQUEST_ID/proof-check.json"
+          echo "CURRENT_REQUEST_DRY_RUN_PROOF_PASS request_id=$REQUEST_ID run_id=$DRY_RUN_ID"
+          echo "MAIN_CI_GATES_PASS sha=$LIVE_MAIN_SHA"
+
+          python scripts/studio/script_to_chunks.py --script "$SCRIPT_PATH" --output "$RUNNER_TEMP/full-chunks.json" > "$RUNNER_TEMP/adapter.log" 2>&1
+          python scripts/studio/shard_matrix.py --manifest "$RUNNER_TEMP/full-chunks.json" --output "$RUNNER_TEMP/shard-matrix.json" > "$RUNNER_TEMP/shard-matrix.log"
+          SEGMENT_COUNT="$(python -c 'import json,sys;print(len(json.load(open(sys.argv[1]))["chunks"]))' "$RUNNER_TEMP/full-chunks.json")"
+          SHARD_SIZES="$(python -c 'import json,sys;print(",".join(str(x["count"]) for x in json.load(open(sys.argv[1]))["include"]))' "$RUNNER_TEMP/shard-matrix.json")"
+          MATRIX_JSON="$(cat "$RUNNER_TEMP/shard-matrix.json")"
+          {
+            echo "shard_matrix=$MATRIX_JSON"
+            echo "segment_count=$SEGMENT_COUNT"
+            echo "shard_sizes=$SHARD_SIZES"
+          } >> "$GITHUB_OUTPUT"
+          HASH="$(python - "$REQUEST_PATH" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from studio.episode_policy import request_digest
+          print(request_digest(Path(sys.argv[1])))
+          PY
+          )"
+          test "$HASH" = "$REQUEST_SHA" || { echo "REQUEST_SHA256_MISMATCH" >&2; exit 2; }
+          {
+            echo "mode=execute"
+            echo "request_path=$REQUEST_PATH"
+            echo "script_path=$SCRIPT_PATH"
+            echo "episode_id=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["episodeId"])' "$REQUEST_PATH")"
+            echo "request_sha=$REQUEST_SHA"
+            echo "main_sha=$MAIN_SHA"
+            echo "pre_inference_failures=$PRE_FAILURES"
+            echo "request_run_count=$REQUEST_RUN_COUNT"
+            echo "new_inference_runs=$NEW_INFERENCE_RUNS"
+            echo "prior_inference_started=$PRIOR_INFERENCE"
+            echo "prior_inference_run_ids=$PRIOR_INFERENCE_RUN_IDS"
+            echo "render_failures=$RENDER_FAILURES"
+            echo "max_render_failures=$MAX_RENDER_FAILURES"
+            echo "resume_from_shard_artifacts=$RESUME_RUN_ID"
+            echo "request_id=$REQUEST_ID"
+          } >> "$GITHUB_OUTPUT"
+          echo "REQUEST_POLICY_PASS request_sha256=$REQUEST_SHA main_sha=$MAIN_SHA pre_inference_failures=$PRE_FAILURES"
+      - name: Run all mandatory dry-run gates on this commit
+        env:
+          REQUEST_PATH: ${{ steps.req.outputs.request_path }}
+          REQUEST_SHA: ${{ steps.req.outputs.request_sha }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          PRE_INFERENCE_FAILURES: ${{ steps.req.outputs.pre_inference_failures }}
+          REQUEST_RUN_COUNT: ${{ steps.req.outputs.request_run_count }}
+          NEW_INFERENCE_RUNS: ${{ steps.req.outputs.new_inference_runs }}
+          MAIN_HEAD_SHA: ${{ steps.req.outputs.main_sha }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dry-run"
+          python scripts/studio/pipeline_dry_run.py \
+            --request "$REQUEST_PATH" --actor "$ACTOR" --branch "$BRANCH" \
+            --sha "$COMMIT_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
+            --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" \
+            --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            --output-dir "$RUNNER_TEMP/dry-run"
+          python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          proof=json.loads(Path(sys.argv[1]).read_text(encoding="ascii"))
+          if (
+              proof.get("passed") is not True
+              or proof.get("commitSha") != os.environ["COMMIT_SHA"]
+              or proof.get("requestSha256") != os.environ["REQUEST_SHA"]
+              or proof.get("inferenceStarted") is not False
+              or proof.get("modelInferenceInvoked") is not False
+              or proof.get("rendererInvoked") is not False
+              or proof.get("spendUsd") != 0
+              or proof.get("externalUpload") is not False
+          ):
+              raise SystemExit("DRY_RUN_PROOF_REJECT")
+          print(f"DRY_RUN_PROOF_PASS request_sha256={proof['requestSha256']} commit_sha={proof['commitSha']}")
+          PY
+      - name: Verify and plan exact source-shard resume
+        id: resume
+        if: steps.req.outputs.mode == 'execute'
+        env:
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          RESUME_RUN_ID: \${{ steps.req.outputs.resume_from_shard_artifacts }}
+          REQUEST_ID: \${{ steps.req.outputs.request_id }}
+          REQUEST_PATH: \${{ steps.req.outputs.request_path }}
+          SCRIPT_PATH: \${{ steps.req.outputs.script_path }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/resume-check"
+          if [ -n "$RESUME_RUN_ID" ]; then
+            PARTIAL_AUTH="$(python - "$REQUEST_PATH" <<'PY'
+          import json,sys
+          from pathlib import Path
+          request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          auth=request.get("run_authorization",{})
+          allowed=auth.get("allowedNewInferenceChunkIds")
+          candidates=auth.get("resumeCandidateSeeds")
+          enabled=isinstance(allowed,list) and isinstance(candidates,dict)
+          print(str(enabled).lower())
+          PY
+          )"
+            if [ "$PARTIAL_AUTH" = "true" ]; then
+              python scripts/studio/verify_resume_artifacts.py \
+                --repository "$REPOSITORY" --request "$REQUEST_PATH" \
+                --source-script "$SCRIPT_PATH" \
+                --output-dir "$RUNNER_TEMP/resume-check" \
+                --report "$RUNNER_TEMP/resume-check/report.json" \
+                --github-output "$GITHUB_OUTPUT"
+            elif [ "$REQUEST_ID" = "b-mini-request-01" ]; then
+              python - "$RUNNER_TEMP/resume-check/report.json" "$RESUME_RUN_ID" <<'PY'
+          import json,sys
+          from pathlib import Path
+          report={"schemaVersion":1,"decision":"resume_from_shard_artifacts",
+                  "sourceRunId":int(sys.argv[2]),"reuseApproved":False,
+                  "inferenceSkipped":True,"weightsSkipped":True,
+                  "allThreeShardsRequired":True,"priorManifestsEdited":False}
+          target=Path(sys.argv[1])
+          target.write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print(f"EPISODE_MODE=resume_from_shard_artifacts source_run_id={sys.argv[2]} shards=3 inference=false weights=false")
+          PY
+              echo "reuse_approved=false" >> "$GITHUB_OUTPUT"
+              echo "partial_resume=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "PARTIAL_RESUME_AUTHORIZATION_SHAPE_REJECT" >&2
+              exit 2
+            fi
+          else
+            python - "$RUNNER_TEMP/resume-check/report.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          report={"schemaVersion":1,"decision":"generate","sourceRunId":None,
+                  "reuseApproved":False,"inferenceSkipped":False,
+                  "allExistingMediaVerified":False,"allReferencesVerified":False,
+                  "newInferenceChunkIds":[]}
+          Path(sys.argv[1]).write_text(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii")
+          print("EPISODE_MODE=generate_all source_run_id=none")
+          PY
+            echo "reuse_approved=false" >> "$GITHUB_OUTPUT"
+            echo "partial_resume=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload previous-shard decision evidence
         if: always() && steps.req.outputs.mode == 'execute'

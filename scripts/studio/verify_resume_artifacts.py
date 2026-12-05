@@ -13,11 +13,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from studio.partial_resume import PartialResumeError, build_resume_plan, write_json
-from studio.shard_matrix import build_shard_matrix
 
 
 def run_ascii(args: list[str]) -> str:
+    from studio.partial_resume import PartialResumeError
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "ascii:backslashreplace"
     result = subprocess.run(
@@ -39,6 +38,8 @@ def run_ascii(args: list[str]) -> str:
 
 
 def main() -> int:
+    from studio.partial_resume import PartialResumeError, build_resume_plan, write_json
+    from studio.shard_matrix import build_shard_matrix
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", required=True)
     parser.add_argument("--request", type=Path, required=True)
@@ -73,7 +74,7 @@ def main() -> int:
         args.output_dir.mkdir(parents=True, exist_ok=True)
 
         full_path = args.output_dir / "full.json"
-        adapter_output = run_ascii([
+        run_ascii([
             sys.executable,
             str(ROOT / "scripts/studio/script_to_chunks.py"),
             "--script",
