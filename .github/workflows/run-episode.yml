@@ -123,9 +123,6 @@ jobs:
             if [ -n "$RESUME_RUN_ID" ]; then
               HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
             fi
-            if [ -n "$RESUME_RUN_ID" ]; then
-              HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
-            fi
           fi
           python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"
           PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
@@ -328,12 +325,12 @@ jobs:
         id: resume
         if: steps.req.outputs.mode == 'execute'
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPOSITORY: \${{ github.repository }}
-          RESUME_RUN_ID: \${{ steps.req.outputs.resume_from_shard_artifacts }}
-          REQUEST_ID: \${{ steps.req.outputs.request_id }}
-          REQUEST_PATH: \${{ steps.req.outputs.request_path }}
-          SCRIPT_PATH: \${{ steps.req.outputs.script_path }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RESUME_RUN_ID: ${{ steps.req.outputs.resume_from_shard_artifacts }}
+          REQUEST_ID: ${{ steps.req.outputs.request_id }}
+          REQUEST_PATH: ${{ steps.req.outputs.request_path }}
+          SCRIPT_PATH: ${{ steps.req.outputs.script_path }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
