@@ -10,6 +10,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+CURRENT_STAGE = "startup"
+
 
 def load(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
@@ -57,6 +59,8 @@ def probe_duration(path: Path) -> float:
 
 
 def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
+    global CURRENT_STAGE
+    CURRENT_STAGE = "manifest_and_timeline"
     manifest = load(release_dir / "manifest.json")
     timeline = load(release_dir / "timeline.json")
     chunks = manifest.get("completedChunks", [])
@@ -87,6 +91,7 @@ def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
 
     mp3_paths: list[Path] = []
     input_durations: list[float] = []
+    CURRENT_STAGE = "mp3_fingerprint_and_duration"
     for row, chunk in zip(segments, chunks):
         path = release_dir / "audio" / (row["chunkId"] + ".mp3")
         metadata = chunk.get("mp3", {})
@@ -102,6 +107,7 @@ def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
         mp3_paths.append(path)
         input_durations.append(duration)
 
+    CURRENT_STAGE = "video_duration_sync"
     video = release_dir / "alif-episode-v1.mp4"
     video_duration = probe_duration(video)
     total_duration = float(timeline["durationSeconds"])
@@ -109,6 +115,7 @@ def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
         raise ValueError("TIMELINE_VIDEO_DURATION_REJECT")
 
     output.parent.mkdir(parents=True, exist_ok=True)
+    CURRENT_STAGE = "ffmpeg_voice_rebuild"
     graph = build_filtergraph(segments, total_duration)
     command = ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-y"]
     for path in mp3_paths:
@@ -118,6 +125,7 @@ def rebuild(release_dir: Path, output: Path) -> dict[str, Any]:
         "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(output),
     ])
     subprocess.run(command, check=True, capture_output=True, timeout=180)
+    CURRENT_STAGE = "rebuilt_voice_duration"
     measured = probe_duration(output)
     if abs(measured - total_duration) > 0.02:
         raise ValueError("REBUILT_VOICE_DURATION_REJECT")
@@ -160,8 +168,8 @@ def main() -> int:
             f"av_delta={report['avDurationDifferenceSeconds']:.6f} sha256={report['outputSha256']}"
         )
         return 0
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, json.JSONDecodeError):
-        print("RELEASE_VOICE_TRACK_FAIL code=RELEASE_AUDIO_OR_TIMELINE_REJECT")
+    except Exception as exc:
+        print(f"RELEASE_VOICE_TRACK_FAIL stage={CURRENT_STAGE} error_type={type(exc).__name__}")
         return 2
 
 
