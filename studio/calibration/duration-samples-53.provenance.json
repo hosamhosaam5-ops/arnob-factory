@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "sourcePath": "studio/duration-samples.json",
+  "sourceGitBlobSha": "c26fb6d027abd25b1045f6c6ec492d930e3d2523",
+  "sourceFileSha256": "1ec446c1aa24473768c1238c06a2e930860eb4097f9d87338130009142618617",
+  "copiedFilePath": "studio/calibration/duration-samples-53.json",
+  "copiedFileSha256": "1ec446c1aa24473768c1238c06a2e930860eb4097f9d87338130009142618617",
+  "sampleCount": 53,
+  "selectedModel": "normalized_characters",
+  "models": {
+    "normalizedCharacters": {
+      "interceptSeconds": 0.9020909323490929,
+      "slopeSecondsPerCharacter": 0.07094611039731548,
+      "rmseSeconds": 0.4544039441960848,
+      "residualSigmaSeconds": 0.46322814559733433
+    },
+    "words": {
+      "interceptSeconds": -1.0090508741102178,
+      "slopeSecondsPerWord": 0.6973961127729351,
+      "rmseSeconds": 0.5322772211391118,
+      "residualSigmaSeconds": 0.5426136661911868
+    }
+  },
+  "sourceProvenanceUnmodified": true
+}
