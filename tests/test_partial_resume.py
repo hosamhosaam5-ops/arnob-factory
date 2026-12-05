@@ -294,7 +294,7 @@ class PartialResumeTests(unittest.TestCase):
             for record in refs.values():
                 name = record["path"]
                 (generated_refs / name).write_bytes(
-                    (self._reference_root / name).read_bytes()
+                    (self._reference_root / "references" / name).read_bytes()
                 )
             new_item = self.chunk(generated, "chunk-02", "hazelnut", "two", 2)
             generated_manifest = {
@@ -343,7 +343,7 @@ class PartialResumeTests(unittest.TestCase):
             for record in refs.values():
                 name = record["path"]
                 (generated / "references" / name).write_bytes(
-                    (self._reference_root / name).read_bytes()
+                    (self._reference_root / "references" / name).read_bytes()
                 )
             duplicate = self.chunk(generated, "chunk-01", "pistachio", "one", 1)
             missing = self.chunk(generated, "chunk-02", "hazelnut", "two", 2)

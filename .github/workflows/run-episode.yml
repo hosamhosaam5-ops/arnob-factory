@@ -803,7 +803,8 @@ jobs:
           set -euo pipefail
           read -r -a IDS <<< "$IDS"
           OUT="artifacts/${{ matrix.shard }}"
-          mkdir -p "$OUT/logs" "$ARNOB_SEED_CACHE_DIR"
+          mkdir -p "$OUT/logs"
+          mkdir -p "$ARNOB_SEED_CACHE_DIR"
           LIVE_MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           test "$LIVE_MAIN_SHA" = "$GITHUB_SHA" || { echo "MAIN_SHA_REJECT expected=$LIVE_MAIN_SHA actual=$GITHUB_SHA" >&2; exit 2; }
           echo "MAIN_HEAD_AT_INFERENCE sha=$LIVE_MAIN_SHA github_sha=$GITHUB_SHA"
