@@ -30,6 +30,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
           BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -67,19 +68,65 @@ jobs:
           print(request_digest(Path(sys.argv[1])))
           PY
           )"
+          AUTH_BASE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("authorizationBaseSha",""))' "$REQUEST")"
+          MAX_PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxPreInferenceFailures",0))' "$REQUEST")"
+          MAX_RUNS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxRuns",0))' "$REQUEST")"
+          MAX_NEW_INFERENCE_RUNS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxNewInferenceRuns",0))' "$REQUEST")"
+          MAX_RENDER_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("maxRenderFailures",0))' "$REQUEST")"
+          RESUME_RUN_ID="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("reuseShardArtifactsFromRun",""))' "$REQUEST")"
+          PREVIOUS_REQUEST_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["run_authorization"].get("previousRequestSha256",""))' "$REQUEST")"
+          COUNT_RESUME_SOURCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["run_authorization"].get("countResumeSourceAsInference",False)).lower())' "$REQUEST")"
+          HISTORY_ARGS=(
+            --repository "$REPOSITORY"
+            --request-sha "$HASH"
+            --request-id "$REQUEST_ID"
+            --current-run-id "$RUN_ID"
+            --report "$RUNNER_TEMP/request-history.json"
+          )
+          if [ -n "$AUTH_BASE_SHA" ]; then
+            HISTORY_ARGS+=(--authorization-base-sha "$AUTH_BASE_SHA")
+          fi
+          if [ -n "$PREVIOUS_REQUEST_SHA" ]; then
+            HISTORY_ARGS+=(--prior-request-sha256 "$PREVIOUS_REQUEST_SHA")
+          fi
+          if [ "$COUNT_RESUME_SOURCE" = "true" ]; then
+            HISTORY_ARGS+=(--count-resume-source-as-inference)
+          fi
+          HISTORY_ARGS+=(
+            --max-pre-inference-failures "$MAX_PRE_FAILURES"
+            --max-render-failures "$MAX_RENDER_FAILURES"
+            --max-runs "$MAX_RUNS"
+            --max-new-inference-runs "$MAX_NEW_INFERENCE_RUNS"
+          )
+          if [ -n "$RESUME_RUN_ID" ]; then
+            HISTORY_ARGS+=(--reuse-shard-artifacts-from-run "$RESUME_RUN_ID")
+          fi
+          python scripts/studio/request_run_history.py "${HISTORY_ARGS[@]}"
+          PRE_FAILURES="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["preInferenceFailuresBeforeRun"])' "$RUNNER_TEMP/request-history.json")"
+          PRIOR_INFERENCE="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["priorInferenceStarted"]).lower())' "$RUNNER_TEMP/request-history.json")"
+          REQUEST_RUN_COUNT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["matchedRunCount"])' "$RUNNER_TEMP/request-history.json")"
+          NEW_INFERENCE_RUNS="$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("newInferenceRunCountBeforeRun",0))' "$RUNNER_TEMP/request-history.json")"
+          PRIOR_INFERENCE_ARGS=()
+          if [ "$PRIOR_INFERENCE" = "true" ]; then
+            PRIOR_INFERENCE_ARGS+=(--prior-inference-started)
+          fi
           python scripts/studio/episode_policy.py \
             --request "$REQUEST" --script "$SCRIPT" --actor "$ACTOR" --branch "$BRANCH" \
-            --sha "$GITHUB_SHA" --pre-inference-failures 0 --request-run-count 0 --main-head-sha "$MAIN_SHA" \
-            --mode dry-run --report "$RUNNER_TEMP/request-policy.json"
+            --sha "$GITHUB_SHA" --pre-inference-failures "$PRE_FAILURES" \
+            --request-run-count "$REQUEST_RUN_COUNT" --new-inference-runs "$NEW_INFERENCE_RUNS" \
+            --main-head-sha "$MAIN_SHA" --mode dry-run --report "$RUNNER_TEMP/request-policy.json" \
+            "${PRIOR_INFERENCE_ARGS[@]}"
           {
             echo "request_path=$REQUEST"
             echo "script_path=$SCRIPT"
             echo "request_sha=$HASH"
             echo "main_sha=$MAIN_SHA"
-            echo "pre_inference_failures=0"
-            echo "request_run_count=0"
+            echo "pre_inference_failures=$PRE_FAILURES"
+            echo "request_run_count=$REQUEST_RUN_COUNT"
+            echo "new_inference_runs=$NEW_INFERENCE_RUNS"
+            echo "prior_inference_started=$PRIOR_INFERENCE"
           } >> "$GITHUB_OUTPUT"
-          echo "DRY_RUN_REQUEST_READY request_id=$REQUEST_ID request_sha256=$HASH prior_execute_runs=not_applicable"
+          echo "DRY_RUN_REQUEST_READY request_id=$REQUEST_ID request_sha256=$HASH pre_inference_failures=$PRE_FAILURES request_runs=$REQUEST_RUN_COUNT new_inference_runs=$NEW_INFERENCE_RUNS prior_inference=$PRIOR_INFERENCE"
       - name: Run complete request dry-run without model inference or rendering
         env:
           REQUEST_PATH: ${{ steps.request.outputs.request_path }}
@@ -87,18 +134,26 @@ jobs:
           MAIN_HEAD_SHA: ${{ steps.request.outputs.main_sha }}
           PRE_INFERENCE_FAILURES: ${{ steps.request.outputs.pre_inference_failures }}
           REQUEST_RUN_COUNT: ${{ steps.request.outputs.request_run_count }}
+          NEW_INFERENCE_RUNS: ${{ steps.request.outputs.new_inference_runs }}
+          PRIOR_INFERENCE: ${{ steps.request.outputs.prior_inference_started }}
           BRANCH: ${{ github.ref_name }}
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dry-run"
+          PRIOR_INFERENCE_ARGS=()
+          if [ "$PRIOR_INFERENCE" = "true" ]; then
+            PRIOR_INFERENCE_ARGS+=(--prior-inference-started)
+          fi
           python scripts/studio/pipeline_dry_run.py \
             --request "$REQUEST_PATH" --actor "hosamhosaam5-ops" --branch "$BRANCH" \
             --sha "$GITHUB_SHA" --main-head-sha "$MAIN_HEAD_SHA" \
             --pre-inference-failures "$PRE_INFERENCE_FAILURES" \
             --request-run-count "$REQUEST_RUN_COUNT" \
+            --new-inference-runs "$NEW_INFERENCE_RUNS" \
             --output-dir "$RUNNER_TEMP/dry-run" \
+            "${PRIOR_INFERENCE_ARGS[@]}" \
             2>&1 | tee "$RUNNER_TEMP/dry-run/run.log"
           python - "$RUNNER_TEMP/dry-run/dry-run-report.json" <<'PY'
           import json,os,sys
@@ -135,5 +190,6 @@ jobs:
           path: |
             ${{ runner.temp }}/dry-run/**
             ${{ runner.temp }}/request-policy.json
+            ${{ runner.temp }}/request-history.json
           if-no-files-found: warn
           retention-days: 30
