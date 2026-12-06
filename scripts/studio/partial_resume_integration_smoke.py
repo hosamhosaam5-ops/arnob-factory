@@ -139,7 +139,7 @@ def source_chunk(
     stem = f"{index:02d}-{speaker}"
     wav_path = root / "chunks" / f"{stem}.wav"
     mp3_path = root / "chunks" / f"{stem}.mp3"
-    write_wav(wav_path, 2.0 + index * 0.03, 390.0 + index * 31.0)
+    write_wav(wav_path, 4.0 + index * 0.03, 390.0 + index * 31.0)
     write_mp3(wav_path, mp3_path)
     voice = silma_episode.PERSONAS[speaker]
     return {
@@ -162,9 +162,9 @@ def source_chunk(
         "timing": {
             "cpuSeconds": 0.1,
             "wallSeconds": 0.2,
-            "audioDurationSeconds": 2.0 + index * 0.03,
-            "rtf": 0.2 / (2.0 + index * 0.03),
-            "cpuRtf": 0.1 / (2.0 + index * 0.03),
+            "audioDurationSeconds": 4.0 + index * 0.03,
+            "rtf": 0.2 / (4.0 + index * 0.03),
+            "cpuRtf": 0.1 / (4.0 + index * 0.03),
             "nfeStep": 16,
             "encodeWallSeconds": 0.01,
             "synthetic": True,
