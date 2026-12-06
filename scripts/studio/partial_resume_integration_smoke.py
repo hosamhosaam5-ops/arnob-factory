@@ -377,12 +377,22 @@ def main() -> int:
         model_sha, vocoder_sha = sha(model_path), sha(vocoder_path)
         weight_pins = {"silma": model_sha, "vocos": vocoder_sha}
         weights = {
-            name: {
-                "sha256": digest,
-                "expectedSha256": digest,
+            "silma": {
+                "repository": silma_episode.MODEL_REPO,
+                "file": model_path.name,
+                "sizeBytes": model_path.stat().st_size,
+                "sha256": model_sha,
+                "expectedSha256": model_sha,
                 "verifiedBeforeInference": True,
-            }
-            for name, digest in weight_pins.items()
+            },
+            "vocos": {
+                "repository": silma_episode.VOCODER_REPO,
+                "file": vocoder_path.name,
+                "sizeBytes": vocoder_path.stat().st_size,
+                "sha256": vocoder_sha,
+                "expectedSha256": vocoder_sha,
+                "verifiedBeforeInference": True,
+            },
         }
 
         source_sha = hashlib.sha256(b"partial-resume-source-input").hexdigest()
