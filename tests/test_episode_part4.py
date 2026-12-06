@@ -1014,6 +1014,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             source_id: (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha} request_id=b-mini-request-01\n"
                 f"INFERENCE_STARTED request_sha256={request_sha} shard=shard-01\n"
+                "COMPLETED_CHUNKS=1/24\n"
                 "Merge shards and render episode\nProcess completed with exit code 1\n"
             )
         }
@@ -1037,6 +1038,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             "46860000000": (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
                 f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "COMPLETED_CHUNKS=1/24\n"
                 "Merge shards and render episode\n"
             )
         }
