@@ -510,6 +510,7 @@ def run_dry(root: Path, started: float) -> int:
                 "wav": wav_meta, "mp3": mp3_meta, "synthetic": True,
             }
             manifest["completedChunks"].append(entry)
+            newly_generated_chunks += 1
             save_progress(root, manifest)
         manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
         manifest["status"] = "complete"
@@ -851,6 +852,7 @@ def run_real(
         "weights": {},
     }
     save_progress(root, manifest)
+    newly_generated_chunks = 0
 
     try:
         guard_seed = seed_override
@@ -1026,6 +1028,7 @@ def run_real(
                         }, ensure_ascii=True),
                         flush=True,
                     )
+                    print(f"COMPLETED_CHUNKS={newly_generated_chunks}/{len(active_chunks)}", flush=True)
                     return 0
                 if inference_seed in resumed_by_seed:
                     continue
@@ -1459,6 +1462,7 @@ def run_real(
             "actualGeneratedSpeechSeconds": manifest["measurementSummary"]["totalSpeechAudioSeconds"],
             "weights": {"silma": model_sha[:12], "vocos": vocoder_sha[:12]},
         }, ensure_ascii=True, indent=2), flush=True)
+        print(f"COMPLETED_CHUNKS={newly_generated_chunks}/{len(active_chunks)}", flush=True)
         return 0
 
     except Exception as exc:
@@ -1475,7 +1479,7 @@ def run_real(
         except Exception as persist_error:
             print(f"FAILED_TO_PERSIST_FAILURE={type(persist_error).__name__}: {persist_error}", file=sys.stderr)
         print(f"EPISODE_PILOT_FAILURE={manifest['error']}", file=sys.stderr, flush=True)
-        print(f"COMPLETED_CHUNKS={len(manifest.get('completedChunks', []))}/{len(CHUNKS)}", file=sys.stderr, flush=True)
+        print(f"COMPLETED_CHUNKS={newly_generated_chunks}/{len(active_chunks)}", file=sys.stderr, flush=True)
         return 1
 
 

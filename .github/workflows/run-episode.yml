@@ -706,6 +706,9 @@ jobs:
           mkdir -p "$REFERENCES_DIR"
           if [ -d "$SOURCE_REFERENCES" ]; then
             cp -a "$SOURCE_REFERENCES/." "$REFERENCES_DIR/"
+            ARNOB_COMMITTED_REFERENCES_DIR="$REFERENCES_DIR" \
+              bash scripts/prepare_silma_method_a.sh "$REFERENCES_DIR" \
+              > "$RUNNER_TEMP/reference-prepare.log" 2>&1
           else
             bash scripts/prepare_silma_method_a.sh "$REFERENCES_DIR" > "$RUNNER_TEMP/reference-prepare.log" 2>&1
           fi

@@ -19,6 +19,9 @@ SHARD_MERGE_RE = re.compile(r"^(SHARD_MERGE_PASS)\s")
 PUBLISH_PACKAGE_FAIL_RE = re.compile(r"^PUBLISH_PACKAGE_FAIL code=([A-Z0-9_]+)(?:\s|$)")
 AUDIO_VIDEO_QA_PASS_RE = re.compile(r"^AUDIO_VIDEO_QA_PASS(?:\s|$)")
 FRAME_VISUAL_QA_PASS_RE = re.compile(r"^FRAME_VISUAL_QA_PASS(?:\s|$)")
+COMPLETED_CHUNKS_RE = re.compile(r"^COMPLETED_CHUNKS=(\d+)/(\d+)(?:\s|$)")
+CHECKPOINT_RECORD_RE = re.compile(r'"checkpoint":\s*(\d+).*?"total":\s*(\d+).*?"chunkId":\s*"([A-Za-z0-9_-]+)"')
+
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 TIMESTAMP_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T[0-9:.+-]+Z\s+")
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
@@ -44,6 +47,26 @@ def _runtime_markers(logs: str, pattern: re.Pattern[str]) -> list[str]:
             groups = match.groups()
             values.extend(groups if groups else (match.group(0),))
     return values
+
+
+def _completed_chunk_count(logs: str) -> int:
+    """Count chunks actually completed by the generator, not an inference-start announcement."""
+    lines = _runtime_output_lines(logs)
+    explicit_counts = [
+        int(match.group(1))
+        for line in lines
+        if (match := COMPLETED_CHUNKS_RE.match(line)) is not None
+    ]
+    # Older generator versions emitted compact JSON checkpoint records instead
+    # of COMPLETED_CHUNKS. Join a short window to support both one-line and
+    # pretty-printed records without mistaking echoed shell source for output.
+    checkpoint_ids: set[str] = set()
+    for index in range(len(lines)):
+        window = " ".join(lines[index:index + 6])
+        match = CHECKPOINT_RECORD_RE.search(window)
+        if match is not None and int(match.group(1)) >= 1:
+            checkpoint_ids.add(match.group(3))
+    return max(max(explicit_counts, default=0), len(checkpoint_ids))
 
 
 class HistoryError(RuntimeError):
@@ -81,6 +104,7 @@ def summarize_history(
     publish_failure_run_ids: list[str] = []
     concurrent_ids: list[str] = []
     matched_ids: list[str] = []
+    completed_chunk_counts: dict[str, int] = {}
 
     for run in runs:
         run_id = str(run.get("id", ""))
@@ -116,7 +140,12 @@ def summarize_history(
         # contains the shell command text; substring matching used to treat an
         # echoed "INFERENCE_STARTED" command as evidence even when Bash failed
         # while expanding an unset variable before starting the Python process.
-        has_inference = bool(matched_identities.intersection(_runtime_markers(logs, INFERENCE_RE)))
+        inference_announced = bool(matched_identities.intersection(_runtime_markers(logs, INFERENCE_RE)))
+        completed_chunk_count = _completed_chunk_count(logs)
+        if _runtime_markers(logs, SHARD_MERGE_RE):
+            completed_chunk_count = max(completed_chunk_count, 1)
+        completed_chunk_counts[run_id] = completed_chunk_count
+        has_inference = inference_announced and completed_chunk_count >= 1
         render_step_seen = (
             bool(matched_identities.intersection(_runtime_markers(logs, RENDER_STARTED_RE)))
             or bool(_runtime_markers(logs, SHARD_MERGE_RE))
@@ -207,6 +236,7 @@ def summarize_history(
         "concurrentRunIds": sorted(set(concurrent_ids)),
         "matchedRunIds": unique_matched,
         "matchedRunCount": len(unique_matched),
+        "completedChunkCounts": {key: completed_chunk_counts[key] for key in sorted(completed_chunk_counts)},
         "reasonCodes": reasons,
         "passed": not reasons,
     }

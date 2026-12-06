@@ -44,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --no-input --retries 5 --timeout 60 "ruff==0.14.10" Pillow -r scripts/requirements-studio.txt
+          python3 -m pip install --disable-pip-version-check --no-input --retries 5 --timeout 60 "ruff==0.14.10" Pillow "numpy==2.2.6" "soundfile==0.13.1" -r scripts/requirements-studio.txt
       - name: Run static validation and tests
         timeout-minutes: 10
         run: |
@@ -199,6 +199,14 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/studio/part4_integration_smoke.py
+
+      - name: Exercise full partial-shard resume with deterministic stub and short render
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/partial_resume_integration_smoke.py
 
       - name: Run one synthetic dry run without SILMA or rendering
         run: |

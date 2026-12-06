@@ -1,0 +1,5 @@
+REQUEST_EXECUTION_IDENTITY request_sha256=27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8 request_id=letter-b-lesson-20261204
+INFERENCE_STARTED request_sha256=27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8 request_id=letter-b-lesson-20261204 shard=shard-02
+EPISODE_PILOT_FAILURE=RuntimeError: REFERENCE_MANIFEST_MISSING
+COMPLETED_CHUNKS=0/6
+Process completed with exit code 1

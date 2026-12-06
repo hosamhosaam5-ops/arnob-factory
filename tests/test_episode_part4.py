@@ -1373,7 +1373,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
         self.assertEqual(
             (authorization["maxPreInferenceFailures"], authorization["maxRuns"],
              authorization["maxNewInferenceRuns"], authorization["maxRenderFailures"]),
-            (6, 8, 2, 1),
+            (8, 10, 3, 1),
         )
 
         history = request_run_history.summarize_history(
@@ -1478,7 +1478,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             actor="hosamhosaam5-ops",
             branch="run/execute/letter-b-lesson-20261204",
             expected_sha="a" * 40,
-            pre_inference_failures=7,
+            pre_inference_failures=9,
             prior_inference_started=True,
             main_head_sha="a" * 40,
             request_run_count=7,
@@ -1493,7 +1493,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             pre_inference_failures=6,
             prior_inference_started=True,
             main_head_sha="a" * 40,
-            request_run_count=8,
+            request_run_count=10,
             new_inference_runs=1,
         )
         self.assertIn("REQUEST_RUN_LIMIT_REACHED", too_many_runs)
@@ -1506,7 +1506,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             prior_inference_started=True,
             main_head_sha="a" * 40,
             request_run_count=7,
-            new_inference_runs=2,
+            new_inference_runs=3,
         )
         self.assertIn("NEW_INFERENCE_RUN_LIMIT_REACHED", too_many_inference_runs)
 

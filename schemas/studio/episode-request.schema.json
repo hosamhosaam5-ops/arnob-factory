@@ -637,13 +637,13 @@
                 "const": "b837e05bae77c63fadbff436d636433c73dfbd3a"
               },
               "maxPreInferenceFailures": {
-                "const": 6
-              },
-              "maxRuns": {
                 "const": 8
               },
+              "maxRuns": {
+                "const": 10
+              },
               "maxNewInferenceRuns": {
-                "const": 2
+                "const": 3
               },
               "maxRenderFailures": {
                 "const": 1
@@ -671,6 +671,9 @@
                 "const": {
                   "chunk-08": 4245
                 }
+              },
+              "authorizationRef": {
+                "const": "owner-instruction-2026-12-07-letter-b-lesson-20261204"
               }
             }
           }
