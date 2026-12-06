@@ -128,6 +128,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
             f"2026-12-02T10:27:46.0478685Z INFERENCE_STARTED request_sha256={REQUEST_SHA} "
             "request_id=b-mini-request-01 shard=shard-01\n"
+            "COMPLETED_CHUNKS=1/24\\n"
             "2026-12-02T10:51:08.1805563Z SHARD_MERGE_PASS episode=letter-b-mini-20261130 "
             "segments=24 shards=3 wav=24 mp3=24 sha256_verified=48 sizes_verified=48"
         )
@@ -188,6 +189,7 @@ class RequestRunHistoryTests(unittest.TestCase):
         source_logs = (
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
             f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "COMPLETED_CHUNKS=24/24\\n"
             "SHARD_MERGE_PASS episode=letter-b-mini-20261130 segments=24"
         )
         result = summarize_history(
@@ -488,6 +490,30 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertEqual(authorization["maxNewInferenceRuns"], 3)
         self.assertEqual(authorization["maxRenderFailures"], 1)
         self.assertEqual(request_digest(request_path), authorization["requestSha256"])
+
+
+    def test_merge_marker_without_completed_chunk_does_not_consume_inference(self):
+        run_id = "46870000002"
+        source_logs = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "SHARD_MERGE_PASS episode=b-mini reused=true\n"
+        )
+        result = summarize_history(
+            [self.record(run_id, conclusion="success")],
+            {run_id: source_logs},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="46870000003",
+            max_pre_inference_failures=8,
+            max_runs=10,
+            max_new_inference_runs=3,
+            max_render_failures=1,
+        )
+        self.assertFalse(result["priorInferenceStarted"])
+        self.assertEqual(result["completedChunkCounts"][run_id], 0)
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+        self.assertEqual(result["newInferenceRunIds"], [])
 
 
 if __name__ == "__main__":

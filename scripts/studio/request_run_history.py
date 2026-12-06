@@ -142,8 +142,6 @@ def summarize_history(
         # while expanding an unset variable before starting the Python process.
         inference_announced = bool(matched_identities.intersection(_runtime_markers(logs, INFERENCE_RE)))
         completed_chunk_count = _completed_chunk_count(logs)
-        if _runtime_markers(logs, SHARD_MERGE_RE):
-            completed_chunk_count = max(completed_chunk_count, 1)
         completed_chunk_counts[run_id] = completed_chunk_count
         has_inference = inference_announced and completed_chunk_count >= 1
         render_step_seen = (

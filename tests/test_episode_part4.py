@@ -1063,6 +1063,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             run["id"]: (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
                 f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "COMPLETED_CHUNKS=1/24\\n"
                 "Merge shards and render episode\n"
             ) for run in runs
         }
@@ -1088,6 +1089,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             "46860759664": (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
                 f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "COMPLETED_CHUNKS=1/24\\n"
                 "Merge shards and render episode\n"
             ),
             "46870000000": (
@@ -1117,6 +1119,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             "46860759664": (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={request_sha}\n"
                 f"INFERENCE_STARTED request_sha256={request_sha}\n"
+                "COMPLETED_CHUNKS=1/24\\n"
                 "Merge shards and render episode\n"
             ),
             "46870000001": (
