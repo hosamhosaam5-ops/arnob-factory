@@ -510,7 +510,6 @@ def run_dry(root: Path, started: float) -> int:
                 "wav": wav_meta, "mp3": mp3_meta, "synthetic": True,
             }
             manifest["completedChunks"].append(entry)
-            newly_generated_chunks += 1
             save_progress(root, manifest)
         manifest["episode"] = make_episode_mix(root, manifest["completedChunks"])
         manifest["status"] = "complete"
@@ -1380,6 +1379,7 @@ def run_real(
                 entry["autoSeedTrials"] = trial_records
                 manifest.setdefault("autoSeedTrials", {})[chunk["chunkId"]] = trial_records
             manifest["completedChunks"].append(entry)
+            newly_generated_chunks += 1
             save_progress(root, manifest)
             print(json.dumps({
                 "checkpoint": index,
