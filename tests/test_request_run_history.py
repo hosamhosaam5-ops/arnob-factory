@@ -415,18 +415,23 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertEqual(result["completedChunkCounts"][run_id], 0)
         self.assertEqual(result["reasonCodes"], [])
 
-    def test_legacy_compact_checkpoint_output_counts_a_generated_chunk(self):
-        run_id = "47314717547"
-        request_id = "letter-b-lesson-20261204"
-        source_logs = (
-            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={request_id}\n"
-            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} request_id={request_id} shard=shard-01\n"
-            '{"checkpoint": 1, "total": 7, "chunkId": "chunk-01", "chosenSeed": 4243}\n'
-            "Process completed with exit code 1\n"
+    def test_source_run_473147_actual_checkpoints_count_one_inference(self):
+        import json
+        from pathlib import Path
+
+        fixture_path = (
+            Path(__file__).resolve().parent
+            / "fixtures"
+            / "letter-b-source-run-47314717547.json"
         )
+        fixture = json.loads(fixture_path.read_text(encoding="ascii"))
+        run = fixture["run"]
+        run_id = str(run["id"])
+        request_id = "letter-b-lesson-20261204"
+        old_request_sha = "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508"
         result = summarize_history(
-            [self.record(run_id, branch="run/execute/legacy/letter-b-lesson-20261204")],
-            {run_id: source_logs},
+            [run],
+            {run_id: fixture["logs"]},
             request_sha256=REQUEST_SHA,
             request_id=request_id,
             current_run_id="47580000000",
@@ -436,10 +441,19 @@ class RequestRunHistoryTests(unittest.TestCase):
             max_render_failures=1,
             reuse_shard_artifacts_from_run=run_id,
             count_resume_source_as_inference=True,
+            prior_request_sha256s=[old_request_sha],
         )
         self.assertTrue(result["priorInferenceStarted"])
-        self.assertEqual(result["completedChunkCounts"][run_id], 1)
+        self.assertEqual(result["completedChunkCounts"][run_id], 13)
         self.assertEqual(result["newInferenceRunCountBeforeRun"], 1)
+        self.assertEqual(result["newInferenceRunIds"], [run_id])
+        self.assertEqual(
+            set(fixture["completedChunkEvidence"]["chunkIds"]),
+            {
+                "chunk-01", "chunk-02", "chunk-03", "chunk-04", "chunk-05", "chunk-06",
+                "chunk-07", "chunk-15", "chunk-16", "chunk-17", "chunk-18", "chunk-19", "chunk-20",
+            },
+        )
 
     def test_new_authorization_window_rejects_each_overrun(self):
         pre_runs = [self.record(str(i)) for i in range(1, 10)]
