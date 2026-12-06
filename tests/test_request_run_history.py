@@ -103,7 +103,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             f"shards\tGenerate\tREQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} "
             f"request_id={REQUEST_ID}\n"
             f"shards\tGenerate\t2026-12-02T10:27:46.0478685Z "
-            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\\n"
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
             "COMPLETED_CHUNKS=1/1"
         )
         result = summarize_history(
