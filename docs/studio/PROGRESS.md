@@ -788,3 +788,44 @@ Actionlint v1.7.12 اجتاز جميع Workflows السبعة في تشغيلا�
 - The request authorization window is scoped to this request only. `requestSha256` remains `27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8`; bounds are 8 pre-inference failures, 10 request runs, 3 new inference runs (counted only after a completed chunk), and 1 render failure. The authorization base SHA and designated source-run reference remain unchanged so the historical source remains discoverable.
 - A deterministic local-media integration test exercises three two-chunk shards with one partial shard, the actual generator CLI through a local TTS stub, the real WAV/MP3 encoder, validator, partial-shard assembler, unique-path merge, Director, and a three-second render. The stub does not download or invoke SILMA weights or perform external publication.
 - This section records the implementation and validation gates only. No production inference, production render, owner-review Artifact, or publication-ready status is claimed until the updated PR checks and a new same-main dry-run proof pass.
+
+
+## PR #70 merge and post-merge dry-run gate — 2026-12-07
+
+### Repair implementation and merge evidence
+
+- Fresh main before the repair PR was 0f2a9f5b6e540164beda119594cc61c0563dc6c5. PR #70 (fix(studio): repair Method A partial resume and count completed inference) was reviewed at head a2a3d171be084bbf255bedd877a7afe69f4120d4 and Squash-merged successfully. GitHub returned merged=true; resulting main SHA: d9fa5afbcde255713a5266ce9af5480cb98dafb8.
+- Partial restore now regenerates only the Method A reference-manifest.json from the already restored committed WAV references plus the pinned approval manifest. The recovery path validates file and PCM fingerprints; it does not invoke eSpeak or rewrite the accepted PCM. Regression tests verify both restored-WAV and committed-WAV fallback paths.
+- Generator output now reports COMPLETED_CHUNKS=n/total per invocation. The history guard treats a run as consuming an inference slot only when at least one completed chunk is evidenced; INFERENCE_STARTED alone no longer consumes one. Historical checkpoint JSON is supported for source run 47314717547, whose verified fixture contains 13 completed chunks (chunks 01–07 and 15–20).
+- The historical run 47574955143 is recorded as a pre-inference failure: REFERENCE_MANIFEST_MISSING, COMPLETED_CHUNKS=0/6; it produced no completed new chunk and does not increment the completed-inference count.
+- The one-time authorization remains bound to this request: requestSha256=27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8; authorizationBaseSha=b837e05bae77c63fadbff436d636433c73dfbd3a; limits are maxPreInferenceFailures=8, maxRuns=10, maxNewInferenceRuns=3 (a run counts only if at least one chunk is produced), and maxRenderFailures=1. Only chunks 09–14 are authorized for new inference. The request's approved_by_owner remains false, spend remains zero, and external upload remains false.
+- The new local deterministic integration smoke creates three two-chunk source shards, leaves one shard partial, restores its Method A manifest, runs the actual generator CLI through a local TTS stub for the missing test chunk, validates media, assembles the partial shard, merges unique media, runs Director and performs a three-second synthetic render. It does not call SILMA weights or production inference.
+
+### CI and log privacy evidence
+
+- Both required PR checks passed on the exact PR head a2a3d171be084bbf255bedd877a7afe69f4120d4: Unit/Syntax run https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47710599280 and Unified preflight run https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/47710599165.
+- Unit/Syntax job 146275115543 passed 366 tests, static Python checks, Bash/Node/YAML checks, and Actionlint v1.7.12 across 15 workflows. Unified job 146275114883 passed the permanent ALIF Release checks, the retained source-shard checks, Method A restore checks, the deterministic partial-resume integration and the synthetic dry run.
+- Both downloaded latest job logs were scanned directly for U+0600–U+06FF: count = 0 in each. The inspected earlier failed PR-check job logs on this repair branch also contained zero Arabic code points. No contaminated test-run log was found, so no log deletion workflow was needed. Earlier failed test attempts were superseded by the passing checks on the final PR head.
+- No validation install step hung; the cancellation/retry exception rule was not invoked.
+
+### Post-merge execution boundary
+
+- Fresh main after PR #70 merge was read as d9fa5afbcde255713a5266ce9af5480cb98dafb8. The existing dry-run branch was advanced to this exact SHA and its ref was checked. No workflow run was created by that ref update.
+- A nested dry-run branch, preflight/dry-run/20261207/letter-b-lesson-20261204, was also created directly from the exact main SHA. Its branch ref was verified to point to d9fa5afbcde255713a5266ce9af5480cb98dafb8, but GitHub did not create an Actions run for the branch creation.
+- The current .github/workflows/episode-dry-run.yml listens only to push on preflight/dry-run/**; it has no workflow_dispatch trigger. The connected GitHub Actions interface available for this task exposes no workflow-dispatch operation. Creating or updating a Git ref through the repository API did not emit the required push run. Adding a commit would change GITHUB_SHA and fail the existing exact-main-SHA guard; changing the workflow trigger would be an unrequested behavior change. Neither workaround was applied.
+- Therefore no same-main post-merge dry-run proof exists yet. No run/** execution branch was created, no production inference was started, and no new production chunk was generated. No production merge, Director, render, measured episode duration, LUFS, production Audio/Video or visual QA, review artifact, or publication-ready status is claimed. The owner-review state remains pending owner action; there was no automatic approval, external upload, Release, publication, spend, or schedule activation.
+- The review bundle contract remains configured in .github/workflows/run-episode.yml: review-letter-b-lesson-20261204, 14-day retention, episode MP4, SHA256SUMS, and MP3 chunks 04, 09, 11 and 15. No artifact with that name has been created in this execution.
+- The temporary nested dry-run branch remains present because the available GitHub connector does not expose a direct branch-delete action. No production run/** branch exists to clean up. The older preservation branch noted in the prior section was not modified.
+
+### Current verified state
+
+| Item | Verified | Not verified |
+|---|---|---|
+| PR #70 | Squash-merged at d9fa5afbcde255713a5266ce9af5480cb98dafb8 | — |
+| Required PR CI | Unit/Syntax 366 tests and Unified preflight passed on exact PR head | Main push CI after merge |
+| CI log privacy | 0 Arabic code points in both final PR job logs and the inspected earlier repair-branch logs | Every historical Actions log in the repository |
+| Method A partial restore | Manifest rebuild and fingerprint-preserving recovery tests passed | Production shard restore during a new run |
+| Inference accounting | Explicit completed-chunk marker and historical 13-chunk source fixture tested | New production inference |
+| Authorization | Request hash and base SHA unchanged; limits 8 / 10 / 3 / 1; only 09–14 authorized | Any production use of this window |
+| Dry run | Exact-main branch refs exist at d9fa5afb... | A post-merge dry-run Actions run |
+| Production episode | No production inference or rendering started | New chunks, runtime, LUFS, QA, review artifact, readiness |
