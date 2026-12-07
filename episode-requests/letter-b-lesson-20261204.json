@@ -30,12 +30,12 @@
   "run_authorization": {
     "authorized": true,
     "scope": "one-time-run",
-    "authorizationRef": "owner-instruction-2026-12-06-letter-b-lesson-20261204",
+    "authorizationRef": "owner-instruction-2026-12-07-letter-b-lesson-20261204",
     "requestSha256": "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
     "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
-    "maxPreInferenceFailures": 6,
-    "maxRuns": 8,
-    "maxNewInferenceRuns": 2,
+    "maxPreInferenceFailures": 8,
+    "maxRuns": 10,
+    "maxNewInferenceRuns": 3,
     "maxRenderFailures": 1,
     "prNumber": 62,
     "reuseShardArtifactsFromRun": "47314717547",
@@ -52,6 +52,6 @@
     "resumeCandidateSeeds": {
       "chunk-08": 4245
     },
-    "authorizationReason": "This window replaces the prior authorization for this request only. The three preceding runs (47571127155, 47572245563, 47572309512) failed in pre-inference guards because --prior-inference-started was omitted; no model inference or audio mutation occurred in those runs."
+    "authorizationReason": "Renewed one-time window for this request. The latest execution 47574955143 restored and fingerprint-checked the accepted media and references, then stopped at REFERENCE_MANIFEST_MISSING with COMPLETED_CHUNKS=0/6; this failed setup attempt consumed no generated chunk. Earlier documented guard/setup failures also produced no completed chunks. The preserved source run 47314717547 generated accepted chunks in shard-01 and shard-03 and remains counted as one consumed inference run; chunk-08 seed 4245 and the exact authorized new chunk IDs remain unchanged."
   }
 }

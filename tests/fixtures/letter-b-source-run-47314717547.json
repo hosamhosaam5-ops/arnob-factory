@@ -6,6 +6,28 @@
     "status": "completed",
     "conclusion": "failure"
   },
-  "logs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\nINFERENCE_STARTED request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204 shard=shard-02\n",
-  "identityOnlyLogs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\n"
+  "logs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\nINFERENCE_STARTED request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204 shard=shard-02\n2026-12-04T00:00:00Z {\"checkpoint\":1,\"total\":6,\"chunkId\":\"chunk-15\"}\n2026-12-04T00:00:00Z {\"checkpoint\":2,\"total\":6,\"chunkId\":\"chunk-16\"}\n2026-12-04T00:00:00Z {\"checkpoint\":3,\"total\":6,\"chunkId\":\"chunk-17\"}\n2026-12-04T00:00:00Z {\"checkpoint\":4,\"total\":6,\"chunkId\":\"chunk-18\"}\n2026-12-04T00:00:00Z {\"checkpoint\":5,\"total\":6,\"chunkId\":\"chunk-19\"}\n2026-12-04T00:00:00Z {\"checkpoint\":6,\"total\":6,\"chunkId\":\"chunk-20\"}\n2026-12-04T00:00:00Z {\"checkpoint\":1,\"total\":7,\"chunkId\":\"chunk-01\"}\n2026-12-04T00:00:00Z {\"checkpoint\":2,\"total\":7,\"chunkId\":\"chunk-02\"}\n2026-12-04T00:00:00Z {\"checkpoint\":3,\"total\":7,\"chunkId\":\"chunk-03\"}\n2026-12-04T00:00:00Z {\"checkpoint\":4,\"total\":7,\"chunkId\":\"chunk-04\"}\n2026-12-04T00:00:00Z {\"checkpoint\":5,\"total\":7,\"chunkId\":\"chunk-05\"}\n2026-12-04T00:00:00Z {\"checkpoint\":6,\"total\":7,\"chunkId\":\"chunk-06\"}\n2026-12-04T00:00:00Z {\"checkpoint\":7,\"total\":7,\"chunkId\":\"chunk-07\"}\n",
+  "identityOnlyLogs": "REQUEST_EXECUTION_IDENTITY request_sha256=5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508 request_id=letter-b-lesson-20261204\n",
+  "completedChunkEvidence": {
+    "count": 13,
+    "chunkIds": [
+      "chunk-15",
+      "chunk-16",
+      "chunk-17",
+      "chunk-18",
+      "chunk-19",
+      "chunk-20",
+      "chunk-01",
+      "chunk-02",
+      "chunk-03",
+      "chunk-04",
+      "chunk-05",
+      "chunk-06",
+      "chunk-07"
+    ],
+    "sourceJobIds": [
+      144979440938,
+      144979440959
+    ]
+  }
 }

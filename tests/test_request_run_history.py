@@ -15,6 +15,7 @@ def logs(digest: str, *, inference: bool = False, concurrency: bool = False) -> 
     rows = [f"REQUEST_EXECUTION_IDENTITY request_sha256={digest} request_id={REQUEST_ID}"]
     if inference:
         rows.append(f"INFERENCE_STARTED request_sha256={digest} shard=shard-01")
+        rows.append("COMPLETED_CHUNKS=1/1")
     if concurrency:
         rows.append(f"REQUEST_CONCURRENCY_REJECT request_sha256={digest}")
     return "\n".join(rows)
@@ -102,7 +103,8 @@ class RequestRunHistoryTests(unittest.TestCase):
             f"shards\tGenerate\tREQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} "
             f"request_id={REQUEST_ID}\n"
             f"shards\tGenerate\t2026-12-02T10:27:46.0478685Z "
-            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01"
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "COMPLETED_CHUNKS=1/1"
         )
         result = summarize_history(
             [self.record("18")],
@@ -126,6 +128,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
             f"2026-12-02T10:27:46.0478685Z INFERENCE_STARTED request_sha256={REQUEST_SHA} "
             "request_id=b-mini-request-01 shard=shard-01\n"
+            "COMPLETED_CHUNKS=1/24\n"
             "2026-12-02T10:51:08.1805563Z SHARD_MERGE_PASS episode=letter-b-mini-20261130 "
             "segments=24 shards=3 wav=24 mp3=24 sha256_verified=48 sizes_verified=48"
         )
@@ -186,6 +189,7 @@ class RequestRunHistoryTests(unittest.TestCase):
         source_logs = (
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
             f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "COMPLETED_CHUNKS=24/24\n"
             "SHARD_MERGE_PASS episode=letter-b-mini-20261130 segments=24"
         )
         result = summarize_history(
@@ -264,6 +268,7 @@ class RequestRunHistoryTests(unittest.TestCase):
         source_logs = (
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id=letter-b-lesson-20261204\n"
             f"INFERENCE_STARTED request_sha256={REQUEST_SHA} request_id=letter-b-lesson-20261204 shard=shard-02\n"
+            "COMPLETED_CHUNKS=13/20\n"
             "Process completed with exit code 1\n"
         )
         result = summarize_history(
@@ -286,6 +291,7 @@ class RequestRunHistoryTests(unittest.TestCase):
         source_logs = (
             f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={request_id}\n"
             f"INFERENCE_STARTED request_sha256={REQUEST_SHA} request_id={request_id} shard=shard-02\n"
+            "COMPLETED_CHUNKS=13/20\n"
             "Process completed with exit code 1\n"
         )
         result = summarize_history(
@@ -327,6 +333,7 @@ class RequestRunHistoryTests(unittest.TestCase):
             source_id: (
                 f"REQUEST_EXECUTION_IDENTITY request_sha256={old_sha} request_id={REQUEST_ID}\n"
                 f"INFERENCE_STARTED request_sha256={old_sha} shard=shard-01\n"
+                "COMPLETED_CHUNKS=1/24\n"
                 "Merge shards and render episode\n"
                 "Process completed with exit code 1\n"
             ),
@@ -378,6 +385,149 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertIn('--new-inference-runs "$NEW_INFERENCE_RUNS"', workflow)
         self.assertNotIn("--pre-inference-failures 0", workflow)
         self.assertNotIn("--request-run-count 0", workflow)
+
+
+    def test_run_47574955143_reference_setup_failure_is_pre_inference(self):
+        from pathlib import Path
+
+        run_id = "47574955143"
+        request_id = "letter-b-lesson-20261204"
+        fixture = (
+            Path(__file__).resolve().parent
+            / "fixtures"
+            / "workflow-run-47574955143.log"
+        )
+        source_logs = fixture.read_text(encoding="ascii")
+        result = summarize_history(
+            [self.record(run_id, branch="run/execute/letter-b-lesson-20261204")],
+            {run_id: source_logs},
+            request_sha256="27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
+            request_id=request_id,
+            current_run_id="47580000000",
+            max_pre_inference_failures=8,
+            max_runs=10,
+            max_new_inference_runs=3,
+            max_render_failures=1,
+        )
+        self.assertEqual(result["preInferenceFailuresBeforeRun"], 1)
+        self.assertFalse(result["priorInferenceStarted"])
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+        self.assertEqual(result["completedChunkCounts"][run_id], 0)
+        self.assertEqual(result["reasonCodes"], [])
+
+    def test_source_run_473147_actual_checkpoints_count_one_inference(self):
+        import json
+        from pathlib import Path
+
+        fixture_path = (
+            Path(__file__).resolve().parent
+            / "fixtures"
+            / "letter-b-source-run-47314717547.json"
+        )
+        fixture = json.loads(fixture_path.read_text(encoding="ascii"))
+        run = fixture["run"]
+        run_id = str(run["id"])
+        request_id = "letter-b-lesson-20261204"
+        old_request_sha = "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508"
+        result = summarize_history(
+            [run],
+            {run_id: fixture["logs"]},
+            request_sha256=REQUEST_SHA,
+            request_id=request_id,
+            current_run_id="47580000000",
+            max_pre_inference_failures=8,
+            max_runs=10,
+            max_new_inference_runs=3,
+            max_render_failures=1,
+            reuse_shard_artifacts_from_run=run_id,
+            count_resume_source_as_inference=True,
+            prior_request_sha256s=[old_request_sha],
+        )
+        self.assertTrue(result["priorInferenceStarted"])
+        self.assertEqual(result["completedChunkCounts"][run_id], 13)
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 1)
+        self.assertEqual(result["newInferenceRunIds"], [run_id])
+        self.assertEqual(
+            set(fixture["completedChunkEvidence"]["chunkIds"]),
+            {
+                "chunk-01", "chunk-02", "chunk-03", "chunk-04", "chunk-05", "chunk-06",
+                "chunk-07", "chunk-15", "chunk-16", "chunk-17", "chunk-18", "chunk-19", "chunk-20",
+            },
+        )
+
+    def test_new_authorization_window_rejects_each_overrun(self):
+        pre_runs = [self.record(str(i)) for i in range(1, 10)]
+        pre_logs = {str(i): logs(REQUEST_SHA) for i in range(1, 10)}
+        pre = summarize_history(
+            pre_runs, pre_logs, request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID, current_run_id="10",
+            max_pre_inference_failures=8, max_runs=10,
+            max_new_inference_runs=3, max_render_failures=1,
+        )
+        self.assertIn("PRE_INFERENCE_FAILURE_LIMIT_REACHED", pre["reasonCodes"])
+
+        run_rows = [self.record(str(i), conclusion="success") for i in range(1, 11)]
+        run_logs = {str(i): logs(REQUEST_SHA) for i in range(1, 11)}
+        run_cap = summarize_history(
+            run_rows, run_logs, request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID, current_run_id="11",
+            max_pre_inference_failures=8, max_runs=10,
+            max_new_inference_runs=3, max_render_failures=1,
+        )
+        self.assertIn("REQUEST_RUN_LIMIT_REACHED", run_cap["reasonCodes"])
+
+        inference_rows = [self.record(str(i)) for i in range(1, 5)]
+        inference_logs = {str(i): logs(REQUEST_SHA, inference=True) for i in range(1, 5)}
+        inference_cap = summarize_history(
+            inference_rows, inference_logs, request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID, current_run_id="5",
+            max_pre_inference_failures=8, max_runs=10,
+            max_new_inference_runs=3, max_render_failures=1,
+        )
+        self.assertIn("NEW_INFERENCE_RUN_LIMIT_REACHED", inference_cap["reasonCodes"])
+
+    def test_letter_b_authorization_window_changes_do_not_change_request_digest(self):
+        import json
+        from pathlib import Path
+        from scripts.studio.episode_policy import request_digest
+
+        request_path = (
+            Path(__file__).resolve().parents[1]
+            / "episode-requests"
+            / "letter-b-lesson-20261204.json"
+        )
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        authorization = request["run_authorization"]
+        self.assertEqual(authorization["requestSha256"], "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8")
+        self.assertEqual(authorization["maxPreInferenceFailures"], 8)
+        self.assertEqual(authorization["maxRuns"], 10)
+        self.assertEqual(authorization["maxNewInferenceRuns"], 3)
+        self.assertEqual(authorization["maxRenderFailures"], 1)
+        self.assertEqual(request_digest(request_path), authorization["requestSha256"])
+
+
+    def test_merge_marker_without_completed_chunk_does_not_consume_inference(self):
+        run_id = "46870000002"
+        source_logs = (
+            f"REQUEST_EXECUTION_IDENTITY request_sha256={REQUEST_SHA} request_id={REQUEST_ID}\n"
+            f"INFERENCE_STARTED request_sha256={REQUEST_SHA} shard=shard-01\n"
+            "SHARD_MERGE_PASS episode=b-mini reused=true\n"
+        )
+        result = summarize_history(
+            [self.record(run_id, conclusion="success")],
+            {run_id: source_logs},
+            request_sha256=REQUEST_SHA,
+            request_id=REQUEST_ID,
+            current_run_id="46870000003",
+            max_pre_inference_failures=8,
+            max_runs=10,
+            max_new_inference_runs=3,
+            max_render_failures=1,
+        )
+        self.assertFalse(result["priorInferenceStarted"])
+        self.assertEqual(result["completedChunkCounts"][run_id], 0)
+        self.assertEqual(result["newInferenceRunCountBeforeRun"], 0)
+        self.assertEqual(result["newInferenceRunIds"], [])
 
 
 if __name__ == "__main__":
