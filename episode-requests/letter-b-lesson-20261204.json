@@ -30,7 +30,7 @@
   "run_authorization": {
     "authorized": true,
     "scope": "one-time-run",
-    "authorizationRef": "owner-instruction-2026-12-08-evidence-render-letter-b-lesson",
+    "authorizationRef": "owner-instruction-2026-12-08-letter-b-lesson-20261204",
     "requestSha256": "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
     "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
     "maxPreInferenceFailures": 8,
