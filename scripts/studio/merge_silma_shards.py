@@ -79,6 +79,30 @@ def balanced_shard_sizes(total_chunks: int, shard_count: int = 3) -> list[int]:
     return [base + (1 if index < remainder else 0) for index in range(shard_count)]
 
 
+def restore_approved_speaker_metadata(
+    chunk: dict[str, Any], source_chunk: dict[str, Any]
+) -> dict[str, Any]:
+    """Hydrate display-only speaker metadata from the approved full-script manifest.
+
+    Resumed media remains untouched. A missing label is restored from the
+    canonical script adapter; a conflicting label or speaker identity rejects
+    the merge instead of silently rewriting candidate metadata.
+    """
+    chunk_id = str(chunk.get("chunkId") or "")
+    source_speaker = source_chunk.get("speakerId")
+    source_label = source_chunk.get("speakerArabic")
+    if chunk.get("speakerId") != source_speaker:
+        reject("M113", 0, 1, f"{chunk_id}_speaker_id_mismatch")
+    if not isinstance(source_label, str) or not source_label.strip():
+        reject("M114", 0, 1, f"{chunk_id}_source_speaker_label_missing")
+    existing_label = chunk.get("speakerArabic")
+    if existing_label is not None and existing_label != source_label:
+        reject("M115", 0, 1, f"{chunk_id}_speaker_arabic_mismatch")
+    restored = dict(chunk)
+    restored["speakerArabic"] = source_label
+    return restored
+
+
 def merge_shards(
     shard_dirs: list[Path], full_manifest_path: Path, output_dir: Path, run_id: str,
     *, expected_chunk_count: int = 24, expected_chunks_per_shard: int = 8,
@@ -112,6 +136,13 @@ def merge_shards(
     order = [str(item.get("chunkId") or "") for item in expected]
     if len(set(order)) != expected_chunk_count or any(not value for value in order):
         reject("M102", len(set(order)), expected_chunk_count, "full_script_duplicate_ids")
+    expected_by_id = {str(item.get("chunkId") or ""): item for item in expected}
+    for source_item in expected:
+        if source_item.get("speakerId") not in {"pistachio", "hazelnut"}:
+            reject("M113", 0, 1, "full_script_speaker_id_invalid")
+        label = source_item.get("speakerArabic")
+        if not isinstance(label, str) or not label.strip():
+            reject("M114", 0, 1, "full_script_speaker_label_missing")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     target_chunks, target_mp3, target_references = (
@@ -178,8 +209,11 @@ def merge_shards(
             chunk_id = str(item.get("chunkId") or "")
             if chunk_id in completed_by_id:
                 reject("M109", len(completed_by_id) + 1, expected_chunk_count, "duplicate_chunk_id")
-            stem = target_stem(item)
-            copied = dict(item)
+            source_item = expected_by_id.get(chunk_id)
+            if source_item is None:
+                reject("M116", 0, 1, f"{chunk_id}_source_chunk_missing")
+            copied = restore_approved_speaker_metadata(item, source_item)
+            stem = target_stem(copied)
             for media_key, extension, destination_dir in (
                 ("wav", ".wav", target_chunks), ("mp3", ".mp3", target_mp3)
             ):
