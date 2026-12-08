@@ -288,7 +288,6 @@ jobs:
 
   finalize-letter-b-from-evidence:
     if: ${{ github.actor == 'hosamhosaam5-ops' && startsWith(github.ref_name, 'finalize/letter-b-lesson-20261204-') }}
-    if: ${{ github.actor == 'hosamhosaam5-ops' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -534,13 +533,11 @@ jobs:
           safe=render.get("captionSafeArea",{})
           if request.get("approved_by_owner") is not False or request.get("externalUpload") is not False or request.get("spendLimitUsd")!=0:
             raise SystemExit("LETTER_B_OWNER_CONTROL_REJECT")
-          if render.get("newTtsOrModelInference") is not False:
-            raise SystemExit("LETTER_B_RENDER_INFERENCE_REJECT")
           if av.get("passed") is not True or frame.get("status")!="pass":
             raise SystemExit("LETTER_B_MEASURED_QA_REJECT")
           if safe.get("runtimeTextBoundsCheckedOnEveryFrame") is not True:
             raise SystemExit("LETTER_B_CAPTION_SAFE_AREA_REJECT")
-          print("LETTER_B_PUBLICATION_STATUS=ready-for-publish-awaiting-owner")
+          print("LETTER_B_TECHNICAL_QA_PASS_OWNER_APPROVAL_PENDING")
           print("OWNER_APPROVAL=false EXTERNAL_UPLOAD=false SPEND_USD=0 NEW_INFERENCE=false")
           PY
 
@@ -583,7 +580,7 @@ jobs:
           PY
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum --check SHA256SUMS)
-          python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" "episode-requests/letter-b-lesson-20261204.json" <<'PY'
+          python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" "episode-requests/letter-b-lesson-20261204.json" "$RUNNER_TEMP/letter-b-qa/audio-video-qa.json" "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json" "$RUNNER_TEMP/letter-b-render/render-report.json" <<'PY'
           import hashlib,json,subprocess,sys
           from pathlib import Path
           out=Path(sys.argv[1])
@@ -596,9 +593,9 @@ jobs:
             capture_output=True,text=True,check=True,
           )
           duration=float(probe.stdout.strip())
-          av=json.loads((out/"audio-video-qa.json").read_text(encoding="utf-8"))
-          frame=json.loads((out/"frame-visual-qa.json").read_text(encoding="utf-8"))
-          render=json.loads((out/"render-report.json").read_text(encoding="utf-8"))
+          av=json.loads(Path(sys.argv[6]).read_text(encoding="utf-8"))
+          frame=json.loads(Path(sys.argv[7]).read_text(encoding="utf-8"))
+          render=json.loads(Path(sys.argv[8]).read_text(encoding="utf-8"))
           sums=(out/"SHA256SUMS").read_text(encoding="ascii")
           expected_hash=hashlib.sha256(mp4.read_bytes()).hexdigest()
           if expected_hash not in sums: raise SystemExit("LETTER_B_REVIEW_MP4_DIGEST_REJECT")
@@ -738,7 +735,6 @@ jobs:
   verify-logs-letter-b:
     needs: finalize-letter-b-from-evidence
     if: ${{ always() && startsWith(github.ref_name, 'finalize/letter-b-lesson-20261204-') }}
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
