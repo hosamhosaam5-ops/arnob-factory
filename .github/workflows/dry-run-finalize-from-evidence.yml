@@ -175,7 +175,6 @@ jobs:
 
   verify-letter-b:
     if: ${{ github.actor == 'hosamhosaam5-ops' && startsWith(github.ref_name, 'preflight/finalize-from-evidence/letter-b-lesson-20261204-') }}
-    if: ${{ github.actor == 'hosamhosaam5-ops' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
