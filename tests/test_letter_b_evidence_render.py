@@ -288,7 +288,7 @@ class RendererSpeakerMetadataPreflightTests(unittest.TestCase):
                 row for row in original["completedChunks"] if row["chunkId"] == "chunk-08"
             ))
 
-            def stub_render(manifest, chunks, sources):
+            def stub_render(input_dir, output_dir, manifest, chunks, sources):
                 chunk = next(row for row in chunks if row["chunkId"] == "chunk-08")
                 self.assertEqual(chunk["speakerArabic"], "Bandoq")
                 self.assertEqual(len(sources), 20)
