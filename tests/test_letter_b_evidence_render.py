@@ -211,7 +211,7 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
 
     def test_verified_artifact_contains_twenty_wav_mp3_pairs_and_canonical_label_for_chunk_08(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            fixture = LetterBEvidenceFixture(Path(directory))
+            LetterBEvidenceFixture(Path(directory))
             report = verify_letter_b_evidence(
                 Path(directory),
                 artifact_digest=f"sha256:{LETTER_B_SOURCE_ARTIFACT_SHA256}",
