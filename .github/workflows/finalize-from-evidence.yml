@@ -737,9 +737,6 @@ jobs:
     if: ${{ always() && startsWith(github.ref_name, 'finalize/letter-b-lesson-20261204-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      actions: read
-      contents: read
     steps:
       - name: Fetch this run's Actions logs and reject Arabic code points
         env:
