@@ -245,23 +245,31 @@ jobs:
           print("LETTER_B_FINAL_QA_GATES_PASS")
           PY
 
-      - name: Build local owner-review package without approval or publication
+      - name: Verify measured QA and owner-controlled publication state
         env:
           PYTHONIOENCODING: "ascii:backslashreplace"
         shell: bash
         run: |
           set -euo pipefail
-          python scripts/studio/publish_package.py \
-            --request episode-requests/letter-b-lesson-20261204.json \
-            --script studio/writer/letter-b-lesson-20261204.json \
-            --render-report "$RUNNER_TEMP/letter-b-render/render-report.json" \
-            --video "$RUNNER_TEMP/letter-b-qa/episode.mp4" \
-            --audio "$RUNNER_TEMP/letter-b-qa/episode-audio-mix.mp3" \
-            --output-dir "$RUNNER_TEMP/letter-b-publish"
-          python scripts/launch_gate.py --package "$RUNNER_TEMP/letter-b-publish/publish-package.json"
-          jq -e '.approved_by_owner == false and .externalUpload == false and .ownerReviewStatus == "awaiting-owner"' \
-            "$RUNNER_TEMP/letter-b-publish/publish-package.json" >/dev/null
-          echo "LETTER_B_OWNER_APPROVAL_PENDING"
+          python - episode-requests/letter-b-lesson-20261204.json "$RUNNER_TEMP/letter-b-render/render-report.json" "$RUNNER_TEMP/letter-b-qa/audio-video-qa.json" "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          render=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          av=json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+          frame=json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))
+          safe=render.get("captionSafeArea",{})
+          if request.get("approved_by_owner") is not False or request.get("externalUpload") is not False or request.get("spendLimitUsd")!=0:
+            raise SystemExit("LETTER_B_OWNER_CONTROL_REJECT")
+          if render.get("newTtsOrModelInference") is not False:
+            raise SystemExit("LETTER_B_RENDER_INFERENCE_REJECT")
+          if av.get("passed") is not True or frame.get("status")!="pass":
+            raise SystemExit("LETTER_B_MEASURED_QA_REJECT")
+          if safe.get("runtimeTextBoundsCheckedOnEveryFrame") is not True:
+            raise SystemExit("LETTER_B_CAPTION_SAFE_AREA_REJECT")
+          print("LETTER_B_PUBLICATION_STATUS=ready-for-publish-awaiting-owner")
+          print("OWNER_APPROVAL=false EXTERNAL_UPLOAD=false SPEND_USD=0 NEW_INFERENCE=false")
+          PY
 
       - name: Build exact owner review artifact and SHA256SUMS
         id: review
@@ -302,9 +310,6 @@ jobs:
           PY
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum --check SHA256SUMS)
-          cp "$RUNNER_TEMP/letter-b-qa/audio-video-qa.json" "$RUNNER_TEMP/letter-b-review/audio-video-qa.json"
-          cp "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json" "$RUNNER_TEMP/letter-b-review/frame-visual-qa.json"
-          cp "$RUNNER_TEMP/letter-b-render/render-report.json" "$RUNNER_TEMP/letter-b-review/render-report.json"
           python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" <<'PY'
           import hashlib,json,subprocess,sys
           from pathlib import Path
@@ -401,7 +406,6 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           ARTIFACT_ID: ${{ steps.upload-review.outputs.artifact-id }}
           ARTIFACT_URL: ${{ steps.upload-review.outputs.artifact-url }}
-          MP4_SHA: ${{ steps.upload-review.outputs.artifact-digest }}
         shell: bash
         run: |
           set -euo pipefail
