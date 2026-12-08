@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from scripts.render_character_episode import load_sources
+from scripts.studio.request_run_history import summarize_history
 from scripts.studio.finalize_from_evidence import (
     EvidenceError,
     LETTER_B_REQUEST_SHA256,
@@ -202,6 +203,31 @@ class LetterBEvidenceAuthorizationTests(unittest.TestCase):
 
 
 class LetterBEvidenceVerificationTests(unittest.TestCase):
+    def test_failed_evidence_only_render_is_counted_by_request_history(self) -> None:
+        run = {
+            "id": 49999999999,
+            "head_branch": "finalize/letter-b-lesson-20261204-20261208b",
+            "status": "completed",
+            "conclusion": "failure",
+        }
+        logs = (
+            "REQUEST_EXECUTION_IDENTITY request_sha256=" + LETTER_B_REQUEST_SHA256 + "\n"
+            "RENDER_PIPELINE_STARTED request_sha256=" + LETTER_B_REQUEST_SHA256 + "\n"
+        )
+        history = summarize_history(
+            [run],
+            {str(run["id"]): logs},
+            request_sha256=LETTER_B_REQUEST_SHA256,
+            request_id="letter-b-lesson-20261204",
+            current_run_id="50000000000",
+            max_render_failures=2,
+            max_runs=10,
+            max_new_inference_runs=3,
+        )
+        self.assertEqual(history["renderFailuresBeforeRun"], 1)
+        self.assertEqual(history["renderFailureRunIds"], [str(run["id"])])
+        self.assertTrue(history["passed"])
+
     def request(self) -> dict:
         return json.loads(REQUEST_PATH.read_text(encoding="utf-8"))
 
