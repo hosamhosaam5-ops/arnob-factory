@@ -210,10 +210,12 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
             "requestSha256": LETTER_B_REQUEST_SHA256,
             "passed": True,
             "maxNewInferenceRuns": 3,
+            "maxPreInferenceFailures": 8,
             "maxRuns": 10,
             "maxRenderFailures": 2,
             "renderFailuresBeforeRun": 1,
             "newInferenceRunCountBeforeRun": 2,
+            "matchedRunCount": 5,
         }
 
     def test_verified_artifact_contains_twenty_wav_mp3_pairs_and_canonical_label_for_chunk_08(self) -> None:
