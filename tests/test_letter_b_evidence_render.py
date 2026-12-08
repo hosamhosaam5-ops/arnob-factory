@@ -255,7 +255,6 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
 
     def test_verified_artifact_contains_twenty_wav_mp3_pairs_and_canonical_label_for_chunk_08(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            LetterBEvidenceFixture(Path(directory))
             fixture = LetterBEvidenceFixture(Path(directory))
             report = verify_letter_b_evidence(
                 Path(directory),
@@ -264,6 +263,7 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
                 request=self.request(),
                 prior_finalize_runs=0,
                 history_report=self.history(),
+                approved_script_path=fixture.approved_script,
             )
         self.assertEqual(report["segmentCount"], 20)
         self.assertEqual(report["wavCount"], 20)
