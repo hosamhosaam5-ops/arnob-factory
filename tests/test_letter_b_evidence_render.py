@@ -126,10 +126,12 @@ class LetterBEvidenceAuthorizationTests(unittest.TestCase):
             "requestSha256": LETTER_B_REQUEST_SHA256,
             "passed": True,
             "maxNewInferenceRuns": 3,
+            "maxPreInferenceFailures": 8,
             "maxRuns": 10,
             "maxRenderFailures": 2,
             "renderFailuresBeforeRun": 1,
             "newInferenceRunCountBeforeRun": 2,
+            "matchedRunCount": 5,
         }
 
     def test_updated_request_remains_valid_under_the_episode_schema(self) -> None:
