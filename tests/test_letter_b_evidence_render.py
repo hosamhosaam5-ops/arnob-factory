@@ -42,6 +42,9 @@ class LetterBEvidenceFixture:
     def __init__(self, root: Path, *, missing_source_label: bool = False, wrong_speaker: bool = False):
         self.root = root
         self.episode = root / "episode"
+        self.approved_script = root / "approved-script.json"
+        self.approved_script.write_text('{"fixture":"approved"}\n', encoding="ascii")
+        script_digest = sha256(self.approved_script.read_bytes())
         (self.episode / "chunks").mkdir(parents=True)
         (self.episode / "mp3").mkdir(parents=True)
         completed = []
@@ -85,12 +88,18 @@ class LetterBEvidenceFixture:
 
         manifest = {
             "episodeId": "letter-b-lesson-20261204",
+            "episodeScriptSha256": script_digest,
             "status": "complete",
             "dryRun": False,
             "completedChunks": completed,
             "sourceManifest": {
                 "episodeId": "letter-b-lesson-20261204",
+                "schemaVersion": 1,
                 "status": "complete",
+                "source": {
+                    "scriptId": "letter-b-lesson-20261204",
+                    "inputSha256": script_digest,
+                },
                 "chunks": approved,
             },
         }
@@ -247,6 +256,7 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
     def test_verified_artifact_contains_twenty_wav_mp3_pairs_and_canonical_label_for_chunk_08(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             LetterBEvidenceFixture(Path(directory))
+            fixture = LetterBEvidenceFixture(Path(directory))
             report = verify_letter_b_evidence(
                 Path(directory),
                 artifact_digest=f"sha256:{LETTER_B_SOURCE_ARTIFACT_SHA256}",
@@ -264,7 +274,7 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
 
     def test_missing_approved_source_label_is_a_hard_failure(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            LetterBEvidenceFixture(Path(directory), missing_source_label=True)
+            fixture = LetterBEvidenceFixture(Path(directory), missing_source_label=True)
             with self.assertRaisesRegex(EvidenceError, "LB045"):
                 verify_letter_b_evidence(
                     Path(directory),
@@ -273,11 +283,12 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
                     request=self.request(),
                     prior_finalize_runs=0,
                     history_report=self.history(),
+                    approved_script_path=fixture.approved_script,
                 )
 
     def test_speaker_identity_mismatch_is_rejected_before_render(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            LetterBEvidenceFixture(Path(directory), wrong_speaker=True)
+            fixture = LetterBEvidenceFixture(Path(directory), wrong_speaker=True)
             with self.assertRaisesRegex(EvidenceError, "LB044"):
                 verify_letter_b_evidence(
                     Path(directory),
@@ -286,11 +297,27 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
                     request=self.request(),
                     prior_finalize_runs=0,
                     history_report=self.history(),
+                    approved_script_path=fixture.approved_script,
+                )
+
+    def test_approved_source_script_hash_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = LetterBEvidenceFixture(Path(directory))
+            fixture.approved_script.write_text('{"fixture":"altered"}\\n', encoding="ascii")
+            with self.assertRaisesRegex(EvidenceError, "LB035"):
+                verify_letter_b_evidence(
+                    Path(directory),
+                    artifact_digest=f"sha256:{LETTER_B_SOURCE_ARTIFACT_SHA256}",
+                    artifact_size_bytes=LETTER_B_ARTIFACT_SIZE_BYTES,
+                    request=self.request(),
+                    prior_finalize_runs=0,
+                    history_report=self.history(),
+                    approved_script_path=fixture.approved_script,
                 )
 
     def test_wrong_zip_digest_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            LetterBEvidenceFixture(Path(directory))
+            fixture = LetterBEvidenceFixture(Path(directory))
             with self.assertRaisesRegex(EvidenceError, "LB020"):
                 verify_letter_b_evidence(
                     Path(directory),
@@ -299,6 +326,7 @@ class LetterBEvidenceVerificationTests(unittest.TestCase):
                     request=self.request(),
                     prior_finalize_runs=0,
                     history_report=self.history(),
+                    approved_script_path=fixture.approved_script,
                 )
 
 
