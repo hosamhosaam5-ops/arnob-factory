@@ -41,7 +41,7 @@ class ResumeSpeakerMetadataTests(unittest.TestCase):
             expected = {
                 "chunkId": chunk_id,
                 "speakerId": speakers[index],
-                "speakerArabic": source_label if index == 0 and source_label is not None else labels[index],
+                "speakerArabic": source_label if index == 0 else labels[index],
                 "text": f"segment-{index + 1}",
             }
             expected_chunks.append(expected)
