@@ -82,6 +82,8 @@ def restore_approved_speaker_labels(manifest: dict, chunks: list[dict]) -> int:
     for item in chunks:
         chunk_id = item.get("chunkId")
         approved = approved_by_id.get(chunk_id)
+        if isinstance(source_manifest, dict) and approved is None:
+            raise RuntimeError("Approved source chunk missing before render")
         if approved is not None:
             if approved.get("speakerId") != item.get("speakerId"):
                 raise RuntimeError("Approved speaker identity mismatch before render")
