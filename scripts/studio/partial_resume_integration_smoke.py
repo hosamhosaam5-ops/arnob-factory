@@ -398,6 +398,7 @@ def main() -> int:
         source_sha = hashlib.sha256(b"partial-resume-source-input").hexdigest()
         full_chunks = [
             {"chunkId": f"chunk-{index:02d}", "speakerId": "pistachio" if index % 2 else "hazelnut",
+             "speakerArabic": "فستق" if index % 2 else "بندق",
              "text": "بَيْتٌ" if index % 2 else "بَابٌ"}
             for index in range(1, 7)
         ]

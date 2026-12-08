@@ -812,7 +812,14 @@ class ShardMergeTests(unittest.TestCase):
         full_manifest = {
             "episodeId": "episode-merge-test",
             "source": {"inputSha256": source_sha},
-            "chunks": [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 25)],
+            "chunks": [
+                {
+                    "chunkId": f"chunk-{index:02d}",
+                    "speakerId": "pistachio" if index % 2 else "hazelnut",
+                    "speakerArabic": "فستق" if index % 2 else "بندق",
+                }
+                for index in range(1, 25)
+            ],
         }
         full_path = root / "full.json"
         full_path.write_text(json.dumps(full_manifest), encoding="ascii")
@@ -912,8 +919,7 @@ class ShardMergeTests(unittest.TestCase):
             root = Path(directory)
             shards, full = self.build_fixture(root)
             full_data = json.loads(full.read_text(encoding="ascii"))
-            full_data["chunks"] = [{"chunkId": f"chunk-{index:02d}"} for index in range(1, 10)]
-            full.write_text(json.dumps(full_data), encoding="ascii")
+            expected_chunks = []
             for shard_index, shard_dir in enumerate(shards):
                 manifest_path = shard_dir / "manifest.json"
                 manifest = json.loads(manifest_path.read_text(encoding="ascii"))
@@ -923,10 +929,19 @@ class ShardMergeTests(unittest.TestCase):
                         (shard_dir / unused[media_key]["path"]).unlink()
                 selected = manifest["completedChunks"][:3]
                 for offset, chunk in enumerate(selected, start=1):
-                    chunk["chunkId"] = f"chunk-{shard_index * 3 + offset:02d}"
+                    chunk_id = f"chunk-{shard_index * 3 + offset:02d}"
+                    chunk["chunkId"] = chunk_id
+                    label = "فستق" if chunk["speakerId"] == "pistachio" else "بندق"
+                    expected_chunks.append({
+                        "chunkId": chunk_id,
+                        "speakerId": chunk["speakerId"],
+                        "speakerArabic": label,
+                    })
                 manifest["selectedChunkIds"] = [item["chunkId"] for item in selected]
                 manifest["completedChunks"] = selected
                 manifest_path.write_text(json.dumps(manifest), encoding="ascii")
+            full_data["chunks"] = expected_chunks
+            full.write_text(json.dumps(full_data), encoding="ascii")
             merged = merge_silma_shards.merge_shards(
                 shards, full, root / "merged-three", "synthetic",
                 expected_chunk_count=9, expected_chunks_per_shard=3,
