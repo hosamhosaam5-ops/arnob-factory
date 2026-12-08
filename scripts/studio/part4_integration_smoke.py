@@ -186,7 +186,10 @@ def build_three_shards(root: Path, references_dir: Path) -> tuple[list[Path], Pa
             shard_specs.append((f"chunk-{global_index:02d}", persona, speaker_arabic, text_value,
                                 frequency + shard_index * 73.0))
         chunk_specs.append(shard_specs)
-    full_chunks = [{"chunkId": item[0]} for group in chunk_specs for item in group]
+    full_chunks = [
+        {"chunkId": item[0], "speakerId": item[1], "speakerArabic": item[2]}
+        for group in chunk_specs for item in group
+    ]
     full_path = root / "full-episode.json"
     full_path.write_text(json.dumps({
         "episodeId": episode_id, "source": {"inputSha256": source_sha}, "chunks": full_chunks,
