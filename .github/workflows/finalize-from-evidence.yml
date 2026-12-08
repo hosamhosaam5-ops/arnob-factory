@@ -536,6 +536,8 @@ jobs:
           safe=render.get("captionSafeArea",{})
           if request.get("approved_by_owner") is not False or request.get("externalUpload") is not False or request.get("spendLimitUsd")!=0:
             raise SystemExit("LETTER_B_OWNER_CONTROL_REJECT")
+          if render.get("newTtsOrModelInference") is not False:
+            raise SystemExit("LETTER_B_RENDER_INFERENCE_REJECT")
           if av.get("passed") is not True or frame.get("status")!="pass":
             raise SystemExit("LETTER_B_MEASURED_QA_REJECT")
           if safe.get("runtimeTextBoundsCheckedOnEveryFrame") is not True:
