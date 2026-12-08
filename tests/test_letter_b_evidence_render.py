@@ -65,7 +65,7 @@ class LetterBEvidenceFixture:
             mp3_path.write_bytes(mp3_bytes)
             candidate = {
                 "chunkId": chunk_id,
-                "speakerId": ("hazelnut" if wrong_speaker and index == 8 else speaker),
+                "speakerId": ("pistachio" if wrong_speaker and index == 8 else speaker),
                 "text": f"segment-{index:02d}",
                 "wav": {
                     "path": f"chunks/{chunk_id}.wav",
