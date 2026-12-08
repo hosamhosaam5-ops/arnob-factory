@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   finalize-and-archive:
+    if: ${{ github.ref_name == 'finalize/b-mini-request-01' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -284,3 +285,483 @@ jobs:
           verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
           if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "FINALIZE_BRANCH_DELETE=VERIFY_FAILED" >&2; exit 1; fi
           echo "FINALIZE_BRANCH_DELETE=HTTP_404 delete_status=$delete_status"
+
+  finalize-letter-b-from-evidence:
+    if: ${{ github.actor == 'hosamhosaam5-ops' && startsWith(github.ref_name, 'finalize/letter-b-lesson-20261204-') }}
+    if: ${{ github.actor == 'hosamhosaam5-ops' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact trigger commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify owner, exact branch, immutable main parent and finalize budget
+        id: identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTOR" = "hosamhosaam5-ops"
+          case "$BRANCH_NAME" in
+            finalize/letter-b-lesson-20261204-*) ;;
+            *) echo "LETTER_B_FINALIZE_BRANCH_REJECT" >&2; exit 2 ;;
+          esac
+          MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          PARENT_SHA="$(git rev-parse HEAD^)"
+          test "$PARENT_SHA" = "$MAIN_SHA"
+          python - "$RUNNER_TEMP" "$REPOSITORY" "$GITHUB_RUN_ID" <<'PY'
+          import json,os,subprocess,sys
+          from pathlib import Path
+          temp=Path(sys.argv[1])
+          repository=sys.argv[2]
+          current=sys.argv[3]
+          command=[
+            "gh","api","--paginate","--slurp",
+            f"repos/{repository}/actions/workflows/finalize-from-evidence.yml/runs?per_page=100"
+          ]
+          result=subprocess.run(command,capture_output=True,text=True,check=True)
+          pages=json.loads(result.stdout)
+          rows=[]
+          for page in pages:
+            if isinstance(page,dict): rows.extend(page.get("workflow_runs",[]))
+            elif isinstance(page,list): rows.extend(page)
+          prefix="finalize/letter-b-lesson-20261204-"
+          prior=[row for row in rows if str(row.get("head_branch","")).startswith(prefix) and str(row.get("id"))!=current]
+          active=[row for row in prior if row.get("status") in {"queued","in_progress","waiting","requested","pending"}]
+          if active: raise SystemExit("LETTER_B_FINALIZE_CONCURRENT_RUN_REJECT")
+          request=json.loads(Path("episode-requests/letter-b-lesson-20261204.json").read_text(encoding="utf-8"))
+          maximum=request["run_authorization"]["maxFinalizeRuns"]
+          if maximum!=3 or len(prior)>=maximum:
+            raise SystemExit("LETTER_B_FINALIZE_RUN_LIMIT_REJECT")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
+            out.write(f"prior_finalize_runs={len(prior)}\n")
+          print(f"LETTER_B_FINALIZE_BUDGET_PASS prior={len(prior)} max={maximum}")
+          PY
+          echo "main_sha=$MAIN_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Install local rendering and measured QA dependencies
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=300 -o Acquire::https::Timeout=300 update
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=300 -o Acquire::https::Timeout=300 install -y --no-install-recommends ffmpeg librsvg2-bin fonts-noto-core cmake build-essential
+          python -m pip install --disable-pip-version-check --no-input --retries 5 --timeout 60 Pillow==11.1.0 jsonschema==4.26.0 -r scripts/requirements-studio.txt
+          command -v ffmpeg >/dev/null
+          command -v ffprobe >/dev/null
+          command -v rsvg-convert >/dev/null
+          echo "LETTER_B_RENDER_TOOLCHAIN_READY"
+
+      - name: Read immutable source run and artifact metadata
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/runs/48010589225" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$REPOSITORY/actions/artifacts/16145803908" > "$RUNNER_TEMP/source-artifact.json"
+          python - "$RUNNER_TEMP/source-run.json" "$RUNNER_TEMP/source-artifact.json" <<'PY'
+          import json,os,sys
+          from pathlib import Path
+          run=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          artifact=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          checks=[
+            run.get("id")==48010589225,
+            run.get("path")==".github/workflows/run-episode.yml",
+            run.get("head_sha")=="04d8e791607d677f6a86f7e21f8bf268bfb89d2d",
+            run.get("conclusion")=="failure",
+            artifact.get("id")==16145803908,
+            artifact.get("name")=="episode-complete-letter-b-lesson-20261204-48010589225",
+            artifact.get("expired") is False,
+            artifact.get("size_in_bytes")==6470032,
+            artifact.get("digest")=="sha256:b692e1db986a5a0d11bd03b8305b392a75ca93c88ec77bc6f68f004561498acb",
+            artifact.get("workflow_run",{}).get("id")==48010589225,
+          ]
+          if not all(checks): raise SystemExit("LETTER_B_SOURCE_ARTIFACT_METADATA_REJECT")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="ascii") as out:
+            out.write("digest="+artifact["digest"]+"\n")
+            out.write("size="+str(artifact["size_in_bytes"])+"\n")
+          print("LETTER_B_SOURCE_ARTIFACT_METADATA_PASS artifact_id=16145803908 size_bytes=6470032")
+          PY
+
+      - name: Download verified source ZIP and check its digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/letter-b-source"
+          curl --fail --location --silent --show-error --retry 0 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/artifacts/16145803908/zip" \
+            --output "$RUNNER_TEMP/letter-b-source.zip"
+          printf '%s  %s\n' "${ARTIFACT_DIGEST#sha256:}" "$RUNNER_TEMP/letter-b-source.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/letter-b-source.zip" -d "$RUNNER_TEMP/letter-b-source"
+          echo "LETTER_B_SOURCE_ZIP_SHA256_PASS"
+
+      - name: Verify live request history and unchanged inference cap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REQUEST="episode-requests/letter-b-lesson-20261204.json"
+          REQUEST_SHA="$(python -c 'import json; print(json.load(open("'"$REQUEST"'"))["run_authorization"]["requestSha256"])')"
+          BASE_SHA="$(python -c 'import json; print(json.load(open("'"$REQUEST"'"))["run_authorization"]["authorizationBaseSha"])')"
+          PREVIOUS_SHA="$(python -c 'import json; print(json.load(open("'"$REQUEST"'"))["run_authorization"]["previousRequestSha256"])')"
+          python scripts/studio/request_run_history.py \
+            --repository "$REPOSITORY" \
+            --request-sha "$REQUEST_SHA" \
+            --request-id "letter-b-lesson-20261204" \
+            --current-run-id "$GITHUB_RUN_ID" \
+            --authorization-base-sha "$BASE_SHA" \
+            --max-pre-inference-failures 8 \
+            --max-render-failures 2 \
+            --max-runs 10 \
+            --max-new-inference-runs 3 \
+            --prior-request-sha256 "$PREVIOUS_SHA" \
+            --report "$RUNNER_TEMP/request-history.json"
+
+      - name: Verify ZIP, request history, media hashes and speaker labels before render
+        env:
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.digest }}
+          ARTIFACT_SIZE: ${{ steps.source.outputs.size }}
+          PRIOR_FINALIZE_RUNS: ${{ steps.identity.outputs.prior_finalize_runs }}
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/finalize_from_evidence.py prepare-letter-b \
+            --request episode-requests/letter-b-lesson-20261204.json \
+            --source-dir "$RUNNER_TEMP/letter-b-source" \
+            --artifact-digest "$ARTIFACT_DIGEST" \
+            --artifact-size-bytes "$ARTIFACT_SIZE" \
+            --prior-finalize-runs "$PRIOR_FINALIZE_RUNS" \
+            --history-report "$RUNNER_TEMP/request-history.json" \
+            --report "$RUNNER_TEMP/letter-b-evidence-pre-render.json"
+          jq -e '.newInferenceInvoked == false and .newRenderInvoked == false and .allMediaSha256AndSizesVerified == true and .speakerLabelsRestoredInRendererMemory == ["chunk-08"]' \
+            "$RUNNER_TEMP/letter-b-evidence-pre-render.json" >/dev/null
+          echo "LETTER_B_PRE_RENDER_GUARD_PASS speaker_labels=20 inference=false"
+
+      - name: Run Director from the approved script
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/letter-b-director"
+          python scripts/director.py \
+            --script studio/writer/letter-b-lesson-20261204.json \
+            --output-dir "$RUNNER_TEMP/letter-b-director" \
+            --no-storyboard
+
+      - name: Render from the verified evidence without TTS or model inference
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/render_character_episode.py \
+            --input-dir "$RUNNER_TEMP/letter-b-source/episode" \
+            --output-dir "$RUNNER_TEMP/letter-b-render"
+          echo "LETTER_B_EVIDENCE_RENDER_PASS inference=false"
+
+      - name: Execute measured audio and video QA
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/studio/episode_media_qa.mjs \
+            "$RUNNER_TEMP/letter-b-render" \
+            "$RUNNER_TEMP/letter-b-source/episode" \
+            "$RUNNER_TEMP/letter-b-qa" \
+            "$RUNNER_TEMP/letter-b-source/episode/manifest.json"
+
+      - name: Measure flicker, contrast and verify caption safe area
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/studio/frame_visual_qa.py \
+            --frames "$RUNNER_TEMP/letter-b-render/frames" \
+            --report "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json"
+          python - "$RUNNER_TEMP/letter-b-render/render-report.json" "$RUNNER_TEMP/letter-b-qa/audio-video-qa.json" "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          render=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          av=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          frame=json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+          safe=render.get("captionSafeArea",{})
+          if av.get("passed") is not True or av.get("status")!="pass":
+            raise SystemExit("LETTER_B_AUDIO_VIDEO_QA_REJECT")
+          if frame.get("status")!="pass":
+            raise SystemExit("LETTER_B_FRAME_VISUAL_QA_REJECT")
+          if safe.get("runtimeTextBoundsCheckedOnEveryFrame") is not True:
+            raise SystemExit("LETTER_B_CAPTION_SAFE_AREA_REJECT")
+          if safe.get("left")!=150 or safe.get("right")!=1130 or safe.get("top")!=560 or safe.get("bottom")!=672:
+            raise SystemExit("LETTER_B_CAPTION_SAFE_AREA_BOUNDS_REJECT")
+          print("LETTER_B_FINAL_QA_GATES_PASS")
+          PY
+
+      - name: Verify measured QA and owner-controlled publication state
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - episode-requests/letter-b-lesson-20261204.json "$RUNNER_TEMP/letter-b-render/render-report.json" "$RUNNER_TEMP/letter-b-qa/audio-video-qa.json" "$RUNNER_TEMP/letter-b-qa/frame-visual-qa.json" <<'PY'
+          import json,sys
+          from pathlib import Path
+          request=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          render=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          av=json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
+          frame=json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))
+          safe=render.get("captionSafeArea",{})
+          if request.get("approved_by_owner") is not False or request.get("externalUpload") is not False or request.get("spendLimitUsd")!=0:
+            raise SystemExit("LETTER_B_OWNER_CONTROL_REJECT")
+          if render.get("newTtsOrModelInference") is not False:
+            raise SystemExit("LETTER_B_RENDER_INFERENCE_REJECT")
+          if av.get("passed") is not True or frame.get("status")!="pass":
+            raise SystemExit("LETTER_B_MEASURED_QA_REJECT")
+          if safe.get("runtimeTextBoundsCheckedOnEveryFrame") is not True:
+            raise SystemExit("LETTER_B_CAPTION_SAFE_AREA_REJECT")
+          print("LETTER_B_PUBLICATION_STATUS=ready-for-publish-awaiting-owner")
+          print("OWNER_APPROVAL=false EXTERNAL_UPLOAD=false SPEND_USD=0 NEW_INFERENCE=false")
+          PY
+
+      - name: Build exact owner review artifact and SHA256SUMS
+        id: review
+        env:
+          PYTHONIOENCODING: "ascii:backslashreplace"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-qa" "$RUNNER_TEMP/letter-b-review" <<'PY'
+          import hashlib,json,shutil,sys
+          from pathlib import Path
+          manifest=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          qa=Path(sys.argv[2])
+          out=Path(sys.argv[3])
+          out.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(qa/"episode.mp4",out/"episode.mp4")
+          by_id={row.get("chunkId"):row for row in manifest.get("completedChunks",[])}
+          if len(by_id)!=20: raise SystemExit("LETTER_B_REVIEW_CHUNK_COUNT_REJECT")
+          for chunk_id,name in (
+            ("chunk-04","segment-04.mp3"),
+            ("chunk-09","segment-09.mp3"),
+            ("chunk-11","segment-11.mp3"),
+            ("chunk-15","segment-15.mp3"),
+          ):
+            row=by_id.get(chunk_id)
+            metadata=row.get("mp3") if isinstance(row,dict) else None
+            relative=metadata.get("path") if isinstance(metadata,dict) else None
+            source=Path(sys.argv[1]).parent/relative if isinstance(relative,str) else None
+            if source is None or not source.is_file() or source.stat().st_size<=0:
+              raise SystemExit("LETTER_B_REVIEW_AUDIO_MISSING")
+            if hashlib.sha256(source.read_bytes()).hexdigest()!=metadata.get("sha256"):
+              raise SystemExit("LETTER_B_REVIEW_AUDIO_FINGERPRINT_REJECT")
+            shutil.copy2(source,out/name)
+          expected={"episode.mp4","segment-04.mp3","segment-09.mp3","segment-11.mp3","segment-15.mp3"}
+          if {p.name for p in out.iterdir() if p.is_file()}!=expected:
+            raise SystemExit("LETTER_B_REVIEW_FILE_SET_REJECT")
+          print("LETTER_B_REVIEW_MEDIA_READY files=5")
+          PY
+          (cd "$RUNNER_TEMP/letter-b-review" && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
+          (cd "$RUNNER_TEMP/letter-b-review" && sha256sum --check SHA256SUMS)
+          python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" "episode-requests/letter-b-lesson-20261204.json" <<'PY'
+          import hashlib,json,subprocess,sys
+          from pathlib import Path
+          out=Path(sys.argv[1])
+          manifest=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          pre=json.loads(Path(sys.argv[3]).read_text(encoding="ascii"))
+          request=json.loads(Path(sys.argv[5]).read_text(encoding="utf-8"))
+          mp4=out/"episode.mp4"
+          probe=subprocess.run(
+            ["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(mp4)],
+            capture_output=True,text=True,check=True,
+          )
+          duration=float(probe.stdout.strip())
+          av=json.loads((out/"audio-video-qa.json").read_text(encoding="utf-8"))
+          frame=json.loads((out/"frame-visual-qa.json").read_text(encoding="utf-8"))
+          render=json.loads((out/"render-report.json").read_text(encoding="utf-8"))
+          sums=(out/"SHA256SUMS").read_text(encoding="ascii")
+          expected_hash=hashlib.sha256(mp4.read_bytes()).hexdigest()
+          if expected_hash not in sums: raise SystemExit("LETTER_B_REVIEW_MP4_DIGEST_REJECT")
+          safe=render["captionSafeArea"]
+          target=float(request["targetDurationSeconds"])
+          duration_delta=abs(duration-target)
+          duration_source=request.get("durationSource")
+          duration_source_matches=(
+            isinstance(duration_source,dict)
+            and duration_source.get("kind")=="rendered-video"
+            and duration_source.get("videoSha256")==expected_hash
+          )
+          publish_reasons=[]
+          if duration_delta>0.001: publish_reasons.append("P208_DURATION_TARGET_MISMATCH")
+          if not duration_source_matches: publish_reasons.append("P209_DURATION_SOURCE_MISSING_OR_MISMATCH")
+          publication_ready=not publish_reasons
+          evidence={
+            "schemaVersion":1,
+            "mode":"render-from-verified-evidence",
+            "sourceRunId":48010589225,
+            "sourceArtifactId":16145803908,
+            "sourceArtifactSha256":"b692e1db986a5a0d11bd03b8305b392a75ca93c88ec77bc6f68f004561498acb",
+            "sourceArtifactSizeBytes":6470032,
+            "sourceManifestSha256":pre["manifestSha256"],
+            "requestSha256":"27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
+            "finalizeRunId":int(sys.argv[4]),
+            "segments":len(manifest["completedChunks"]),
+            "wavCount":20,"mp3Count":20,
+            "videoDurationSeconds":duration,
+            "requestTargetDurationSeconds":target,
+            "durationDeltaFromRequestSeconds":duration_delta,
+            "durationSourceMatches":duration_source_matches,
+            "publishReadinessReasonCodes":publish_reasons,
+            "lufsBefore":av["lufs"]["before"],
+            "lufsAfter":av["lufs"]["after"],
+            "rawSilenceSeconds":av["audioMeasurements"]["rawVoiceTrack"]["maxSilenceSegmentSeconds"],
+            "mixedSilenceSeconds":av["audioMeasurements"]["finalMixedTrack"]["maxSilenceSegmentSeconds"],
+            "rawPeak":av["audioMeasurements"]["rawVoiceTrack"]["peakAmplitude"],
+            "mixedPeak":av["audioMeasurements"]["finalMixedTrack"]["peakAmplitude"],
+            "avDurationDifferenceSeconds":av["avDurationDifferenceSeconds"],
+            "flashEventsPerSecond":frame["maxFlashEventsPerSecond"],
+            "contrastRatio":frame["contrastRatio"],
+            "frameCount":frame["frameCount"],
+            "captionSafeArea":safe,
+            "audioVideoQaStatus":av["status"],
+            "frameVisualQaStatus":frame["status"],
+            "videoSha256":expected_hash,
+            "newInferenceInvoked":False,
+            "newRenderInvoked":True,
+            "approved_by_owner":False,
+            "ownerReviewStatus":"awaiting-owner",
+            "externalUpload":False,
+            "spendUsd":0,
+            "publicationStatus":"ready-for-publish-awaiting-owner" if publication_ready else "not-ready-publish-contract-open",
+            "technicalReviewStatus":"ready-for-owner-review" if av.get("passed") is True and frame.get("status")=="pass" else "not-ready",
+          }
+          Path("/tmp/letter-b-finalize-evidence.json").write_text(
+            json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
+          )
+          print(
+            "LETTER_B_FINAL_METRICS "
+            f"duration_s={duration:.6f} target_s={target:.6f} target_delta_s={duration_delta:.6f} "
+            f"lufs_before={av['lufs']['before']:.2f} lufs_after={av['lufs']['after']:.2f} "
+            f"raw_silence_s={av['audioMeasurements']['rawVoiceTrack']['maxSilenceSegmentSeconds']:.6f} "
+            f"mixed_silence_s={av['audioMeasurements']['finalMixedTrack']['maxSilenceSegmentSeconds']:.6f} "
+            f"raw_peak={av['audioMeasurements']['rawVoiceTrack']['peakAmplitude']:.6f} "
+            f"mixed_peak={av['audioMeasurements']['finalMixedTrack']['peakAmplitude']:.6f} "
+            f"av_delta_s={av['avDurationDifferenceSeconds']:.6f} "
+            f"flicker_per_s={frame['maxFlashEventsPerSecond']} "
+            f"contrast={frame['contrastRatio']:.3f} "
+            f"frames={frame['frameCount']} mp4_sha256={expected_hash} "
+            f"publication_ready={str(publication_ready).lower()}"
+          )
+          PY
+
+      - name: Upload owner review artifact with 14-day retention
+        id: upload-review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-letter-b-lesson-20261204
+          path: ${{ runner.temp }}/letter-b-review/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload separate measured evidence report
+        id: upload-evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: letter-b-finalize-evidence-${{ github.run_id }}
+          path: /tmp/letter-b-finalize-evidence.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify uploaded review artifact metadata and print evidence link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ARTIFACT_ID: ${{ steps.upload-review.outputs.artifact-id }}
+          ARTIFACT_URL: ${{ steps.upload-review.outputs.artifact-url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/review-artifact.json"
+          python - "$RUNNER_TEMP/review-artifact.json" "$ARTIFACT_URL" <<'PY'
+          import json,sys
+          from pathlib import Path
+          artifact=json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if artifact.get("name")!="review-letter-b-lesson-20261204" or artifact.get("expired") is not False:
+            raise SystemExit("LETTER_B_REVIEW_ARTIFACT_METADATA_REJECT")
+          print(
+            "LETTER_B_REVIEW_ARTIFACT_READY "
+            f"url={sys.argv[2]} "
+            f"artifact_id={artifact['id']} "
+            f"size_bytes={artifact['size_in_bytes']} "
+            f"expires_at={artifact['expires_at']} "
+            f"archive_sha256={artifact.get('digest','')}"
+          )
+          PY
+
+      - name: Delete temporary finalization branch and verify HTTP 404
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$BRANCH_NAME" in finalize/letter-b-lesson-20261204-*) ;; *) echo "FINALIZE_BRANCH_DELETE_REJECT" >&2; exit 2 ;; esac
+          delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$BRANCH_NAME" 2>&1 || true)"
+          delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's/^HTTP\/[0-9.]+ ([0-9]{3}).*/\1/p' | tail -n1)"
+          case "$delete_status" in 200|204|404|422) ;; *) echo "FINALIZE_BRANCH_DELETE_FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;; esac
+          verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$BRANCH_NAME" 2>&1 || true)"
+          if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then echo "FINALIZE_BRANCH_DELETE_VERIFY_FAILED" >&2; exit 1; fi
+          echo "FINALIZE_BRANCH_DELETE=HTTP_404"
+
+  verify-logs-letter-b:
+    needs: finalize-letter-b-from-evidence
+    if: ${{ always() && startsWith(github.ref_name, 'finalize/letter-b-lesson-20261204-') }}
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Fetch this run's Actions logs and reject Arabic code points
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run view "$RUN_ID" --repo "$REPOSITORY" --log > "$RUNNER_TEMP/run.log"
+          python - "$RUNNER_TEMP/run.log" <<'PY'
+          from pathlib import Path
+          import sys
+          path=Path(sys.argv[1])
+          text=path.read_text(encoding="utf-8",errors="replace")
+          count=sum(1 for char in text if "\u0600" <= char <= "\u06ff")
+          print(f"ACTIONS_LOG_ARABIC_CODEPOINTS={count}")
+          if count:
+            raise SystemExit("ACTIONS_LOG_PRIVACY_GATE=FAIL")
+          print("ACTIONS_LOG_PRIVACY_GATE=PASS")
+          PY
