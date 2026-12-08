@@ -433,6 +433,7 @@ jobs:
             --max-new-inference-runs 3 \
             --prior-request-sha256 "$PREVIOUS_SHA" \
             --report "$RUNNER_TEMP/request-history.json"
+          echo "REQUEST_EXECUTION_IDENTITY request_sha256=$REQUEST_SHA"
 
       - name: Verify ZIP, request history, media hashes and speaker labels before render
         env:
@@ -473,6 +474,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          REQUEST_SHA="$(python -c 'import json; print(json.load(open("episode-requests/letter-b-lesson-20261204.json"))["run_authorization"]["requestSha256"])')"
+          echo "RENDER_PIPELINE_STARTED request_sha256=$REQUEST_SHA"
           python scripts/render_character_episode.py \
             --input-dir "$RUNNER_TEMP/letter-b-source/episode" \
             --output-dir "$RUNNER_TEMP/letter-b-render"
