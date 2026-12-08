@@ -45,6 +45,8 @@ jobs:
           for branch in \
             "fix/resume-speaker-metadata-20261208" \
             "preflight/dry-run/letter-b-lesson-20261204" \
+            "preflight/dry-run/20261208/letter-b-lesson-20261204" \
+            "preflight/dry-run/20261207/letter-b-lesson-20261204" \
             "feat/letter-b-evidence-render-20261208" \
             "preflight/finalize-from-evidence/letter-b-lesson-20261204-20261208a" \
             "cleanup/letter-b-evidence-20261208"
