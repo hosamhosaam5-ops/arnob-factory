@@ -159,7 +159,7 @@ def validate_request(
         ):
             reasons.append("PRIOR_INFERENCE_ALREADY_STARTED")
     elif request.get("id") == "letter-b-lesson-20261204":
-        expected_ref = "owner-instruction-2026-12-07-letter-b-lesson-20261204"
+        expected_ref = "owner-instruction-2026-12-08-letter-b-lesson-20261204"
         expected_new_chunks = [f"chunk-{number:02d}" for number in range(9, 15)]
         if request.get("episodeId") != "letter-b-lesson-20261204" or cap != 6:
             reasons.append("RUN_CAP_ONE_TIME_AUTHORIZATION_INVALID")
@@ -173,7 +173,8 @@ def validate_request(
             "maxPreInferenceFailures": 8,
             "maxRuns": 10,
             "maxNewInferenceRuns": 3,
-            "maxRenderFailures": 1,
+            "maxRenderFailures": 2,
+            "maxFinalizeRuns": 3,
         }
         for field, expected_value in limits.items():
             if auth.get(field) != expected_value:

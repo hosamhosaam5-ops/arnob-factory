@@ -502,7 +502,8 @@ class RequestRunHistoryTests(unittest.TestCase):
         self.assertEqual(authorization["maxPreInferenceFailures"], 8)
         self.assertEqual(authorization["maxRuns"], 10)
         self.assertEqual(authorization["maxNewInferenceRuns"], 3)
-        self.assertEqual(authorization["maxRenderFailures"], 1)
+        self.assertEqual(authorization["maxRenderFailures"], 2)
+        self.assertEqual(authorization["maxFinalizeRuns"], 3)
         self.assertEqual(request_digest(request_path), authorization["requestSha256"])
 
 

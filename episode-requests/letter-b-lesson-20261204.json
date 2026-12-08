@@ -30,13 +30,13 @@
   "run_authorization": {
     "authorized": true,
     "scope": "one-time-run",
-    "authorizationRef": "owner-instruction-2026-12-07-letter-b-lesson-20261204",
+    "authorizationRef": "owner-instruction-2026-12-08-letter-b-lesson-20261204",
     "requestSha256": "27c5c4525e1dd859ba16155dfd54ed5dcc50cc10516605783f80d883a8aad9c8",
     "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
     "maxPreInferenceFailures": 8,
     "maxRuns": 10,
     "maxNewInferenceRuns": 3,
-    "maxRenderFailures": 1,
+    "maxRenderFailures": 2,
     "prNumber": 62,
     "reuseShardArtifactsFromRun": "47314717547",
     "previousRequestSha256": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508",
@@ -52,6 +52,7 @@
     "resumeCandidateSeeds": {
       "chunk-08": 4245
     },
-    "authorizationReason": "Renewed one-time window for this request. The latest execution 47574955143 restored and fingerprint-checked the accepted media and references, then stopped at REFERENCE_MANIFEST_MISSING with COMPLETED_CHUNKS=0/6; this failed setup attempt consumed no generated chunk. Earlier documented guard/setup failures also produced no completed chunks. The preserved source run 47314717547 generated accepted chunks in shard-01 and shard-03 and remains counted as one consumed inference run; chunk-08 seed 4245 and the exact authorized new chunk IDs remain unchanged."
+    "authorizationReason": "Owner-authorized evidence-only finalization of the already generated and SHA-verified 20-segment episode. The prior render failed on one missing display-only speakerArabic value in resumed chunk-08; restore that value in renderer memory from the approved sourceManifest before any render work. Reuse the exact source artifact, preserve all media hashes and quality gates, allow up to three finalize workflow runs and two render failures, and invoke no model or TTS inference.",
+    "maxFinalizeRuns": 3
   }
 }

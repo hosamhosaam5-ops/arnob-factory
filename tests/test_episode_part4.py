@@ -1393,7 +1393,7 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
         self.assertEqual(
             (authorization["maxPreInferenceFailures"], authorization["maxRuns"],
              authorization["maxNewInferenceRuns"], authorization["maxRenderFailures"]),
-            (8, 10, 3, 1),
+            (8, 10, 3, 2),
         )
 
         history = request_run_history.summarize_history(

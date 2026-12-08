@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: Run stale branch selection and verified deletion
+        if: ${{ startsWith(github.ref_name, 'cleanup/stale/') }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -32,3 +33,34 @@ jobs:
           set -euo pipefail
           python3 --version
           python3 scripts/studio/cleanup_tmp_branches.py --repository "$REPOSITORY"
+
+      - name: Delete only the explicitly approved Letter B temporary refs
+        if: ${{ github.ref_name == 'cleanup/letter-b-evidence-20261208' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for branch in \
+            "fix/resume-speaker-metadata-20261208" \
+            "preflight/dry-run/letter-b-lesson-20261204" \
+            "preflight/dry-run/20261208/letter-b-lesson-20261204" \
+            "preflight/dry-run/20261207/letter-b-lesson-20261204" \
+            "feat/letter-b-evidence-render-20261208" \
+            "preflight/finalize-from-evidence/letter-b-lesson-20261204-20261208a" \
+            "cleanup/letter-b-evidence-20261208"
+          do
+            delete_response="$(gh api --include -X DELETE "repos/$REPOSITORY/git/refs/heads/$branch" 2>&1 || true)"
+            delete_status="$(printf '%s\n' "$delete_response" | sed -nE 's#^HTTP/[0-9.]+ ([0-9]{3}).*#\1#p' | tail -n1)"
+            case "$delete_status" in
+              200|204|404|422) ;;
+              *) echo "LETTER_B_BRANCH_DELETE_FAILED status=${delete_status:-UNKNOWN}" >&2; exit 1 ;;
+            esac
+            verify_response="$(gh api --include "repos/$REPOSITORY/git/ref/heads/$branch" 2>&1 || true)"
+            if ! printf '%s\n' "$verify_response" | grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)'; then
+              echo "LETTER_B_BRANCH_DELETE_VERIFY_FAILED" >&2
+              exit 1
+            fi
+            echo "LETTER_B_BRANCH_DELETE=HTTP_404"
+          done
