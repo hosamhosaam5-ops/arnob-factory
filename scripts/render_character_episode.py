@@ -69,6 +69,37 @@ def probe_duration(path: Path) -> float:
     return value
 
 
+def restore_approved_speaker_labels(manifest: dict, chunks: list[dict]) -> int:
+    """Hydrate display labels in memory from the embedded approved source manifest."""
+    source_manifest = manifest.get("sourceManifest")
+    source_rows = source_manifest.get("chunks") if isinstance(source_manifest, dict) else None
+    approved_by_id = {
+        row.get("chunkId"): row
+        for row in source_rows
+        if isinstance(row, dict) and isinstance(row.get("chunkId"), str)
+    } if isinstance(source_rows, list) else {}
+    restored = 0
+    for item in chunks:
+        chunk_id = item.get("chunkId")
+        approved = approved_by_id.get(chunk_id)
+        if approved is not None:
+            if approved.get("speakerId") != item.get("speakerId"):
+                raise RuntimeError("Approved speaker identity mismatch before render")
+            approved_label = approved.get("speakerArabic")
+            if not isinstance(approved_label, str) or not approved_label.strip():
+                raise RuntimeError("Approved speaker label missing before render")
+            existing_label = item.get("speakerArabic")
+            if existing_label is None:
+                item["speakerArabic"] = approved_label
+                restored += 1
+            elif existing_label != approved_label:
+                raise RuntimeError("Speaker label conflicts with approved source manifest")
+        label = item.get("speakerArabic")
+        if not isinstance(label, str) or not label.strip():
+            raise RuntimeError("Speaker label missing before render")
+    return restored
+
+
 def load_sources(input_dir: Path) -> tuple[dict, list[dict], list[Path]]:
     manifest_path = input_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -80,6 +111,7 @@ def load_sources(input_dir: Path) -> tuple[dict, list[dict], list[Path]]:
     chunks = manifest.get("completedChunks", [])
     if not isinstance(chunks, list) or not 1 <= len(chunks) <= 48:
         raise RuntimeError(f"Expected between one and forty-eight approved chunks, received {len(chunks)}")
+    restore_approved_speaker_labels(manifest, chunks)
     sources: list[Path] = []
     expected_audio_names = {Path(str(item.get("wav", {}).get("path", ""))).name for item in chunks}
     actual_audio_names = {item.name for item in (input_dir / "chunks").iterdir() if item.is_file()}
