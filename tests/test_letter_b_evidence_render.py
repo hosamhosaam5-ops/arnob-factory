@@ -132,6 +132,11 @@ class LetterBEvidenceAuthorizationTests(unittest.TestCase):
             "newInferenceRunCountBeforeRun": 2,
         }
 
+    def test_updated_request_remains_valid_under_the_episode_schema(self) -> None:
+        from scripts.studio.validate_contracts import validate_document
+
+        self.assertEqual(validate_document("episode-request", self.request), [])
+
     def test_authorization_window_preserves_request_identity_and_inference_cap(self) -> None:
         auth = self.request["run_authorization"]
         self.assertEqual(auth["requestSha256"], LETTER_B_REQUEST_SHA256)
