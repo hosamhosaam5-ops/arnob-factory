@@ -310,12 +310,13 @@ jobs:
           PY
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum episode.mp4 segment-04.mp3 segment-09.mp3 segment-11.mp3 segment-15.mp3 > SHA256SUMS)
           (cd "$RUNNER_TEMP/letter-b-review" && sha256sum --check SHA256SUMS)
-          python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" <<'PY'
+          python - "$RUNNER_TEMP/letter-b-review" "$RUNNER_TEMP/letter-b-source/episode/manifest.json" "$RUNNER_TEMP/letter-b-evidence-pre-render.json" "$GITHUB_RUN_ID" "episode-requests/letter-b-lesson-20261204.json" <<'PY'
           import hashlib,json,subprocess,sys
           from pathlib import Path
           out=Path(sys.argv[1])
           manifest=json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
           pre=json.loads(Path(sys.argv[3]).read_text(encoding="ascii"))
+          request=json.loads(Path(sys.argv[5]).read_text(encoding="utf-8"))
           mp4=out/"episode.mp4"
           probe=subprocess.run(
             ["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(mp4)],
@@ -329,6 +330,18 @@ jobs:
           expected_hash=hashlib.sha256(mp4.read_bytes()).hexdigest()
           if expected_hash not in sums: raise SystemExit("LETTER_B_REVIEW_MP4_DIGEST_REJECT")
           safe=render["captionSafeArea"]
+          target=float(request["targetDurationSeconds"])
+          duration_delta=abs(duration-target)
+          duration_source=request.get("durationSource")
+          duration_source_matches=(
+            isinstance(duration_source,dict)
+            and duration_source.get("kind")=="rendered-video"
+            and duration_source.get("videoSha256")==expected_hash
+          )
+          publish_reasons=[]
+          if duration_delta>0.001: publish_reasons.append("P208_DURATION_TARGET_MISMATCH")
+          if not duration_source_matches: publish_reasons.append("P209_DURATION_SOURCE_MISSING_OR_MISMATCH")
+          publication_ready=not publish_reasons
           evidence={
             "schemaVersion":1,
             "mode":"render-from-verified-evidence",
@@ -342,6 +355,10 @@ jobs:
             "segments":len(manifest["completedChunks"]),
             "wavCount":20,"mp3Count":20,
             "videoDurationSeconds":duration,
+            "requestTargetDurationSeconds":target,
+            "durationDeltaFromRequestSeconds":duration_delta,
+            "durationSourceMatches":duration_source_matches,
+            "publishReadinessReasonCodes":publish_reasons,
             "lufsBefore":av["lufs"]["before"],
             "lufsAfter":av["lufs"]["after"],
             "rawSilenceSeconds":av["audioMeasurements"]["rawVoiceTrack"]["maxSilenceSegmentSeconds"],
@@ -362,14 +379,15 @@ jobs:
             "ownerReviewStatus":"awaiting-owner",
             "externalUpload":False,
             "spendUsd":0,
-            "publicationStatus":"ready-for-publish-awaiting-owner",
+            "publicationStatus":"ready-for-publish-awaiting-owner" if publication_ready else "not-ready-publish-contract-open",
+            "technicalReviewStatus":"ready-for-owner-review" if av.get("passed") is True and frame.get("status")=="pass" else "not-ready",
           }
           Path("/tmp/letter-b-finalize-evidence.json").write_text(
             json.dumps(evidence,ensure_ascii=True,sort_keys=True,indent=2)+"\n",encoding="ascii"
           )
           print(
             "LETTER_B_FINAL_METRICS "
-            f"duration_s={duration:.6f} "
+            f"duration_s={duration:.6f} target_s={target:.6f} target_delta_s={duration_delta:.6f} "
             f"lufs_before={av['lufs']['before']:.2f} lufs_after={av['lufs']['after']:.2f} "
             f"raw_silence_s={av['audioMeasurements']['rawVoiceTrack']['maxSilenceSegmentSeconds']:.6f} "
             f"mixed_silence_s={av['audioMeasurements']['finalMixedTrack']['maxSilenceSegmentSeconds']:.6f} "
@@ -378,7 +396,8 @@ jobs:
             f"av_delta_s={av['avDurationDifferenceSeconds']:.6f} "
             f"flicker_per_s={frame['maxFlashEventsPerSecond']} "
             f"contrast={frame['contrastRatio']:.3f} "
-            f"frames={frame['frameCount']} mp4_sha256={expected_hash}"
+            f"frames={frame['frameCount']} mp4_sha256={expected_hash} "
+            f"publication_ready={str(publication_ready).lower()}"
           )
           PY
 
