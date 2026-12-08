@@ -373,6 +373,7 @@ def verify_letter_b_evidence(
     request: dict[str, Any],
     prior_finalize_runs: int,
     history_report: dict[str, Any],
+    approved_script_path: Path | None = None,
 ) -> dict[str, Any]:
     if artifact_digest != f"sha256:{LETTER_B_SOURCE_ARTIFACT_SHA256}":
         raise EvidenceError("LB020")
@@ -432,6 +433,17 @@ def verify_letter_b_evidence(
         raise EvidenceError("LB040", segment_count=len(chunks) if isinstance(chunks, list) else 0)
     if not isinstance(source_chunks, list) or len(source_chunks) != LETTER_B_EXPECTED_SEGMENTS:
         raise EvidenceError("LB041")
+    source_info = source_manifest.get("source")
+    script_path = approved_script_path or Path(str(request.get("sourceScript", "")))
+    if (
+        not isinstance(source_info, dict)
+        or source_info.get("scriptId") != request.get("id")
+        or not isinstance(source_info.get("inputSha256"), str)
+        or manifest.get("episodeScriptSha256") != source_info.get("inputSha256")
+        or not script_path.is_file()
+        or sha256_file(script_path) != source_info.get("inputSha256")
+    ):
+        raise EvidenceError("LB035")
 
     expected_ids = [f"chunk-{index:02d}" for index in range(1, LETTER_B_EXPECTED_SEGMENTS + 1)]
     source_by_id = {
