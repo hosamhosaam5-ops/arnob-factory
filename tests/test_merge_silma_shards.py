@@ -118,7 +118,10 @@ class ResumeSpeakerMetadataTests(unittest.TestCase):
             resumed = next(item for item in result["completedChunks"] if item["chunkId"] == "chunk-01")
             self.assertEqual(resumed["speakerId"], "pistachio")
             self.assertEqual(resumed["speakerArabic"], "فستق")
-            self.assertEqual(resumed["wav"]["sha256"], result["completedChunks"][0]["wav"]["sha256"])
+            source_wav_sha = hashlib.sha256(
+                (shards[0] / "chunks" / "chunk-01.wav").read_bytes()
+            ).hexdigest()
+            self.assertEqual(resumed["wav"]["sha256"], source_wav_sha)
 
     def test_partial_resume_rejects_conflicting_candidate_arabic_label(self):
         with tempfile.TemporaryDirectory() as directory:
