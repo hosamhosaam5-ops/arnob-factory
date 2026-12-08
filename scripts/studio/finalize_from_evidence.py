@@ -312,6 +312,8 @@ def validate_letter_b_finalize_authorization(
     if request_identity_sha256(request) != LETTER_B_REQUEST_SHA256:
         raise EvidenceError("LB002")
     expected = {
+        "authorized": True,
+        "scope": "one-time-run",
         "requestSha256": LETTER_B_REQUEST_SHA256,
         "authorizationBaseSha": "b837e05bae77c63fadbff436d636433c73dfbd3a",
         "maxPreInferenceFailures": 8,
@@ -321,6 +323,11 @@ def validate_letter_b_finalize_authorization(
         "maxFinalizeRuns": 3,
         "reuseShardArtifactsFromRun": "47314717547",
         "countResumeSourceAsInference": True,
+        "allowedNewInferenceChunkIds": [
+            "chunk-09", "chunk-10", "chunk-11", "chunk-12", "chunk-13", "chunk-14",
+        ],
+        "resumeCandidateSeeds": {"chunk-08": 4245},
+        "previousRequestSha256": "5e826847862a54c3cfd723acfeccae651b88f5c9f7eed110aed0605257947508",
     }
     if any(auth.get(key) != value for key, value in expected.items()):
         raise EvidenceError("LB003")
@@ -380,6 +387,9 @@ def verify_letter_b_evidence(
         history_report.get("maxNewInferenceRuns") != auth.get("maxNewInferenceRuns")
         or history_report.get("maxRuns") != auth.get("maxRuns")
         or history_report.get("maxRenderFailures") != auth.get("maxRenderFailures")
+        or history_report.get("maxPreInferenceFailures") != auth.get("maxPreInferenceFailures")
+        or history_report.get("preInferenceFailuresBeforeRun", 0) > auth.get("maxPreInferenceFailures", -1)
+        or history_report.get("matchedRunCount", 0) >= auth.get("maxRuns", 0)
     ):
         raise EvidenceError("LB024")
     auth_report = validate_letter_b_finalize_authorization(
