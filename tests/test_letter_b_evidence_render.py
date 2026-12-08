@@ -314,8 +314,6 @@ class RendererSpeakerMetadataPreflightTests(unittest.TestCase):
             ))
 
     def test_missing_canonical_label_fails_before_render_stub_is_called(self) -> None:
-        from scripts import render_character_episode
-
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             LetterBEvidenceFixture(root, missing_source_label=True)
