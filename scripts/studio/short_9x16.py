@@ -9,10 +9,10 @@ from __future__ import annotations
 
 WIDTH, HEIGHT = 1080, 1920
 # YouTube Shorts UI overlays: keep text/characters inside the safe box.
-SAFE = {"x": 60, "y": 220, "width": 900, "height": 1400}
-TITLE_ZONE = {"x": 60, "y": 220, "width": 900, "height": 260}
-CHARACTER_ZONE = {"x": 90, "y": 560, "width": 900, "height": 900}
-CAPTION_ZONE = {"x": 60, "y": 1500, "width": 900, "height": 220}
+SAFE = {"x": 60, "y": 220, "width": 840, "height": 1400}
+TITLE_ZONE = {"x": 60, "y": 220, "width": 840, "height": 260}
+CHARACTER_ZONE = {"x": 90, "y": 560, "width": 840, "height": 900}
+CAPTION_ZONE = {"x": 60, "y": 1500, "width": 840, "height": 220}
 MAX_DURATION_SECONDS = 60
 
 
