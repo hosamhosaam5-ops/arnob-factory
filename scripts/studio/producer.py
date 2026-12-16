@@ -132,6 +132,19 @@ def build_status(queue: dict[str, Any], runs: list[dict[str, Any]]) -> str:
     for episode in queue["episodes"]:
         assets = ", ".join(episode.get("assetPaths", [])) or "—"
         rows.append(f"| {episode['episodeId']} | {assets} |")
+    rows.extend(
+        [
+            "",
+            "## Voice gate",
+            "",
+            "بوابة الصوت (2026-12-17): كل رمز منطوق بصيغة مشكولة موثقة في المعجم؛ "
+            "الكلمات الـ55 غير الموثقة مرفوضة (`S021`) إلا بنطاق محفوظ دقيق، "
+            "والألف المنشور يمر بنطاقه دون تعديل نصه. إعادة توليد صوت الباء محظورة "
+            "حتى تُشكَّل كلماته الـ55 بصيغ موثقة؛ الصوت الحالي لا يُعاد توليده. "
+            "الاستماع البشري ما زال مطلوبًا قبل أي نشر. "
+            "التفاصيل: `docs/studio/LEXICON-SOURCES.md`.",
+        ]
+    )
     return "\n".join(rows) + "\n"
 
 

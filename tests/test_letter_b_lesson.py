@@ -52,6 +52,10 @@ class LetterBLessonTests(unittest.TestCase):
         self.assertEqual(len(script["segments"]), 20)
 
     def test_owner_script_cli_is_ascii_and_reports_numeric_warnings(self) -> None:
+        # Voice gate (2026-12-17): the script now fails with S021 because its
+        # 55 unverified words have no documented vocalized forms. The existing
+        # Ba voice is untouched; regeneration is blocked until they are
+        # documented. Warnings/linkage reporting is unchanged.
         script_path = ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json"
         result = subprocess.run(
             [
@@ -65,9 +69,10 @@ class LetterBLessonTests(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 2)
         self.assertTrue(result.stdout.isascii())
         self.assertTrue(result.stderr.isascii())
+        self.assertIn("SCRIPT_FAIL id=letter-b-lesson-20261204 reasons=1 codes=S021", result.stdout)
         self.assertIn("SCRIPT_WARNING code=W002 segments=2,5,6,9,12,20", result.stdout)
         self.assertIn("LETTER_B_LINKAGE segments=20 linked=16 percent=80 roles=6", result.stdout)
 
@@ -130,20 +135,23 @@ class LetterBLessonTests(unittest.TestCase):
         self.assertNotIn("B003", reasons)
         self.assertNotIn("B005", reasons)
 
-    def test_unverified_tokens_must_remain_exact_raw_text(self) -> None:
+    def test_unverified_tokens_are_rejected_outside_preserved_scope(self) -> None:
+        # S021 replaces S020: unverified tokens are rejected whether they are
+        # left unvocalized or given an undocumented vocalization.
         script = self.load_script()
+        self.assertIn("S021", validate_script_document(script))
         script["segments"][0]["diacritizedText"] = script["segments"][0]["diacritizedText"].replace(
             "يا", "يَا", 1
         )
-        self.assertIn("S020", validate_script_document(script))
+        self.assertIn("S021", validate_script_document(script))
 
     def test_legacy_unverified_vocalizations_are_scoped_to_exact_source_segments(self) -> None:
         legacy = json.loads(
             (ROOT / "studio" / "writer" / "letter-b-mini.json").read_text(encoding="utf-8")
         )
-        self.assertNotIn("S020", validate_script_document(legacy))
+        self.assertNotIn("S021", validate_script_document(legacy))
         legacy["episodeId"] = "unapproved-copy"
-        self.assertIn("S020", validate_script_document(legacy))
+        self.assertIn("S021", validate_script_document(legacy))
 
 
 class ScriptExceptionTests(unittest.TestCase):
@@ -152,14 +160,16 @@ class ScriptExceptionTests(unittest.TestCase):
             (ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json").read_text(encoding="utf-8")
         )
 
-    def test_owner_exception_emits_numeric_warning_indexes_and_passes(self) -> None:
+    def test_owner_exception_emits_numeric_warning_indexes(self) -> None:
+        # The word-limit exception still passes; the only failure is the
+        # voice gate S021 (55 unverified words, see test_voice_gate.py).
         script = self.load_script()
         self.assertEqual(word_limit_exception_status(script, ROOT), "valid")
         self.assertEqual(
             [index for index, _ in word_limit_warning_segments(script, ROOT)],
             [2, 5, 6, 9, 12, 20],
         )
-        self.assertEqual(validate_script_document(script), [])
+        self.assertEqual(validate_script_document(script), ["S021"])
 
     def test_six_words_without_exception_are_rejected(self) -> None:
         script = self.load_script()
@@ -213,7 +223,10 @@ class ScriptExceptionTests(unittest.TestCase):
         ]
         self.assertTrue(unverified)
         self.assertTrue(all("diacritizedForm" not in row for row in unverified))
-        self.assertEqual(validate_script_document(script), [])
+        # No invented vocalization was added, so the voice gate blocks
+        # regeneration with S021 until documented forms exist.
+        self.assertEqual(len(unverified), 55)
+        self.assertEqual(validate_script_document(script), ["S021"])
 
 
 class QueuePolicyTests(unittest.TestCase):

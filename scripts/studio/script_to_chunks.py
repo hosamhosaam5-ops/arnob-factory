@@ -13,7 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from studio.validate_script import validate_script_document  # noqa: E402
+from studio.validate_script import validate_script_document, validate_spoken_chunks  # noqa: E402
 
 REFERENCE_TEXT = "مَرْحَبًا، هَذَا صَوْتٌ تَجْرِيبِيٌّ لِشَخْصِيَّةٍ كَرْتُونِيَّةٍ."
 PERSONAS = {
@@ -109,7 +109,7 @@ def build_reference_manifest(reference_dir: Path) -> dict[str, Any]:
     }
 
 
-def _direct_chunks(document: dict[str, Any]) -> list[dict[str, Any]]:
+def _direct_chunks(document: dict[str, Any], episode_id: str) -> list[dict[str, Any]]:
     chunks = document.get("chunks")
     if not isinstance(chunks, list) or not 1 <= len(chunks) <= 48:
         raise AdapterReject("E020")
@@ -126,6 +126,12 @@ def _direct_chunks(document: dict[str, Any]) -> list[dict[str, Any]]:
         if not isinstance(item.get("reference"), dict) or not isinstance(item.get("settings"), dict):
             raise AdapterReject("E025", index)
         seen.add(item["chunkId"])
+    # Direct chunks bypass the writer validator, so the voice gate runs here:
+    # no unverified, unvocalized, out-of-lexicon, digit or Latin token may
+    # reach TTS outside an exact preserved legacy scope (e.g. letter-alif).
+    failures = validate_spoken_chunks(chunks, episode_id, ROOT)
+    if failures:
+        raise AdapterReject("E026", 0, failures)
     return [dict(item) for item in chunks]
 
 
@@ -184,7 +190,7 @@ def adapt_script(document: dict[str, Any], input_sha256: str) -> dict[str, Any]:
     if "segments" in document:
         chunks = _segments_to_chunks(document)
     elif "chunks" in document:
-        chunks = _direct_chunks(document)
+        chunks = _direct_chunks(document, episode_id)
     else:
         raise AdapterReject("E005")
     script_id = document.get("scriptId", episode_id)
