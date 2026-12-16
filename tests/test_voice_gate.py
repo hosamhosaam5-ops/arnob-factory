@@ -278,5 +278,17 @@ class LexiconIntegrityTests(unittest.TestCase):
             self.assertEqual(validate_spoken_chunks(chunks, "new-episode", root), ["S024"])
 
 
+class VoiceGateDocumentationTests(unittest.TestCase):
+    def test_status_generator_records_voice_gate_and_listening_requirement(self) -> None:
+        from studio.producer import build_status
+
+        queue = json.loads((ROOT / "studio" / "queue.json").read_text(encoding="utf-8"))
+        status = build_status(queue, [])
+        self.assertIn("## Voice gate", status)
+        self.assertIn("S021", status)
+        committed = (ROOT / "docs" / "studio" / "STATUS.md").read_text(encoding="utf-8")
+        self.assertIn("## Voice gate", committed)
+
+
 if __name__ == "__main__":
     unittest.main()
