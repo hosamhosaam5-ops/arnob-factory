@@ -28,3 +28,6 @@ The validator strips harakat U+064B–U+065F and U+0670 plus tatweel U+0640; map
 
 ## Limitations
 Lexical traceability does not certify MSA pronunciation, child-speech naturalness, dialect suitability or human-reviewed vocalization. Entries copied from Alif inherit that authored script's vocalization and have not received a new expert review. The voice gate proves only that spoken tokens match documented forms; a human listening check is still required before any publication, and nothing here authorizes external upload.
+
+## CI dependency hardening (ready, workflow push blocked)
+The FFmpeg/apt install steps in `letter-card-checks.yml`, `dry-run-finalize-from-evidence.yml`, and `finalize-from-evidence.yml` have a ready hardening patch: skip apt when the tools already exist (ffmpeg/ffprobe/rsvg-convert/fonts), split apt from pip steps so the failing layer is obvious, and bound `Acquire::http::Timeout`/`Acquire::https::Timeout` to 30s — no `continue-on-error`, no raised step timeouts, no weakened quality gate. Pushing workflow files is currently rejected with `403 Resource not accessible by integration` (the GitHub App lacks the Workflows permission), so the patch is held ready to apply from an owner session or after the permission is granted; evidence dry-runs 49926101618 and 49927250814 failed in that combined install step before any evidence check.
