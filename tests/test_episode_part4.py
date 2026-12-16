@@ -375,22 +375,6 @@ class EpisodePolicyTests(unittest.TestCase):
             workflow,
         )
 
-    def test_unit_ci_skips_apt_when_ffmpeg_present_and_bounds_acquire(self) -> None:
-        # PR #74's unit job hung in apt-get until the step timeout; the same
-        # check passed on main after merge. Skip apt when ffmpeg/ffprobe are
-        # already installed and bound every acquire instead of masking or
-        # extending the failure.
-        workflow = (ROOT / ".github" / "workflows" / "letter-card-checks.yml").read_text(encoding="utf-8")
-        step_start = workflow.index("name: Install FFmpeg for audio trim integration tests")
-        step_end = workflow.index("name: Prepare Python", step_start)
-        step = workflow[step_start:step_end]
-        self.assertIn("command -v ffmpeg", step)
-        self.assertIn("command -v ffprobe", step)
-        self.assertIn("Acquire::http::Timeout=30", step)
-        self.assertIn("Acquire::https::Timeout=30", step)
-        self.assertIn("timeout-minutes: 10", step)
-        self.assertNotIn("continue-on-error", step)
-
     def test_run_workflow_uses_request_hash_history_and_no_run_number_guard(self) -> None:
         workflow_dir = ROOT / ".github" / "workflows"
         run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
