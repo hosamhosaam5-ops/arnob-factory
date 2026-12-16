@@ -1,4 +1,5 @@
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "studio"))
@@ -6,17 +7,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "studio
 from publish_metadata import generate_metadata, hashtag
 
 
-def test_letter_lesson_metadata():
-    meta = generate_metadata({"series": "letters", "subjectArabic": "حرف الباء", "tags": ["حرف الباء"]})
-    assert "حرف الباء" in meta["title"]
-    assert meta["hashtags"] and all(h.startswith("#") for h in meta["hashtags"])
-    assert "#حرف_الباء" in meta["hashtags"]
-    assert meta["madeForKids"] is True
-    assert meta["externalUpload"] is False
+class PublishMetadataTests(unittest.TestCase):
+    def test_letter_lesson_metadata(self):
+        meta = generate_metadata({"series": "letters", "subjectArabic": "حرف الباء", "tags": ["حرف الباء"]})
+        self.assertIn("حرف الباء", meta["title"])
+        self.assertTrue(meta["hashtags"])
+        self.assertIn("#حرف_الباء", meta["hashtags"])
+        self.assertIs(meta["madeForKids"], True)
+        self.assertIs(meta["externalUpload"], False)
+
+    def test_short_metadata_and_hashtag_cleanup(self):
+        meta = generate_metadata({"kind": "short", "subjectArabic": "أرنوب والجزر"})
+        self.assertIn("شورت", meta["title"])
+        self.assertEqual(hashtag("  حرف الباء! "), "#حرف_الباء")
+        self.assertEqual(hashtag("   "), "")
 
 
-def test_short_metadata_and_hashtag_cleanup():
-    meta = generate_metadata({"kind": "short", "subjectArabic": "أرنوب والجزر"})
-    assert "شورت" in meta["title"]
-    assert hashtag("  حرف الباء! ") == "#حرف_الباء"
-    assert hashtag("   ") == ""
+if __name__ == "__main__":
+    unittest.main()

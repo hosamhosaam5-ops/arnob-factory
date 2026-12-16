@@ -1,7 +1,6 @@
 import sys
+import unittest
 from pathlib import Path
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "studio"))
 
@@ -16,14 +15,17 @@ SCHEDULE = {
 }
 
 
-def test_plan_day_complete_dry_run():
-    plan = plan_day(SCHEDULE, "2026-12-18")
-    assert plan["complete"] is True
-    assert plan["dryRun"] is True
-    assert plan["externalUpload"] is False
+class DailyQueueTests(unittest.TestCase):
+    def test_plan_day_complete_dry_run(self):
+        plan = plan_day(SCHEDULE, "2026-12-18")
+        self.assertIs(plan["complete"], True)
+        self.assertIs(plan["dryRun"], True)
+        self.assertIs(plan["externalUpload"], False)
+
+    def test_plan_day_refuses_external_upload(self):
+        with self.assertRaises(ValueError):
+            plan_day({"externalUpload": True, "entries": []}, "2026-12-18")
 
 
-def test_plan_day_refuses_external_upload():
-    bad = {"externalUpload": True, "entries": []}
-    with pytest.raises(ValueError):
-        plan_day(bad, "2026-12-18")
+if __name__ == "__main__":
+    unittest.main()
