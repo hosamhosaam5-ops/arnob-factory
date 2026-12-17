@@ -7,8 +7,8 @@
   "ageGroup": "3-5",
   "contentType": "educational",
   "format": "16:9",
-  "targetDurationSeconds": 59.36,
-  "planningTargetDurationSeconds": 59.36,
+  "targetDurationSeconds": 60.62,
+  "planningTargetDurationSeconds": 60.62,
   "maxRuns": 9,
   "spendLimitUsd": 0,
   "deliveryMode": "local-only",
@@ -31,13 +31,13 @@
     "authorized": true,
     "scope": "one-time-run",
     "authorizationRef": "muse-ceo-th-script-2026-12-18",
-    "requestSha256": "1018416374d398eb66e127db9004307b34a05e13710c76b2780fc41a4414c797",
-    "authorizationBaseSha": "0e92fb9b3bc691f40dd356ee28bfdb4112bc6d3d",
+    "requestSha256": "ab71e0db2dc70180e05c223cde9163f4c5542ab33eb6bdc89534e8d2ffb500de",
+    "authorizationBaseSha": "dc3e7c690a37ad376514d56ac682dd7ba15694e2",
     "maxPreInferenceFailures": 3,
     "maxRuns": 4,
     "maxNewInferenceRuns": 1,
     "maxRenderFailures": 1,
     "authorizationReason": "Founder appointed Muse CEO of the merged Arnob+Muse studio on 2026-12-18 and authorized Muse to approve dialogue immediately. Generate new SILMA voice slightly slower and render locally only, no external upload, spend limit zero, owner listening required before any publication.",
-    "prNumber": 88
+    "prNumber": 89
   }
 }
