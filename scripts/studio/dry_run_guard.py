@@ -34,11 +34,19 @@ def _created_at(run: dict[str, Any]) -> datetime:
 def select_prior_dry_run(
     payload: Any, *, commit_sha: str, branch: str
 ) -> dict[str, Any] | None:
+    request_id = branch.rsplit("/", 1)[-1]
     candidates = [
         run
         for run in workflow_runs(payload)
         if run.get("head_sha") == commit_sha
-        and run.get("head_branch") == branch
+        and isinstance(run.get("head_branch"), str)
+        and (
+            run["head_branch"] == branch
+            or (
+                run["head_branch"].startswith("preflight/dry-run/")
+                and run["head_branch"].rsplit("/", 1)[-1] == request_id
+            )
+        )
         and run.get("event") == "push"
         and run.get("status") == "completed"
         and run.get("conclusion") == "success"
