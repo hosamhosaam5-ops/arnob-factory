@@ -312,6 +312,13 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/requirements-studio.txt
 
+      - name: Install Python validation dependencies (pip)
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-input --retries 5 --timeout 60 -r scripts/requirements-studio.txt
+
       - name: Verify owner, exact branch, immutable main parent and finalize budget
         id: identity
         env:
