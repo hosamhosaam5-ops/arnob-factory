@@ -212,6 +212,11 @@ class LegacyEpisodeGateTests(unittest.TestCase):
         # The existing Ba voice/evidence is untouched; only regeneration
         # through the writer adapter or the SILMA manifest is blocked.
         self.assertEqual(validate_script_document(script), ["S021"])
+        # Evidence-only rendering of the existing audio invokes no TTS, so
+        # the director path may skip the voice gate; all other checks pass.
+        self.assertEqual(
+            validate_script_document(script, include_voice_gate=False), []
+        )
         with self.assertRaises(adapter.AdapterReject) as caught:
             adapter.adapt_script(script, DIGEST)
         self.assertEqual(caught.exception.code, "E100")

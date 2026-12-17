@@ -222,11 +222,11 @@ def validate_spoken_chunks(
         match = re.fullmatch(r"chunk-([0-9]+)", str(chunk.get("chunkId") or ""))
         position = int(match.group(1)) if match else index
         errors.extend(validate_spoken_text(
-            chunk.get("text"),
-            episode_id=episode_id,
-            position=position,
-            lexicon_rows=lexicon_rows,
-        ))
+                chunk.get("text"),
+                episode_id=episode_id,
+                position=position,
+                lexicon_rows=lexicon_rows,
+            ))
     return sorted(set(errors))
 
 
@@ -263,7 +263,15 @@ def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int 
         used.extend(intervals)
     return blocks
 
-def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[str]:
+def validate_script_document(
+    script: dict[str, Any], root: Path = ROOT, *, include_voice_gate: bool = True
+) -> list[str]:
+    """Validate a script document.
+
+    include_voice_gate=False is only for evidence-only rendering of audio
+    that already exists: no token reaches TTS on that path, and every TTS
+    entry point keeps calling the gate. All other checks still run.
+    """
     from studio.validate_contracts import validate_document
     from studio.validate_research_brief import validate_brief
 
@@ -315,13 +323,14 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
             if word in blocked:
                 errors.append("S009")
         # One voice gate for the spoken (diacritized) text of every segment.
-        errors.extend(validate_spoken_text(
-            segment.get("diacritizedText", ""),
-            episode_id=script.get("episodeId"),
-            position=segment.get("order"),
-            lexicon_rows=lexicon_rows,
-            raw_tokens=raw if len(raw) == len(voiced) else None,
-        ))
+        if include_voice_gate:
+            errors.extend(validate_spoken_text(
+                segment.get("diacritizedText", ""),
+                episode_id=script.get("episodeId"),
+                position=segment.get("order"),
+                lexicon_rows=lexicon_rows,
+                raw_tokens=raw if len(raw) == len(voiced) else None,
+            ))
         if segment.get("pauseAfterSeconds", 0) > 0.35:
             errors.append("S006")
         duration = segment.get("durationSeconds", 0)

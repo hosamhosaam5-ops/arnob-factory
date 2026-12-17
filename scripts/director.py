@@ -294,11 +294,23 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--wav-dir", type=Path)
     parser.add_argument("--no-storyboard", action="store_true")
+    parser.add_argument(
+        "--evidence-only-no-tts",
+        action="store_true",
+        help="Render planning from existing verified audio only; no TTS is "
+        "invoked, so the spoken-token voice gate is not applied. Restricted "
+        "to the letter-b lesson episode with preserved evidence.",
+    )
     args = parser.parse_args()
 
     try:
         script = json.loads(args.script.read_text(encoding="utf-8"))
-        errors = validate_script_document(script)
+        if args.evidence_only_no_tts and script.get("episodeId") != "letter-b-lesson-20261204":
+            print("DIRECTOR_FAIL errors=1 codes=EVIDENCE_ONLY_EPISODE_REJECT")
+            return 2
+        errors = validate_script_document(
+            script, include_voice_gate=not args.evidence_only_no_tts
+        )
         if errors:
             print(
                 f"DIRECTOR_FAIL errors={len(errors)} codes={','.join(errors)}"
