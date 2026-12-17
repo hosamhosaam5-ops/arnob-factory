@@ -90,6 +90,13 @@ class DryRunGuardTests(unittest.TestCase):
         )
         self.assertEqual(selected["id"], 11)
 
+    def test_retry_dry_run_branch_for_same_request_is_selected(self) -> None:
+        payload = [run_record(20, branch="preflight/dry-run/r2/b-mini")]
+        selected = dry_run_guard.select_prior_dry_run(
+            payload, commit_sha=INCIDENT_SHA, branch=INCIDENT_BRANCH
+        )
+        self.assertEqual(selected["id"], 20)
+
     def test_workflow_queries_by_head_sha_then_filters_locally(self) -> None:
         workflow = (ROOT / ".github/workflows/run-episode.yml").read_text(encoding="utf-8")
         self.assertIn("--paginate --slurp", workflow)
