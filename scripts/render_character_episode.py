@@ -56,7 +56,7 @@ def episode_title(source: dict) -> str:
                         ("letter-t-", "ت"), ("letter-th", "ث")):
         if marker in episode_id:
             return LETTER_EPISODE_TITLES[key]
-    return "حكايتنا مع فستق وبندق"
+    return "حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ"  # non-letter story episodes keep their banner
 TRIM_FILTER = (
     "silenceremove=start_periods=1:start_duration=0.02:"
     "start_threshold=-50dB:start_silence=0.08:window=0.02,areverse,"

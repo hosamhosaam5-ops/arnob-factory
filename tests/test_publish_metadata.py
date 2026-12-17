@@ -33,6 +33,6 @@ class LetterTitleTemplateTests(unittest.TestCase):
             ("حرف الباء", "حكايتنا حرف الباء"),
             ("حرف التاء", "حكايتنا حرف التاء"),
         ):
-            meta = generate_metadata({"series": "letters", "subjectArabic": subject})
+            meta = generate_metadata({"series": "arabic-letters", "subjectArabic": subject})
             self.assertTrue(meta["title"].startswith(expected), meta["title"])
             self.assertNotIn("البذرة", meta["title"])

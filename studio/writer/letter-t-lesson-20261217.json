@@ -5,7 +5,7 @@
   "ageGroup": "3-5",
   "format": "16:9",
   "episodeType": "mini",
-  "targetDurationSeconds": 41.90746,
+  "targetDurationSeconds": 44.18746,
   "sourceResearchBrief": "studio/research/letter-t.json",
   "targetLetter": "ت",
   "renderPauseSeconds": 0.2,
@@ -47,7 +47,7 @@
       "learningStage": "listen",
       "interaction": {
         "kind": "visual",
-        "cue": "highlight-target-word-card"
+        "cue": "show-target-letter-card"
       }
     },
     {
@@ -122,8 +122,8 @@
       "segmentId": "seg-009",
       "order": 9,
       "speakerId": "fistak",
-      "rawText": "التراب ناعمة وغنية اليوم",
-      "diacritizedText": "التُّرَابِ نَاعِمَةً وَغَنِيَّةً الْيَوْمَ",
+      "rawText": "تربته ناعمة وغنية اليوم",
+      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً الْيَوْمَ",
       "emotion": "encouraging",
       "durationSeconds": 2.019373,
       "pauseAfterSeconds": 0.08,
