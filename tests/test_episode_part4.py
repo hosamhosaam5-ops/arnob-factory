@@ -399,13 +399,13 @@ class EpisodePolicyTests(unittest.TestCase):
         for name, apt_step, pip_step in (
             (
                 "dry-run-finalize-from-evidence.yml",
-                "Install deterministic media inspection dependencies (apt)",
-                "Install deterministic media inspection dependencies (pip)",
+                "Install deterministic media inspection system dependencies (apt)",
+                "Install deterministic media inspection Python dependencies (pip)",
             ),
             (
                 "finalize-from-evidence.yml",
-                "Install local rendering and measured QA dependencies (apt)",
-                "Install local rendering and measured QA dependencies (pip)",
+                "Install local rendering and measured QA system dependencies (apt)",
+                "Install local rendering and measured QA Python dependencies (pip)",
             ),
         ):
             with self.subTest(workflow=name):
