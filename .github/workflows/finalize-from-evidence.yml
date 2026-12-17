@@ -509,7 +509,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/letter-b-director"
-          python scripts/director.py \
+          python scripts/director.py --evidence-only-no-tts \
             --script studio/writer/letter-b-lesson-20261204.json \
             --output-dir "$RUNNER_TEMP/letter-b-director" \
             --no-storyboard
