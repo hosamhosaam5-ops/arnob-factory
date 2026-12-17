@@ -375,6 +375,52 @@ class EpisodePolicyTests(unittest.TestCase):
             workflow,
         )
 
+    def test_unit_ci_skips_apt_when_ffmpeg_present_and_bounds_acquire(self) -> None:
+        # PR #74's unit job hung in apt-get until the step timeout; the same
+        # check passed on main after merge. Skip apt when ffmpeg/ffprobe are
+        # already installed and bound every acquire instead of masking or
+        # extending the failure.
+        workflow = (ROOT / ".github" / "workflows" / "letter-card-checks.yml").read_text(encoding="utf-8")
+        step_start = workflow.index("name: Install FFmpeg for audio trim integration tests")
+        step_end = workflow.index("name: Prepare Python", step_start)
+        step = workflow[step_start:step_end]
+        self.assertIn("command -v ffmpeg", step)
+        self.assertIn("command -v ffprobe", step)
+        self.assertIn("Acquire::http::Timeout=30", step)
+        self.assertIn("Acquire::https::Timeout=30", step)
+        self.assertIn("timeout-minutes: 10", step)
+        self.assertNotIn("continue-on-error", step)
+
+    def test_evidence_workflows_skip_apt_and_split_apt_from_pip(self) -> None:
+        # Dry-runs 49926101618 / 49927250814 failed in the combined
+        # apt+pip install step before any evidence check. Apt is skipped
+        # when the tools already exist, apt and pip are separate steps so
+        # the failing layer is obvious, and acquire timeouts are bounded.
+        for name, apt_step, pip_step in (
+            (
+                "dry-run-finalize-from-evidence.yml",
+                "Install deterministic media inspection dependencies (apt)",
+                "Install deterministic media inspection dependencies (pip)",
+            ),
+            (
+                "finalize-from-evidence.yml",
+                "Install local rendering and measured QA dependencies (apt)",
+                "Install local rendering and measured QA dependencies (pip)",
+            ),
+        ):
+            with self.subTest(workflow=name):
+                workflow = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+                self.assertIn(apt_step, workflow)
+                self.assertIn(pip_step, workflow)
+                self.assertIn("command -v ffmpeg", workflow)
+                self.assertIn("command -v ffprobe", workflow)
+                self.assertIn("command -v rsvg-convert", workflow)
+                self.assertIn("dpkg -s fonts-noto-core", workflow)
+                self.assertIn("Acquire::http::Timeout=30", workflow)
+                self.assertIn("Acquire::https::Timeout=30", workflow)
+                self.assertNotIn("Timeout=300", workflow)
+                self.assertNotIn("continue-on-error", workflow)
+
     def test_run_workflow_uses_request_hash_history_and_no_run_number_guard(self) -> None:
         workflow_dir = ROOT / ".github" / "workflows"
         run_workflow = (workflow_dir / "run-episode.yml").read_text(encoding="utf-8")
@@ -1445,7 +1491,13 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             omitted_payload = json.loads(omitted_report.read_text(encoding="ascii"))
 
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
-        self.assertTrue(accepted_payload["passed"])
+        # Voice gate (2026-12-17): letter-B regeneration is blocked until its
+        # 55 unverified words gain documented vocalized forms (S021), so the
+        # resume policy now rejects on SCRIPT_SEMANTIC_INVALID alone; the
+        # authorized resume source is still counted, which is what this
+        # test guards. Evidence-only finalize does not use this policy.
+        self.assertFalse(accepted_payload["passed"])
+        self.assertEqual(accepted_payload["reasonCodes"], ["SCRIPT_SEMANTIC_INVALID"])
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted_payload["reasonCodes"])
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stdout)
         self.assertNotIn("AUTHORIZED_RESUME_SOURCE_NOT_COUNTED", accepted.stderr)
@@ -1492,7 +1544,10 @@ class FinalizeFromEvidenceTests(unittest.TestCase):
             request_run_count=7,
             new_inference_runs=1,
         )
-        self.assertEqual(within_window, [])
+        # Within every authorization limit, the only remaining rejection is
+        # the voice gate blocking letter-B regeneration (S021) until its 55
+        # unverified words are documented; see test_voice_gate.py.
+        self.assertEqual(within_window, ["SCRIPT_SEMANTIC_INVALID"])
         _, _, too_many_pre_failures = episode_policy.validate_request(
             request_path, ROOT / request["sourceScript"],
             actor="hosamhosaam5-ops",
