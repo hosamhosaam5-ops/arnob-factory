@@ -1,1 +1,58 @@
-{"entries":[],"externalUpload":false,"note":"Dry-run هيكل جدولة فقط. النشر الخارجي لا يُفعَّل إلا بموافقة مالك صريحة.","publishTimeLocal":"12:00","timezone":"Asia/Riyadh","version":1}
+{
+  "entries": [
+    {
+      "day": 1,
+      "kind": "letter-episode",
+      "title": "حكايتنا حرف الثاء",
+      "status": "in-production"
+    },
+    {
+      "day": 2,
+      "kind": "short",
+      "title": "الميكروفون الهارب!",
+      "status": "rendered-internal"
+    },
+    {
+      "day": 3,
+      "kind": "letter-episode",
+      "title": "حكايتنا حرف الجيم",
+      "status": "planned"
+    },
+    {
+      "day": 4,
+      "kind": "short",
+      "title": "سباق الشريط الملون",
+      "status": "planned"
+    },
+    {
+      "day": 5,
+      "kind": "letter-episode",
+      "title": "حكايتنا حرف الحاء",
+      "status": "planned"
+    },
+    {
+      "day": 6,
+      "kind": "short",
+      "title": "ماذا وجد أنف ريحان؟",
+      "status": "planned"
+    },
+    {
+      "day": 7,
+      "kind": "letter-episode",
+      "title": "حكايتنا حرف الخاء",
+      "status": "planned"
+    },
+    {
+      "day": 8,
+      "kind": "short",
+      "title": "دفاع الفقاعات",
+      "status": "planned"
+    }
+  ],
+  "cadence": "alternating: one day letter episode, next day short",
+  "externalUpload": false,
+  "note": "Dry-run هيكل جدولة فقط بالتناوب يوم حلقة ويوم شورت. النشر الخارجي لا يُفعَّل إلا بموافقة مالك صريحة.",
+  "publishTimeLocal": "12:00",
+  "timezone": "Asia/Riyadh",
+  "version": 2
+}

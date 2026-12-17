@@ -1,0 +1,261 @@
+{
+  "characters": [
+    "zaatar",
+    "simsim",
+    "rayhan",
+    "laymouna"
+  ],
+  "externalUpload": false,
+  "format": "9:16",
+  "kind": "cooperation-podcast-chase",
+  "publish": {
+    "aiDisclosure": true,
+    "description": "هرب الميكروفون قبل بدء بودكاست الحديقة! هل يستطيع زعتر وسمسم وريحان وليمونة إعادته بالتعاون؟ شورت عربي مرح وآمن للأطفال عن الصداقة والعمل الجماعي.",
+    "externalUpload": false,
+    "hashtags": [
+      "#أرنوب",
+      "#شورتات_أطفال",
+      "#قصص_أطفال",
+      "#تعاون",
+      "#صداقة",
+      "#بودكاست_الأطفال",
+      "#رسوم_متحركة",
+      "#تعليم_الأطفال",
+      "#زعتر_وسمسم",
+      "#ليمونة_وريحان"
+    ],
+    "madeForKids": true,
+    "title": "الميكروفون الهارب! | شورت أرنوب للأطفال"
+  },
+  "scenes": [
+    {
+      "caption": "أهلًا بكم في بودكاست الحديقة!",
+      "characters": [
+        {
+          "look": 6,
+          "name": "laymouna",
+          "x": 420,
+          "y": 1125
+        }
+      ],
+      "mic": {
+        "hop": 26,
+        "moveX": 260,
+        "x": 720,
+        "y": 1050
+      },
+      "seconds": 4,
+      "speaker": "ليمونة",
+      "title": true
+    },
+    {
+      "caption": "مهلًا… الميكروفون يهرب!",
+      "characters": [
+        {
+          "bounce": 22,
+          "look": 8,
+          "name": "laymouna",
+          "x": 420,
+          "y": 1125
+        }
+      ],
+      "mic": {
+        "hop": 40,
+        "moveX": -420,
+        "x": 980,
+        "y": 1050
+      },
+      "seconds": 4,
+      "speaker": "ليمونة"
+    },
+    {
+      "caption": "أنا جاهز… من زمان!",
+      "characters": [
+        {
+          "bounce": 30,
+          "look": 8,
+          "moveX": 420,
+          "name": "simsim",
+          "x": 240,
+          "y": 1255
+        },
+        {
+          "bounce": 16,
+          "look": 8,
+          "moveX": 300,
+          "name": "zaatar",
+          "x": 180,
+          "y": 995
+        }
+      ],
+      "mic": {
+        "hop": 44,
+        "moveX": -300,
+        "x": 860,
+        "y": 1130
+      },
+      "seconds": 6,
+      "speaker": "سمسم"
+    },
+    {
+      "caption": "لحظة… عندي خطة!",
+      "characters": [
+        {
+          "bounce": 8,
+          "look": 4,
+          "name": "zaatar",
+          "x": 480,
+          "y": 1025
+        },
+        {
+          "bounce": 24,
+          "look": -6,
+          "name": "simsim",
+          "x": 760,
+          "y": 1275
+        }
+      ],
+      "mic": {
+        "hop": 18,
+        "x": 300,
+        "y": 1150
+      },
+      "seconds": 5,
+      "speaker": "زعتر"
+    },
+    {
+      "caption": "تمام! أنا أحرسه!",
+      "characters": [
+        {
+          "bounce": 12,
+          "look": -8,
+          "name": "rayhan",
+          "x": 700,
+          "y": 1055
+        },
+        {
+          "bounce": 20,
+          "look": 8,
+          "name": "simsim",
+          "x": 300,
+          "y": 1295
+        }
+      ],
+      "cushion": {
+        "x": 440,
+        "y": 1160
+      },
+      "mic": {
+        "hop": 30,
+        "moveX": -120,
+        "x": 520,
+        "y": 1130
+      },
+      "seconds": 6,
+      "speaker": "ريحان"
+    },
+    {
+      "caption": "نتعاون… ونوقفه بلطف",
+      "characters": [
+        {
+          "look": 6,
+          "name": "zaatar",
+          "x": 300,
+          "y": 1035
+        },
+        {
+          "look": -6,
+          "name": "rayhan",
+          "x": 740,
+          "y": 1055
+        },
+        {
+          "bounce": 18,
+          "name": "simsim",
+          "x": 540,
+          "y": 1305
+        }
+      ],
+      "cushion": {
+        "x": 440,
+        "y": 1160
+      },
+      "mic": {
+        "hop": 8,
+        "x": 540,
+        "y": 1110
+      },
+      "seconds": 6,
+      "speaker": "زعتر"
+    },
+    {
+      "caption": "واحد… اثنان… معًا!",
+      "characters": [
+        {
+          "bounce": 20,
+          "name": "laymouna",
+          "x": 260,
+          "y": 1105
+        },
+        {
+          "bounce": 14,
+          "name": "zaatar",
+          "x": 560,
+          "y": 1035
+        },
+        {
+          "bounce": 26,
+          "name": "simsim",
+          "x": 820,
+          "y": 1295
+        }
+      ],
+      "mic": {
+        "hop": 4,
+        "x": 620,
+        "y": 1070
+      },
+      "seconds": 5,
+      "speaker": "ليمونة"
+    },
+    {
+      "caption": "نجحنا! سؤال اليوم: ما أجمل شيء نفعله معًا؟",
+      "characters": [
+        {
+          "bounce": 18,
+          "name": "laymouna",
+          "x": 240,
+          "y": 1115
+        },
+        {
+          "bounce": 14,
+          "name": "zaatar",
+          "x": 500,
+          "y": 1025
+        },
+        {
+          "bounce": 12,
+          "name": "rayhan",
+          "x": 790,
+          "y": 1045
+        },
+        {
+          "bounce": 28,
+          "name": "simsim",
+          "x": 540,
+          "y": 1315
+        }
+      ],
+      "mic": {
+        "hop": 0,
+        "x": 150,
+        "y": 1050
+      },
+      "seconds": 6,
+      "speaker": "الجميع"
+    }
+  ],
+  "schemaVersion": 1,
+  "shortId": "short-001-microphone",
+  "title": "الميكروفون الهارب!"
+}
