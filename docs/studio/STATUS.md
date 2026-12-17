@@ -6,7 +6,7 @@ Episode count: 76
 |---|---|---|---:|---|---|
 | letter-alif | arabic-letters | نُفِّذت | 46130035251 | success | https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1 |
 | arabic-letters-02 | arabic-letters | مرندرة داخليًا، بانتظار استماع/موافقة المالك | 50067817145 | finalize success; verify-logs failure (Arabic code points in Actions log) | review artifact 17123922146 (expires 2026-12-31) |
-| arabic-letters-03 | arabic-letters | مخططة | — | UNKNOWN | — |
+| arabic-letters-03 | arabic-letters | نص «حكايتنا حرف التاء» جاهز ببوابة الصوت، بانتظار تفويض تشغيل للإنتاج | — | UNKNOWN | — |
 | arabic-letters-04 | arabic-letters | مخططة | — | UNKNOWN | — |
 | arabic-letters-05 | arabic-letters | مخططة | — | UNKNOWN | — |
 | arabic-letters-06 | arabic-letters | مخططة | — | UNKNOWN | — |
@@ -169,3 +169,7 @@ Episode count: 76
 ## Letter B finalize (2026-12-17)
 
 Run [50067817145](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/50067817145): `finalize-letter-b-from-evidence` succeeded end to end from verified evidence with no new TTS/inference (identity/budget, source artifact digest, pre-render guard, Director evidence-only, render, measured audio/video QA, flicker/contrast/caption safe area, owner review artifact + SHA256SUMS). Artifacts: `review-letter-b-lesson-20261204` id 17123922146 (3,612,359 bytes, expires 2026-12-31) and `letter-b-finalize-evidence-50067817145` id 17124420987 (expires 2026-12-31). Honest caveat: the `verify-logs-letter-b` job in the same run failed because the Actions log contained Arabic code points, so the run overall is red despite finalize/render/QA success. No external upload; owner approval and human listening are still required before any publication. The 55 undocumented Ba words still block TTS regeneration until documented vocalized forms exist.
+
+## Owner Ba review + letter Ta start (2026-12-17)
+
+المالك سمع حلقة الباء: الصوت ممتاز، النطق والجودة والإيقاع جيدون؛ الحوار والحروف يجب أن يكونا أفضل، والعنوان بعنوان الحرف («حكايتنا حرف الباء»)، وفستق وبندق أكبر قليلًا ومتفاعلان أكثر. طُبّق قالب العنوان الحرفي في مولّد حزمة النشر وبانر الرندرر وحزمة نشر الباء (دون إعادة رندر صوتها)، وكُبّرت الشخصيتان مع إيماء/ميلان متبادل. كُتبت حلقة التاء «حكايتنا حرف التاء» (20 مقطعًا، حوار زراعة تفاح، كل كلمة بصيغة المعجم الموثقة حرفيًا) وطلب إنتاج محلي `episode-requests/letter-t-lesson-20261217.json` غير مأذون بعد (`approved_by_owner=false`، بلا `run_authorization`)؛ توليد TTS والرندر والأرشفة يحتاجان تفويض تشغيل ضمن حدود خط الإنتاج القائمة. لا نشر خارجي، واستماع المالك مطلوب قبل أي نشر.

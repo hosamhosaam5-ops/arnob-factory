@@ -31,6 +31,32 @@ PALETTE = {
     "sky": "#90BBC1",
 }
 PAUSE_SECONDS = 0.20
+# Owner review (2026-12-17): Fistak and Bondoq a little bigger on screen and
+# interacting with each other more; every letter episode carries a letter
+# title (e.g. «حكايتنا حرف الباء») instead of a story title.
+CHARACTER_SCALE = {"pistachio": 1.12, "hazelnut": 1.16}
+LETTER_EPISODE_TITLES = {
+    "ا": "حكايتنا حرف الألف",
+    "ب": "حكايتنا حرف الباء",
+    "ت": "حكايتنا حرف التاء",
+    "ث": "حكايتنا حرف الثاء",
+}
+
+
+def episode_title(source: dict) -> str:
+    """Letter title for the on-screen banner, from episode data when present."""
+    title = source.get("titleArabic") or source.get("episodeTitleArabic")
+    if isinstance(title, str) and title.strip():
+        return title.strip()
+    letter = source.get("targetLetter")
+    if letter in LETTER_EPISODE_TITLES:
+        return LETTER_EPISODE_TITLES[letter]
+    episode_id = str(source.get("episodeId") or "")
+    for marker, key in (("letter-alif", "ا"), ("letter-b", "ب"),
+                        ("letter-t-", "ت"), ("letter-th", "ث")):
+        if marker in episode_id:
+            return LETTER_EPISODE_TITLES[key]
+    return "حكايتنا مع فستق وبندق"
 TRIM_FILTER = (
     "silenceremove=start_periods=1:start_duration=0.02:"
     "start_threshold=-50dB:start_silence=0.08:window=0.02,areverse,"
@@ -304,7 +330,9 @@ def cat_svg(x: float, base_y: float, level: float, seconds: float,
             active: bool, camera_shift: float, phase: float,
             expression: str = "excited") -> str:
     pulse = math.sin(seconds * (14.0 if active else 2.0) + phase)
-    bounce = (5.0 + 8.0 * level) * pulse if active else 1.0 * math.sin(seconds * 1.4 + phase)
+    # Listener nods along; speaker bounces with the voice (owner: more interaction).
+    bounce = (6.0 + 9.0 * level) * pulse if active else 3.5 * abs(math.sin(seconds * 2.6 + phase))
+    lean = 12.0 * math.sin(seconds * 2.2 + phase) if active else 6.0 * math.sin(seconds * 1.8 + phase)
     squash_x = 1.0 + 0.075 * math.sin(seconds * 5.4 + phase) * (1.0 if active else 0.25)
     squash_y = 1.0 - 0.055 * math.sin(seconds * 5.4 + phase) * (1.0 if active else 0.25)
     ear = 6.0 * math.sin(seconds * 3.8 + phase)
@@ -321,7 +349,7 @@ def cat_svg(x: float, base_y: float, level: float, seconds: float,
         "excited": "M-51,-151 Q-29,-180 -7,-157 M7,-157 Q29,-180 51,-151",
     }.get(expression, "M-51,-151 Q-29,-176 -7,-155 M7,-155 Q29,-176 51,-151")
     eye_h = max(3.0, 24.0 * (1.0 - blink * 0.94))
-    return f'''<g transform="translate({x + camera_shift:.2f},{base_y - bounce:.2f})">
+    return f'''<g transform="translate({x + camera_shift + lean:.2f},{base_y - bounce:.2f}) scale({CHARACTER_SCALE["pistachio"]:.2f})">
       <ellipse cx="0" cy="5" rx="125" ry="17" fill="#57412E" opacity=".16" filter="url(#softShadow)"/>
       <g transform="scale({squash_x:.4f},{squash_y:.4f})">
         <path d="M-51,-37 C-137,-17 -195,-74 -177,-137 C-163,-185 -111,-179 -107,-137"
@@ -376,7 +404,8 @@ def cat_svg(x: float, base_y: float, level: float, seconds: float,
 def mouse_svg(x: float, base_y: float, level: float, seconds: float,
               active: bool, camera_shift: float, phase: float) -> str:
     pulse = math.sin(seconds * 15.5 + phase) if active else math.sin(seconds * 1.5 + phase)
-    bounce = (4.0 + 8.0 * level) * pulse if active else 1.0 * pulse
+    bounce = (5.0 + 9.0 * level) * pulse if active else 3.5 * abs(math.sin(seconds * 2.8 + phase))
+    lean = -12.0 * math.sin(seconds * 2.2 + phase) if active else -6.0 * math.sin(seconds * 1.8 + phase)
     breath = 1.0 + 0.014 * math.sin(seconds * 2.4 + phase)
     ear = 7.0 * math.sin(seconds * 4.2 + phase)
     tail = 19.0 * math.sin(seconds * 4.7 + phase)
@@ -388,7 +417,7 @@ def mouse_svg(x: float, base_y: float, level: float, seconds: float,
         brows = "M-35,-104 Q-20,-119 -6,-105 M6,-108 Q22,-118 36,-103"
     else:
         brows = "M-35,-104 Q-20,-121 -6,-106 M6,-106 Q22,-121 36,-104"
-    return f'''<g transform="translate({x + camera_shift:.2f},{base_y - bounce:.2f}) scale({breath:.4f})">
+    return f'''<g transform="translate({x + camera_shift + lean:.2f},{base_y - bounce:.2f}) scale({CHARACTER_SCALE["hazelnut"] * breath:.4f})">
       <ellipse cx="0" cy="5" rx="87" ry="14" fill="#57412E" opacity=".16" filter="url(#softShadow)"/>
       <path d="M44,-23 C112,-45 147,-16 132,20 C121,45 89,43 83,22"
             fill="none" stroke="#A9785C" stroke-width="8" stroke-linecap="round"
@@ -516,9 +545,9 @@ def svg_frame(scene: dict, scene_index: int, global_time: float,
     level = max(0.0, min(1.0, normalized_envelope))
     speaker = scene["speakerId"]
     cat_expression = "surprise" if scene_index == 0 else ("clever" if scene_index == 2 else "excited")
-    cat = cat_svg(385, 490, level if speaker == "pistachio" else 0.0,
+    cat = cat_svg(400, 490, level if speaker == "pistachio" else 0.0,
                   global_time, speaker == "pistachio", camera_x * .30, .2, cat_expression)
-    mouse = mouse_svg(910, 485, level if speaker == "hazelnut" else 0.0,
+    mouse = mouse_svg(885, 485, level if speaker == "hazelnut" else 0.0,
                       global_time, speaker == "hazelnut", camera_x * .30, 1.9)
     story_actions = story_action_svg(scene_index, local_time, scene_duration, global_time)
     lines = wrap_arabic(scene["text"], max_chars=36)
@@ -574,7 +603,7 @@ def svg_frame(scene: dict, scene_index: int, global_time: float,
     </g>
     <g>
       <rect x="64" y="28" width="1152" height="68" rx="26" fill="#FFF8EA" fill-opacity=".79" stroke="#FFFFFF" stroke-opacity=".78" stroke-width="2"/>
-      {('<text x="640" y="73" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Naskh Arabic, serif" font-size="37" font-weight="700" fill="#3D6650">حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ</text>' if include_text else '')}
+      {('<text x="640" y="73" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Noto Naskh Arabic, serif" font-size="37" font-weight="700" fill="#3D6650">{esc(episode_title(scene))}</text>' if include_text else '')}
       <rect x="74" y="552" width="1132" height="136" rx="27" fill="#FFF8EA" fill-opacity=".96" stroke="#FFFFFF" stroke-width="3"/>
       {caption_text}
     </g>
@@ -605,7 +634,7 @@ def draw_arabic_overlay(scene: dict, png_path: Path) -> None:
         raise RuntimeError("Arabic caption cannot fit inside the three-line subtitle panel")
     image = Image.open(png_path).convert("RGB")
     draw = ImageDraw.Draw(image)
-    draw.text((640, 70), "حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ", font=title_font,
+    draw.text((640, 70), episode_title(scene), font=title_font,
               fill="#3D6650", anchor="mm", direction="rtl", language="ar")
     for line, y in zip(lines, caption_baselines(len(lines))):
         bounds = draw.textbbox(
@@ -712,6 +741,7 @@ def render(args) -> dict:
             "speakerId": item["speakerId"],
             "speakerArabic": item["speakerArabic"],
             "text": item["text"],
+            "titleArabic": episode_title(manifest),
             "startSeconds": round(cursor, 6),
             "durationSeconds": duration,
             "endSeconds": round(cursor + duration, 6),

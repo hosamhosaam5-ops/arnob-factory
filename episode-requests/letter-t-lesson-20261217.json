@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-t-lesson-20261217",
+  "id": "letter-t-lesson-20261217",
+  "series": "arabic-letters",
+  "topic": "Arabic letter T lesson",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 41.90746,
+  "planningTargetDurationSeconds": 41.90746,
+  "maxRuns": 3,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-12-17T00:00:00Z",
+  "approved_by_owner": false,
+  "sourceScript": "studio/writer/letter-t-lesson-20261217.json",
+  "episodeType": "mini",
+  "metadataDraft": {
+    "title": "حكايتنا حرف التاء",
+    "description": "نتعلم صوت حرف التاء وكلمة تفاح مع فستق وبندق في حكاية زراعة قصيرة.",
+    "tags": [
+      "حرف التاء",
+      "الحروف العربية",
+      "فستق وبندق",
+      "تعليم الأطفال"
+    ]
+  }
+}
