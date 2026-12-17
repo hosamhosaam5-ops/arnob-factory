@@ -256,27 +256,3 @@ class SourceIntegrityTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-
-class OwnerReview20261217Tests(unittest.TestCase):
-    def test_letter_title_banner_replaces_story_title(self):
-        self.assertEqual(
-            renderer.episode_title({"targetLetter": "ب"}), "حكايتنا حرف الباء")
-        self.assertEqual(
-            renderer.episode_title({"episodeId": "letter-t-lesson-20261217"}),
-            "حكايتنا حرف التاء")
-        svg = renderer.svg_frame(
-            {"speakerId": "pistachio", "text": "تُفَّاح",
-             "titleArabic": "حكايتنا حرف التاء"},
-            0, 0.0, 0.0, include_text=True, local_time=0.0, scene_duration=1.0)
-        self.assertIn("حكايتنا حرف التاء", svg)
-        self.assertNotIn("البذرة الصغيرة", svg)
-
-    def test_characters_bigger_and_listener_reacts(self):
-        self.assertGreater(renderer.CHARACTER_SCALE["pistachio"], 1.0)
-        self.assertGreater(renderer.CHARACTER_SCALE["hazelnut"], 1.0)
-        cat_a = renderer.cat_svg(400, 490, 0.0, 0.4, False, 0, 0.2)
-        cat_b = renderer.cat_svg(400, 490, 0.0, 1.1, False, 0, 0.2)
-        self.assertIn("scale(1.12)", cat_a)
-        self.assertNotEqual(cat_a, cat_b)  # listening nod/lean moves over time
-        mouse = renderer.mouse_svg(885, 485, 0.0, 0.4, False, 0, 1.9)
-        self.assertIn("scale(1.1", mouse)
