@@ -6,7 +6,7 @@ Episode count: 76
 |---|---|---|---:|---|---|
 | letter-alif | arabic-letters | نُفِّذت | 46130035251 | success | https://github.com/hosamhosaam5-ops/arnob-factory/releases/tag/alif-episode-v1 |
 | arabic-letters-02 | arabic-letters | مرندرة داخليًا، بانتظار استماع/موافقة المالك | 50067817145 | finalize success; verify-logs failure (Arabic code points in Actions log) | review artifact 17123922146 (expires 2026-12-31) |
-| arabic-letters-03 | arabic-letters | نص «حكايتنا حرف التاء» جاهز ببوابة الصوت، بانتظار تفويض تشغيل للإنتاج | — | UNKNOWN | — |
+| arabic-letters-03 | arabic-letters | «حكايتنا حرف التاء» مرندرة داخليًا (77.46s)، بانتظار استماع/موافقة المالك | 50143249468 | shards/QA success; finalize job failure after artifact upload; verify-logs success | complete artifact 17158528939 (expires 2027-01-16) |
 | arabic-letters-04 | arabic-letters | مخططة | — | UNKNOWN | — |
 | arabic-letters-05 | arabic-letters | مخططة | — | UNKNOWN | — |
 | arabic-letters-06 | arabic-letters | مخططة | — | UNKNOWN | — |
