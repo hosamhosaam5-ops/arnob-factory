@@ -5,7 +5,7 @@
   "ageGroup": "3-5",
   "format": "16:9",
   "episodeType": "mini",
-  "targetDurationSeconds": 60.19,
+  "targetDurationSeconds": 60.92,
   "sourceResearchBrief": "studio/research/letter-th.json",
   "targetLetter": "ث",
   "renderPauseSeconds": 0.2,
@@ -39,12 +39,16 @@
       "order": 3,
       "speakerId": "fistak",
       "rawText": "اليوم حكايتنا حرف الثاء",
-      "diacritizedText": "الْيَوْمَ حِكَايَتُنَا حَرْفُ الثَّاءِ",
+      "diacritizedText": "الْيَوْمَ حِكَايَتُنَا حَرْفِ الثَّاءِ",
       "emotion": "happy",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-03",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-004",
@@ -56,19 +60,27 @@
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-04",
-      "learningStage": "repeat"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-005",
       "order": 5,
       "speakerId": "fistak",
       "rawText": "انظر يا بندق ثلج أبيض",
-      "diacritizedText": "انْظُرْ يَا بُنْدُق ثَلْجٌ أَبْيَضُ",
+      "diacritizedText": "انْظُرْ يَا بُنْدُق ثَلْج أَبْيَضُ",
       "emotion": "curious",
       "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-05",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-006",
@@ -77,7 +89,7 @@
       "rawText": "الثلج بارد وجميل",
       "diacritizedText": "الثَّلْجُ بَارِدٌ وَجَمِيلٌ",
       "emotion": "excited",
-      "durationSeconds": 1.635,
+      "durationSeconds": 2.0,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-06",
       "learningStage": "listen"
@@ -87,24 +99,32 @@
       "order": 7,
       "speakerId": "fistak",
       "rawText": "من هناك هذا ثعلب صغير",
-      "diacritizedText": "مَنْ هُنَاكَ هٰذَا ثَعْلَبٌ صَغِيرٌ",
+      "diacritizedText": "مِنَ هُنَاكَ هٰذَا ثَعْلَبٌ صَغِيرٌ",
       "emotion": "curious",
       "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-07",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-008",
       "order": 8,
       "speakerId": "bondoq",
       "rawText": "مرحبا يا ثعلب لماذا ترتجف",
-      "diacritizedText": "مَرْحَبًا يَا ثَعْلَبُ لِمَاذَا تَرْتَجِفُ",
+      "diacritizedText": "مَرْحَبًا يَا ثَعْلَبٌ لِمَاذَا تَرْتَجِفُ",
       "emotion": "curious",
       "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-08",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-009",
@@ -123,7 +143,7 @@
       "order": 10,
       "speakerId": "bondoq",
       "rawText": "خذ هذا الثوب الدافئ",
-      "diacritizedText": "خُذْ هٰذَا الثَّوْبَ الدَّافِئَ",
+      "diacritizedText": "خُذْ هٰذَا الثَّوْب الدَّافِئَ",
       "emotion": "happy",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
@@ -135,7 +155,7 @@
       "order": 11,
       "speakerId": "fistak",
       "rawText": "هيا البس الثوب أحسنت",
-      "diacritizedText": "هَيَّا الْبَسِ الثَّوْبَ أَحْسَنْتَ",
+      "diacritizedText": "هَيَّا الْبَسِ الثَّوْب أَحْسَنْتَ",
       "emotion": "happy",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
@@ -147,12 +167,16 @@
       "order": 12,
       "speakerId": "bondoq",
       "rawText": "الآن أنت دافئ يا ثعلب",
-      "diacritizedText": "الْآنَ أَنْتَ دَافِئٌ يَا ثَعْلَبُ",
+      "diacritizedText": "الْآنَ أَنْتَ دَافِئٌ يَا ثَعْلَبٌ",
       "emotion": "happy",
       "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-12",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-013",
@@ -176,14 +200,18 @@
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-14",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-015",
       "order": 15,
       "speakerId": "fistak",
       "rawText": "وجدها الثعلب تحت الثلج",
-      "diacritizedText": "وَجَدَهَا الثَّعْلَبُ تَحْتَ الثَّلْجِ",
+      "diacritizedText": "وَجَدَهَا الثَّعْلَبُ تَحْتَ الثَّلْجُ",
       "emotion": "happy",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
@@ -195,24 +223,32 @@
       "order": 16,
       "speakerId": "bondoq",
       "rawText": "شكرا يا ثعلب نتقاسم الثمرة معا",
-      "diacritizedText": "شُكْرًا يَا ثَعْلَبُ نَتَقَاسَمُ الثَّمَرَةَ مَعًا",
+      "diacritizedText": "شُكْرًا يَا ثَعْلَبٌ نَتَقَاسَمُ الثَّمَرَةَ مَعًا",
       "emotion": "happy",
       "durationSeconds": 3.27,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-16",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-017",
       "order": 17,
       "speakerId": "fistak",
       "rawText": "رددوا معنا ثعلب ثلج ثوب ثمرة",
-      "diacritizedText": "رَدِّدُوا مَعَنَا ثَعْلَبٌ ثَلْجٌ ثَوْبٌ ثَمَرَةٌ",
+      "diacritizedText": "رَدِّدُوا مَعَنَا ثَعْلَبٌ ثَلْج ثَوْبٌ ثَمَرَةٌ",
       "emotion": "excited",
       "durationSeconds": 3.27,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-17",
-      "learningStage": "repeat"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-018",
@@ -224,7 +260,7 @@
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-18",
-      "learningStage": "repeat"
+      "learningStage": "pronounce"
     },
     {
       "segmentId": "seg-019",
@@ -233,7 +269,7 @@
       "rawText": "الثعلب دافئ وسعيد",
       "diacritizedText": "الثَّعْلَبُ دَافِئٌ وَسَعِيدٌ",
       "emotion": "happy",
-      "durationSeconds": 1.635,
+      "durationSeconds": 2.0,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-19",
       "learningStage": "listen"
@@ -255,12 +291,16 @@
       "order": 21,
       "speakerId": "fistak",
       "rawText": "ثاء ثاء ثعلب ثلج",
-      "diacritizedText": "ثَاء ثَاء ثَعْلَبٌ ثَلْجٌ",
+      "diacritizedText": "ثَاء ثَاء ثَعْلَبٌ ثَلْج",
       "emotion": "excited",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-21",
-      "learningStage": "repeat"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-022",
@@ -272,19 +312,27 @@
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-22",
-      "learningStage": "repeat"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-023",
       "order": 23,
       "speakerId": "fistak",
       "rawText": "هذه حكايتنا حرف الثاء",
-      "diacritizedText": "هٰذِهِ حِكَايَتُنَا حَرْفُ الثَّاءِ",
+      "diacritizedText": "هٰذِهِ حِكَايَتُنَا حَرْفِ الثَّاءِ",
       "emotion": "happy",
       "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-23",
-      "learningStage": "listen"
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-024",
