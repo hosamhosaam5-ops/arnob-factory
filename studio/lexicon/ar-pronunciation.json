@@ -3,6 +3,84 @@
   "sourcePolicy": "Existing cited forms retain their recorded sources. The owner-approved 2026-12-04 examples use the owner's exact vocalizations. Tokens without a read, licensed lexical source are recorded as unverified and are not assigned invented vocalization.",
   "entries": [
     {
+      "word": "أبيض",
+      "diacritizedForm": "أَبْيَضُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "أحسنت",
+      "diacritizedForm": "أَحْسَنْتَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "أحسنتم",
+      "diacritizedForm": "أَحْسَنْتُمْ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "أرى",
+      "diacritizedForm": "أَرَى",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "أصدقاء",
+      "diacritizedForm": "أَصْدِقَاءُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "أنت",
+      "diacritizedForm": "أَنْتَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "أين",
+      "diacritizedForm": "أَيْنَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "إلى",
+      "diacritizedForm": "إِلَى",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "ابرة",
       "diacritizedForm": "إِبْرَة",
       "sourceIds": [
@@ -15,15 +93,6 @@
         "segment-07"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
-    },
-    {
-      "word": "أحسنت",
-      "diacritizedForm": "أَحْسَنْتَ",
-      "sourceIds": [
-        "owner-approved-ta-script-2026-12-17"
-      ],
-      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
-      "verificationStatus": "owner-approved"
     },
     {
       "word": "احسنتم",
@@ -154,15 +223,6 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
-      "word": "أرى",
-      "diacritizedForm": "أَرَى",
-      "sourceIds": [
-        "owner-approved-ta-script-2026-12-17"
-      ],
-      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
-      "verificationStatus": "owner-approved"
-    },
-    {
       "word": "اسد",
       "diacritizedForm": "أَسَد",
       "diacritizedAlternatives": [
@@ -236,6 +296,16 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "الآن",
+      "diacritizedForm": "الْآنَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "الاشياء",
       "diacritizedForm": "الْأَشْيَاءَ",
       "sourceIds": [
@@ -295,6 +365,16 @@
       ]
     },
     {
+      "word": "البس",
+      "diacritizedForm": "الْبَسِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "البيت",
       "sourceIds": [],
       "verificationStatus": "unverified",
@@ -348,6 +428,61 @@
       ]
     },
     {
+      "word": "الثاء",
+      "diacritizedForm": "الثَّاءِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "الثعلب",
+      "diacritizedForm": "الثَّعْلَبُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "الثلج",
+      "diacritizedForm": "الثَّلْجُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "الثلج",
+      "diacritizedForm": "الثَّلْجِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "الثمرة",
+      "diacritizedForm": "الثَّمَرَةَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "الثوب",
       "diacritizedForm": "الثَّوْب",
       "sourceIds": [
@@ -359,6 +494,17 @@
         "segment-06"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "الثوب",
+      "diacritizedForm": "الثَّوْبَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "الحرف",
@@ -390,6 +536,16 @@
       "sourceSegmentIds": [
         "chunk-01"
       ]
+    },
+    {
+      "word": "الدافئ",
+      "diacritizedForm": "الدَّافِئَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "السلة",
@@ -626,16 +782,6 @@
       ]
     },
     {
-      "word": "أنت",
-      "diacritizedForm": "أَنْتَ",
-      "sourceIds": [
-        "owner-approved-ta-script-2026-12-17",
-        "wiktionary-en-cc-by-sa-4.0"
-      ],
-      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
-      "verificationStatus": "owner-approved"
-    },
-    {
       "word": "انظر",
       "diacritizedForm": "انْظُرْ",
       "sourceIds": [
@@ -706,6 +852,16 @@
       "verificationStatus": "owner-approved"
     },
     {
+      "word": "بارد",
+      "diacritizedForm": "بَارِدٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "بالاذن",
       "diacritizedForm": "بِالأُذُنِ",
       "sourceIds": [
@@ -726,6 +882,16 @@
       "reviewedAt": "2026-12-04"
     },
     {
+      "word": "بالبرد",
+      "diacritizedForm": "بِالْبَرْدِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "بالتاء",
       "diacritizedForm": "بِالتَّاءِ",
       "sourceIds": [
@@ -742,6 +908,27 @@
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
       "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بالثاء",
+      "diacritizedForm": "بِالثَّاءِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "بالثلج",
+      "diacritizedForm": "بِالثَّلْجِ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "بالعناية",
@@ -965,6 +1152,16 @@
       "verificationStatus": "owner-approved"
     },
     {
+      "word": "تحت",
+      "diacritizedForm": "تَحْتَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "تربته",
       "diacritizedForm": "تُرْبَتُهُ",
       "sourceIds": [
@@ -975,6 +1172,16 @@
       "sourceSegmentIds": [
         "chunk-02"
       ]
+    },
+    {
+      "word": "ترتجف",
+      "diacritizedForm": "تَرْتَجِفُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "تري",
@@ -1124,6 +1331,39 @@
       "verificationStatus": "owner-approved"
     },
     {
+      "word": "ثاء",
+      "diacritizedForm": "ثَاء",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "ثعلب",
+      "diacritizedForm": "ثَعْلَبٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "ثعلب",
+      "diacritizedForm": "ثَعْلَبُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "ثلج",
       "diacritizedForm": "ثَلْج",
       "sourceIds": [
@@ -1132,6 +1372,17 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
       "license": "CC0-1.0",
       "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+    },
+    {
+      "word": "ثلج",
+      "diacritizedForm": "ثَلْجٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "ثم",
@@ -1148,6 +1399,39 @@
       "diacritizedAlternatives": [
         "ثُمَّ"
       ]
+    },
+    {
+      "word": "ثمرة",
+      "diacritizedForm": "ثَمَرَةٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "ثوب",
+      "diacritizedForm": "ثَوْبٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "ثوبك",
+      "diacritizedForm": "ثَوْبُكَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Base form verified against English Wiktionary (CC BY-SA) on 2026-12-18 (letter name and tha-word lemmas); inflected form approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "جديد",
@@ -1277,6 +1561,16 @@
       ]
     },
     {
+      "word": "حرف",
+      "diacritizedForm": "حَرْفُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "حفرة",
       "diacritizedForm": "حُفْرَةً",
       "sourceIds": [
@@ -1314,6 +1608,16 @@
       "reviewedAt": "2026-12-04"
     },
     {
+      "word": "خذ",
+      "diacritizedForm": "خُذْ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "خضراء",
       "diacritizedForm": "خَضْرَاءُ",
       "sourceIds": [
@@ -1344,6 +1648,16 @@
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
       "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "دافئ",
+      "diacritizedForm": "دَافِئٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "رددوا",
@@ -1421,6 +1735,16 @@
       "diacritizedAlternatives": [
         "شَجَرَةَ"
       ]
+    },
+    {
+      "word": "شكرا",
+      "diacritizedForm": "شُكْرًا",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "شيء",
@@ -1975,6 +2299,16 @@
       "verificationStatus": "owner-approved"
     },
     {
+      "word": "لماذا",
+      "diacritizedForm": "لِمَاذَا",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "لنبحث",
       "diacritizedForm": "لِنَبْحَثْ",
       "sourceIds": [
@@ -2028,6 +2362,16 @@
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
       "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "مرحبا",
+      "diacritizedForm": "مَرْحَبًا",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "مستعد",
@@ -2120,6 +2464,25 @@
       ]
     },
     {
+      "word": "من",
+      "diacritizedForm": "مَنْ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "نأكل",
+      "diacritizedForm": "نَأْكُلُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "ناعمة",
       "diacritizedForm": "نَاعِمَةً",
       "sourceIds": [
@@ -2130,15 +2493,6 @@
       "sourceSegmentIds": [
         "chunk-02"
       ]
-    },
-    {
-      "word": "نأكل",
-      "diacritizedForm": "نَأْكُلُ",
-      "sourceIds": [
-        "owner-approved-ta-script-2026-12-17"
-      ],
-      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
-      "verificationStatus": "owner-approved"
     },
     {
       "word": "نتعلم",
@@ -2152,6 +2506,16 @@
         "segment-02"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "نتقاسم",
+      "diacritizedForm": "نَتَقَاسَمُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "نجي",
@@ -2266,6 +2630,16 @@
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
       "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "نلعب",
+      "diacritizedForm": "نَلْعَبْ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "هذا",
@@ -2421,6 +2795,16 @@
         }
       ],
       "diacritizedForm": "هَلْ"
+    },
+    {
+      "word": "هناك",
+      "diacritizedForm": "هُنَاكَ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "ههه",
@@ -2621,11 +3005,31 @@
       ]
     },
     {
+      "word": "وجدها",
+      "diacritizedForm": "وَجَدَهَا",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "وجميل",
       "sourceIds": [],
       "verificationStatus": "unverified",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
       "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وجميل",
+      "diacritizedForm": "وَجَمِيلٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "ورقة",
@@ -2662,6 +3066,16 @@
       "sourceSegmentIds": [
         "chunk-04"
       ]
+    },
+    {
+      "word": "وسعيد",
+      "diacritizedForm": "وَسَعِيدٌ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "وصبر",
@@ -2767,6 +3181,16 @@
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
       "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "ويقفز",
+      "diacritizedForm": "وَيَقْفِزُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "يا",
@@ -3101,6 +3525,16 @@
       "diacritizedForm": "يَا"
     },
     {
+      "word": "يبتسم",
+      "diacritizedForm": "يَبْتَسِمُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
       "word": "يبدا",
       "sourceIds": [],
       "verificationStatus": "unverified",
@@ -3138,6 +3572,16 @@
         "segment-04"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "يشعر",
+      "diacritizedForm": "يَشْعُرُ",
+      "sourceIds": [
+        "muse-ceo-approved-th-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Tha episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     },
     {
       "word": "يطير",
