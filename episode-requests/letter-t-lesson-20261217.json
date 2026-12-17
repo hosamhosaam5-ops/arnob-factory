@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-t-lesson-20261217",
+  "id": "letter-t-lesson-20261217",
+  "series": "arabic-letters",
+  "topic": "Arabic letter T lesson",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 77.381192,
+  "planningTargetDurationSeconds": 77.381192,
+  "maxRuns": 9,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-12-17T00:00:00Z",
+  "approved_by_owner": false,
+  "sourceScript": "studio/writer/letter-t-lesson-20261217.json",
+  "episodeType": "mini",
+  "metadataDraft": {
+    "title": "حكايتنا حرف التاء",
+    "description": "نتعلم حرف التاء مع تمر وتوت وتين وتفاح في حكاية فستق وبندق وزراعة بذرة التفاح.",
+    "tags": [
+      "حرف التاء",
+      "الحروف العربية",
+      "فستق وبندق",
+      "تعليم الأطفال"
+    ]
+  },
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "owner-approved-ta-script-2026-12-17",
+    "requestSha256": "79be9e8b8f45a733c3c29be23cfe4a3af75546cb9d9a0b811446b02179f2caa8",
+    "authorizationBaseSha": "4d04b77889070a680d450cac8466a0ff5ba6db79",
+    "maxPreInferenceFailures": 3,
+    "maxRuns": 4,
+    "maxNewInferenceRuns": 1,
+    "maxRenderFailures": 1,
+    "authorizationReason": "Owner approved the revised natural Ta dialogue and one-minute letter episode target on 2026-12-17. Generate new SILMA voice and render locally only, no external upload, spend limit zero, owner listening required before any publication."
+  }
+}

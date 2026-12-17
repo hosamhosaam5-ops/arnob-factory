@@ -17,9 +17,19 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "أحسنت",
+      "diacritizedForm": "أَحْسَنْتَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "احسنتم",
       "sourceIds": [
-        "alif-v1-approved-script"
+        "alif-v1-approved-script",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/episodes/letter-alif.json",
       "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
@@ -27,8 +37,7 @@
         "segment-08"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -60,7 +69,8 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
-      ]
+      ],
+      "diacritizedForm": "أَحْسَنْتُمْ"
     },
     {
       "word": "احفر",
@@ -73,6 +83,20 @@
       "sourceSegmentIds": [
         "chunk-03"
       ]
+    },
+    {
+      "word": "احمر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اخري",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "ادوات",
@@ -130,6 +154,15 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "أرى",
+      "diacritizedForm": "أَرَى",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "اسد",
       "diacritizedForm": "أَسَد",
       "diacritizedAlternatives": [
@@ -147,6 +180,27 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "اسمع",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "اسمي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "اشعة",
       "diacritizedForm": "أَشِعَّةُ",
       "sourceIds": [
@@ -157,6 +211,15 @@
       "sourceSegmentIds": [
         "chunk-02"
       ]
+    },
+    {
+      "word": "اصدقاء",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-04",
+      "diacritizedForm": "أَصْدِقَاءُ"
     },
     {
       "word": "اصدقايي",
@@ -198,6 +261,27 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "الباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "الباب",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "البحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "البذرة",
       "diacritizedForm": "الْبَذْرَةَ",
       "sourceIds": [
@@ -211,16 +295,45 @@
       ]
     },
     {
+      "word": "البيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "التاء",
+      "diacritizedForm": "التَّاءِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "التراب",
       "diacritizedForm": "التُّرَابِ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
+      ],
+      "diacritizedAlternatives": [
+        "التُّرَابِ"
       ]
+    },
+    {
+      "word": "التفاحة",
+      "diacritizedForm": "التُّفَّاحَةِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "التي",
@@ -248,6 +361,13 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "الحرف",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "الحفرة",
       "diacritizedForm": "الْحُفْرَةَ",
       "sourceIds": [
@@ -272,27 +392,45 @@
       ]
     },
     {
+      "word": "السلة",
+      "diacritizedForm": "السَّلَّةِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "الشجرة",
       "diacritizedForm": "الشَّجَرَةِ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
+      ],
+      "diacritizedAlternatives": [
+        "الشَّجَرَةِ",
+        "الشَّجَرَةُ"
       ]
     },
     {
       "word": "الشمس",
       "diacritizedForm": "الشَّمْسِ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-02"
+      ],
+      "diacritizedAlternatives": [
+        "الشَّمْسِ"
       ]
     },
     {
@@ -327,7 +465,8 @@
     {
       "word": "اللقاء",
       "sourceIds": [
-        "alif-v1-approved-script"
+        "alif-v1-approved-script",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/episodes/letter-alif.json",
       "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
@@ -335,8 +474,7 @@
         "segment-08"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -349,7 +487,8 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
-      ]
+      ],
+      "diacritizedForm": "اللِّقَاءِ"
     },
     {
       "word": "الماء",
@@ -378,9 +517,37 @@
       ]
     },
     {
+      "word": "الناعمة",
+      "diacritizedForm": "النَّاعِمَةِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "النور",
+      "diacritizedForm": "النُّورِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "الورقة",
+      "diacritizedForm": "الْوَرَقَةُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "الي",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
@@ -388,8 +555,7 @@
         "chunk-03",
         "chunk-06"
       ],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -402,13 +568,15 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
-      ]
+      ],
+      "diacritizedForm": "إِلَى"
     },
     {
       "word": "اليوم",
       "diacritizedForm": "الْيَوْمَ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
@@ -426,6 +594,9 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
+      ],
+      "diacritizedAlternatives": [
+        "الْيَوْمِ"
       ]
     },
     {
@@ -455,6 +626,25 @@
       ]
     },
     {
+      "word": "أنت",
+      "diacritizedForm": "أَنْتَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "انظر",
+      "diacritizedForm": "انْظُرْ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "اهلا",
       "sourceIds": [
         "alif-v1-approved-script"
@@ -482,6 +672,40 @@
       ]
     },
     {
+      "word": "ايضا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ب",
+      "diacritizedForm": "بَ",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "باء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "باب",
+      "diacritizedForm": "بَاب",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "بالاذن",
       "diacritizedForm": "بِالأُذُنِ",
       "sourceIds": [
@@ -493,6 +717,31 @@
         "segment-05"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "بالباء",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "بالتاء",
+      "diacritizedForm": "بِالتَّاءِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بالتربة",
+      "diacritizedForm": "بِالتُّرْبَةِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "بالعناية",
@@ -507,6 +756,25 @@
       ]
     },
     {
+      "word": "بالماء",
+      "diacritizedForm": "بِالْمَاءِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بالون",
+      "diacritizedForm": "بَالُون",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "بجيب",
       "diacritizedForm": "بِجِيبُ",
       "sourceIds": [
@@ -519,15 +787,38 @@
       ]
     },
     {
+      "word": "بحر",
+      "diacritizedForm": "بَحْر",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "بحرف",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-04",
+      "diacritizedForm": "بِحَرْفِ"
+    },
+    {
       "word": "بذرة",
       "diacritizedForm": "بَذْرَةً",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01"
+      ],
+      "diacritizedAlternatives": [
+        "بَذْرَةٌ"
       ]
     },
     {
@@ -553,6 +844,16 @@
       "sourceSegmentIds": [
         "chunk-04"
       ]
+    },
+    {
+      "word": "بطة",
+      "diacritizedForm": "بَطَّة",
+      "sourceIds": [
+        "owner-approved 2026-12-04"
+      ],
+      "sourcePath": "owner-approved 2026-12-04",
+      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "بكرة",
@@ -596,14 +897,18 @@
       "word": "بها",
       "diacritizedForm": "بِها",
       "sourceIds": [
-        "alif-v1-approved-script"
+        "alif-v1-approved-script",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/episodes/letter-alif.json",
       "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
       "sourceSegmentIds": [
         "segment-06"
       ],
-      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+      "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
+      "diacritizedAlternatives": [
+        "بِهَا"
+      ]
     },
     {
       "word": "بهذه",
@@ -642,6 +947,24 @@
       ]
     },
     {
+      "word": "ت",
+      "diacritizedForm": "تَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "تبدأ",
+      "diacritizedForm": "تَبْدَأُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "تربته",
       "diacritizedForm": "تُرْبَتُهُ",
       "sourceIds": [
@@ -666,6 +989,20 @@
       ]
     },
     {
+      "word": "تسبح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تسمعون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "تصله",
       "diacritizedForm": "تَصِلُهُ",
       "sourceIds": [
@@ -678,14 +1015,91 @@
       ]
     },
     {
+      "word": "تعرفون",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "تعلمت",
+      "diacritizedForm": "تَعَلَّمْتُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "تفاح",
       "diacritizedForm": "تُفَّاح",
       "sourceIds": [
-        "wd-lexeme-l2290"
+        "wd-lexeme-l2290",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2290",
       "license": "CC0-1.0",
-      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed."
+      "diacritizationBasis": "Lexeme lemma form as displayed on the source page; no independent human vocalization review is claimed.",
+      "diacritizedAlternatives": [
+        "تُفَّاحٍ"
+      ]
+    },
+    {
+      "word": "تفاحا",
+      "diacritizedForm": "تُفَّاحًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "تفاحة",
+      "diacritizedForm": "تُفَّاحَةٌ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "تكبر",
+      "diacritizedForm": "تَكْبُرُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "تمر",
+      "diacritizedForm": "تَمْر",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "تمرا",
+      "diacritizedForm": "تَمْرًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "توت",
+      "diacritizedForm": "تُوت",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "توذيها",
@@ -698,6 +1112,16 @@
       "sourceSegmentIds": [
         "chunk-08"
       ]
+    },
+    {
+      "word": "تين",
+      "diacritizedForm": "تِين",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "ثلج",
@@ -713,13 +1137,26 @@
       "word": "ثم",
       "diacritizedForm": "ثُمَّ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-04"
+      ],
+      "diacritizedAlternatives": [
+        "ثُمَّ"
       ]
+    },
+    {
+      "word": "جديد",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-04",
+      "diacritizedForm": "جَدِيدٍ"
     },
     {
       "word": "جديدة",
@@ -791,7 +1228,8 @@
     {
       "word": "حرف",
       "sourceIds": [
-        "alif-v1-approved-script"
+        "alif-v1-approved-script",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/episodes/letter-alif.json",
       "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
@@ -799,8 +1237,7 @@
         "segment-02"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -831,6 +1268,12 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
+      ],
+      "diacritizedForm": "حَرْفِ",
+      "diacritizedAlternatives": [
+        "حَرْفَ",
+        "حَرْفُ",
+        "حَرْفٍ"
       ]
     },
     {
@@ -846,6 +1289,41 @@
       ]
     },
     {
+      "word": "حكايتنا",
+      "diacritizedForm": "حِكَايَتُنَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "حمراء",
+      "diacritizedForm": "حَمْرَاءُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "خامسها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "خضراء",
+      "diacritizedForm": "خَضْرَاءُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "خفيفة",
       "diacritizedForm": "خَفِيفَةٍ",
       "sourceIds": [
@@ -856,6 +1334,16 @@
       "sourceSegmentIds": [
         "chunk-04"
       ]
+    },
+    {
+      "word": "داخل",
+      "diacritizedForm": "دَاخِلَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "رددوا",
@@ -922,12 +1410,16 @@
       "word": "شجرة",
       "diacritizedForm": "شَجَرَةً",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
+      ],
+      "diacritizedAlternatives": [
+        "شَجَرَةَ"
       ]
     },
     {
@@ -946,14 +1438,25 @@
       "word": "صباح",
       "diacritizedForm": "صَبَاحُ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-06"
+      ],
+      "diacritizedAlternatives": [
+        "صَبَاحٍ"
       ]
+    },
+    {
+      "word": "صحيح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "صغير",
@@ -972,14 +1475,28 @@
       "word": "صغيرة",
       "diacritizedForm": "صَغِيرَةً",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-03"
+      ],
+      "diacritizedAlternatives": [
+        "صَغِيرَةٌ"
       ]
+    },
+    {
+      "word": "صوت",
+      "diacritizedForm": "صَوْتُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "ضع",
@@ -994,6 +1511,23 @@
       ]
     },
     {
+      "word": "ضوء",
+      "diacritizedForm": "ضَوْءَ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "طبقك",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "طلعت",
       "diacritizedForm": "طَلَعَتْ",
       "sourceIds": [
@@ -1004,6 +1538,15 @@
       "sourceSegmentIds": [
         "chunk-07"
       ]
+    },
+    {
+      "word": "ظهرت",
+      "diacritizedForm": "ظَهَرَتْ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "عن",
@@ -1028,6 +1571,15 @@
       "sourceSegmentIds": [
         "chunk-08"
       ]
+    },
+    {
+      "word": "غدا",
+      "diacritizedForm": "غَدًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "غطها",
@@ -1105,9 +1657,17 @@
       ]
     },
     {
+      "word": "فوق",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "في",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
@@ -1115,8 +1675,7 @@
         "chunk-04",
         "chunk-05"
       ],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -1181,7 +1740,8 @@
             10
           ]
         }
-      ]
+      ],
+      "diacritizedForm": "فِي"
     },
     {
       "word": "قرب",
@@ -1196,6 +1756,16 @@
       ]
     },
     {
+      "word": "قطرة",
+      "diacritizedForm": "قَطْرَةً",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "قليلا",
       "diacritizedForm": "قَلِيلًا",
       "sourceIds": [
@@ -1206,6 +1776,20 @@
       "sourceSegmentIds": [
         "chunk-05"
       ]
+    },
+    {
+      "word": "قولوا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "قولوها",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "قوي",
@@ -1221,15 +1805,26 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "كبير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
       "word": "كبيرة",
       "diacritizedForm": "كَبِيرَةً",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-05"
+      ],
+      "diacritizedAlternatives": [
+        "كَبِيرَةٌ"
       ]
     },
     {
@@ -1248,14 +1843,48 @@
       "word": "كل",
       "diacritizedForm": "كُلَّ",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
       "sourceSegmentIds": [
         "chunk-06",
         "chunk-07"
+      ],
+      "diacritizedAlternatives": [
+        "كُلَّ"
       ]
+    },
+    {
+      "word": "كلاهما",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمات",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلمة",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "كلها",
+      "diacritizedForm": "كُلُّهَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "لا",
@@ -1328,6 +1957,24 @@
       ]
     },
     {
+      "word": "لحكاية",
+      "diacritizedForm": "لِحِكَايَةِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "لذيذا",
+      "diacritizedForm": "لَذِيذًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "لنبحث",
       "diacritizedForm": "لِنَبْحَثْ",
       "sourceIds": [
@@ -1364,6 +2011,43 @@
       ]
     },
     {
+      "word": "ما",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-04",
+      "diacritizedForm": "مَا"
+    },
+    {
+      "word": "ماذا",
+      "diacritizedForm": "مَاذَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "مستعد",
+      "diacritizedForm": "مُسْتَعِدٌّ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "مع",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-04",
+      "diacritizedForm": "مَعَ"
+    },
+    {
       "word": "معا",
       "diacritizedForm": "مَعًا",
       "sourceIds": [
@@ -1378,7 +2062,8 @@
     {
       "word": "معنا",
       "sourceIds": [
-        "alif-v1-approved-script"
+        "alif-v1-approved-script",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/episodes/letter-alif.json",
       "sourceBlobSha": "49553cc0215afabcb6ac39b1d0fff2537d860709",
@@ -1386,8 +2071,7 @@
         "segment-07"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -1400,7 +2084,15 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
-      ]
+      ],
+      "diacritizedForm": "مَعَنَا"
+    },
+    {
+      "word": "معي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "مكان",
@@ -1440,6 +2132,15 @@
       ]
     },
     {
+      "word": "نأكل",
+      "diacritizedForm": "نَأْكُلُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "نتعلم",
       "diacritizedForm": "نَتَعَلَّمُ",
       "sourceIds": [
@@ -1477,6 +2178,15 @@
       ]
     },
     {
+      "word": "نحفر",
+      "diacritizedForm": "نَحْفِرُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "نخيط",
       "diacritizedForm": "نَخِيطُ",
       "sourceIds": [
@@ -1488,6 +2198,15 @@
         "segment-06"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "نردد",
+      "diacritizedForm": "نُرَدِّدُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "نزرعها",
@@ -1515,9 +2234,81 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
     },
     {
+      "word": "نعد",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "نغطيها",
+      "diacritizedForm": "نُغَطِّيهَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "نفعل",
+      "diacritizedForm": "نَفْعَلُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "نلتقي",
+      "diacritizedForm": "نَلْتَقِي",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "هذا",
+      "sourceIds": [
+        "wd-lexeme-L7892"
+      ],
+      "verificationStatus": "verified-source",
+      "diacritizedForm": "هٰذَا",
+      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
+      "license": "CC0-1.0",
+      "sourcePath": "Wikidata Arabic lexeme category examples (L7892)",
+      "diacritizationBasis": "The Arabic determiner example is listed as هٰذَا (L7892) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
+      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "sourceReadAt": "2026-12-04",
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
+      "preservedUnvocalizedUses": [
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 3,
+          "token": "هذا"
+        },
+        {
+          "episodeId": "letter-b-lesson-20261204",
+          "segmentOrder": 16,
+          "token": "هذا"
+        }
+      ]
+    },
+    {
+      "word": "هذه",
+      "diacritizedForm": "هٰذِهِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "هل",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
@@ -1525,8 +2316,7 @@
         "chunk-01",
         "chunk-05"
       ],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -1629,7 +2419,25 @@
             92
           ]
         }
-      ]
+      ],
+      "diacritizedForm": "هَلْ"
+    },
+    {
+      "word": "ههه",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "هيا",
+      "diacritizedForm": "هَيَّا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "وابعد",
@@ -1654,6 +2462,16 @@
       "sourceSegmentIds": [
         "chunk-05"
       ]
+    },
+    {
+      "word": "واضح",
+      "diacritizedForm": "وَاضِحٌ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17",
+        "wiktionary-en-cc-by-sa-4.0"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
     },
     {
       "word": "وانا",
@@ -1729,6 +2547,38 @@
       ]
     },
     {
+      "word": "وبحر",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وبيت",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "وتحتاج",
+      "diacritizedForm": "وَتَحْتَاجُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "وتصبح",
+      "diacritizedForm": "وَتُصْبِحُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "وتكون",
       "diacritizedForm": "وَتَكُونُ",
       "sourceIds": [
@@ -1741,6 +2591,24 @@
       ]
     },
     {
+      "word": "وتوتا",
+      "diacritizedForm": "وَتُوتًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "وتينا",
+      "diacritizedForm": "وَتِينًا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "وجدت",
       "diacritizedForm": "وَجَدْتُ",
       "sourceIds": [
@@ -1751,6 +2619,13 @@
       "sourceSegmentIds": [
         "chunk-01"
       ]
+    },
+    {
+      "word": "وجميل",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "ورقة",
@@ -1801,6 +2676,15 @@
       ]
     },
     {
+      "word": "وعندما",
+      "diacritizedForm": "وَعِنْدَمَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "وغنية",
       "diacritizedForm": "وَغَنِيَّةً",
       "sourceIds": [
@@ -1811,6 +2695,13 @@
       "sourceSegmentIds": [
         "chunk-02"
       ]
+    },
+    {
+      "word": "وفي",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "وقت",
@@ -1825,6 +2716,29 @@
       ]
     },
     {
+      "word": "ولماذا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ومن",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "ونسقيها",
+      "diacritizedForm": "وَنَسْقِيهَا",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "ونشوف",
       "diacritizedForm": "وَنَشُوفُ",
       "sourceIds": [
@@ -1837,9 +2751,28 @@
       ]
     },
     {
+      "word": "ونضع",
+      "diacritizedForm": "وَنَضَعُ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
+      "word": "وهذه",
+      "diacritizedForm": "وَهٰذِهِ",
+      "sourceIds": [
+        "owner-approved-ta-script-2026-12-17"
+      ],
+      "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
+      "verificationStatus": "owner-approved"
+    },
+    {
       "word": "يا",
       "sourceIds": [
-        "pilot-manifest"
+        "pilot-manifest",
+        "owner-approved-ta-script-2026-12-17"
       ],
       "sourcePath": "assets/audio/manifest.json",
       "sourceBlobSha": "dab24858548492a981d5a953ef7de9711150cfb0",
@@ -1849,8 +2782,7 @@
         "chunk-05",
         "chunk-06"
       ],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
       "preservedUnverifiedUses": [
         {
@@ -2165,7 +3097,22 @@
           ],
           "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
-      ]
+      ],
+      "diacritizedForm": "يَا"
+    },
+    {
+      "word": "يبدا",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يبدان",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "يحتاج",
@@ -2191,6 +3138,20 @@
         "segment-04"
       ],
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed."
+    },
+    {
+      "word": "يطير",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
+    },
+    {
+      "word": "يفتح",
+      "sourceIds": [],
+      "verificationStatus": "unverified",
+      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
+      "reviewedAt": "2026-12-04"
     },
     {
       "word": "يقفز",
@@ -2229,391 +3190,6 @@
         "chunk-05",
         "chunk-07"
       ]
-    },
-    {
-      "word": "بطة",
-      "diacritizedForm": "بَطَّة",
-      "sourceIds": [
-        "owner-approved 2026-12-04"
-      ],
-      "sourcePath": "owner-approved 2026-12-04",
-      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
-    },
-    {
-      "word": "بحر",
-      "diacritizedForm": "بَحْر",
-      "sourceIds": [
-        "owner-approved 2026-12-04"
-      ],
-      "sourcePath": "owner-approved 2026-12-04",
-      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
-    },
-    {
-      "word": "باب",
-      "diacritizedForm": "بَاب",
-      "sourceIds": [
-        "owner-approved 2026-12-04"
-      ],
-      "sourcePath": "owner-approved 2026-12-04",
-      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
-    },
-    {
-      "word": "بالون",
-      "diacritizedForm": "بَالُون",
-      "sourceIds": [
-        "owner-approved 2026-12-04"
-      ],
-      "sourcePath": "owner-approved 2026-12-04",
-      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
-    },
-    {
-      "word": "ب",
-      "diacritizedForm": "بَ",
-      "sourceIds": [
-        "owner-approved 2026-12-04"
-      ],
-      "sourcePath": "owner-approved 2026-12-04",
-      "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
-    },
-    {
-      "word": "اصدقاء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "اسمي",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "يبدا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "بحرف",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "الباء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "ما",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "هذا",
-      "sourceIds": [
-        "wd-lexeme-L7892"
-      ],
-      "verificationStatus": "verified-source",
-      "diacritizedForm": "هٰذَا",
-      "sourceUrl": "https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexical_categories",
-      "license": "CC0-1.0",
-      "sourcePath": "Wikidata Arabic lexeme category examples (L7892)",
-      "diacritizationBasis": "The Arabic determiner example is listed as هٰذَا (L7892) in Wikidata lexical-category documentation; Wikidata structured Lexeme data is CC0-1.0.",
-      "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
-      "sourceReadAt": "2026-12-04",
-      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7892",
-      "preservedUnvocalizedUses": [
-        {
-          "episodeId": "letter-b-lesson-20261204",
-          "segmentOrder": 3,
-          "token": "هذا"
-        },
-        {
-          "episodeId": "letter-b-lesson-20261204",
-          "segmentOrder": 16,
-          "token": "هذا"
-        }
-      ]
-    },
-    {
-      "word": "الحرف",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "باء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "اسمع",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "اسمك",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "وفي",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "تسبح",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "البحر",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "وبحر",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "كلاهما",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "يبدان",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "بالباء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "وبيت",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "كبير",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "وجميل",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "قولوا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "معي",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "ومن",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "يفتح",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "الباب",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "تسمعون",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "طبقك",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "احمر",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "يطير",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "فوق",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "البيت",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "ولماذا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "نعد",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "كلمات",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "خامسها",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "ههه",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "صحيح",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "ايضا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "تعرفون",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "كلمة",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "اخري",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "قولوها",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "مع",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
-    },
-    {
-      "word": "جديد",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
-      "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
     }
   ]
 }

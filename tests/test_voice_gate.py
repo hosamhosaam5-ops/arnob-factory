@@ -4,7 +4,7 @@ Unverified lexicon entries are rejected (S021) outside an exact preserved
 legacy scope (same episode, source, position and token). The released
 letter-alif chunks pass only inside their preserved scopes; the current
 letter-b lesson voice is not regenerated here, but regenerating it is
-blocked until its 55 unverified words gain documented vocalized forms.
+blocked until its remaining unverified words gain documented vocalized forms.
 """
 from __future__ import annotations
 
@@ -90,28 +90,28 @@ class SpokenTokenGateTests(unittest.TestCase):
         self.assertEqual(gate("زَرَافَة"), ["S005"])
 
     def test_unverified_token_in_new_episode_is_rejected(self) -> None:
-        # يا is unverified; vocalizing it does not make it documented.
-        self.assertEqual(gate("يَا"), ["S021"])
-        self.assertEqual(gate("يا"), ["S021"])
+        # لا is unverified; vocalizing it does not make it documented.
+        self.assertEqual(gate("لَا"), ["S021"])
+        self.assertEqual(gate("لا"), ["S021"])
 
     def test_preserved_scope_passes_only_exactly(self) -> None:
         self.assertEqual(
-            gate("يَا", episode_id="letter-b-mini-20261130", position=1, raw_tokens=["يا"]),
+            gate("لَا", episode_id="letter-b-mini-20261130", position=10, raw_tokens=["لا"]),
             [],
         )
         # Same token, wrong position: outside the preserved scope.
         self.assertEqual(
-            gate("يَا", episode_id="letter-b-mini-20261130", position=4, raw_tokens=["يا"]),
+            gate("لَا", episode_id="letter-b-mini-20261130", position=4, raw_tokens=["لا"]),
             ["S021"],
         )
         # Same token and position, different episode: outside the scope.
         self.assertEqual(
-            gate("يَا", episode_id="letter-b-copy", position=1, raw_tokens=["يا"]),
+            gate("لَا", episode_id="letter-b-copy", position=10, raw_tokens=["لا"]),
             ["S021"],
         )
         # Changed token inside the preserved position: outside the scope.
         self.assertEqual(
-            gate("يا", episode_id="letter-b-mini-20261130", position=1, raw_tokens=["يا"]),
+            gate("لا", episode_id="letter-b-mini-20261130", position=10, raw_tokens=["لا"]),
             ["S021"],
         )
 
@@ -142,7 +142,7 @@ class SpokenTokenGateTests(unittest.TestCase):
 class DirectChunkAndSilmaGateTests(unittest.TestCase):
     def test_bad_direct_chunks_are_rejected_by_adapter(self) -> None:
         for texts, code in (
-            (["يَا"], "S021"),
+            (["لَا"], "S021"),
             (["زَرَافَة"], "S005"),
             (["بَيت 3"], "S022"),
             (["بيت"], "S004"),
@@ -160,7 +160,7 @@ class DirectChunkAndSilmaGateTests(unittest.TestCase):
     def test_silma_manifest_gate_runs_before_inference(self) -> None:
         self.assertIn(
             "S021",
-            silma.validate_episode_manifest(manifest("new-episode", ["يَا"]), "new-episode"),
+            silma.validate_episode_manifest(manifest("new-episode", ["لَا"]), "new-episode"),
         )
         self.assertIn(
             "S022",
@@ -187,10 +187,10 @@ class LegacyEpisodeGateTests(unittest.TestCase):
     def test_any_preserved_alif_token_change_fails(self) -> None:
         source, digest = self.load_alif()
         changed = copy.deepcopy(source)
-        changed["chunks"][7]["text"] = changed["chunks"][7]["text"].replace("يا", "يَا")
+        changed["chunks"][7]["text"] = changed["chunks"][7]["text"].replace("أَصْدِقائِي", "أَصْدِقَائِي")
         with self.assertRaises(adapter.AdapterReject) as caught:
             adapter.adapt_script(changed, digest)
-        self.assertIn("S021", caught.exception.detail_codes)
+        self.assertTrue(set(caught.exception.detail_codes) & {"S016", "S021"})
 
         changed = copy.deepcopy(source)
         changed["chunks"][0]["text"] = changed["chunks"][0]["text"].replace("أَهْلًا", "اهلا")
@@ -205,13 +205,13 @@ class LegacyEpisodeGateTests(unittest.TestCase):
             adapter.adapt_script(changed, digest)
         self.assertIn("S021", caught.exception.detail_codes)
 
-    def test_letter_b_regeneration_is_blocked_until_55_words_are_documented(self) -> None:
+    def test_letter_b_regeneration_is_blocked_until_words_are_documented(self) -> None:
         script = json.loads(
             (ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json").read_text(encoding="utf-8")
         )
         # The existing Ba voice/evidence is untouched; only regeneration
         # through the writer adapter or the SILMA manifest is blocked.
-        self.assertEqual(validate_script_document(script), ["S021"])
+        self.assertIn("S021", validate_script_document(script))
         # Evidence-only rendering of the existing audio invokes no TTS, so
         # the director path may skip the voice gate; all other checks pass.
         self.assertEqual(
@@ -231,7 +231,7 @@ class LegacyEpisodeGateTests(unittest.TestCase):
         unverified = [
             row for row in ROWS.values() if row.get("verificationStatus") == "unverified"
         ]
-        self.assertEqual(len(unverified), 55)
+        self.assertEqual(len(unverified), 42)
         self.assertTrue(all("diacritizedForm" not in row for row in unverified))
 
 

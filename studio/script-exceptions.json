@@ -7,6 +7,13 @@
       "approvedBy": "owner",
       "approvedAt": "2026-12-04",
       "reference": "owner-instruction-2026-12-04-letter-b-lesson-20261204"
+    },
+    {
+      "episodeId": "letter-t-lesson-20261217",
+      "rule": "word-limit-soft",
+      "approvedBy": "owner",
+      "approvedAt": "2026-12-17",
+      "reference": "owner-approved-ta-script-2026-12-17"
     }
   ]
 }

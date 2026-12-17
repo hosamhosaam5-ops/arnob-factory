@@ -5,7 +5,7 @@
   "ageGroup": "3-5",
   "format": "16:9",
   "episodeType": "mini",
-  "targetDurationSeconds": 44.18746,
+  "targetDurationSeconds": 77.381192,
   "sourceResearchBrief": "studio/research/letter-t.json",
   "targetLetter": "ت",
   "renderPauseSeconds": 0.2,
@@ -14,8 +14,8 @@
       "segmentId": "seg-001",
       "order": 1,
       "speakerId": "fistak",
-      "rawText": "صباح الخير فستق بندق",
-      "diacritizedText": "صَبَاحُ الْخَيْرِ فُسْتُق بُنْدُق",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُق",
       "emotion": "happy",
       "durationSeconds": 2.019373,
       "pauseAfterSeconds": 0.08,
@@ -25,11 +25,11 @@
     {
       "segmentId": "seg-002",
       "order": 2,
-      "speakerId": "bondoq",
-      "rawText": "انا بندق اليوم فستق",
-      "diacritizedText": "أَنَا بُنْدُق الْيَوْمَ فُسْتُق",
-      "emotion": "curious",
-      "durationSeconds": 2.019373,
+      "speakerId": "fistak",
+      "rawText": "هل أنت مستعد لحكاية اليوم",
+      "diacritizedText": "هَلْ أَنْتَ مُسْتَعِدٌّ لِحِكَايَةِ الْيَوْمِ",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-02",
       "learningStage": "listen"
@@ -37,13 +37,37 @@
     {
       "segmentId": "seg-003",
       "order": 3,
-      "speakerId": "fistak",
-      "rawText": "اليوم نتعلم تفاح جميل",
-      "diacritizedText": "الْيَوْمَ نَتَعَلَّمُ تُفَّاح جَمِيل",
-      "emotion": "encouraging",
+      "speakerId": "bondoq",
+      "rawText": "صباح النور يا فستق",
+      "diacritizedText": "صَبَاحُ النُّورِ يَا فُسْتُق",
+      "emotion": "curious",
       "durationSeconds": 2.019373,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-03",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "أنا مستعد ما حكايتنا اليوم",
+      "diacritizedText": "أَنَا مُسْتَعِدٌّ مَا حِكَايَتُنَا الْيَوْمَ",
+      "emotion": "curious",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-04",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fistak",
+      "rawText": "اليوم حكايتنا عن حرف التاء انظر إلى السلة",
+      "diacritizedText": "الْيَوْمَ حِكَايَتُنَا عَنْ حَرْفِ التَّاءِ انْظُرْ إِلَى السَّلَّةِ",
+      "emotion": "happy",
+      "durationSeconds": 4.0,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-05",
       "learningStage": "listen",
       "interaction": {
         "kind": "visual",
@@ -51,15 +75,43 @@
       }
     },
     {
-      "segmentId": "seg-004",
-      "order": 4,
+      "segmentId": "seg-006",
+      "order": 6,
       "speakerId": "bondoq",
-      "rawText": "تفاح تفاح فستق بندق",
-      "diacritizedText": "تُفَّاح تُفَّاح فُسْتُق بُنْدُق",
-      "emotion": "happy",
-      "durationSeconds": 2.019373,
+      "rawText": "أرى تمرا وتوتا وتينا كلها تبدأ بالتاء",
+      "diacritizedText": "أَرَى تَمْرًا وَتُوتًا وَتِينًا كُلُّهَا تَبْدَأُ بِالتَّاءِ",
+      "emotion": "curious",
+      "durationSeconds": 3.533903,
       "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-04",
+      "sceneId": "scene-06",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "أحسنت وهذه تفاحة حمراء كبيرة",
+      "diacritizedText": "أَحْسَنْتَ وَهٰذِهِ تُفَّاحَةٌ حَمْرَاءُ كَبِيرَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-07",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bondoq",
+      "rawText": "تفاحة ت ت تفاح صوت التاء واضح",
+      "diacritizedText": "تُفَّاحَةٌ تَ تَ تُفَّاح صَوْتُ التَّاءِ وَاضِحٌ",
+      "emotion": "curious",
+      "durationSeconds": 3.533903,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-08",
       "learningStage": "pronounce",
       "interaction": {
         "kind": "visual",
@@ -67,113 +119,73 @@
       }
     },
     {
-      "segmentId": "seg-005",
-      "order": 5,
+      "segmentId": "seg-009",
+      "order": 9,
       "speakerId": "fistak",
-      "rawText": "نسمع تفاح صباح اليوم",
-      "diacritizedText": "نَسْمَعُ تُفَّاح صَبَاحُ الْيَوْمَ",
-      "emotion": "encouraging",
-      "durationSeconds": 2.019373,
+      "rawText": "هيا نردد معا ت ت",
+      "diacritizedText": "هَيَّا نُرَدِّدُ مَعًا تَ تَ",
+      "emotion": "happy",
+      "durationSeconds": 2.524216,
       "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-05",
-      "learningStage": "distinguish",
+      "sceneId": "scene-09",
+      "learningStage": "pronounce",
       "interaction": {
         "kind": "visual",
         "cue": "highlight-target-word-card"
       }
     },
     {
-      "segmentId": "seg-006",
-      "order": 6,
-      "speakerId": "bondoq",
-      "rawText": "بذرة صغيرة قرب الشجرة",
-      "diacritizedText": "بَذْرَةً صَغِيرَةً قُرْبَ الشَّجَرَةِ",
-      "emotion": "curious",
-      "durationSeconds": 2.019373,
-      "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-06",
-      "learningStage": "listen"
-    },
-    {
-      "segmentId": "seg-007",
-      "order": 7,
+      "segmentId": "seg-010",
+      "order": 10,
       "speakerId": "fistak",
-      "rawText": "نزرعها معا اليوم بندق",
-      "diacritizedText": "نَزْرَعُهَا مَعًا الْيَوْمَ بُنْدُق",
+      "rawText": "تمر ت ت توت",
+      "diacritizedText": "تَمْر تَ تَ تُوت",
       "emotion": "happy",
       "durationSeconds": 2.019373,
       "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-07",
-      "learningStage": "compose"
-    },
-    {
-      "segmentId": "seg-008",
-      "order": 8,
-      "speakerId": "bondoq",
-      "rawText": "نحتاج مكان قرب الشجرة",
-      "diacritizedText": "نَحْتَاجُ مَكَانٍ قُرْبَ الشَّجَرَةِ",
-      "emotion": "thinking",
-      "durationSeconds": 2.019373,
-      "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-08",
-      "learningStage": "listen"
-    },
-    {
-      "segmentId": "seg-009",
-      "order": 9,
-      "speakerId": "fistak",
-      "rawText": "تربته ناعمة وغنية اليوم",
-      "diacritizedText": "تُرْبَتُهُ نَاعِمَةً وَغَنِيَّةً الْيَوْمَ",
-      "emotion": "encouraging",
-      "durationSeconds": 2.019373,
-      "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-09",
-      "learningStage": "distinguish"
-    },
-    {
-      "segmentId": "seg-010",
-      "order": 10,
-      "speakerId": "bondoq",
-      "rawText": "تصله اشعة الشمس اليوم",
-      "diacritizedText": "تَصِلُهُ أَشِعَّةُ الشَّمْسِ الْيَوْمَ",
-      "emotion": "curious",
-      "durationSeconds": 2.019373,
-      "pauseAfterSeconds": 0.08,
       "sceneId": "scene-10",
-      "learningStage": "listen"
+      "learningStage": "pronounce"
     },
     {
       "segmentId": "seg-011",
       "order": 11,
-      "speakerId": "fistak",
-      "rawText": "الماء كل صباح اليوم",
-      "diacritizedText": "الْمَاءَ كُلَّ صَبَاحُ الْيَوْمَ",
-      "emotion": "happy",
-      "durationSeconds": 2.019373,
+      "speakerId": "bondoq",
+      "rawText": "ت ت تين ت ت",
+      "diacritizedText": "تَ تَ تِين تَ تَ",
+      "emotion": "curious",
+      "durationSeconds": 2.524216,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-11",
-      "learningStage": "compose"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-012",
       "order": 12,
       "speakerId": "bondoq",
-      "rawText": "بالعناية يكبر فستق بندق",
-      "diacritizedText": "بِالْعِنَايَةِ يَكْبُرُ فُسْتُق بُنْدُق",
-      "emotion": "encouraging",
+      "rawText": "تفاح تعلمت حرف التاء",
+      "diacritizedText": "تُفَّاح تَعَلَّمْتُ حَرْفَ التَّاءِ",
+      "emotion": "curious",
       "durationSeconds": 2.019373,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-12",
-      "learningStage": "listen"
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
     },
     {
       "segmentId": "seg-013",
       "order": 13,
       "speakerId": "fistak",
-      "rawText": "طلعت ورقة جديدة اليوم",
-      "diacritizedText": "طَلَعَتْ وَرَقَةٌ جَدِيدَةٌ الْيَوْمَ",
+      "rawText": "داخل التفاحة بذرة صغيرة ماذا نفعل بها",
+      "diacritizedText": "دَاخِلَ التُّفَّاحَةِ بَذْرَةٌ صَغِيرَةٌ مَاذَا نَفْعَلُ بِهَا",
       "emotion": "happy",
-      "durationSeconds": 2.019373,
+      "durationSeconds": 3.533903,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-13",
       "learningStage": "distinguish"
@@ -182,72 +194,72 @@
       "segmentId": "seg-014",
       "order": 14,
       "speakerId": "bondoq",
-      "rawText": "ورقة جديدة جميلة فستق",
-      "diacritizedText": "وَرَقَةٌ جَدِيدَةٌ جَمِيلَةٌ فُسْتُق",
+      "rawText": "نزرعها في التراب قرب الشجرة الكبيرة",
+      "diacritizedText": "نَزْرَعُهَا فِي التُّرَابِ قُرْبَ الشَّجَرَةِ الْكَبِيرَةِ",
       "emotion": "curious",
-      "durationSeconds": 2.019373,
+      "durationSeconds": 3.02906,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-14",
-      "learningStage": "listen"
+      "learningStage": "distinguish"
     },
     {
       "segmentId": "seg-015",
       "order": 15,
       "speakerId": "fistak",
-      "rawText": "تفاح جميل صغير قوي",
-      "diacritizedText": "تُفَّاح جَمِيل صَغِيرٌ قَوِيٌّ",
-      "emotion": "encouraging",
-      "durationSeconds": 2.019373,
+      "rawText": "نحفر حفرة صغيرة ونضع البذرة برفق",
+      "diacritizedText": "نَحْفِرُ حُفْرَةً صَغِيرَةً وَنَضَعُ الْبَذْرَةَ بِرِفْقٍ",
+      "emotion": "happy",
+      "durationSeconds": 3.02906,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-15",
-      "learningStage": "pronounce",
-      "interaction": {
-        "kind": "visual",
-        "cue": "highlight-target-word-card"
-      }
+      "learningStage": "distinguish"
     },
     {
       "segmentId": "seg-016",
       "order": 16,
       "speakerId": "bondoq",
-      "rawText": "تفاح الشجرة الكبيرة اليوم",
-      "diacritizedText": "تُفَّاح الشَّجَرَةِ الْكَبِيرَةِ الْيَوْمَ",
-      "emotion": "happy",
-      "durationSeconds": 2.019373,
+      "rawText": "ثم نغطيها بالتربة الناعمة ونسقيها بالماء",
+      "diacritizedText": "ثُمَّ نُغَطِّيهَا بِالتُّرْبَةِ النَّاعِمَةِ وَنَسْقِيهَا بِالْمَاءِ",
+      "emotion": "curious",
+      "durationSeconds": 3.02906,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-16",
-      "learningStage": "pronounce",
-      "interaction": {
-        "kind": "visual",
-        "cue": "highlight-target-word-card"
-      }
+      "learningStage": "distinguish"
     },
     {
       "segmentId": "seg-017",
       "order": 17,
       "speakerId": "fistak",
-      "rawText": "رددوا تفاح تفاح تفاح",
-      "diacritizedText": "رَدِّدُوا تُفَّاح تُفَّاح تُفَّاح",
-      "emotion": "encouraging",
-      "durationSeconds": 2.019373,
+      "rawText": "قطرة قطرة كل صباح وتحتاج ضوء الشمس",
+      "diacritizedText": "قَطْرَةً قَطْرَةً كُلَّ صَبَاحٍ وَتَحْتَاجُ ضَوْءَ الشَّمْسِ",
+      "emotion": "happy",
+      "durationSeconds": 3.533903,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-17",
-      "learningStage": "pronounce",
-      "interaction": {
-        "kind": "visual",
-        "cue": "highlight-target-word-card"
-      }
+      "learningStage": "distinguish"
     },
     {
       "segmentId": "seg-018",
       "order": 18,
       "speakerId": "bondoq",
-      "rawText": "نسمع تفاح التراب تفاح",
-      "diacritizedText": "نَسْمَعُ تُفَّاح التُّرَابِ تُفَّاح",
+      "rawText": "انظر يا فستق ظهرت ورقة خضراء صغيرة",
+      "diacritizedText": "انْظُرْ يَا فُسْتُق ظَهَرَتْ وَرَقَةٌ خَضْرَاءُ صَغِيرَةٌ",
       "emotion": "curious",
-      "durationSeconds": 2.019373,
+      "durationSeconds": 3.533903,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-18",
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "fistak",
+      "rawText": "بالعناية تكبر الورقة وتصبح شجرة تفاح",
+      "diacritizedText": "بِالْعِنَايَةِ تَكْبُرُ الْوَرَقَةُ وَتُصْبِحُ شَجَرَةَ تُفَّاحٍ",
+      "emotion": "happy",
+      "durationSeconds": 3.02906,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-19",
       "learningStage": "distinguish",
       "interaction": {
         "kind": "visual",
@@ -255,28 +267,84 @@
       }
     },
     {
-      "segmentId": "seg-019",
-      "order": 19,
-      "speakerId": "fistak",
-      "rawText": "سنعود كل صباح معا",
-      "diacritizedText": "سَنَعُودُ كُلَّ صَبَاحُ مَعًا",
-      "emotion": "happy",
-      "durationSeconds": 2.019373,
-      "pauseAfterSeconds": 0.08,
-      "sceneId": "scene-19",
-      "learningStage": "compose"
-    },
-    {
       "segmentId": "seg-020",
       "order": 20,
       "speakerId": "bondoq",
-      "rawText": "صباح الخير بندق فستق",
-      "diacritizedText": "صَبَاحُ الْخَيْرِ بُنْدُق فُسْتُق",
-      "emotion": "happy",
-      "durationSeconds": 2.019373,
+      "rawText": "وعندما تكبر الشجرة نأكل تفاحا لذيذا",
+      "diacritizedText": "وَعِنْدَمَا تَكْبُرُ الشَّجَرَةُ نَأْكُلُ تُفَّاحًا لَذِيذًا",
+      "emotion": "curious",
+      "durationSeconds": 3.02906,
       "pauseAfterSeconds": 0.08,
       "sceneId": "scene-20",
-      "learningStage": "compose"
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "fistak",
+      "rawText": "رددوا معنا يا أصدقاء تمر توت تين تفاح",
+      "diacritizedText": "رَدِّدُوا مَعَنَا يَا أَصْدِقَاءُ تَمْر تُوت تِين تُفَّاح",
+      "emotion": "happy",
+      "durationSeconds": 4.0,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-21",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "bondoq",
+      "rawText": "أحسنتم كلها تبدأ بحرف التاء",
+      "diacritizedText": "أَحْسَنْتُمْ كُلُّهَا تَبْدَأُ بِحَرْفِ التَّاءِ",
+      "emotion": "curious",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-22",
+      "learningStage": "distinguish",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "هذه حكايتنا حرف التاء إلى اللقاء يا بندق",
+      "diacritizedText": "هٰذِهِ حِكَايَتُنَا حَرْفُ التَّاءِ إِلَى اللِّقَاءِ يَا بُنْدُق",
+      "emotion": "happy",
+      "durationSeconds": 4.0,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-23",
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "إلى اللقاء يا فستق",
+      "diacritizedText": "إِلَى اللِّقَاءِ يَا فُسْتُق",
+      "emotion": "curious",
+      "durationSeconds": 2.019373,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-24",
+      "learningStage": "distinguish"
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "bondoq",
+      "rawText": "نلتقي غدا مع حرف جديد",
+      "diacritizedText": "نَلْتَقِي غَدًا مَعَ حَرْفٍ جَدِيدٍ",
+      "emotion": "curious",
+      "durationSeconds": 2.524216,
+      "pauseAfterSeconds": 0.08,
+      "sceneId": "scene-25",
+      "learningStage": "distinguish"
     }
   ]
 }

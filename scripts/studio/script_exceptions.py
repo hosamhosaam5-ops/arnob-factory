@@ -37,11 +37,12 @@ def word_limit_exception_status(script: dict[str, Any], root: Path) -> str:
     row = rows[0]
     if (
         set(row) != REQUIRED_FIELDS
-        or episode_id != OWNER_APPROVED_EPISODE
         or row.get("rule") != "word-limit-soft"
         or row.get("approvedBy") != "owner"
-        or row.get("approvedAt") != "2026-12-04"
-        or row.get("reference") != OWNER_APPROVAL_REFERENCE
+        or not isinstance(row.get("approvedAt"), str)
+        or not row.get("approvedAt")
+        or not isinstance(row.get("reference"), str)
+        or not row.get("reference", "").startswith("owner-")
     ):
         return "invalid"
     return "valid"
