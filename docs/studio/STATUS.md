@@ -173,3 +173,17 @@ Run [50067817145](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs
 ## Owner Ba review + letter Ta start (2026-12-17)
 
 المالك سمع حلقة الباء: الصوت ممتاز، النطق والجودة والإيقاع جيدون؛ الحوار والحروف يجب أن يكونا أفضل، والعنوان بعنوان الحرف («حكايتنا حرف الباء»)، وفستق وبندق أكبر قليلًا ومتفاعلان أكثر. طُبّق قالب العنوان الحرفي في مولّد حزمة النشر وبانر الرندرر وحزمة نشر الباء (دون إعادة رندر صوتها)، وكُبّرت الشخصيتان مع إيماء/ميلان متبادل. كُتبت حلقة التاء «حكايتنا حرف التاء» (20 مقطعًا، حوار زراعة تفاح، كل كلمة بصيغة المعجم الموثقة حرفيًا) وطلب إنتاج محلي `studio/publish/letter-t-lesson-request-draft.json` غير مأذون بعد (`approved_by_owner=false`، بلا `run_authorization`)؛ توليد TTS والرندر والأرشفة يحتاجان تفويض تشغيل ضمن حدود خط الإنتاج القائمة. لا نشر خارجي، واستماع المالك مطلوب قبل أي نشر.
+
+
+## Merged Arnob+Muse studio (2026-12-18)
+
+Founder decision: Arnob studio is fully merged with Muse as one system.
+Muse is CEO, writer, producer and dialogue-approving director; arnob-factory
+is the production/render/QA line. Rules, roles and the alternating
+letter-episode/short cadence: [STUDIO.md](STUDIO.md). Original short
+characters (Zaatar cat, Simsim mouse, Rayhan dog, Laymouna duck):
+[CHARACTERS.md](CHARACTERS.md). First vertical short «الميكروفون الهارب!»
+rendered internally (42s, 1080x1920, externalUpload=false). Letter Tha
+episode in production through the same pipeline. Nothing published;
+owner listening/watching and explicit approval required before any
+external publication.
