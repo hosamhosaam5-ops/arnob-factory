@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-a-lesson-20261218",
+  "title": "حكايتنا حرف الألف",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "episodeType": "mini",
+  "targetDurationSeconds": 60,
+  "actualDurationSeconds": 57.5,
+  "targetLetter": "أ",
+  "design": "Fresh Muse studio design 2026-12-18: smiling green pistachio Fustuq and grumpy brown hazelnut Bunduq matching approved Fustuq and Bunduq channel identity; natural dialogue approved by Muse; slightly slower clear speech (speed 92).",
+  "externalUpload": false,
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fustuq",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقُ! مُسْتَعِدٌّ لِحِكَايَةِ الْيَوْمِ؟",
+      "cardWord": "أ",
+      "durationSeconds": 4.358
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "bunduq",
+      "diacritizedText": "صَبَاحُ النُّورِ يَا فُسْتُقُ. مَا حِكَايَتُنَا الْيَوْمَ؟",
+      "cardWord": "أ",
+      "durationSeconds": 4.271
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fustuq",
+      "diacritizedText": "حِكَايَتُنَا عَنْ حَرْفِ الْأَلِفِ، أَوَّلِ الْحُرُوفِ.",
+      "cardWord": "الألف",
+      "durationSeconds": 3.488
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bunduq",
+      "diacritizedText": "الْأَلِفُ؟ كَيْفَ صَوْتُهُ؟",
+      "cardWord": "أ",
+      "durationSeconds": 3.14
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "fustuq",
+      "diacritizedText": "اسْمَعْ: أَ... أَ... أَسَدٌ! مَلِكُ الْغَابَةِ.",
+      "cardWord": "أسد",
+      "durationSeconds": 3.923
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "bunduq",
+      "diacritizedText": "وَأَنَا أَعْرِفُ: أَرْنَبٌ يَقْفِزُ بِسُرْعَةٍ!",
+      "cardWord": "أرنب",
+      "durationSeconds": 3.705
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fustuq",
+      "diacritizedText": "أَحْسَنْتَ! وَالْأَنَانَاسُ لَذِيذٌ وَيَبْدَأُ بِالْأَلِفِ.",
+      "cardWord": "أناناس",
+      "durationSeconds": 4.662
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "bunduq",
+      "diacritizedText": "أَسَدٌ، أَرْنَبٌ، أَنَانَاسٌ! فَهِمْتُ الْأَلِفَ.",
+      "cardWord": "أ",
+      "durationSeconds": 4.271
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "fustuq",
+      "diacritizedText": "وَكَلِمَةُ أُذُنٍ تَبْدَأُ بِالْأَلِفِ أَيْضًا.",
+      "cardWord": "أذن",
+      "durationSeconds": 3.532
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "bunduq",
+      "diacritizedText": "وَالْإِبْرِيقُ عَلَى الطَّاوِلَةِ يَبْدَأُ بِالْأَلِفِ.",
+      "cardWord": "إبريق",
+      "durationSeconds": 3.792
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "fustuq",
+      "diacritizedText": "رَدِّدُوا مَعَنَا: أَسَدٌ، أَرْنَبٌ، أَنَانَاسٌ، أُذُنٌ، إِبْرِيقٌ.",
+      "cardWord": "أ",
+      "durationSeconds": 5.923
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bunduq",
+      "diacritizedText": "أَحْسَنْتُمْ! إِلَى اللِّقَاءِ مَعَ حَرْفٍ جَدِيدٍ غَدًا.",
+      "cardWord": "الألف",
+      "durationSeconds": 4.271
+    }
+  ]
+}
