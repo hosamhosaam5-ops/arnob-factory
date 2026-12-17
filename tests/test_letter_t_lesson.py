@@ -26,7 +26,7 @@ class LetterTLessonTests(unittest.TestCase):
 
     def test_request_draft_is_local_only_and_unauthorized(self):
         request = json.loads(
-            (ROOT / "episode-requests/letter-t-lesson-20261217.json").read_text(encoding="utf-8"))
+            (ROOT / "studio/publish/letter-t-lesson-request-draft.json").read_text(encoding="utf-8"))
         self.assertEqual(request["metadataDraft"]["title"], "حكايتنا حرف التاء")
         self.assertIs(request["externalUpload"], False)
         self.assertIs(request["approved_by_owner"], False)
