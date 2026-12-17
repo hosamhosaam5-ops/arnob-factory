@@ -336,12 +336,13 @@ jobs:
           MAIN_SHA="$(gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           PARENT_SHA="$(git rev-parse HEAD^)"
           test "$PARENT_SHA" = "$MAIN_SHA"
-          python - "$RUNNER_TEMP" "$REPOSITORY" "$GITHUB_RUN_ID" <<'PY'
+          python - "$RUNNER_TEMP" "$REPOSITORY" "$GITHUB_RUN_ID" "$MAIN_SHA" <<'PY'
           import json,os,subprocess,sys
           from pathlib import Path
           temp=Path(sys.argv[1])
           repository=sys.argv[2]
           current=sys.argv[3]
+          main_sha=sys.argv[4]
           command=[
             "gh","api","--paginate","--slurp",
             f"repos/{repository}/actions/workflows/finalize-from-evidence.yml/runs?per_page=100"
@@ -354,6 +355,21 @@ jobs:
             elif isinstance(page,list): rows.extend(page)
           prefix="finalize/letter-b-lesson-20261204-"
           prior=[row for row in rows if str(row.get("head_branch","")).startswith(prefix) and str(row.get("id"))!=current]
+          attempt_cache={}
+          def counts_as_attempt(row):
+              sha=str(row.get("head_sha") or "")
+              if not sha:
+                  return True
+              if sha not in attempt_cache:
+                  try:
+                      compared=subprocess.run(["gh","api",f"repos/{repository}/compare/{main_sha}...{sha}"],capture_output=True,text=True,check=True)
+                      comparison=json.loads(compared.stdout)
+                      branch_creation=isinstance(comparison,dict) and comparison.get("ahead_by")==0 and comparison.get("status") in {"identical","behind"}
+                      attempt_cache[sha]=not branch_creation
+                  except (OSError,subprocess.CalledProcessError,ValueError):
+                      attempt_cache[sha]=True
+              return attempt_cache[sha]
+          prior=[row for row in prior if counts_as_attempt(row)]
           active=[row for row in prior if row.get("status") in {"queued","in_progress","waiting","requested","pending"}]
           if active: raise SystemExit("LETTER_B_FINALIZE_CONCURRENT_RUN_REJECT")
           request=json.loads(Path("episode-requests/letter-b-lesson-20261204.json").read_text(encoding="utf-8"))
