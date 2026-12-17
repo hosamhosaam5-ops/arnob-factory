@@ -9,13 +9,23 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from studio.validate_contracts import validate_document  # noqa: E402
-from studio.validate_research_brief import validate_brief  # noqa: E402
+# validate_contracts / validate_research_brief pull in jsonschema and are
+# imported lazily inside validate_script_document, so the spoken-token voice
+# gate below stays importable with the standard library only (silma_episode.py
+# runs in a runtime without jsonschema and must gate before inference).
 from studio.script_exceptions import word_limit_exception_status, word_limit_warning_segments  # noqa: E402
 from studio.letter_b_engagement import engagement_summary, validate_letter_b_engagement  # noqa: E402
 
 MARKS = {chr(value) for value in range(0x064B, 0x0660)} | {chr(0x0670)}
 WORD_RE = re.compile(r"[\u0621-\u064A\u066E-\u06D3][\u0621-\u064A\u066E-\u06D3\u064B-\u065F\u0670]*")
+# Digits (ASCII, Arabic-Indic, Extended Arabic-Indic) and Latin letters are
+# never spoken as-is; WORD_RE alone would silently skip them.
+NON_ARABIC_SPOKEN_RE = re.compile(r"[0-9\u0660-\u0669\u06F0-\u06F9A-Za-z\u00C0-\u024F]")
+LEXICON_STATUSES = {"verified", "verified-source", "owner-approved", "unverified"}
+# Voice-gate codes: S005 token outside the lexicon, S004/S016 unvocalized or
+# non-lexicon vocalization, S021 unverified token without an exact preserved
+# scope (retires S020), S022 digit/Latin in spoken text, S023 no spoken
+# Arabic token, S024 lexicon integrity failure at load.
 ALIF_SECONDS_PER_WORD = 0.504843296460177
 MAX_WORDS = {"3-5": 5, "6-8": 8, "9-12": 12}
 
@@ -29,55 +39,71 @@ def tokens(value: str) -> list[str]:
     return WORD_RE.findall(value)
 
 
-def load_lexicon(root: Path) -> dict[str, set[str]]:
+def load_lexicon_rows(root: Path = ROOT) -> dict[str, dict[str, Any]]:
+    """Load the pronunciation lexicon, failing loudly on integrity errors.
+
+    A duplicate normalized key, an unknown verification status, a verified
+    entry without a vocalized form, or an unverified entry carrying a form
+    all raise ValueError instead of being silently overwritten or ignored.
+    """
     data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
+    entries = data.get("entries") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError("LEXICON_ENTRIES_INVALID")
+    rows: dict[str, dict[str, Any]] = {}
+    for row in entries:
+        if not isinstance(row, dict) or not isinstance(row.get("word"), str) or not row["word"].strip():
+            raise ValueError("LEXICON_ENTRY_INVALID")
+        key = normalize_arabic(row["word"])
+        if not key:
+            raise ValueError("LEXICON_ENTRY_INVALID")
+        if key in rows:
+            raise ValueError("LEXICON_DUPLICATE_NORMALIZED_KEY")
+        status = row.get("verificationStatus", "verified")
+        if status not in LEXICON_STATUSES:
+            raise ValueError("LEXICON_STATUS_INVALID")
+        alternatives = row.get("diacritizedAlternatives", [])
+        if not isinstance(alternatives, list):
+            raise ValueError("LEXICON_ALTERNATIVE_INVALID")
+        forms = [row.get("diacritizedForm"), *alternatives]
+        if status == "unverified":
+            if any(isinstance(form, str) and form for form in forms):
+                raise ValueError("LEXICON_UNVERIFIED_WITH_FORM")
+        else:
+            for form in forms:
+                if (
+                    not isinstance(form, str)
+                    or not any(mark in form for mark in MARKS)
+                    or normalize_arabic(form) != key
+                ):
+                    raise ValueError("LEXICON_VERIFIED_WITHOUT_VOCALIZED_FORM")
+        for field in ("preservedUnverifiedUses", "preservedFormUses", "preservedUnvocalizedUses"):
+            uses = row.get(field, [])
+            if not isinstance(uses, list) or not all(isinstance(use, dict) for use in uses):
+                raise ValueError("LEXICON_PRESERVED_USE_INVALID")
+        rows[key] = row
+    return rows
+
+
+def load_lexicon(root: Path = ROOT) -> dict[str, set[str]]:
     return {
-        normalize_arabic(row["word"]): {
+        key: {
             value for value in [row.get("diacritizedForm"), *row.get("diacritizedAlternatives", [])]
             if isinstance(value, str)
         }
-        for row in data["entries"]
+        for key, row in load_lexicon_rows(root).items()
     }
 
 
-def load_lexicon_status(root: Path) -> dict[str, str]:
-    data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
+def load_lexicon_status(root: Path = ROOT) -> dict[str, str]:
     return {
-        normalize_arabic(row["word"]): row.get("verificationStatus", "verified")
-        for row in data["entries"]
+        key: row.get("verificationStatus", "verified")
+        for key, row in load_lexicon_rows(root).items()
     }
-
-
-def load_lexicon_rows(root: Path) -> dict[str, dict[str, Any]]:
-    data = json.loads((root / "studio" / "lexicon" / "ar-pronunciation.json").read_text(encoding="utf-8"))
-    return {
-        normalize_arabic(row["word"]): row
-        for row in data["entries"]
-    }
-
-
-def _is_preserved_unvocalized_use(
-    row: dict[str, Any] | None,
-    script: dict[str, Any],
-    segment: dict[str, Any],
-    raw_word: str,
-    voiced_word: str,
-) -> bool:
-    if not isinstance(row, dict) or raw_word != voiced_word:
-        return False
-    uses = row.get("preservedUnvocalizedUses", [])
-    if not isinstance(uses, list):
-        return False
-    return any(
-        isinstance(use, dict)
-        and use.get("episodeId") == script.get("episodeId")
-        and use.get("segmentOrder") == segment.get("order")
-        and use.get("token") == raw_word
-        for use in uses
-    )
 
 
 SCRIPT_SOURCE_BY_EPISODE = {
+    "letter-alif": "assets/episodes/letter-alif.json",
     "letter-b-mini-20261130": "studio/writer/letter-b-mini.json",
     "letter-b-rewrite-20261130": "studio/writer/letter-b.json",
     "letter-t-writer": "studio/writer/letter-t.json",
@@ -88,32 +114,120 @@ SCRIPT_SOURCE_BY_EPISODE = {
 }
 
 
-def _is_preserved_unverified_use(
-    row: dict[str, Any] | None,
-    script: dict[str, Any],
-    segment: dict[str, Any],
-    raw_word: str,
-    voiced_word: str,
+def _is_preserved_spoken_use(
+    row: dict[str, Any],
+    episode_id: Any,
+    position: Any,
+    token: str,
+    raw_token: str | None,
 ) -> bool:
-    if not isinstance(row, dict):
-        return False
-    source_script = SCRIPT_SOURCE_BY_EPISODE.get(script.get("episodeId"))
-    if not source_script:
-        return False
-    uses = row.get("preservedUnverifiedUses", [])
-    if not isinstance(uses, list):
-        return False
-    return any(
-        isinstance(use, dict)
-        and use.get("episodeId") == script.get("episodeId")
-        and use.get("sourceScript") == source_script
-        and use.get("segmentOrders") is not None
-        and segment.get("order") in use.get("segmentOrders", [])
-        and use.get("rawToken") == raw_word
-        and use.get("diacritizedToken") == voiced_word
-        for use in uses
-    )
+    """Exact legacy scope only: same episode, source, position and token.
 
+    Any change to the episode, the segment/chunk position, or the token
+    itself falls outside the scope and is rejected by the voice gate.
+    """
+    if not isinstance(episode_id, str) or not isinstance(position, int):
+        return False
+    source = SCRIPT_SOURCE_BY_EPISODE.get(episode_id)
+    for use in row.get("preservedUnverifiedUses", []):
+        if (
+            source is not None
+            and use.get("episodeId") == episode_id
+            and use.get("sourceScript") == source
+            and position in use.get("segmentOrders", [])
+            and use.get("diacritizedToken") == token
+            and (raw_token is None or use.get("rawToken") == raw_token)
+        ):
+            return True
+    for use in row.get("preservedFormUses", []):
+        if (
+            source is not None
+            and use.get("episodeId") == episode_id
+            and use.get("sourceScript") == source
+            and position in use.get("segmentOrders", [])
+            and use.get("token") == token
+            and (raw_token is None or use.get("rawToken", token) == raw_token)
+        ):
+            return True
+    for use in row.get("preservedUnvocalizedUses", []):
+        if (
+            use.get("episodeId") == episode_id
+            and use.get("segmentOrder") == position
+            and use.get("token") == token
+            and raw_token in (None, token)
+        ):
+            return True
+    return False
+
+
+def validate_spoken_text(
+    text: Any,
+    *,
+    episode_id: Any,
+    position: Any,
+    lexicon_rows: dict[str, dict[str, Any]],
+    raw_tokens: list[str] | None = None,
+) -> list[str]:
+    """The single voice gate for every token that reaches TTS.
+
+    Each Arabic token must be in the lexicon and appear literally in its
+    documented vocalized form. Unverified entries are rejected (S021)
+    unless an exact preserved legacy scope covers this episode, position
+    and token. Digits and Latin letters are rejected (S022) instead of
+    being skipped by the Arabic token pattern.
+    """
+    errors: list[str] = []
+    if not isinstance(text, str):
+        return ["S023"]
+    if NON_ARABIC_SPOKEN_RE.search(text):
+        errors.append("S022")
+    spoken = tokens(text)
+    if not spoken:
+        errors.append("S023")
+    for index, token in enumerate(spoken):
+        raw_token = raw_tokens[index] if raw_tokens is not None and index < len(raw_tokens) else None
+        row = lexicon_rows.get(normalize_arabic(token))
+        if row is None:
+            errors.append("S005")
+            continue
+        if _is_preserved_spoken_use(row, episode_id, position, token, raw_token):
+            continue
+        if row.get("verificationStatus", "verified") == "unverified":
+            errors.append("S021")
+            continue
+        forms = {row.get("diacritizedForm"), *row.get("diacritizedAlternatives", [])}
+        if token in forms:
+            continue
+        if not any(mark in token for mark in MARKS):
+            errors.extend(["S004", "S016"])
+        else:
+            errors.append("S016")
+    return sorted(set(errors))
+
+
+def validate_spoken_chunks(
+    chunks: list[dict[str, Any]],
+    episode_id: Any,
+    root: Path = ROOT,
+) -> list[str]:
+    """Voice-gate direct TTS chunks; position is the chunk number."""
+    try:
+        lexicon_rows = load_lexicon_rows(root)
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["S024"]
+    errors: list[str] = []
+    for index, chunk in enumerate(chunks, start=1):
+        if not isinstance(chunk, dict):
+            continue
+        match = re.fullmatch(r"chunk-([0-9]+)", str(chunk.get("chunkId") or ""))
+        position = int(match.group(1)) if match else index
+        errors.extend(validate_spoken_text(
+            chunk.get("text"),
+            episode_id=episode_id,
+            position=position,
+            lexicon_rows=lexicon_rows,
+        ))
+    return sorted(set(errors))
 
 
 def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int = 4, root: Path = ROOT) -> list[dict[str, int]]:
@@ -150,13 +264,17 @@ def repeated_segment_blocks(script: dict[str, Any], minimum_block_segments: int 
     return blocks
 
 def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[str]:
+    from studio.validate_contracts import validate_document
+    from studio.validate_research_brief import validate_brief
+
     errors: list[str] = []
     if validate_document("script", script):
         errors.append("S001")
         return errors
-    lexicon = load_lexicon(root)
-    lexicon_status = load_lexicon_status(root)
-    lexicon_rows = load_lexicon_rows(root)
+    try:
+        lexicon_rows = load_lexicon_rows(root)
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["S024"]
     blocked_data = json.loads((root / "studio" / "vocab" / "blocked-terms.json").read_text(encoding="utf-8"))
     blocked = {normalize_arabic(term) for term in blocked_data.get("blockedTerms", [])}
     maximum = MAX_WORDS.get(script.get("ageGroup", ""), 0)
@@ -196,29 +314,14 @@ def validate_script_document(script: dict[str, Any], root: Path = ROOT) -> list[
         for word in raw_norm:
             if word in blocked:
                 errors.append("S009")
-            if word not in lexicon:
-                errors.append("S005")
-        for raw_word, voiced_word, normalized in zip(raw, voiced, voiced_norm):
-            if normalized not in lexicon:
-                continue
-            status = lexicon_status.get(normalized)
-            if status == "unverified":
-                # Keep pre-existing script token pairs only in their exact legacy scope.
-                if raw_word != voiced_word and not _is_preserved_unverified_use(
-                    lexicon_rows.get(normalized), script, segment, raw_word, voiced_word
-                ):
-                    errors.append("S020")
-                continue
-            row = lexicon_rows.get(normalized)
-            preserved = _is_preserved_unvocalized_use(
-                row, script, segment, raw_word, voiced_word
-            )
-            if not any(mark in voiced_word for mark in MARKS):
-                if not preserved:
-                    errors.append("S004")
-                    errors.append("S016")
-            elif voiced_word not in lexicon[normalized]:
-                errors.append("S016")
+        # One voice gate for the spoken (diacritized) text of every segment.
+        errors.extend(validate_spoken_text(
+            segment.get("diacritizedText", ""),
+            episode_id=script.get("episodeId"),
+            position=segment.get("order"),
+            lexicon_rows=lexicon_rows,
+            raw_tokens=raw if len(raw) == len(voiced) else None,
+        ))
         if segment.get("pauseAfterSeconds", 0) > 0.35:
             errors.append("S006")
         duration = segment.get("durationSeconds", 0)

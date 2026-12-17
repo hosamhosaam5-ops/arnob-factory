@@ -49,6 +49,16 @@
             24,
             45
           ]
+        },
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "احسنتم",
+          "diacritizedToken": "أَحْسَنْتُمْ",
+          "segmentOrders": [
+            8
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
       ]
     },
@@ -327,7 +337,19 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
       "verificationStatus": "unverified",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "اللقاء",
+          "diacritizedToken": "اللِّقاءِ",
+          "segmentOrders": [
+            8
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
+      ]
     },
     {
       "word": "الماء",
@@ -368,7 +390,19 @@
       ],
       "verificationStatus": "unverified",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "الي",
+          "diacritizedToken": "إِلَى",
+          "segmentOrders": [
+            8
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
+      ]
     },
     {
       "word": "اليوم",
@@ -381,6 +415,17 @@
       "sourceSegmentIds": [
         "chunk-01",
         "chunk-06"
+      ],
+      "preservedFormUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "token": "اليَوْمَ",
+          "segmentOrders": [
+            2
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
       ]
     },
     {
@@ -396,7 +441,18 @@
       "diacritizationBasis": "Arabic lemma form read from Lexeme L7883; Wikidata states Lexeme structured data is CC0-1.0.",
       "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
       "sourceReadAt": "2026-12-04",
-      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7883"
+      "sourceEntityUrl": "https://www.wikidata.org/wiki/Lexeme:L7883",
+      "preservedFormUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "token": "أَنا",
+          "segmentOrders": [
+            1
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
+      ]
     },
     {
       "word": "اهلا",
@@ -411,7 +467,19 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
       "verificationStatus": "unverified",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "اهلا",
+          "diacritizedToken": "أَهْلًا",
+          "segmentOrders": [
+            1
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
+      ]
     },
     {
       "word": "بالاذن",
@@ -752,6 +820,16 @@
           "segmentOrders": [
             3
           ]
+        },
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "حرف",
+          "diacritizedToken": "حَرْفَ",
+          "segmentOrders": [
+            2
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
       ]
     },
@@ -1310,7 +1388,19 @@
       "diacritizationBasis": "Copied verbatim from the owner-approved Alif episode script; no independent linguistic review is claimed.",
       "verificationStatus": "unverified",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-04",
+      "preservedUnverifiedUses": [
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "معنا",
+          "diacritizedToken": "مَعَنا",
+          "segmentOrders": [
+            7
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
+        }
+      ]
     },
     {
       "word": "مكان",
@@ -1613,6 +1703,16 @@
           "segmentOrders": [
             15
           ]
+        },
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "وانا",
+          "diacritizedToken": "وَأَنا",
+          "segmentOrders": [
+            2
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
       ]
     },
@@ -2053,6 +2153,17 @@
             17,
             20
           ]
+        },
+        {
+          "episodeId": "letter-alif",
+          "sourceScript": "assets/episodes/letter-alif.json",
+          "rawToken": "يا",
+          "diacritizedToken": "يا",
+          "segmentOrders": [
+            1,
+            8
+          ],
+          "reason": "legacy-alif-release-exact-token-2026-12-17"
         }
       ]
     },

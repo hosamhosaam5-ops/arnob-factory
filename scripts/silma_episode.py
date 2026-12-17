@@ -25,6 +25,9 @@ from typing import Any
 SEED_CACHE_MODULE_DIR = Path(__file__).resolve().parent / "studio"
 if str(SEED_CACHE_MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(SEED_CACHE_MODULE_DIR))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from studio.validate_script import validate_spoken_chunks  # noqa: E402
 from seed_cache import (  # noqa: E402
     cache_key as make_seed_cache_key,
     cached_success_or_call,
@@ -126,6 +129,12 @@ def validate_episode_manifest(
             ids.add(chunk_id)
         if not isinstance(item.get("text"), str) or not item["text"].strip():
             errors.append("G007")
+    # Voice gate before any inference (and before dry-run): every spoken
+    # token must be a documented vocalized lexicon form, or fall inside an
+    # exact preserved legacy scope for this episode and chunk position.
+    errors.extend(validate_spoken_chunks(
+        chunks, episode_id if isinstance(episode_id, str) else ""
+    ))
     return sorted(set(errors))
 
 
