@@ -399,7 +399,7 @@ def main() -> int:
         full_chunks = [
             {"chunkId": f"chunk-{index:02d}", "speakerId": "pistachio" if index % 2 else "hazelnut",
              "speakerArabic": "فستق" if index % 2 else "بندق",
-             "text": "بَيْتٌ" if index % 2 else "بَابٌ"}
+             "text": "بَيْت" if index % 2 else "بَاب"}
             for index in range(1, 7)
         ]
         full_script = {
@@ -541,11 +541,62 @@ def main() -> int:
         ):
             raise RuntimeError("STUB_MERGE_UNIQUE_MEDIA_REJECT")
 
+        # Exercise the director on a synthetic writer script built only from
+        # documented vocalized lexicon words (بَيْت / بَاب, owner-approved).
+        # The committed letter-b lesson script intentionally contains
+        # unverified words that the voice gate correctly rejects (S021), so
+        # the smoke must not depend on it or weaken the gate to pass.
+        director_segments = []
+        for index in range(12):
+            director_segments.append({
+                "segmentId": f"seg-{index + 1:03d}",
+                "order": index + 1,
+                "speakerId": "fistak" if index % 2 == 0 else "bondoq",
+                "rawText": " ".join(
+                    "بيت" if (index + offset) % 2 == 0 else "باب"
+                    for offset in range(5)
+                ),
+                "diacritizedText": " ".join(
+                    "بَيْت" if (index + offset) % 2 == 0 else "بَاب"
+                    for offset in range(5)
+                ),
+                "emotion": ("happy", "curious", "calm", "encouraging")[index % 4],
+                # 5 words at the calibrated Alif rate (validate_script
+                # ALIF_SECONDS_PER_WORD), matching letter-b-mini segments.
+                "durationSeconds": 2.52422,
+                "pauseAfterSeconds": 0.08,
+                "sceneId": f"scene-{index // 6 + 1:02d}",
+                "learningStage": (
+                    "listen", "distinguish", "pronounce", "compose"
+                )[index % 4],
+            })
+        director_script = {
+            "schemaVersion": 1,
+            "episodeId": "partial-resume-director-smoke",
+            "title": "Partial resume director smoke",
+            "ageGroup": "3-5",
+            "format": "16:9",
+            "episodeType": "mini",
+            "targetDurationSeconds": round(
+                sum(
+                    segment["durationSeconds"] + segment["pauseAfterSeconds"]
+                    for segment in director_segments
+                ),
+                5,
+            ),
+            "sourceResearchBrief": "studio/research/letter-b.json",
+            "segments": director_segments,
+        }
+        director_script_path = root / "director-smoke-script.json"
+        director_script_path.write_text(
+            json.dumps(director_script, ensure_ascii=True, sort_keys=True, indent=2) + "\n",
+            encoding="ascii",
+        )
         director_dir = root / "director"
         run_ascii(
             [
                 sys.executable, str(ROOT / "scripts" / "director.py"),
-                "--script", str(ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json"),
+                "--script", str(director_script_path),
                 "--output-dir", str(director_dir),
                 "--no-storyboard",
             ],
