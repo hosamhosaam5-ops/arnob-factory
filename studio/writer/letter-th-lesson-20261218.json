@@ -5,11 +5,10 @@
   "ageGroup": "3-5",
   "format": "16:9",
   "episodeType": "mini",
-  "targetDurationSeconds": 59.36,
+  "targetDurationSeconds": 60.19,
   "sourceResearchBrief": "studio/research/letter-th.json",
   "targetLetter": "ث",
   "renderPauseSeconds": 0.2,
-  "speechRateNote": "Slightly slower speech per owner instruction 2026-12-18; lighter dialogue keeps the episode near one minute.",
   "segments": [
     {
       "segmentId": "seg-001",
@@ -18,7 +17,7 @@
       "rawText": "صباح الخير يا بندق",
       "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُق",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-01",
       "learningStage": "listen"
@@ -30,7 +29,7 @@
       "rawText": "صباح النور يا فستق",
       "diacritizedText": "صَبَاحُ النُّورِ يَا فُسْتُق",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-02",
       "learningStage": "listen"
@@ -42,7 +41,7 @@
       "rawText": "اليوم حكايتنا حرف الثاء",
       "diacritizedText": "الْيَوْمَ حِكَايَتُنَا حَرْفُ الثَّاءِ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-03",
       "learningStage": "listen"
@@ -54,7 +53,7 @@
       "rawText": "ثاء ثاء هيا نلعب",
       "diacritizedText": "ثَاء ثَاء هَيَّا نَلْعَبْ",
       "emotion": "excited",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-04",
       "learningStage": "repeat"
@@ -66,7 +65,7 @@
       "rawText": "انظر يا بندق ثلج أبيض",
       "diacritizedText": "انْظُرْ يَا بُنْدُق ثَلْجٌ أَبْيَضُ",
       "emotion": "curious",
-      "durationSeconds": 2.9,
+      "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-05",
       "learningStage": "listen"
@@ -78,7 +77,7 @@
       "rawText": "الثلج بارد وجميل",
       "diacritizedText": "الثَّلْجُ بَارِدٌ وَجَمِيلٌ",
       "emotion": "excited",
-      "durationSeconds": 1.74,
+      "durationSeconds": 1.635,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-06",
       "learningStage": "listen"
@@ -90,7 +89,7 @@
       "rawText": "من هناك هذا ثعلب صغير",
       "diacritizedText": "مَنْ هُنَاكَ هٰذَا ثَعْلَبٌ صَغِيرٌ",
       "emotion": "curious",
-      "durationSeconds": 2.9,
+      "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-07",
       "learningStage": "listen"
@@ -102,7 +101,7 @@
       "rawText": "مرحبا يا ثعلب لماذا ترتجف",
       "diacritizedText": "مَرْحَبًا يَا ثَعْلَبُ لِمَاذَا تَرْتَجِفُ",
       "emotion": "curious",
-      "durationSeconds": 2.9,
+      "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-08",
       "learningStage": "listen"
@@ -114,7 +113,7 @@
       "rawText": "يشعر بالبرد أين ثوبك",
       "diacritizedText": "يَشْعُرُ بِالْبَرْدِ أَيْنَ ثَوْبُكَ",
       "emotion": "curious",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-09",
       "learningStage": "listen"
@@ -126,7 +125,7 @@
       "rawText": "خذ هذا الثوب الدافئ",
       "diacritizedText": "خُذْ هٰذَا الثَّوْبَ الدَّافِئَ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-10",
       "learningStage": "listen"
@@ -138,7 +137,7 @@
       "rawText": "هيا البس الثوب أحسنت",
       "diacritizedText": "هَيَّا الْبَسِ الثَّوْبَ أَحْسَنْتَ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-11",
       "learningStage": "listen"
@@ -150,7 +149,7 @@
       "rawText": "الآن أنت دافئ يا ثعلب",
       "diacritizedText": "الْآنَ أَنْتَ دَافِئٌ يَا ثَعْلَبُ",
       "emotion": "happy",
-      "durationSeconds": 2.9,
+      "durationSeconds": 2.725,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-12",
       "learningStage": "listen"
@@ -162,7 +161,7 @@
       "rawText": "انظر الثعلب يبتسم ويقفز",
       "diacritizedText": "انْظُرْ الثَّعْلَبُ يَبْتَسِمُ وَيَقْفِزُ",
       "emotion": "excited",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-13",
       "learningStage": "listen"
@@ -174,7 +173,7 @@
       "rawText": "ما هذه ثمرة حمراء",
       "diacritizedText": "مَا هٰذِهِ ثَمَرَةٌ حَمْرَاءُ",
       "emotion": "curious",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-14",
       "learningStage": "listen"
@@ -186,7 +185,7 @@
       "rawText": "وجدها الثعلب تحت الثلج",
       "diacritizedText": "وَجَدَهَا الثَّعْلَبُ تَحْتَ الثَّلْجِ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-15",
       "learningStage": "listen"
@@ -198,7 +197,7 @@
       "rawText": "شكرا يا ثعلب نتقاسم الثمرة معا",
       "diacritizedText": "شُكْرًا يَا ثَعْلَبُ نَتَقَاسَمُ الثَّمَرَةَ مَعًا",
       "emotion": "happy",
-      "durationSeconds": 3.48,
+      "durationSeconds": 3.27,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-16",
       "learningStage": "listen"
@@ -210,7 +209,7 @@
       "rawText": "رددوا معنا ثعلب ثلج ثوب ثمرة",
       "diacritizedText": "رَدِّدُوا مَعَنَا ثَعْلَبٌ ثَلْجٌ ثَوْبٌ ثَمَرَةٌ",
       "emotion": "excited",
-      "durationSeconds": 3.48,
+      "durationSeconds": 3.27,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-17",
       "learningStage": "repeat"
@@ -222,7 +221,7 @@
       "rawText": "كلها تبدأ بالثاء أحسنتم",
       "diacritizedText": "كُلُّهَا تَبْدَأُ بِالثَّاءِ أَحْسَنْتُمْ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-18",
       "learningStage": "repeat"
@@ -234,7 +233,7 @@
       "rawText": "الثعلب دافئ وسعيد",
       "diacritizedText": "الثَّعْلَبُ دَافِئٌ وَسَعِيدٌ",
       "emotion": "happy",
-      "durationSeconds": 1.74,
+      "durationSeconds": 1.635,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-19",
       "learningStage": "listen"
@@ -246,7 +245,7 @@
       "rawText": "هيا نلعب بالثلج معا",
       "diacritizedText": "هَيَّا نَلْعَبْ بِالثَّلْجِ مَعًا",
       "emotion": "excited",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-20",
       "learningStage": "listen"
@@ -258,7 +257,7 @@
       "rawText": "ثاء ثاء ثعلب ثلج",
       "diacritizedText": "ثَاء ثَاء ثَعْلَبٌ ثَلْجٌ",
       "emotion": "excited",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-21",
       "learningStage": "repeat"
@@ -270,7 +269,7 @@
       "rawText": "ثاء ثاء ثوب ثمرة",
       "diacritizedText": "ثَاء ثَاء ثَوْبٌ ثَمَرَةٌ",
       "emotion": "excited",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-22",
       "learningStage": "repeat"
@@ -282,7 +281,7 @@
       "rawText": "هذه حكايتنا حرف الثاء",
       "diacritizedText": "هٰذِهِ حِكَايَتُنَا حَرْفُ الثَّاءِ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-23",
       "learningStage": "listen"
@@ -294,7 +293,7 @@
       "rawText": "إلى اللقاء يا أصدقاء",
       "diacritizedText": "إِلَى اللِّقَاءِ يَا أَصْدِقَاءُ",
       "emotion": "happy",
-      "durationSeconds": 2.32,
+      "durationSeconds": 2.18,
       "pauseAfterSeconds": 0.12,
       "sceneId": "scene-24",
       "learningStage": "listen"
