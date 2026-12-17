@@ -183,7 +183,13 @@ is the production/render/QA line. Rules, roles and the alternating
 letter-episode/short cadence: [STUDIO.md](STUDIO.md). Original short
 characters (Zaatar cat, Simsim mouse, Rayhan dog, Laymouna duck):
 [CHARACTERS.md](CHARACTERS.md). First vertical short «الميكروفون الهارب!»
-rendered internally (42s, 1080x1920, externalUpload=false). Letter Tha
-episode in production through the same pipeline. Nothing published;
-owner listening/watching and explicit approval required before any
-external publication.
+rendered internally (42s, 1080x1920, captions + original music, no
+character TTS voice yet, externalUpload=false). Letter Tha episode
+«حكايتنا حرف الثاء» (26 segments, 60.62s target) was produced internally
+in [run 50171767660](https://github.com/hosamhosaam5-ops/arnob-factory/actions/runs/50171767660):
+voice generation, render, audio/video QA, flicker/contrast QA and WER
+advisory succeeded; complete episode artifact 17172860388 is retained
+until 2027-01-16. Honest caveat: the local owner-review package/launch
+gate step failed immediately, so no owner-review or publish package was
+built. Nothing published; owner listening/watching and explicit approval
+required before any external publication.
