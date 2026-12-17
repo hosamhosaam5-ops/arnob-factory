@@ -37,6 +37,7 @@
     "maxRuns": 4,
     "maxNewInferenceRuns": 1,
     "maxRenderFailures": 1,
-    "authorizationReason": "Owner approved the revised natural Ta dialogue and one-minute letter episode target on 2026-12-17. Generate new SILMA voice and render locally only, no external upload, spend limit zero, owner listening required before any publication."
+    "authorizationReason": "Owner approved the revised natural Ta dialogue and one-minute letter episode target on 2026-12-17. Generate new SILMA voice and render locally only, no external upload, spend limit zero, owner listening required before any publication.",
+    "prNumber": 84
   }
 }
