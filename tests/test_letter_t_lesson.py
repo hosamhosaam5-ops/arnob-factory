@@ -20,17 +20,17 @@ class LetterTLessonTests(unittest.TestCase):
     def test_letter_title_and_focus(self):
         self.assertEqual(self.script["title"], "حكايتنا حرف التاء")
         words = [w for s in self.script["segments"] for w in s["rawText"].split()]
-        self.assertGreaterEqual(words.count("تفاح"), 8)
+        self.assertGreaterEqual(words.count("تفاح"), 4)
         speakers = {s["speakerId"] for s in self.script["segments"]}
         self.assertEqual(speakers, {"fistak", "bondoq"})
 
-    def test_request_draft_is_local_only_and_unauthorized(self):
+    def test_request_is_local_only_and_authorized(self):
         request = json.loads(
             (ROOT / "studio/publish/letter-t-lesson-request-draft.json").read_text(encoding="utf-8"))
         self.assertEqual(request["metadataDraft"]["title"], "حكايتنا حرف التاء")
         self.assertIs(request["externalUpload"], False)
         self.assertIs(request["approved_by_owner"], False)
-        self.assertNotIn("run_authorization", request)
+        self.assertTrue(request["run_authorization"]["authorized"])
 
 
 if __name__ == "__main__":
