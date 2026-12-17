@@ -255,3 +255,15 @@ class SourceIntegrityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class OwnerReview20261217Tests(unittest.TestCase):
+    def test_letter_title_and_bigger_characters(self):
+        self.assertEqual(
+            renderer.episode_title({"targetLetter": "ب"}), "حكايتنا حرف الباء")
+        self.assertEqual(
+            renderer.episode_title({"episodeId": "letter-t-lesson-20261217"}),
+            "حكايتنا حرف التاء")
+        self.assertGreater(renderer.CHARACTER_SCALE["pistachio"], 1.0)
+        self.assertGreater(renderer.CHARACTER_SCALE["hazelnut"], 1.0)

@@ -248,6 +248,7 @@ def render_storyboard(
                 else "hazelnut"
             ),
             "text": segment["diacritizedText"],
+            "titleArabic": engine.episode_title(script),
         }
         svg = engine.svg_frame(
             scene,
@@ -257,9 +258,6 @@ def render_storyboard(
             include_text=True,
             local_time=0.5,
             scene_duration=2.5,
-        )
-        svg = svg.replace(
-            "حِكَايَةُ الْبَذْرَةِ الصَّغِيرَةِ", "حَرْفُ الْبَاءِ"
         )
         svg_path = output_dir / f"frame-{frame_number:02d}.svg"
         png_path = output_dir / f"frame-{frame_number:02d}.png"

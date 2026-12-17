@@ -14,6 +14,7 @@ import sys
 
 SERIES_TITLES = {
     "letters": "سلسلة الحروف العربية للأطفال",
+    "arabic-letters": "سلسلة الحروف العربية للأطفال",
     "numbers": "سلسلة الأرقام للأطفال",
     "animals": "سلسلة الحيوانات للأطفال",
     "countries": "سلسلة بلدان العالم للأطفال",
@@ -36,6 +37,10 @@ def generate_metadata(request: dict) -> dict:
 
     if kind == "short":
         title = f"{subject} | شورت أرنوب للأطفال" if subject else "شورت أرنوب للأطفال"
+    elif series in {"letters", "arabic-letters"} and subject.startswith("حرف "):
+        # Owner template (2026-12-17): every letter episode is titled by its
+        # letter, e.g. «حكايتنا حرف الباء» / «حكايتنا حرف التاء».
+        title = f"حكايتنا {subject} | {series_title}"
     else:
         title = f"تعلم {subject} مع أرنوب | {series_title}" if subject else series_title
     title = title[:100]
