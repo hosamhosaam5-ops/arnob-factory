@@ -193,8 +193,8 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-python@v6
-      with:
+        - uses: actions/setup-python@v6
+        with:
                 python-version: "3.12"
                 cache: pip
                 cache-dependency-path: scripts/requirements-studio.txt
