@@ -3,7 +3,7 @@
   "episodeId": "letter-b-01",
   "ageGroup": "3-5",
   "letter": "ب",
-  "educationalGoal": "Introduce the target grapheme and identify it at the beginning of one source-backed example word.",
+  "educationalGoal": "Introduce the target grapheme Ba and identify it at the beginning of the episode example words duck, door, balloon and watermelon, each backed by a CC0 Wikidata lexeme; owl is taught in the episode with CEO-approved vocalization in the pronunciation lexicon and has no licensed Arabic lexeme source claimed here.",
   "sources": [
     {
       "id": "arabic-reshaper-mapping",
@@ -15,10 +15,34 @@
       "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
     },
     {
-      "id": "wd-lexeme-l1551422",
-      "title": "Wikidata Lexeme wd-lexeme-l1551422",
-      "url": "https://www.wikidata.org/wiki/Lexeme:L1551422",
-      "readDate": "2026-11-29",
+      "id": "wd-lexeme-l1144406",
+      "title": "Wikidata Lexeme wd-lexeme-l1144406",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1144406",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1375823",
+      "title": "Wikidata Lexeme wd-lexeme-l1375823",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1375823",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1487509",
+      "title": "Wikidata Lexeme wd-lexeme-l1487509",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1487509",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1686804",
+      "title": "Wikidata Lexeme wd-lexeme-l1686804",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1686804",
+      "readDate": "2026-12-19",
       "license": "CC0-1.0",
       "publisher": "Wikidata"
     }
@@ -36,13 +60,40 @@
   ],
   "vocabulary": [
     {
-      "word": "بَيت",
+      "word": "بَطَّة",
       "ageGroup": "3-5",
-      "meaning": "home / house",
+      "meaning": "duck",
       "sourceIds": [
-        "wd-lexeme-l1551422"
+        "wd-lexeme-l1144406"
+      ],
+      "pronunciationNote": "Singulative form recorded on the Arabic lexeme whose lemma is the collective; episode vocalization follows the pronunciation lexicon."
+    },
+    {
+      "word": "بَاب",
+      "ageGroup": "3-5",
+      "meaning": "door / gate",
+      "sourceIds": [
+        "wd-lexeme-l1375823"
       ],
       "pronunciationNote": "Keep the source lemma and language label; do not infer additional forms."
+    },
+    {
+      "word": "بَالُون",
+      "ageGroup": "3-5",
+      "meaning": "balloon (editorial translation; lexeme form confirmed, no gloss claimed from source)",
+      "sourceIds": [
+        "wd-lexeme-l1487509"
+      ],
+      "pronunciationNote": "Episode vocalization follows the pronunciation lexicon."
+    },
+    {
+      "word": "بَطِيخ",
+      "ageGroup": "3-5",
+      "meaning": "watermelon (editorial translation; lexeme form confirmed, no gloss claimed from source)",
+      "sourceIds": [
+        "wd-lexeme-l1686804"
+      ],
+      "pronunciationNote": "Source lemma is vocalized differently; episode vocalization follows the CEO-approved pronunciation lexicon."
     }
   ],
   "avoid": [
