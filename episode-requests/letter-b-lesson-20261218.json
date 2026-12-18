@@ -37,6 +37,7 @@
     "maxRuns": 4,
     "maxNewInferenceRuns": 1,
     "maxRenderFailures": 1,
-    "authorizationReason": "Founder appointed Muse CEO of the merged Arnob+Muse studio and on 2026-12-19 ordered the Ba episode produced for 09:00 Asia/Riyadh publication without founder review, duration at least 60 seconds. Generate new SILMA voice slightly slower and render locally only, no external upload from the pipeline, spend limit zero."
+    "authorizationReason": "Founder appointed Muse CEO of the merged Arnob+Muse studio and on 2026-12-19 ordered the Ba episode produced for 09:00 Asia/Riyadh publication without founder review, duration at least 60 seconds. Generate new SILMA voice slightly slower and render locally only, no external upload from the pipeline, spend limit zero.",
+    "prNumber": 94
   }
 }
