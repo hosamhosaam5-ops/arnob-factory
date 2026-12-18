@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-lesson-20261218",
+  "ageGroup": "3-5",
+  "letter": "ب",
+  "educationalGoal": "Introduce the target grapheme Ba and identify it at the beginning of the episode example words duck, door, balloon and watermelon, each backed by a CC0 Wikidata lexeme; owl is taught in the episode with CEO-approved vocalization in the pronunciation lexicon and has no licensed Arabic lexeme source claimed here.",
+  "sources": [
+    {
+      "id": "arabic-reshaper-mapping",
+      "title": "python-arabic-reshaper letters.py contextual glyph map",
+      "url": "https://github.com/mpcabd/python-arabic-reshaper/blob/934ef0898e5bafc59365bf2f299460ddde1f1883/arabic_reshaper/letters.py",
+      "readDate": "2026-11-29",
+      "license": "MIT",
+      "publisher": "mpcabd/python-arabic-reshaper",
+      "commit": "934ef0898e5bafc59365bf2f299460ddde1f1883"
+    },
+    {
+      "id": "wd-lexeme-l1144406",
+      "title": "Wikidata Lexeme wd-lexeme-l1144406",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1144406",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1375823",
+      "title": "Wikidata Lexeme wd-lexeme-l1375823",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1375823",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1487509",
+      "title": "Wikidata Lexeme wd-lexeme-l1487509",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1487509",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    },
+    {
+      "id": "wd-lexeme-l1686804",
+      "title": "Wikidata Lexeme wd-lexeme-l1686804",
+      "url": "https://www.wikidata.org/wiki/Lexeme:L1686804",
+      "readDate": "2026-12-19",
+      "license": "CC0-1.0",
+      "publisher": "Wikidata"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-b-forms",
+      "claim": "Four contextual glyph forms are recorded for the target letter using the cited implementation mapping.",
+      "status": "confirmed",
+      "sourceIds": [
+        "arabic-reshaper-mapping"
+      ],
+      "verificationNote": "Implementation reference only; it does not establish a full linguistic rule."
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "بَطَّة",
+      "ageGroup": "3-5",
+      "meaning": "duck",
+      "sourceIds": [
+        "wd-lexeme-l1144406"
+      ],
+      "pronunciationNote": "Singulative form recorded on the Arabic lexeme whose lemma is the collective; episode vocalization follows the pronunciation lexicon."
+    },
+    {
+      "word": "بَاب",
+      "ageGroup": "3-5",
+      "meaning": "door / gate",
+      "sourceIds": [
+        "wd-lexeme-l1375823"
+      ],
+      "pronunciationNote": "Keep the source lemma and language label; do not infer additional forms."
+    },
+    {
+      "word": "بَالُون",
+      "ageGroup": "3-5",
+      "meaning": "balloon (editorial translation; lexeme form confirmed, no gloss claimed from source)",
+      "sourceIds": [
+        "wd-lexeme-l1487509"
+      ],
+      "pronunciationNote": "Episode vocalization follows the pronunciation lexicon."
+    },
+    {
+      "word": "بَطِيخ",
+      "ageGroup": "3-5",
+      "meaning": "watermelon (editorial translation; lexeme form confirmed, no gloss claimed from source)",
+      "sourceIds": [
+        "wd-lexeme-l1686804"
+      ],
+      "pronunciationNote": "Source lemma is vocalized differently; episode vocalization follows the CEO-approved pronunciation lexicon."
+    }
+  ],
+  "avoid": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ],
+  "pronunciationNotes": [
+    "Pronounce the target consonant clearly at word onset; this is an editorial cue, not a measured phonetic claim."
+  ],
+  "uncertainClaims": [],
+  "letterForms": {
+    "isolated": "ﺏ",
+    "initial": "ﺑ",
+    "medial": "ﺒ",
+    "final": "ﺐ",
+    "codePoints": [
+      "FE8F",
+      "FE91",
+      "FE92",
+      "FE90"
+    ]
+  },
+  "normalizationPolicy": "For initial-letter comparison only: remove harakat U+064B–U+065F and U+0670; remove tatweel U+0640; map أ/إ/آ/ٱ to ا, ؤ to و, ئ to ي and ى to ي. Comparison does not rewrite display text.",
+  "blockedCategories": [
+    "violence",
+    "fear",
+    "brands",
+    "politics",
+    "sectarian_religion"
+  ]
+}

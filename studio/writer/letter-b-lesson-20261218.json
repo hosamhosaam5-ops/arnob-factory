@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-lesson-20261218",
+  "title": "حكايتنا حرف الباء",
+  "ageGroup": "3-5",
+  "format": "16:9",
+  "episodeType": "mini",
+  "targetDurationSeconds": 67.915,
+  "sourceResearchBrief": "studio/research/letter-b-lesson-20261218.json",
+  "targetLetter": "ب",
+  "renderPauseSeconds": 0.2,
+  "segments": [
+    {
+      "segmentId": "seg-001",
+      "order": 1,
+      "speakerId": "fistak",
+      "rawText": "صباح الخير يا بندق",
+      "diacritizedText": "صَبَاحُ الْخَيْرِ يَا بُنْدُقْ",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-01",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-002",
+      "order": 2,
+      "speakerId": "fistak",
+      "rawText": "اليوم نبحث عن حرف جديد",
+      "diacritizedText": "الْيَوْمَ نَبْحَثُ عَنْ حَرْفٍ جَدِيدٍ",
+      "emotion": "happy",
+      "durationSeconds": 2.575,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-02",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-003",
+      "order": 3,
+      "speakerId": "fistak",
+      "rawText": "حرف الباء هيا نلعب",
+      "diacritizedText": "حَرْفِ الْبَاءْ هَيَّا نَلْعَبْ",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-03",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-004",
+      "order": 4,
+      "speakerId": "bondoq",
+      "rawText": "باء اسمعها ب ب باء",
+      "diacritizedText": "بَاءْ اِسْمَعْهَا بَ بَ بَاءْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.575,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-04",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-005",
+      "order": 5,
+      "speakerId": "bondoq",
+      "rawText": "أين تختبئين يا باء",
+      "diacritizedText": "أَيْنَ تَخْتَبِئِينَ يَا بَاءْ",
+      "emotion": "curious",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-05",
+      "learningStage": "listen"
+    },
+    {
+      "segmentId": "seg-006",
+      "order": 6,
+      "speakerId": "fistak",
+      "rawText": "هيا نبحث عن الباء",
+      "diacritizedText": "هَيَّا نَبْحَثُ عَنْ الْبَاءْ",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-06",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-007",
+      "order": 7,
+      "speakerId": "fistak",
+      "rawText": "انظر بطة صغيرة تسبح",
+      "diacritizedText": "اُنْظُرْ بَطَّةٌ صَغِيرَةٌ تَسْبَحُ",
+      "emotion": "surprised",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-07",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-008",
+      "order": 8,
+      "speakerId": "fistak",
+      "rawText": "بطة تبدأ بالباء هيا",
+      "diacritizedText": "بَطَّةٌ تَبْدَأُ بِالْبَاءْ هَيَّا",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-08",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-009",
+      "order": 9,
+      "speakerId": "bondoq",
+      "rawText": "رددوا معنا بطة بطة",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بَطَّةٌ بَطَّةٌ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-09",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-010",
+      "order": 10,
+      "speakerId": "fistak",
+      "rawText": "باء باء بطة أحسنتم",
+      "diacritizedText": "بَاءْ بَاءْ بَطَّةٌ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-10",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-011",
+      "order": 11,
+      "speakerId": "bondoq",
+      "rawText": "وها هو الباب باب",
+      "diacritizedText": "وَهَا هُوَ الْبَابُ بَابٌ",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-11",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-012",
+      "order": 12,
+      "speakerId": "bondoq",
+      "rawText": "باء في أوله أيضا",
+      "diacritizedText": "بَاءٌ فِي أَوَّلِهِ أَيْضًا",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-12",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-013",
+      "order": 13,
+      "speakerId": "fistak",
+      "rawText": "رددوا معنا باب باب",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بَابٌ بَابٌ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-13",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-014",
+      "order": 14,
+      "speakerId": "bondoq",
+      "rawText": "باء باء باب أحسنتم",
+      "diacritizedText": "بَاءْ بَاءْ بَابٌ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-14",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-015",
+      "order": 15,
+      "speakerId": "fistak",
+      "rawText": "بالون بالوني يطير هيا",
+      "diacritizedText": "بَالُونْ بَالُونِي يَطِيرُ هَيَّا",
+      "emotion": "surprised",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-15",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-016",
+      "order": 16,
+      "speakerId": "fistak",
+      "rawText": "باء باء بالون جميل",
+      "diacritizedText": "بَاءْ بَاءْ بَالُونْ جَمِيل",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-16",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-017",
+      "order": 17,
+      "speakerId": "bondoq",
+      "rawText": "رددوا معنا بالون بالون",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بَالُونْ بَالُونْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-17",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-018",
+      "order": 18,
+      "speakerId": "fistak",
+      "rawText": "باء باء بالون أحسنتم",
+      "diacritizedText": "بَاءْ بَاءْ بَالُونْ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-18",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-019",
+      "order": 19,
+      "speakerId": "bondoq",
+      "rawText": "وألذها بطيخ بطيخ أحمر وحلو",
+      "diacritizedText": "وَأَلَذُّهَا بَطِيخٌ بَطِيخٌ أَحْمَرُ وَحُلْوٌ",
+      "emotion": "happy",
+      "durationSeconds": 2.575,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-19",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-020",
+      "order": 20,
+      "speakerId": "fistak",
+      "rawText": "رددوا معنا بطيخ بطيخ",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بَطِيخٌ بَطِيخٌ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-20",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-021",
+      "order": 21,
+      "speakerId": "bondoq",
+      "rawText": "باء باء بطيخ أحسنتم",
+      "diacritizedText": "بَاءْ بَاءْ بَطِيخٌ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-21",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-022",
+      "order": 22,
+      "speakerId": "fistak",
+      "rawText": "ششش بومة نائمة فوق الشجرة",
+      "diacritizedText": "شْشْشْ بُومَةٌ نَائِمَةٌ فَوْقَ الشَّجَرَةِ",
+      "emotion": "calm",
+      "durationSeconds": 2.575,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-22",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-023",
+      "order": 23,
+      "speakerId": "fistak",
+      "rawText": "بومة تبدأ بالباء جميل",
+      "diacritizedText": "بُومَةٌ تَبْدَأُ بِالْبَاءْ جَمِيل",
+      "emotion": "calm",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-23",
+      "learningStage": "listen",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-024",
+      "order": 24,
+      "speakerId": "bondoq",
+      "rawText": "رددوا معنا بومة بومة",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بُومَةٌ بُومَةٌ",
+      "emotion": "calm",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-24",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-025",
+      "order": 25,
+      "speakerId": "fistak",
+      "rawText": "باء باء بومة أحسنتم",
+      "diacritizedText": "بَاءْ بَاءْ بُومَةٌ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-25",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-026",
+      "order": 26,
+      "speakerId": "fistak",
+      "rawText": "بطة باب بالون بطيخ بومة",
+      "diacritizedText": "بَطَّةٌ بَابٌ بَالُونْ بَطِيخٌ بُومَةٌ",
+      "emotion": "happy",
+      "durationSeconds": 2.575,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-26",
+      "learningStage": "compose",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-027",
+      "order": 27,
+      "speakerId": "bondoq",
+      "rawText": "كلها حرف الباء أحسنتم",
+      "diacritizedText": "كُلُّهَا حَرْفُ الْبَاءْ أَحْسَنْتُمْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-27",
+      "learningStage": "compose",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-028",
+      "order": 28,
+      "speakerId": "fistak",
+      "rawText": "رددوا معنا باء باء",
+      "diacritizedText": "رَدِّدُوا مَعَنَا بَاءْ بَاءْ",
+      "emotion": "encouraging",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-28",
+      "learningStage": "pronounce",
+      "interaction": {
+        "kind": "visual",
+        "cue": "highlight-target-word-card"
+      }
+    },
+    {
+      "segmentId": "seg-029",
+      "order": 29,
+      "speakerId": "bondoq",
+      "rawText": "إلى اللقاء يا أصدقاء",
+      "diacritizedText": "إِلَى اللِّقَاءِ يَا أَصْدِقَاءْ",
+      "emotion": "happy",
+      "durationSeconds": 2.06,
+      "pauseAfterSeconds": 0.12,
+      "sceneId": "scene-29",
+      "learningStage": "listen"
+    }
+  ]
+}
