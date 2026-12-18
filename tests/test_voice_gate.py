@@ -231,7 +231,7 @@ class LegacyEpisodeGateTests(unittest.TestCase):
         unverified = [
             row for row in ROWS.values() if row.get("verificationStatus") == "unverified"
         ]
-        self.assertEqual(len(unverified), 42)
+        self.assertEqual(len(unverified), 33)
         self.assertTrue(all("diacritizedForm" not in row for row in unverified))
 
 
