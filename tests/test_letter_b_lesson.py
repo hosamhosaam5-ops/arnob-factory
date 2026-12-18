@@ -53,7 +53,7 @@ class LetterBLessonTests(unittest.TestCase):
 
     def test_owner_script_cli_is_ascii_and_reports_numeric_warnings(self) -> None:
         # Voice gate (2026-12-17): the script now fails with S021 because its
-        # 42 unverified words have no documented vocalized forms. The existing
+        # remaining unverified words have no documented vocalized forms. The existing
         # Ba voice is untouched; regeneration is blocked until they are
         # documented. Warnings/linkage reporting is unchanged.
         script_path = ROOT / "studio" / "writer" / "letter-b-lesson-20261204.json"
@@ -162,7 +162,7 @@ class ScriptExceptionTests(unittest.TestCase):
 
     def test_owner_exception_emits_numeric_warning_indexes(self) -> None:
         # The word-limit exception still passes; the only failure is the
-        # voice gate S021 (42 unverified words, see test_voice_gate.py).
+        # voice gate S021 (33 unverified words remain after the 2026-12-18 Ba lexicon patch).
         script = self.load_script()
         self.assertEqual(word_limit_exception_status(script, ROOT), "valid")
         self.assertEqual(
@@ -225,7 +225,7 @@ class ScriptExceptionTests(unittest.TestCase):
         self.assertTrue(all("diacritizedForm" not in row for row in unverified))
         # No invented vocalization was added, so the voice gate blocks
         # regeneration with S021 until documented forms exist.
-        self.assertEqual(len(unverified), 42)
+        self.assertEqual(len(unverified), 33)
         self.assertIn("S021", validate_script_document(script))
 
 
