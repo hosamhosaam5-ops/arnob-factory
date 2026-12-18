@@ -1,9 +1,9 @@
 # Lexicon source register
 
-Read date: 2026-12-17.
+Read date: 2026-12-18.
 
 ## Coverage
-The manual Arabic pronunciation lexicon has 165 entries with unique normalized word keys: 110 carry a documented vocalized form (`verified`, `verified-source`, or `owner-approved`) and 55 are `unverified` with no vocalized form. Every distinct token in the approved eight-scene Alif script is represented. Reviewed age 3–5 examples for ب، ت، ث remain present.
+The manual Arabic pronunciation lexicon has 265 entries with unique normalized word keys: 232 carry a documented vocalized form (`verified`, `verified-source`, or `owner-approved`) and 33 are `unverified` with no vocalized form. Every distinct token in the approved eight-scene Alif script is represented, and every token in the CEO-approved «حكايتنا حرف الباء» script (2026-12-18) passes the voice gate: 28 changes (6 vocalized alternatives, 9 upgraded unverified entries, 13 new entries) recorded under source `muse-ceo-approved-ba-script-2026-12-18` — vocalizations approved by Muse as studio CEO/writer under the founder's mandate, with no external source claimed, the same basis as the Tha entries. Reviewed age 3–5 examples for ب، ت، ث remain present.
 
 ## Voice gate (2026-12-17)
 `validate_spoken_text` in `scripts/studio/validate_script.py` is the single gate for every token that reaches TTS. It runs for writer segments (`validate_script_document`), for direct chunks (`script_to_chunks.py`, which previously bypassed the writer validator), and inside `silma_episode.py` manifest validation before any inference or dry-run.

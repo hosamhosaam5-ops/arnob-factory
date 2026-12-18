@@ -125,10 +125,14 @@
     },
     {
       "word": "احمر",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "أَحْمَرُ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "اخري",
@@ -249,7 +253,10 @@
       ],
       "verificationStatus": "owner-approved",
       "reviewedAt": "2026-12-04",
-      "diacritizedForm": "أَصْدِقَاءُ"
+      "diacritizedForm": "أَصْدِقَاءُ",
+      "diacritizedAlternatives": [
+        "أَصْدِقَاءْ"
+      ]
     },
     {
       "word": "اصدقايي",
@@ -302,17 +309,25 @@
     },
     {
       "word": "الباء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "الْبَاءْ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "الباب",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "الْبَابُ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "البحر",
@@ -736,7 +751,10 @@
         "owner-approved-ta-script-2026-12-17"
       ],
       "diacritizationBasis": "Owner-approved Ta episode script 2026-12-17; lemma vocalization cross-checked against English Wiktionary (CC BY-SA 4.0) where available, inflectional ending as in approved script context. No independent linguistic review claimed.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "اُنْظُرْ"
+      ]
     },
     {
       "word": "اهلا",
@@ -767,10 +785,14 @@
     },
     {
       "word": "ايضا",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "أَيْضًا",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "ب",
@@ -784,10 +806,17 @@
     },
     {
       "word": "باء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "بَاءٌ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "diacritizedAlternatives": [
+        "بَاءْ"
+      ]
     },
     {
       "word": "باب",
@@ -797,7 +826,10 @@
       ],
       "sourcePath": "owner-approved 2026-12-04",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بَابٌ"
+      ]
     },
     {
       "word": "بارد",
@@ -824,10 +856,14 @@
     },
     {
       "word": "بالباء",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "بِالْبَاءْ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "بالبرد",
@@ -907,7 +943,10 @@
       ],
       "sourcePath": "owner-approved 2026-12-04",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بَالُونْ"
+      ]
     },
     {
       "word": "بجيب",
@@ -988,7 +1027,10 @@
       ],
       "sourcePath": "owner-approved 2026-12-04",
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
-      "verificationStatus": "owner-approved"
+      "verificationStatus": "owner-approved",
+      "diacritizedAlternatives": [
+        "بَطَّةٌ"
+      ]
     },
     {
       "word": "بكرة",
@@ -1012,7 +1054,8 @@
       "diacritizationBasis": "Verbatim vocalization supplied by the owner on 2026-12-04.",
       "verificationStatus": "owner-approved",
       "diacritizedAlternatives": [
-        "بُنْدُقُ"
+        "بُنْدُقُ",
+        "بُنْدُقْ"
       ],
       "diacritizedAlternativeSources": [
         {
@@ -1145,10 +1188,14 @@
     },
     {
       "word": "تسبح",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "تَسْبَحُ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "تسمعون",
@@ -1898,10 +1945,14 @@
     },
     {
       "word": "فوق",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "فَوْقَ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "في",
@@ -3481,10 +3532,14 @@
     },
     {
       "word": "يطير",
-      "sourceIds": [],
-      "verificationStatus": "unverified",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "verificationStatus": "owner-approved",
       "reasonCode": "NO_LICENSED_LEXEME_FORM_VERIFIED_2026-12-04",
-      "reviewedAt": "2026-12-04"
+      "reviewedAt": "2026-12-18",
+      "diacritizedForm": "يَطِيرُ",
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed."
     },
     {
       "word": "يفتح",
@@ -3530,6 +3585,136 @@
         "chunk-05",
         "chunk-07"
       ]
+    },
+    {
+      "word": "أوله",
+      "diacritizedForm": "أَوَّلِهِ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "اسمعها",
+      "diacritizedForm": "اِسْمَعْهَا",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "بالوني",
+      "diacritizedForm": "بَالُونِي",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "بطيخ",
+      "diacritizedForm": "بَطِيخٌ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "بومة",
+      "diacritizedForm": "بُومَةٌ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "تختبئين",
+      "diacritizedForm": "تَخْتَبِئِينَ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "ششش",
+      "diacritizedForm": "شْشْشْ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "نائمة",
+      "diacritizedForm": "نَائِمَةٌ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "نبحث",
+      "diacritizedForm": "نَبْحَثُ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "هو",
+      "diacritizedForm": "هُوَ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "وألذها",
+      "diacritizedForm": "وَأَلَذُّهَا",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "وحلو",
+      "diacritizedForm": "وَحُلْوٌ",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
+    },
+    {
+      "word": "وها",
+      "diacritizedForm": "وَهَا",
+      "sourceIds": [
+        "muse-ceo-approved-ba-script-2026-12-18"
+      ],
+      "diacritizationBasis": "Vocalization approved by Muse as studio CEO/writer under the founder's 2026-12-18 mandate for the Ba episode script; no external source claimed.",
+      "verificationStatus": "owner-approved",
+      "reviewedAt": "2026-12-18"
     }
   ]
 }
