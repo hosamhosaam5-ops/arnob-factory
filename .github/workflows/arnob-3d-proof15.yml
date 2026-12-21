@@ -1,0 +1,248 @@
+name: ARNOB 3D Proof 1.5
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/studio/arnob3d/**"
+      - "scripts/studio/workflow_policy.py"
+      - "tests/test_arnob3d_lipsync.py"
+      - "tests/test_workflow_policy.py"
+      - ".github/workflows/arnob-3d-proof15.yml"
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Create the Proof 1.5 GitHub Release after rendering"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arnob-3d-proof15-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-proof15:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BLENDER: /tmp/blender-4.2.9-linux-x64/blender
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install FFmpeg and official Blender 4.2.9 tarball
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libx11-6 libxfixes3 \
+            libxi6 libxkbcommon0 libxrender1 libxxf86vm1 > /dev/null
+          curl -fL -o /tmp/blender-4.2.9-linux-x64.tar.xz \
+            https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          echo "dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846  /tmp/blender-4.2.9-linux-x64.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/blender-4.2.9-linux-x64.tar.xz -C /tmp
+          "$BLENDER" --version | head -1
+          ffmpeg -version | head -1
+
+      - name: Download pinned Rhubarb Lip Sync (MIT, separate executable)
+        run: |
+          curl -sL -o /tmp/rhubarb.zip \
+            https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+          echo "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667  /tmp/rhubarb.zip" | sha256sum -c -
+          unzip -q -o /tmp/rhubarb.zip -d /tmp/rhubarb
+          chmod +x /tmp/rhubarb/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb
+
+      - name: Unit tests and syntax checks
+        run: |
+          python3 -m compileall -q scripts/studio/arnob3d \
+            scripts/studio/workflow_policy.py \
+            tests/test_arnob3d_lipsync.py tests/test_workflow_policy.py
+          python3 -m unittest tests.test_arnob3d_lipsync tests.test_workflow_policy -v
+          node --check scripts/studio/arnob3d/assemble_proof15.mjs
+
+      - name: Prepare SILMA audio and lip-sync cues at 24 fps
+        run: |
+          python3 scripts/studio/arnob3d/prepare_proof15.py \
+            --repo . --out proof15-out/prepared \
+            --rhubarb /tmp/rhubarb/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb
+
+      - name: Render 3 stills at chosen setting (samples 8, res 100, bounces 6)
+        run: |
+          for frame in 12 60 108; do
+            "$BLENDER" -b --factory-startup -noaudio \
+              --python scripts/studio/arnob3d/zaatar_blender.py -- \
+              --cues proof15-out/prepared/cues.json --mode viseme \
+              --shots scripts/studio/arnob3d/shots.json \
+              --out proof15-out/stills \
+              --samples 8 --resolution 100 --bounces 6 \
+              --still "$frame" --fps 24
+          done
+          ls -la proof15-out/stills
+
+      - name: Benchmark 4 settings on close-up frames 30, 45, 60, 75
+        run: |
+          settings=(
+            "s16-r100-b12 16 100 12"
+            "s8-r100-b6 8 100 6"
+            "s4-r100-b4 4 100 4"
+            "s8-r75-b4 8 75 4"
+          )
+          for spec in "${settings[@]}"; do
+            read -r label samples resolution bounces <<< "$spec"
+            for frame in 30 45 60 75; do
+              "$BLENDER" -b --factory-startup -noaudio \
+                --python scripts/studio/arnob3d/zaatar_blender.py -- \
+                --cues proof15-out/prepared/cues.json --mode viseme \
+                --shots scripts/studio/arnob3d/shots.json \
+                --out "proof15-out/benchmark/$label/frame-$frame" \
+                --samples "$samples" --resolution "$resolution" \
+                --bounces "$bounces" --still "$frame" --fps 24
+            done
+            ffmpeg -hide_banner -nostdin -loglevel error -y \
+              -i "proof15-out/benchmark/$label/frame-30/frame_0030.png" \
+              -i "proof15-out/benchmark/$label/frame-45/frame_0045.png" \
+              -i "proof15-out/benchmark/$label/frame-60/frame_0060.png" \
+              -i "proof15-out/benchmark/$label/frame-75/frame_0075.png" \
+              -filter_complex "[0:v]scale=640:360[a];[1:v]scale=640:360[b];[2:v]scale=640:360[c];[3:v]scale=640:360[d];[a][b]hstack[top];[c][d]hstack[bottom];[top][bottom]vstack" \
+              -frames:v 1 "proof15-out/benchmark/contact-sheet-$label.png"
+          done
+          ls -la proof15-out/benchmark
+
+      - name: Render full clip (24 fps, samples 8, res 100, bounces 6, on-twos wide)
+        run: |
+          "$BLENDER" -b --factory-startup -noaudio \
+            --python scripts/studio/arnob3d/zaatar_blender.py -- \
+            --cues proof15-out/prepared/cues.json --mode viseme \
+            --shots scripts/studio/arnob3d/shots.json \
+            --out proof15-out/frames \
+            --samples 8 --resolution 100 --bounces 6 \
+            --fps 24 --on-twos-wide
+
+      - name: Assemble clip and run Video QA and Audio Mix QA
+        run: |
+          node scripts/studio/arnob3d/assemble_proof15.mjs \
+            --frames proof15-out/frames \
+            --voice proof15-out/prepared/voice.wav \
+            --music assets/audio/music/calm-theme-pebonius.ogg \
+            --out proof15-out --label zaatar-proof15
+          ls -la proof15-out/*.mp4
+
+      - name: Download Proof 1 baseline clip and build before/after contact sheet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p proof15-out/baseline
+          gh release download arnob-3d-proof1-v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "zaatar-proof1-viseme.mp4" \
+            --dir proof15-out/baseline
+          contact_sheet() {
+            ffmpeg -hide_banner -nostdin -loglevel error -y \
+              -ss 0.25 -i "$1" -ss 1.08 -i "$1" -ss 1.92 -i "$1" \
+              -ss 2.75 -i "$1" -ss 3.58 -i "$1" -ss 4.42 -i "$1" \
+              -filter_complex "[0:v]scale=426:240[a];[1:v]scale=426:240[b];[2:v]scale=426:240[c];[3:v]scale=426:240[d];[4:v]scale=426:240[e];[5:v]scale=426:240[f];[a][b][c]hstack=inputs=3[top];[d][e][f]hstack=inputs=3[bottom];[top][bottom]vstack" \
+              -frames:v 1 "$2"
+          }
+          contact_sheet proof15-out/baseline/zaatar-proof1-viseme.mp4 /tmp/proof1-contact-sheet.png
+          contact_sheet proof15-out/zaatar-proof15.mp4 /tmp/proof15-contact-sheet.png
+          ffmpeg -hide_banner -nostdin -loglevel error -y \
+            -i /tmp/proof1-contact-sheet.png -i /tmp/proof15-contact-sheet.png \
+            -filter_complex "[0:v][1:v]vstack" -frames:v 1 \
+            proof15-out/before-after-contact-sheet.png
+          ls -la proof15-out/baseline proof15-out/before-after-contact-sheet.png
+
+      - name: Build benchmark table
+        run: |
+          python3 scripts/studio/arnob3d/benchmark_proof15.py \
+            --setting s16-r100-b12=proof15-out/benchmark/s16-r100-b12 \
+            --setting s8-r100-b6=proof15-out/benchmark/s8-r100-b6 \
+            --setting s4-r100-b4=proof15-out/benchmark/s4-r100-b4 \
+            --setting s8-r75-b4=proof15-out/benchmark/s8-r75-b4 \
+            --out-md proof15-out/benchmark.md \
+            --out-json proof15-out/benchmark.json
+          cat proof15-out/benchmark.md
+
+      - name: Upload Proof 1.5 artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arnob-3d-proof15
+          path: |
+            proof15-out/zaatar-proof15.mp4
+            proof15-out/zaatar-proof15-qa.json
+            proof15-out/baseline/zaatar-proof1-viseme.mp4
+            proof15-out/before-after-contact-sheet.png
+            proof15-out/benchmark.md
+            proof15-out/benchmark.json
+            proof15-out/benchmark/contact-sheet-s16-r100-b12.png
+            proof15-out/benchmark/contact-sheet-s8-r100-b6.png
+            proof15-out/benchmark/contact-sheet-s4-r100-b4.png
+            proof15-out/benchmark/contact-sheet-s8-r75-b4.png
+            proof15-out/stills/frame_0012.png
+            proof15-out/stills/frame_0060.png
+            proof15-out/stills/frame_0108.png
+            proof15-out/prepared/audio-provenance.json
+            proof15-out/prepared/cues.json
+          if-no-files-found: error
+          retention-days: 90
+
+  release-proof15:
+    if: github.event_name == 'workflow_dispatch' && inputs.create_release && github.ref == 'refs/heads/main'
+    needs: render-proof15
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Proof 1.5 artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: arnob-3d-proof15
+          path: proof15-release
+
+      - name: Create GitHub Release with clip, baseline and benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/release-notes.md <<'EOF'
+          ARNOB 3D Proof 1.5: one character (Zaatar the cat, repo design),
+          5 seconds, real 3D in official Blender 4.2.9 headless on GitHub
+          Actions, Cycles 1280x720 at 24 fps (wide shot on twos), Arabic
+          SILMA sample from the repo, Rhubarb phonetic viseme cues (MIT).
+          Chosen render setting: samples 8, resolution 100%, bounces 6.
+
+          Attached for founder review:
+          - zaatar-proof15.mp4: the Proof 1.5 clip.
+          - zaatar-proof1-viseme.mp4: the Proof 1 baseline clip.
+          - before-after-contact-sheet.png: 6 frames each, Proof 1 on
+            top, Proof 1.5 below.
+          - benchmark.md / benchmark.json: 4-setting render benchmark
+            (close-up frames 30, 45, 60, 75) with a contact sheet per
+            setting.
+          - frame_0012.png / frame_0060.png / frame_0108.png: stills at
+            the chosen setting.
+          - QA report and audio provenance.
+
+          No parallel or matrix rendering was used. Stop after Proof 1.5
+          for review.
+          EOF
+          gh release create arnob-3d-proof15-v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ARNOB 3D Proof 1.5 - Zaatar 24 fps benchmark test" \
+            --notes-file /tmp/release-notes.md \
+            proof15-release/zaatar-proof15.mp4 \
+            proof15-release/zaatar-proof15-qa.json \
+            proof15-release/baseline/zaatar-proof1-viseme.mp4 \
+            proof15-release/before-after-contact-sheet.png \
+            proof15-release/benchmark.md \
+            proof15-release/benchmark.json \
+            proof15-release/benchmark/contact-sheet-s16-r100-b12.png \
+            proof15-release/benchmark/contact-sheet-s8-r100-b6.png \
+            proof15-release/benchmark/contact-sheet-s4-r100-b4.png \
+            proof15-release/benchmark/contact-sheet-s8-r75-b4.png \
+            proof15-release/stills/frame_0012.png \
+            proof15-release/stills/frame_0060.png \
+            proof15-release/stills/frame_0108.png \
+            proof15-release/prepared/audio-provenance.json
