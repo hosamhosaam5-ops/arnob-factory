@@ -73,6 +73,108 @@ class LipSyncTests(unittest.TestCase):
         self.assertTrue(all(0.0 <= value <= 1.0 for value in blink))
         self.assertGreater(max(blink), 0.8)
 
+    def test_bilabial_closure_is_held_for_mbp_cue(self):
+        # "a-ba-a": wide open, bilabial closure (ب), wide open again.
+        cues = [
+            {"start": 0.0, "end": 0.5, "value": "D"},
+            {"start": 0.5, "end": 0.9, "value": "A"},
+            {"start": 0.9, "end": 1.4, "value": "D"},
+        ]
+        frames = lipsync.viseme_weights(cues, fps=24, duration=1.4)
+        closure = frames[12:22]  # frame centres inside 0.5-0.9 s
+        self.assertTrue(closure)
+        for frame in closure:
+            self.assertGreater(frame["MBP"], 0.9)
+            self.assertLess(frame["A"], 0.1)
+            self.assertLess(frame["E"], 0.1)
+        # Anticipation: lips already start closing before the cue starts.
+        self.assertGreater(frames[11]["MBP"], 0.3)
+        self.assertGreater(frames[11]["MBP"], frames[9]["MBP"])
+
+    def test_coarticulation_blends_neighbouring_shapes(self):
+        # Wide open (ا) into rounded (و): no hard cut at the boundary.
+        cues = [
+            {"start": 0.0, "end": 0.6, "value": "D"},
+            {"start": 0.6, "end": 1.2, "value": "F"},
+        ]
+        frames = lipsync.viseme_weights(cues, fps=24, duration=1.2)
+        before = frames[13]  # last frame centred before 0.6 s
+        after = frames[15]  # first frames centred after 0.6 s
+        # Anticipation: rounding starts while still mostly wide open.
+        self.assertGreater(before["U"], 0.08)
+        self.assertGreater(before["A"], 0.3)
+        # Carry-over: rounded shape dominates but the previous wide
+        # shape has not vanished in a single frame.
+        self.assertGreater(after["U"], 0.7)
+        self.assertGreater(after["A"], 0.03)
+        self.assertLess(after["A"], before["A"])
+
+    def test_rounded_u_and_wide_ae_are_held(self):
+        cues = [
+            {"start": 0.0, "end": 0.5, "value": "D"},
+            {"start": 0.5, "end": 1.0, "value": "F"},
+        ]
+        frames = lipsync.viseme_weights(cues, fps=24, duration=1.0)
+        wide = frames[6]  # inside the D (alif-like) cue
+        self.assertGreater(wide["A"], 0.85)
+        self.assertGreater(wide["E"], 0.2)
+        rounded = frames[18]  # inside the F (waw-like) cue
+        self.assertGreater(rounded["U"], 0.85)
+        self.assertLess(rounded["A"], 0.25)
+        self.assertLess(rounded["MBP"], 0.1)
+
+    def test_saccade_and_emphasis_tracks_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = Path(tmp) / "voice.wav"
+            write_wav(wav)
+            track = lipsync.build_cue_track(wav, fps=12, duration=5.0, rhubarb_json_text=None)
+        # Proof 1 keys are untouched; the new tracks match frame count.
+        self.assertEqual(track["fps"], 12)
+        self.assertEqual(len(track["blink"]), track["frameCount"])
+        self.assertEqual(len(track["saccade"]), track["frameCount"])
+        self.assertEqual(len(track["emphasis"]), track["frameCount"])
+        for offset in track["saccade"]:
+            self.assertLessEqual(abs(offset["x"]), 0.45)
+            self.assertLessEqual(abs(offset["y"]), 0.3)
+        self.assertTrue(all(0.0 <= value <= 1.0 for value in track["emphasis"]))
+        self.assertGreater(max(track["emphasis"]), 0.3)
+
+    def test_saccade_has_quick_jumps_and_drift(self):
+        track = lipsync.saccade_track(10.0, 24)
+        deltas = [
+            abs(track[index]["x"] - track[index - 1]["x"])
+            for index in range(1, len(track))
+        ]
+        # Some frame-to-frame steps are real jumps, most are near-still
+        # fixation/drift -- eyes step, they do not glide constantly.
+        self.assertGreater(max(deltas), 0.04)
+        self.assertGreater(sum(1 for delta in deltas if delta < 0.01), len(deltas) // 2)
+        self.assertGreater(len({offset["x"] for offset in track}), 20)
+
+    def test_emphasis_peaks_on_envelope_peaks(self):
+        envelope = [0.0, 0.0, 0.2, 0.9, 1.0, 0.9, 0.2, 0.0, 0.0]
+        emphasis = lipsync.emphasis_track(envelope, fps=12)
+        self.assertEqual(len(emphasis), len(envelope))
+        peak = max(range(len(emphasis)), key=lambda index: emphasis[index])
+        self.assertIn(peak, (3, 4, 5))
+        self.assertGreater(emphasis[peak], 0.6)
+        self.assertLess(emphasis[0], 0.1)
+        self.assertLess(emphasis[-1], 0.1)
+        self.assertEqual(lipsync.emphasis_track([0.0] * 12, fps=12), [0.0] * 12)
+
+    def test_blink_variety_lengths_and_double_blinks(self):
+        events = lipsync.blink_events(60.0, 24)
+        self.assertGreater(len(events), 10)
+        lengths = {event["lengthSeconds"] for event in events}
+        self.assertGreater(len(lengths), 5)  # varied, not one fixed length
+        self.assertTrue(any(event["double"] for event in events))
+        amplitudes = {event["amplitude"] for event in events}
+        self.assertGreater(len(amplitudes), 5)
+        blink = lipsync.blink_schedule(60.0, 24)
+        self.assertEqual(len(blink), 60 * 24)
+        self.assertTrue(all(0.0 <= value <= 1.0 for value in blink))
+        self.assertGreater(max(blink), 0.8)
+
     def test_shots_cover_full_duration(self):
         shots = json.loads(
             (
