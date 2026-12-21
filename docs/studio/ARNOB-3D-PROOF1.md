@@ -51,5 +51,34 @@ and `mixAudioForVideo` (Audio Mix QA) from `src/production/`.
 
 ## Measured results
 
-Filled from the CI run artifact before merge (render seconds per
-frame, QA verdicts, weaknesses, 5-minute episode estimate).
+CI run 50886790083 completed green (unit-and-syntax, preflight and
+render-proof1; release-proof1 skipped on the PR by design). The render
+job took 17m06s end to end for both variants including setup,
+preparation, assembly, QA and artifact upload.
+
+- Viseme: 484.723 s render for 60 frames = **8.079 s/frame**.
+- Amplitude: 485.293 s render for 60 frames = **8.088 s/frame**.
+- Both clips: 5.000 s, 1280x720, 12 fps, audio/video durations equal,
+  Video QA and Audio Mix QA passed, no black frames, longest measured
+  silence 0.0646 s.
+- A 5-minute episode at the same settings is 3,600 frames, so about
+  **8.1 hours of render time on one runner** at 12 fps. That is a
+  lower-bound estimate for one character in a similar simple scene; it
+  excludes scene setup, retakes, a second character, richer sets,
+  heavier fur, higher samples and 24 fps (about 16.2 hours for frame
+  count alone).
+
+Frame review verdict: the viseme version is better for Arabic. It
+shows varied mouth shapes including closed/rounded moments, while the
+amplitude version mostly holds a generic open mouth and cannot show
+lip closure or rounding. Rhubarb phonetic cues are therefore the path
+to keep, with Arabic-specific correction still needed.
+
+Honest weaknesses: this proves the pipeline, not the final look. The
+character reads as a simple toy-like procedural model; the forehead
+leaf/hair shapes are odd, the segmented tail reads as separate balls,
+the set is sparse, materials are flat rather than fur-like at this
+sample count, eye/look-at motion is subtle in sampled frames, and
+12 fps is visibly steppy in close-up. Speech ends around 3.58 s,
+leaving about 1.4 s of music/rest. The look needs founder review and
+art-direction improvement before Proof 2 or any matrix rendering.
