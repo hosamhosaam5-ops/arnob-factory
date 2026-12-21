@@ -365,6 +365,23 @@
       "asset": "ggml-base.bin",
       "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
       "status": "Hugging Face repository metadata declares MIT; file SHA-256 verified in Actions"
+    },
+    {
+      "name": "Rhubarb Lip Sync 1.14.0",
+      "license": "MIT",
+      "allowed": true,
+      "scope": "lip-sync cue generation, separate executable only; not redistributed",
+      "source": "https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0",
+      "sha256": "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667",
+      "status": "pinned release zip; phonetic recognizer for Arabic"
+    },
+    {
+      "name": "Blender 4.x",
+      "license": "GPL-3.0-or-later",
+      "allowed": true,
+      "scope": "headless 3D rendering, separate executable only; no linked libraries in ARNOB code",
+      "source": "https://www.blender.org",
+      "status": "installed from Ubuntu packages in CI; not redistributed"
     }
   ],
   "note": "The policy.allowed array and separateExecutableRule are authoritative. OFL-1.1 fonts are permitted. LGPL/GPL tools such as FFmpeg, librsvg, and eSpeak NG are permitted only as separate executables; no linked GPL libraries are bundled. The episode pipeline uses no selected music or SFX, so those optional CC0 assets are not included in its publish manifest. All asset and model fingerprints are unchanged."
