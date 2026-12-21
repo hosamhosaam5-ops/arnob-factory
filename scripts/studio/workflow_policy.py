@@ -116,9 +116,33 @@ def _archive_workflow_write_exception_is_valid(path: Path, content: str) -> bool
     )
 
 
+def _arnob_3d_proof1_write_exception_is_valid(path: Path, content: str) -> bool:
+    if path.name != "arnob-3d-proof1.yml" or SCHEDULE.search(content):
+        return False
+    event_match = re.search(
+        r"(?ms)^on:\n(.*?)(?=^[A-Za-z_][A-Za-z0-9_-]*:\s*$|\Z)",
+        content,
+    )
+    if event_match is None:
+        return False
+    event_block = event_match.group(1)
+    if re.findall(r"^  ([A-Za-z_][A-Za-z0-9_-]*):", event_block, re.MULTILINE) != [
+        "pull_request", "workflow_dispatch"
+    ]:
+        return False
+    return (
+        "permissions:\n  contents: read\n" in content
+        and "    permissions:\n      contents: write\n" in content
+        and content.count("contents: write") == 1
+        and "github.event_name == 'workflow_dispatch' && inputs.create_release "
+        "&& github.ref == 'refs/heads/main'" in content
+    )
+
+
 def _write_permission_exception_is_valid(path: Path, content: str) -> bool:
     return (
-        _cleanup_write_exception_is_valid(path, content)
+        _arnob_3d_proof1_write_exception_is_valid(path, content)
+        or _cleanup_write_exception_is_valid(path, content)
         or _push_write_exception_is_valid(
             path, content, workflow_name="run-episode.yml", branch_glob="run/**"
         )

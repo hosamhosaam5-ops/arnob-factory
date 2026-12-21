@@ -1,0 +1,143 @@
+name: ARNOB 3D Proof 1
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/studio/arnob3d/**"
+      - "tests/test_arnob3d_lipsync.py"
+      - ".github/workflows/arnob-3d-proof1.yml"
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Create the Proof 1 GitHub Release after rendering"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arnob-3d-proof1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-proof1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg > /dev/null
+          blender --version | head -1
+          ffmpeg -version | head -1
+
+      - name: Download pinned Rhubarb Lip Sync (MIT, separate executable)
+        run: |
+          curl -sL -o /tmp/rhubarb.zip \
+            https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip
+          echo "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667  /tmp/rhubarb.zip" | sha256sum -c -
+          unzip -q -o /tmp/rhubarb.zip -d /tmp/rhubarb
+          chmod +x /tmp/rhubarb/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb
+
+      - name: Unit tests and syntax checks
+        run: |
+          python3 -m compileall -q scripts/studio/arnob3d tests/test_arnob3d_lipsync.py
+          python3 -m unittest tests.test_arnob3d_lipsync -v
+          node --check scripts/studio/arnob3d/assemble_proof1.mjs
+
+      - name: Prepare SILMA audio and lip-sync cues
+        run: |
+          python3 scripts/studio/arnob3d/prepare_proof1.py \
+            --repo . --out proof1-out/prepared \
+            --rhubarb /tmp/rhubarb/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb
+
+      - name: Render viseme-driven clip (Cycles, 1280x720, 12 fps)
+        run: |
+          blender -b --factory-startup -noaudio \
+            --python scripts/studio/arnob3d/zaatar_blender.py -- \
+            --cues proof1-out/prepared/cues.json --mode viseme \
+            --shots scripts/studio/arnob3d/shots.json \
+            --out proof1-out/frames-viseme --samples 16
+
+      - name: Render amplitude-driven comparison clip
+        run: |
+          blender -b --factory-startup -noaudio \
+            --python scripts/studio/arnob3d/zaatar_blender.py -- \
+            --cues proof1-out/prepared/cues.json --mode amplitude \
+            --shots scripts/studio/arnob3d/shots.json \
+            --out proof1-out/frames-amplitude --samples 16
+
+      - name: Assemble clips and run Video QA and Audio Mix QA
+        run: |
+          node scripts/studio/arnob3d/assemble_proof1.mjs \
+            --frames proof1-out/frames-viseme \
+            --voice proof1-out/prepared/voice.wav \
+            --music assets/audio/music/calm-theme-pebonius.ogg \
+            --out proof1-out --label zaatar-proof1-viseme
+          node scripts/studio/arnob3d/assemble_proof1.mjs \
+            --frames proof1-out/frames-amplitude \
+            --voice proof1-out/prepared/voice.wav \
+            --music assets/audio/music/calm-theme-pebonius.ogg \
+            --out proof1-out --label zaatar-proof1-amplitude
+          ls -la proof1-out/*.mp4
+
+      - name: Upload Proof 1 artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arnob-3d-proof1
+          path: |
+            proof1-out/zaatar-proof1-viseme.mp4
+            proof1-out/zaatar-proof1-amplitude.mp4
+            proof1-out/zaatar-proof1-viseme-qa.json
+            proof1-out/zaatar-proof1-amplitude-qa.json
+            proof1-out/prepared/audio-provenance.json
+            proof1-out/prepared/cues.json
+          if-no-files-found: error
+          retention-days: 90
+
+  release-proof1:
+    if: github.event_name == 'workflow_dispatch' && inputs.create_release && github.ref == 'refs/heads/main'
+    needs: render-proof1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download Proof 1 artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: arnob-3d-proof1
+          path: proof1-release
+
+      - name: Create GitHub Release with both clips
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/release-notes.md <<'EOF'
+          ARNOB 3D Proof 1: one character (Zaatar the cat, repo design),
+          5 seconds, real 3D in Blender headless on GitHub Actions,
+          Cycles 1280x720 at 12 fps, Arabic SILMA sample from the repo.
+
+          Two lip-sync approaches are included for founder review:
+          - zaatar-proof1-viseme.mp4: Rhubarb phonetic viseme cues (MIT).
+          - zaatar-proof1-amplitude.mp4: amplitude-only jaw drive.
+
+          QA reports and audio provenance are attached. No parallel or
+          matrix rendering was used. Stop after Proof 1 for review.
+          EOF
+          gh release create arnob-3d-proof1-v1 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ARNOB 3D Proof 1 - Zaatar lip-sync test" \
+            --notes-file /tmp/release-notes.md \
+            proof1-release/zaatar-proof1-viseme.mp4 \
+            proof1-release/zaatar-proof1-amplitude.mp4 \
+            proof1-release/zaatar-proof1-viseme-qa.json \
+            proof1-release/zaatar-proof1-amplitude-qa.json \
+            proof1-release/prepared/audio-provenance.json
