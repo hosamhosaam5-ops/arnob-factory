@@ -228,6 +228,35 @@ jobs:
         root = self.make_root(workflow, "publish-episode.yml")
         self.assertIn("write_permission_forbidden:.github/workflows/publish-episode.yml", validate(root))
 
+    def test_arnob_3d_proof1_write_exception_is_scoped_to_main_release(self):
+        workflow = """name: proof1
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  release-proof1:
+    if: github.event_name == 'workflow_dispatch' && inputs.create_release && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+"""
+        root = self.make_root(workflow, "arnob-3d-proof1.yml")
+        self.assertEqual(validate(root), [])
+        root = self.make_root(
+            workflow.replace("refs/heads/main", "refs/heads/feature"),
+            "arnob-3d-proof1.yml",
+        )
+        self.assertIn(
+            "write_permission_forbidden:.github/workflows/arnob-3d-proof1.yml",
+            validate(root),
+        )
+
     def test_repository_policy_cli_output_is_ascii(self):
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(

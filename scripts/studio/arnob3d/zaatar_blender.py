@@ -538,7 +538,10 @@ def main() -> int:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = args.samples
-    scene.cycles.use_denoising = True
+    try:
+        scene.cycles.use_denoising = True
+    except Exception:
+        print("PROOF1_DENOISE_UNAVAILABLE", flush=True)
     scene.cycles.device = "CPU"
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.05
@@ -549,6 +552,7 @@ def main() -> int:
     scene.frame_start = 1
     scene.frame_end = FRAMES
     scene.render.image_settings.file_format = "PNG"
+    scene.render.use_file_extension = False
     scene.view_settings.view_transform = "Standard"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
