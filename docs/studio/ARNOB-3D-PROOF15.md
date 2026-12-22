@@ -77,6 +77,65 @@ with a contact sheet per setting.
 
 ## Measured results
 
-Filled from the CI run artifact before merge (benchmark table, chosen
-setting justification, seconds per frame, weaknesses, 5-minute episode
-projection, recommendation).
+CI run 50904846022: `render-proof15` passed in 42m04s (benchmark +
+clip + QA + artifact), preflight and unit-and-syntax passed. The
+Proof 1 workflow initially failed on this branch
+(`PROOF1_QA_FAIL code=254`, run 50904845967): the shared Blender
+script had hard-coded a 24 fps default and forced OpenImageDenoise,
+while Proof 1 cue tracks are 12 fps and its apt Blender has no
+OpenImageDenoise. Fixed without weakening QA: render fps now
+defaults to the cue track's own fps (explicit `--fps` still wins),
+and denoising falls back off with an honest log line when the build
+lacks OpenImageDenoise. A regression test pins the fps behavior.
+
+Benchmark (close-up frames 30/45/60/75, Blender 4.2.9 Cycles CPU,
+1280x720 base, OpenImageDenoise + adaptive sampling):
+
+| Setting | Mean s/frame | Relative speed |
+| --- | ---: | ---: |
+| s16-r100-b12 | 32.996 | 1.00x |
+| s8-r100-b6 | 20.805 | 1.59x |
+| s4-r100-b4 | 14.674 | 2.25x |
+| s8-r75-b4 | 11.861 | 2.78x |
+
+Chosen setting: **s4-r100-b4**. In the per-setting contact sheets it
+is visually indistinguishable from s8/s16 after denoising (same
+eye/mouth/whisker detail at 720p), while s8-r75 is softer on
+whiskers and eye edges because it renders 960x540 and upscales.
+s4 keeps native 720p at 2.25x the baseline speed; the extra 19%
+from r75 is not worth the softness for close-ups.
+
+5-minute projection at s4-r100-b4 on the actual timeline mix
+(one third wide on twos = 12 fps effective, two thirds close-up at
+24 fps, averaging 20 rendered fps): 6,000 frames x 14.674 s =
+**about 24.5 hours on one runner**. That is an upper bound, since
+benchmark frames are close-ups and wide frames render cheaper; it
+excludes setup, retakes, a second character and richer sets. Even
+so, single-runner CPU rendering is not a production path for
+5-minute episodes without parallel rendering (not started here) or
+a cheaper look.
+
+Clip QA: 5.000 s, 1280x720, 24 fps timeline, audio/video durations
+equal, Video QA and Audio Mix QA passed, no black frames, longest
+silence 0.065 s.
+
+What improved versus Proof 1: continuous tapered tail instead of
+segmented balls, painted leaf marking instead of loose forehead
+blocks, rooted curved whiskers, richer reusable environment
+(gradient sky, clouds, grass/flowers, hills, three tree variants),
+softer scarf/paws, eyelids/brows/saccades, viseme co-articulation
+with bilabial hold, eased camera with rack focus, and real
+denoising. Identity and framing stayed comparable.
+
+What is still weak, honestly: the character still reads as a simple
+procedural toy, not semi-realistic; eyelids give a sleepy look in
+several frames; cheek fluff reads like headphones; the sky is pale
+warm rather than blue; the pine is a plain cone; the leaf marking
+edge is hard; there is no real fur. Speech ends around 3.6 s,
+leaving about 1.4 s of music/rest, as in the baseline.
+
+Recommendation: **fix more before Proof 2**. The pipeline,
+benchmark and lip-sync path are proven and worth continuing, but
+the look needs another art-direction pass (eyelids, cheeks, sky,
+fur feel) and founder review of this clip before any two-character
+or parallel-rendering work.

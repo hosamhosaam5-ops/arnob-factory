@@ -52,6 +52,21 @@ from pathlib import Path
 
 VISEMES = ("A", "E", "O", "U", "MBP")
 
+
+def resolve_render_fps(requested_fps: int | None, track: dict) -> int:
+    """Render fps: explicit flag wins, else the cue track's own fps.
+
+    Proof 1 cue tracks are 12 fps and its workflow passes no --fps;
+    Proof 1.5 tracks are 24 fps. Defaulting to a hard-coded 24 broke
+    Proof 1 (120 frames assembled at 12 fps = a 10 s clip failing QA).
+    """
+    if requested_fps:
+        return int(requested_fps)
+    fps = int(track.get("fps") or 12)
+    if fps <= 0:
+        raise ValueError(f"invalid cue track fps: {fps}")
+    return fps
+
 # Rhubarb mouth shapes (A-H, X) mapped onto our five shape keys.
 # A = closed (M/B/P), B = slightly open teeth, C = open, D = wide open,
 # E = slightly rounded, F = puckered (U/W), G = F/V teeth on lip,

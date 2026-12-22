@@ -27,6 +27,14 @@ def write_wav(path: Path, seconds: float = 5.0, rate: int = 24000) -> None:
 
 
 class LipSyncTests(unittest.TestCase):
+    def test_render_fps_defaults_to_cue_track(self):
+        # Proof 1 regression: 12 fps cues + no --fps must stay 12,
+        # not the Proof 1.5 timeline default of 24.
+        self.assertEqual(lipsync.resolve_render_fps(None, {"fps": 12}), 12)
+        self.assertEqual(lipsync.resolve_render_fps(None, {"fps": 24}), 24)
+        self.assertEqual(lipsync.resolve_render_fps(24, {"fps": 12}), 24)
+        self.assertEqual(lipsync.resolve_render_fps(None, {}), 12)
+
     def test_amplitude_opens_during_speech_and_rests_after(self):
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "voice.wav"

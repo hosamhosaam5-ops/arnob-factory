@@ -27,6 +27,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import environment  # noqa: E402
+import lipsync  # noqa: E402
 
 DURATION = 5.0
 
@@ -653,7 +654,7 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--bounces", type=int, default=6)
-    parser.add_argument("--fps", type=int, default=24)
+    parser.add_argument("--fps", type=int, default=0, help="0 = use cue track fps")
     parser.add_argument("--frame-list", default="")
     parser.add_argument("--on-twos-wide", action="store_true")
     parser.add_argument("--palette", default="garden")
@@ -663,6 +664,7 @@ def main() -> int:
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     track = json.loads(Path(args.cues).read_text(encoding="utf-8"))
+    args.fps = lipsync.resolve_render_fps(args.fps or None, track)
     shots = json.loads(Path(args.shots).read_text(encoding="utf-8"))["shots"]
     parts = build_zaatar()
     environment.build_environment(sys.modules[__name__], palette=args.palette)
@@ -672,8 +674,17 @@ def main() -> int:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = args.samples
-    scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    # Official Blender builds ship OpenImageDenoise; the Ubuntu apt
+    # build used by the Proof 1 workflow does not, and forcing it
+    # there aborts the render. Fall back honestly and report which.
+    denoiser = "OPENIMAGEDENOISE"
+    try:
+        scene.cycles.use_denoising = True
+        scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    except Exception:
+        scene.cycles.use_denoising = False
+        denoiser = "NONE"
+        print("ARNOB3D_DENOISE_UNAVAILABLE", flush=True)
     scene.cycles.device = "CPU"
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.03
@@ -725,7 +736,7 @@ def main() -> int:
         "resolutionPercent": args.resolution,
         "bounces": args.bounces,
         "fps": args.fps,
-        "denoiser": "OPENIMAGEDENOISE",
+        "denoiser": denoiser,
         "frameCount": len(frames),
         "renderedFrames": rendered,
         "timings": timings,
