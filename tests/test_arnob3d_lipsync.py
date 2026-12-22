@@ -12,6 +12,13 @@ sys.path.insert(
 )
 import lipsync  # noqa: E402
 
+# environment.py imports bpy at module level; stub it so the pure
+# fallback logic is testable outside Blender.
+import types as _types  # noqa: E402
+
+sys.modules.setdefault("bpy", _types.ModuleType("bpy"))
+import environment  # noqa: E402
+
 
 def write_wav(path: Path, seconds: float = 5.0, rate: int = 24000) -> None:
     frames = []
@@ -214,3 +221,28 @@ class LipSyncTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApplyGradeFallbackTests(unittest.TestCase):
+    def test_missing_node_tree_falls_back_without_raising(self):
+        # apt Blender 4.0.2 (Proof 1 workflow) has no compositor:
+        # scene.node_tree raises AttributeError. apply_grade must
+        # report applied=False instead of crashing the render.
+        class AptScene:
+            use_nodes = False
+            # no node_tree attribute at all
+
+        result = environment.apply_grade(AptScene())
+        self.assertFalse(result["applied"])
+        self.assertEqual(result["nodes"], [])
+        self.assertFalse(result["vignette"])
+
+    def test_none_node_tree_falls_back_without_raising(self):
+        class NoneTreeScene:
+            use_nodes = True
+            node_tree = None
+
+        scene = NoneTreeScene()
+        result = environment.apply_grade(scene)
+        self.assertFalse(result["applied"])
+        self.assertFalse(scene.use_nodes)

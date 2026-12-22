@@ -662,8 +662,23 @@ def apply_grade(scene, vignette: bool = True) -> dict:
     ``scene.use_nodes``.  If the vignette chain cannot be built for any
     reason, the colour grade alone is connected rather than failing.
     """
-    scene.use_nodes = True
-    tree = scene.node_tree
+    # Blender builds without the compositor compiled in (the Ubuntu
+    # apt/dfsg 4.0.2 build used by the Proof 1 workflow) expose no
+    # scene.node_tree at all: touching it raises AttributeError before
+    # any frame renders.  Fall back explicitly -- no grade, plain
+    # render -- instead of crashing; official builds keep the grade.
+    try:
+        scene.use_nodes = True
+    except Exception:
+        pass
+    tree = getattr(scene, "node_tree", None)
+    if tree is None:
+        try:
+            scene.use_nodes = False
+        except Exception:
+            pass
+        print("ARNOB3D_GRADE_UNAVAILABLE no compositor node_tree", flush=True)
+        return {"nodes": [], "vignette": False, "applied": False}
     for node in list(tree.nodes):
         if node.name.startswith(GRADE_PREFIX):
             tree.nodes.remove(node)
@@ -730,4 +745,4 @@ def apply_grade(scene, vignette: bool = True) -> dict:
     links.new(graded, composite.inputs["Image"])
     return {"nodes": [n.name for n in tree.nodes
                       if n.name.startswith(GRADE_PREFIX)],
-            "vignette": vignette_applied}
+            "vignette": vignette_applied, "applied": True}
