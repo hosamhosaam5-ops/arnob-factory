@@ -191,7 +191,7 @@ class LipSyncTests(unittest.TestCase):
         # with zero frames and assemble failed with ffmpeg code=254.
         root = Path(__file__).resolve().parents[1] / "scripts/studio/arnob3d"
         blender = (root / "zaatar_blender.py").read_text(encoding="utf-8")
-        self.assertIn("ARNOB3D_DENOISE_UNAVAILABLE_AT_RENDER", blender)
+        self.assertIn("ARNOB3D_RENDER_FALLBACK", blender)
         self.assertIn("os._exit(1)", blender)
         self.assertIn("render wrote no file for frames", blender)
         for name in ("assemble_proof1.mjs", "assemble_proof15.mjs"):

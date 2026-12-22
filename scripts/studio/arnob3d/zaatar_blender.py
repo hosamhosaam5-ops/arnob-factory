@@ -667,9 +667,12 @@ def main() -> int:
     track = json.loads(Path(args.cues).read_text(encoding="utf-8"))
     args.fps = lipsync.resolve_render_fps(args.fps or None, track)
     shots = json.loads(Path(args.shots).read_text(encoding="utf-8"))["shots"]
+    print('ARNOB3D_PHASE build_zaatar', flush=True)
     parts = build_zaatar()
+    print('ARNOB3D_PHASE build_environment', flush=True)
     environment.build_environment(sys.modules[__name__], palette=args.palette)
     build_lights()
+    print('ARNOB3D_PHASE animate', flush=True)
     animate(parts, track, args.mode, shots, args.fps)
 
     scene = bpy.context.scene
@@ -702,6 +705,7 @@ def main() -> int:
     scene.render.image_settings.file_format = "PNG"
     scene.render.use_file_extension = False
     scene.view_settings.view_transform = "Standard"
+    print('ARNOB3D_PHASE apply_grade', flush=True)
     environment.apply_grade(scene)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -734,11 +738,17 @@ def main() -> int:
             # surfaces at render time ("Build without
             # OpenImageDenoiser"), so the assignment-time fallback above
             # never fires. Disable denoising and retry the frame once.
-            if "OpenImageDenois" not in str(error) or not scene.cycles.use_denoising:
+            # The apt/dfsg build may also lack CPU compositing, which
+            # only fails when the grade tree executes at render time.
+            # Retry once with denoising and the compositor off (the
+            # official build used by Proof 1.5 keeps both); anything
+            # else, or a second failure, propagates loudly.
+            if not scene.cycles.use_denoising and not scene.use_nodes:
                 raise
             scene.cycles.use_denoising = False
             denoiser = "NONE"
-            print("ARNOB3D_DENOISE_UNAVAILABLE_AT_RENDER", flush=True)
+            scene.use_nodes = False
+            print(f"ARNOB3D_RENDER_FALLBACK error={error}", flush=True)
             bpy.ops.render.render(write_still=True)
         timings.append({"frame": frame, "seconds": round(time.perf_counter() - started, 3)})
         rendered += 1
