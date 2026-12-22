@@ -496,9 +496,17 @@ def camera(loc, target, lens=50, fstop=2.8, name="Camera"):
     return o
 
 TIERS = {  # Draft = iteration only, never delivered. Hero = default.
- "draft":  dict(res=(960,540),   samples=24,  bounces=4,  motion_blur=False),
- "hero":   dict(res=(1920,1080), samples=192, bounces=8, motion_blur=True),
- "hero4k": dict(res=(3840,2160), samples=192, bounces=8, motion_blur=True),
+ # Hero rebalanced 2026-12-22 after CI measured hero_wide at 71:38
+ # (1920x1080, cap 192, threshold 0.025) and the single 330-min job lost
+ # every still. With OIDN albedo+normal denoising, threshold 0.05 / cap 128
+ # is the A/B candidate: adaptive sampling stops far earlier in flat areas
+ # while fur/eye detail keeps sampling. Motion blur stays ON for animated
+ # shots per the addendum; stills may pass --no-motion-blur (pose is static,
+ # deformation blur on fur is pure cost there). A/B stills must confirm no
+ # visible loss before the quality gate scores them.
+ "draft":  dict(res=(960,540),   samples=24,  bounces=4,  motion_blur=False, threshold=0.08),
+ "hero":   dict(res=(1920,1080), samples=128, bounces=8,  motion_blur=True,  threshold=0.05),
+ "hero4k": dict(res=(3840,2160), samples=128, bounces=8,  motion_blur=True,  threshold=0.05),
 }
 
 def setup_render(scene, tier):
@@ -506,7 +514,7 @@ def setup_render(scene, tier):
     scene.render.engine = 'CYCLES'
     c = scene.cycles
     c.samples = t["samples"]; c.use_adaptive_sampling = True
-    c.adaptive_threshold = 0.08 if tier=='draft' else 0.025; c.adaptive_min_samples = 16
+    c.adaptive_threshold = t["threshold"]; c.adaptive_min_samples = 16
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
     c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     c.max_bounces = t["bounces"]; c.diffuse_bounces = 6; c.glossy_bounces = 8
@@ -577,6 +585,10 @@ def main():
     ap.add_argument("--tier", default="hero", choices=list(TIERS))
     ap.add_argument("--out", required=True)
     ap.add_argument("--samples", type=int, default=0)
+    ap.add_argument("--threshold", type=float, default=0.0,
+                    help="override adaptive noise threshold (A/B evaluation)")
+    ap.add_argument("--no-motion-blur", action="store_true",
+                    help="stills only: static pose, skip deformation blur cost")
     ap.add_argument("--skip-bake", action="store_true")
     ap.add_argument("--res-scale", type=float, default=1.0)
     ap.add_argument("--hide", default="", help="profiling: comma names volume,fur,dust")
@@ -585,6 +597,8 @@ def main():
     t0 = time.time()
     scene = build_scene(args.kind, args.tier)
     if args.samples: scene.cycles.samples = args.samples
+    if args.threshold: scene.cycles.adaptive_threshold = args.threshold
+    if args.no_motion_blur: scene.render.use_motion_blur = False
     scene.render.resolution_x = int(scene.render.resolution_x*args.res_scale)
     scene.render.resolution_y = int(scene.render.resolution_y*args.res_scale)
     for tag in [t for t in args.hide.split(",") if t]:
@@ -604,8 +618,12 @@ def main():
     t1 = time.time()
     bpy.ops.render.render(write_still=True)
     render_s = time.time()-t1
-    info = {"kind":args.kind,"tier":args.tier,"res":list(TIERS[args.tier]["res"]),
-            "samples":scene.cycles.samples,"build_s":round(build_s,2),
+    info = {"kind":args.kind,"tier":args.tier,
+            "res":[scene.render.resolution_x, scene.render.resolution_y],
+            "samples":scene.cycles.samples,
+            "threshold":scene.cycles.adaptive_threshold,
+            "motion_blur":scene.render.use_motion_blur,
+            "build_s":round(build_s,2),
             "render_s":round(render_s,2),"out":args.out}
     print("HERO_RESULT", json.dumps(info), flush=True)
     with open(args.out+".json","w") as f: json.dump(info,f,indent=2)
