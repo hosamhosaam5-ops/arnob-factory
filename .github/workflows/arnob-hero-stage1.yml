@@ -1,4 +1,25 @@
 name: ARNOB Hero Stage 1
+# Redesigned 2026-12-22 after the first CI run: hero_wide alone took 71:38
+# (1920x1080, cap 192, threshold 0.025) inside one 330-min job that rendered
+# all five stills sequentially, so the timeout during hero_close lost every
+# finished still (upload was the last step).
+#
+# New shape:
+# - Pull requests run validation only. No render is triggered by a PR.
+# - workflow_dispatch renders exactly ONE still per run (input `still`).
+#   Never dispatch all five as one batch; run them one at a time and review
+#   each downloadable artifact before starting the next.
+# - Each still is its own job/run with its own artifact, uploaded in the
+#   step immediately after rendering, so a timeout/failure in one still
+#   cannot lose another still.
+# - Resume: the artifact name embeds a hash of hero_stage1.py + still +
+#   settings. Before rendering, the job looks for a non-expired artifact
+#   with that exact name from an earlier run and, if found, downloads and
+#   re-uploads it instead of re-rendering.
+# - Release (main only, create_release=true) collects the latest artifact
+#   per still from earlier runs and fails if any of the five is missing.
+#   Do not merge PR #97 or cut the release before all five stills are
+#   downloadable and the quality gate has been re-scored on them.
 on:
   pull_request:
     branches: [main]
@@ -6,68 +27,183 @@ on:
       - "scripts/studio/arnob3d/hero_stage1.py"
       - "scripts/studio/arnob3d/hero_chunks.py"
       - "tests/test_hero_chunks.py"
+      - "tests/test_hero_workflow.py"
       - ".github/workflows/arnob-hero-stage1.yml"
   workflow_dispatch:
     inputs:
+      still:
+        description: "Render exactly one still in this run"
+        type: choice
+        default: hero_close
+        options:
+          - hero_close
+          - hero_wide
+          - turnaround
+          - expressions
+          - hero_close_4k
       create_release:
-        description: "Create Hero Stage 1 release (main only)"
+        description: "Collect existing still artifacts into the release (main only, renders nothing)"
         type: boolean
         default: false
 permissions:
   contents: read
 concurrency:
-  group: arnob-hero-stage1-${{ github.ref }}
+  # One queue per still: re-dispatching the same still waits instead of
+  # duplicating a multi-hour render; different stills never block each other.
+  group: arnob-hero-stage1-${{ github.event_name }}-${{ inputs.still || github.ref }}
   cancel-in-progress: false
 jobs:
-  hero-stills:
+  validate:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 330
-    env:
-      BLENDER: /tmp/blender-4.2.9-linux-x64/blender
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           persist-credentials: false
+      - name: Compile and unit tests (no render on PR)
+        run: |
+          python3 -m compileall -q scripts/studio/arnob3d/hero_stage1.py scripts/studio/arnob3d/hero_chunks.py
+          python3 -m pytest tests/test_hero_chunks.py tests/test_hero_workflow.py -q || python3 -c "
+          import tests.test_hero_chunks as a, tests.test_hero_workflow as b
+          a.test_chunks_respect_cap(); a.test_resume_skips_done(); a.test_projection_math()
+          b.test_one_still_per_dispatch(); b.test_no_render_on_pr(); b.test_upload_immediately_after_render()
+          print('hero tests pass')"
+  render-still:
+    if: github.event_name == 'workflow_dispatch' && !inputs.create_release
+    runs-on: ubuntu-latest
+    # Safety ceiling only, not the budget. Budget per still at the
+    # rebalanced settings (cap 128, threshold 0.05, OIDN, no motion blur
+    # for stills): <=120 min at 1920x1080, <=300 min for the 4K close-up.
+    # Measured baseline to beat: hero_wide 71:38 at cap 192 / 0.025.
+    timeout-minutes: ${{ inputs.still == 'hero_close_4k' && 340 || 200 }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BLENDER: /tmp/blender-4.2.9-linux-x64/blender
+      STILL: ${{ inputs.still }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Resolve still parameters and resume key
+        id: params
+        run: |
+          case "$STILL" in
+            hero_wide)     KIND=hero_wide;  TIER=hero;   OUT=hero_wide.png ;;
+            hero_close)    KIND=hero_close; TIER=hero;   OUT=hero_close.png ;;
+            turnaround)    KIND=turnaround; TIER=hero;   OUT=turnaround.png ;;
+            expressions)   KIND=expressions; TIER=hero;  OUT=expressions.png ;;
+            hero_close_4k) KIND=hero_close; TIER=hero4k; OUT=hero_close_4k.png ;;
+            *) echo "unknown still: $STILL" >&2; exit 1 ;;
+          esac
+          HASH=$( { sha256sum scripts/studio/arnob3d/hero_stage1.py; echo "$STILL $TIER cap128 thr0.05 nomb"; } | sha256sum | cut -c1-12 )
+          {
+            echo "kind=$KIND"
+            echo "tier=$TIER"
+            echo "out=$OUT"
+            echo "artifact=arnob-hero-stage1-$STILL-$HASH"
+          } >> "$GITHUB_OUTPUT"
+          echo "still=$STILL kind=$KIND tier=$TIER artifact=arnob-hero-stage1-$STILL-$HASH"
+      - name: Resume from earlier artifact if this exact still already rendered
+        id: resume
+        env:
+          ARTIFACT: ${{ steps.params.outputs.artifact }}
+          OUT: ${{ steps.params.outputs.out }}
+        run: |
+          mkdir -p hero-out
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT&per_page=1" \
+                 --jq '.artifacts[] | select(.expired == false) | .id' | head -n1)
+          if [ -n "$ID" ]; then
+            echo "found resumable artifact id=$ID, downloading instead of re-rendering"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > /tmp/resume.zip
+            unzip -o /tmp/resume.zip -d hero-out
+          fi
+          if [ -s "hero-out/$OUT" ] && [ -s "hero-out/$OUT.json" ]; then
+            echo "resumed=true" >> "$GITHUB_OUTPUT"
+            cat "hero-out/$OUT.json"
+          else
+            echo "resumed=false" >> "$GITHUB_OUTPUT"
+            echo "no resumable artifact; will render"
+          fi
       - name: Install official Blender 4.2.9 (OIDN)
+        if: steps.resume.outputs.resumed != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libx11-6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1 > /dev/null
           curl -fL -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
           echo "dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846  /tmp/blender.tar.xz" | sha256sum -c -
           tar -xJf /tmp/blender.tar.xz -C /tmp
-      - name: Tests
-        run: |
-          python3 -m compileall -q scripts/studio/arnob3d/hero_stage1.py scripts/studio/arnob3d/hero_chunks.py
-          python3 -m pytest tests/test_hero_chunks.py -q || python3 -c "import tests.test_hero_chunks as t; t.test_chunks_respect_cap(); t.test_resume_skips_done(); t.test_projection_math(); print('hero chunk tests pass')"
-      - name: Render Hero stills (1920x1080) + one 4K close-up
+      - name: Render one Hero still
+        if: steps.resume.outputs.resumed != 'true'
+        env:
+          KIND: ${{ steps.params.outputs.kind }}
+          TIER: ${{ steps.params.outputs.tier }}
+          OUT: ${{ steps.params.outputs.out }}
         run: |
           mkdir -p hero-out
-          for kind in hero_wide hero_close turnaround expressions; do
-            "$BLENDER" -b --python scripts/studio/arnob3d/hero_stage1.py -- --kind $kind --tier hero --out hero-out/$kind.png
-          done
-          "$BLENDER" -b --python scripts/studio/arnob3d/hero_stage1.py -- --kind hero_close --tier hero4k --out hero-out/hero_close_4k.png
-          ls -lh hero-out
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          # --no-motion-blur: stills have a static pose; deformation blur on
+          # fur is pure cost here. Animated shots keep motion blur (tier
+          # default) per the owner addendum.
+          "$BLENDER" -b --python scripts/studio/arnob3d/hero_stage1.py -- \
+            --kind "$KIND" --tier "$TIER" --no-motion-blur \
+            --out "hero-out/$OUT" 2>&1 | tee "hero-out/$STILL.log"
+          test -s "hero-out/$OUT"
+          cat "hero-out/$OUT.json"
+      # Upload in the step immediately after rendering: this still is
+      # downloadable even if every later still fails or times out.
+      - name: Upload this still artifact immediately
+        if: always() && hashFiles('hero-out/*.png') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: arnob-hero-stage1
+          name: ${{ steps.params.outputs.artifact }}
           path: hero-out
           retention-days: 30
+          if-no-files-found: error
+      - name: Upload render log on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.params.outputs.artifact }}-log-${{ github.run_id }}
+          path: hero-out/*.log
+          retention-days: 14
+          if-no-files-found: ignore
   release:
-    needs: hero-stills
     if: github.event_name == 'workflow_dispatch' && inputs.create_release && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b5f0f869c17652f900f331ef # v4.3.0
-        with:
-          name: arnob-hero-stage1
-          path: hero-out
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect latest artifact per still (renders nothing)
         run: |
-          gh release create arnob-hero-stage1-v1 hero-out/* \
+          mkdir -p hero-out
+          for STILL in hero_wide hero_close turnaround expressions hero_close_4k; do
+            ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+                   --jq "[.artifacts[] | select(.expired == false)
+                          | select(.name | startswith(\"arnob-hero-stage1-$STILL-\"))
+                          | select(.name | contains(\"-log-\") | not)]
+                         | sort_by(.created_at) | last | .id // empty")
+            if [ -z "$ID" ]; then
+              echo "MISSING still artifact: $STILL — render it first, one dispatch per still" >&2
+              exit 1
+            fi
+            echo "$STILL <- artifact $ID"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "/tmp/$STILL.zip"
+            unzip -o "/tmp/$STILL.zip" -d hero-out
+          done
+          ls -lh hero-out
+          for PNG in hero_wide.png hero_close.png turnaround.png expressions.png hero_close_4k.png; do
+            test -s "hero-out/$PNG" || { echo "missing $PNG after collect" >&2; exit 1; }
+          done
+      - name: Publish release
+        run: |
+          gh release create arnob-hero-stage1-v1 hero-out/*.png hero-out/*.json \
             --repo "$GITHUB_REPOSITORY" \
             --title "ARNOB Hero Stage 1 - Zaatar stills" \
             --notes "Hero-first Stage 1 stills, turnaround and expression sheets. Stop for owner approval; no Proof 2."
