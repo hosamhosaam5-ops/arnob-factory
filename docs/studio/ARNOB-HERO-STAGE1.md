@@ -81,3 +81,52 @@ ceiling (no sculpted forms), eye construction, environment art direction.
 Recommendation: owner reviews Hero stills; next investment is sculpted
 character forms + eye rebuild + environment palette pass, still Stage 1,
 before any animation/Proof 2. Flow remains the publishable production line.
+
+## CI failure and workflow redesign (2026-12-22, measured)
+First CI run rendered all five stills sequentially in one 330-min job with
+upload as the last step. **hero_wide alone took 71:38** at 1920x1080
+(cap 192, threshold 0.025, motion blur on); the timeout during hero_close
+cancelled the job and **every finished still was lost** — no artifact.
+The earlier 18-28 min/frame CI estimate was wrong by ~3x.
+
+Redesign (`.github/workflows/arnob-hero-stage1.yml`, guarded by
+`tests/test_hero_workflow.py`):
+- PRs run validation only; no render is triggered by a PR.
+- `workflow_dispatch` renders **exactly one still per run** (choice input).
+  Never dispatch all five as one batch; review each downloadable artifact
+  before starting the next.
+- Each still is its own run/job with its own artifact, uploaded in the step
+  immediately after rendering (log uploaded on failure), so one still's
+  timeout cannot lose another.
+- Resume: artifact name embeds a hash of `hero_stage1.py` + still +
+  settings; a re-dispatch first looks for a non-expired artifact with that
+  exact name and re-uploads it instead of re-rendering. Concurrency is
+  queued per still, so duplicate dispatches wait instead of duplicating.
+- Release (main only) renders nothing: it collects the latest artifact per
+  still and fails if any of the five is missing. **Do not merge PR #97
+  before all five stills are downloadable and the quality gate is
+  re-scored on them.**
+
+Settings rebalance, measured A/B locally (hero_close, 240x135, 1.5-CPU VM):
+- Old (cap 192, threshold 0.025, motion blur on): render 254.5 s.
+- New (cap 128, threshold 0.05, motion blur off for stills): render
+  148.2 s — **42% faster**. Adaptive sampling rarely stops before the cap
+  in fur/volume, so the cap cut is the main lever; threshold 0.025 was
+  paying for pre-denoise cleanliness OIDN does not need.
+- Image difference old vs new: mean abs diff 2.7/255, PSNR 36.0 dB,
+  visually indistinguishable at bench size (new marginally sharper without
+  deformation blur on a static pose). Caveat: bench is 240x135; confirm on
+  the first full-res downloadable still before gate scoring. Animated
+  shots keep motion blur (tier default) per the addendum.
+
+Realistic per-still budget on a CI runner at the new settings
+(71:38 x 0.58 measured ratio = ~42 min for hero_wide):
+- 1920x1080 stills: **budget <=60 min each** (job timeout ceiling 200 min).
+- 3840x2160 close-up: **budget <=240 min** (4x pixels; ceiling 340 min).
+- Five stills total: ~7-8 runner-hours, dispatched one at a time.
+
+Honest consequence for animation: at ~2,500 s/frame measured-class cost, a
+1-minute 12 fps Hero episode is ~500 runner-hours and 5 minutes ~2,500 —
+not feasible on GitHub-hosted runners under any lighter schedule. Hero is
+a stills/keyframe tier here; episode production stays on Flow/Standard
+until a self-hosted runner or dedicated render service exists.
