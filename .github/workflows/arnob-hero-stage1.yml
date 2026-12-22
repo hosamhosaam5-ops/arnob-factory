@@ -1,0 +1,73 @@
+name: ARNOB Hero Stage 1
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/studio/arnob3d/hero_stage1.py"
+      - "scripts/studio/arnob3d/hero_chunks.py"
+      - "tests/test_hero_chunks.py"
+      - ".github/workflows/arnob-hero-stage1.yml"
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Create Hero Stage 1 release (main only)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: arnob-hero-stage1-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  hero-stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      BLENDER: /tmp/blender-4.2.9-linux-x64/blender
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install official Blender 4.2.9 (OIDN)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libx11-6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1 > /dev/null
+          curl -fL -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.9-linux-x64.tar.xz
+          echo "dfbc127a7d28f9c2175b23bf9d6701b2855f31eedfb391f9a6e60adb24572846  /tmp/blender.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+      - name: Tests
+        run: |
+          python3 -m compileall -q scripts/studio/arnob3d/hero_stage1.py scripts/studio/arnob3d/hero_chunks.py
+          python3 -m pytest tests/test_hero_chunks.py -q || python3 -c "import tests.test_hero_chunks as t; t.test_chunks_respect_cap(); t.test_resume_skips_done(); t.test_projection_math(); print('hero chunk tests pass')"
+      - name: Render Hero stills (1920x1080) + one 4K close-up
+        run: |
+          mkdir -p hero-out
+          for kind in hero_wide hero_close turnaround expressions; do
+            "$BLENDER" -b --python scripts/studio/arnob3d/hero_stage1.py -- --kind $kind --tier hero --out hero-out/$kind.png
+          done
+          "$BLENDER" -b --python scripts/studio/arnob3d/hero_stage1.py -- --kind hero_close --tier hero4k --out hero-out/hero_close_4k.png
+          ls -lh hero-out
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arnob-hero-stage1
+          path: hero-out
+          retention-days: 30
+  release:
+    needs: hero-stills
+    if: github.event_name == 'workflow_dispatch' && inputs.create_release && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b5f0f869c17652f900f331ef # v4.3.0
+        with:
+          name: arnob-hero-stage1
+          path: hero-out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create arnob-hero-stage1-v1 hero-out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "ARNOB Hero Stage 1 - Zaatar stills" \
+            --notes "Hero-first Stage 1 stills, turnaround and expression sheets. Stop for owner approval; no Proof 2."
