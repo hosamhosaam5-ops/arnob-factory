@@ -23,6 +23,17 @@ async function run() {
   const outDir = path.resolve(arg("--out"));
   const label = arg("--label");
   await fs.mkdir(outDir, { recursive: true });
+  const frameEntries = (await fs.readdir(framesDir).catch(() => []))
+    .filter(entry => /^frame_\d{4}\.png$/.test(entry)).sort();
+  if (frameEntries.length === 0) {
+    const all = await fs.readdir(framesDir).catch(() => ["<unreadable>"]);
+    throw new Error(
+      `no frame_####.png sequence in ${framesDir}; entries=[${all.join(",")}] ` +
+      "(render step wrote no frames; check its log for a swallowed Blender error)");
+  }
+  process.stdout.write(
+    `PROOF1_FRAMES count=${frameEntries.length} first=${frameEntries[0]} ` +
+    `last=${frameEntries[frameEntries.length - 1]}\n`);
   const rawVideo = path.join(outDir, `${label}-raw.mp4`);
   const mixedAudio = path.join(outDir, `${label}-mix.wav`);
   const finalVideo = path.join(outDir, `${label}.mp4`);
@@ -79,7 +90,10 @@ async function run() {
 run().then(
   code => { process.exitCode = code; },
   error => {
-    process.stdout.write(`PROOF1_QA_FAIL code=${error.code ?? "ERROR"}\n`);
+    const detail = [error.message, error.stderr, error.stdout]
+      .filter(Boolean).join(" | ").replace(/\s+/g, " ").slice(-600);
+    process.stdout.write(
+      `PROOF1_QA_FAIL code=${error.code ?? "ERROR"} reason=${detail}\n`);
     process.exitCode = 2;
   }
 );

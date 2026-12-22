@@ -183,6 +183,22 @@ class LipSyncTests(unittest.TestCase):
         self.assertTrue(all(0.0 <= value <= 1.0 for value in blink))
         self.assertGreater(max(blink), 0.8)
 
+    def test_render_survives_missing_openimagedenoise(self):
+        # Regression (PR #96): the apt Blender build compiles
+        # OpenImageDenoise out; assigning the denoiser succeeds and the
+        # failure only surfaces at render time, and Blender swallows
+        # script exceptions (exit 0), so the render step stayed green
+        # with zero frames and assemble failed with ffmpeg code=254.
+        root = Path(__file__).resolve().parents[1] / "scripts/studio/arnob3d"
+        blender = (root / "zaatar_blender.py").read_text(encoding="utf-8")
+        self.assertIn("ARNOB3D_DENOISE_UNAVAILABLE_AT_RENDER", blender)
+        self.assertIn("os._exit(1)", blender)
+        self.assertIn("render wrote no file for frames", blender)
+        for name in ("assemble_proof1.mjs", "assemble_proof15.mjs"):
+            assemble = (root / name).read_text(encoding="utf-8")
+            self.assertIn("no frame_####.png sequence", assemble)
+            self.assertIn("reason=${detail}", assemble)
+
     def test_shots_cover_full_duration(self):
         shots = json.loads(
             (

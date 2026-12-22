@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import math
 import shutil
 import sys
@@ -725,10 +726,26 @@ def main() -> int:
         scene.frame_set(frame)
         scene.render.filepath = str(out / f"frame_{frame:04d}.png")
         started = time.perf_counter()
-        bpy.ops.render.render(write_still=True)
+        try:
+            bpy.ops.render.render(write_still=True)
+        except RuntimeError as error:
+            # The Ubuntu apt Blender build compiles OpenImageDenoise out:
+            # assigning the denoiser succeeds there and the failure only
+            # surfaces at render time ("Build without
+            # OpenImageDenoiser"), so the assignment-time fallback above
+            # never fires. Disable denoising and retry the frame once.
+            if "OpenImageDenois" not in str(error) or not scene.cycles.use_denoising:
+                raise
+            scene.cycles.use_denoising = False
+            denoiser = "NONE"
+            print("ARNOB3D_DENOISE_UNAVAILABLE_AT_RENDER", flush=True)
+            bpy.ops.render.render(write_still=True)
         timings.append({"frame": frame, "seconds": round(time.perf_counter() - started, 3)})
         rendered += 1
         print(f"PROOF15_FRAME frame={frame} seconds={timings[-1]['seconds']}", flush=True)
+    missing = [f for f in frames if not (out / f"frame_{f:04d}.png").exists()]
+    if missing:
+        raise RuntimeError(f"render wrote no file for frames {missing} in {out}")
     report = {
         "mode": args.mode,
         "blenderVersion": bpy.app.version_string,
@@ -756,4 +773,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except BaseException:
+        import traceback
+
+        traceback.print_exc()
+        os._exit(1)
