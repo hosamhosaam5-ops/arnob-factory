@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ageGroup": "3-5",
-  "editorialNote": "Starter set intentionally small. Age band is editorial. بيت is tagged Palestinian Arabic (apc), not Modern Standard Arabic.",
+  "editorialNote": "Starter set intentionally small. Age band is editorial. بيت is tagged Palestinian Arabic (apc), not Modern Standard Arabic. Ba episode words added 2026-12-19 from CC0 Wikidata lexemes read that day.",
   "entries": [
     {
       "word": "بَيت",
@@ -34,6 +34,50 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L2293",
       "license": "CC0-1.0",
       "readDate": "2026-11-29",
+      "languageVariant": "Arabic"
+    },
+    {
+      "word": "بَطَّة",
+      "classification": "noun",
+      "meaning": "duck",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l1144406",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1144406",
+      "license": "CC0-1.0",
+      "readDate": "2026-12-19",
+      "languageVariant": "Arabic"
+    },
+    {
+      "word": "بَاب",
+      "classification": "noun",
+      "meaning": "door / gate",
+      "meaningStatus": "source-sense",
+      "sourceId": "wd-lexeme-l1375823",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1375823",
+      "license": "CC0-1.0",
+      "readDate": "2026-12-19",
+      "languageVariant": "Arabic"
+    },
+    {
+      "word": "بَالُون",
+      "classification": "noun",
+      "meaning": "balloon",
+      "meaningStatus": "lexeme form confirmed; translation editorial",
+      "sourceId": "wd-lexeme-l1487509",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1487509",
+      "license": "CC0-1.0",
+      "readDate": "2026-12-19",
+      "languageVariant": "Arabic"
+    },
+    {
+      "word": "بَطِيخ",
+      "classification": "noun",
+      "meaning": "watermelon",
+      "meaningStatus": "lexeme form confirmed; translation editorial",
+      "sourceId": "wd-lexeme-l1686804",
+      "sourceUrl": "https://www.wikidata.org/wiki/Lexeme:L1686804",
+      "license": "CC0-1.0",
+      "readDate": "2026-12-19",
       "languageVariant": "Arabic"
     }
   ]

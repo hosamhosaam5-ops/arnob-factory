@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "episodeId": "letter-b-lesson-20261218",
+  "id": "letter-b-lesson-20261218",
+  "series": "arabic-letters",
+  "topic": "Arabic letter Ba lesson",
+  "ageGroup": "3-5",
+  "contentType": "educational",
+  "format": "16:9",
+  "targetDurationSeconds": 67.915,
+  "planningTargetDurationSeconds": 67.915,
+  "maxRuns": 9,
+  "spendLimitUsd": 0,
+  "deliveryMode": "local-only",
+  "externalUpload": false,
+  "requestedAt": "2026-12-19T00:00:00Z",
+  "approved_by_owner": false,
+  "sourceScript": "studio/writer/letter-b-lesson-20261218.json",
+  "episodeType": "mini",
+  "metadataDraft": {
+    "title": "حكايتنا حرف الباء",
+    "description": "نتعلم حرف الباء مع بطة وباب وبالون وبطيخ وبومة في حكاية فستق وبندق في الحديقة.",
+    "tags": [
+      "حرف الباء",
+      "الحروف العربية",
+      "فستق وبندق",
+      "تعليم الأطفال"
+    ]
+  },
+  "run_authorization": {
+    "authorized": true,
+    "scope": "one-time-run",
+    "authorizationRef": "muse-ceo-ba-script-2026-12-18",
+    "requestSha256": "1a2776c4d465d6b67db335a2d2438328d5b15f88a77328b01c9fb7b3ed26c19e",
+    "authorizationBaseSha": "90a532053125ef5f15fa473a63ba444e9df57e5f",
+    "maxPreInferenceFailures": 3,
+    "maxRuns": 4,
+    "maxNewInferenceRuns": 1,
+    "maxRenderFailures": 1,
+    "authorizationReason": "Founder appointed Muse CEO of the merged Arnob+Muse studio and on 2026-12-19 ordered the Ba episode produced for 09:00 Asia/Riyadh publication without founder review, duration at least 60 seconds. Generate new SILMA voice slightly slower and render locally only, no external upload from the pipeline, spend limit zero.",
+    "prNumber": 94
+  }
+}
